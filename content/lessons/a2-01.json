@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a2-01",
+  "title": "อีเมลและข้อความสั้นในงาน",
+  "titleEn": "Short emails and chat messages",
+  "level": "A2",
+  "tracks": [
+    "office",
+    "aquatics"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": "",
+    "notes": ""
+  },
+  "goals": [
+    "เขียนอีเมลสั้นที่มีหัวเรื่อง คำขึ้นต้น เนื้อหา และคำลงท้ายครบ",
+    "ขอข้อมูลหรือเอกสารพร้อมกำหนดเวลาได้อย่างสุภาพ",
+    "แจ้งไฟล์แนบและปิดท้ายอีเมลได้ถูกต้อง"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "อีเมลงานที่ดีไม่ต้องยาว แต่ต้องมี 5 ส่วน: หัวเรื่องที่บอกเรื่องชัด (Subject) คำขึ้นต้น (Dear …) เหตุผลที่เขียน สิ่งที่ขอพร้อมกำหนดเวลา และคำลงท้าย บทนี้ใช้แม่แบบที่นำไปใช้ซ้ำได้ทันที"
+    },
+    {
+      "kind": "phrases",
+      "title": "แม่แบบประโยคในอีเมล",
+      "items": [
+        {
+          "en": "Subject: Rooming list for the championships",
+          "th": "หัวเรื่อง: รายชื่อการเข้าพักสำหรับการแข่งขันชิงแชมป์"
+        },
+        {
+          "en": "Dear Mr Brown,",
+          "th": "เรียน คุณบราวน์ (ใช้นามสกุล)",
+          "note": "UK เขียน Mr / Ms ไม่มีจุด · US เขียน Mr. / Ms. มีจุด"
+        },
+        {
+          "en": "Thank you for your email.",
+          "th": "ขอบคุณสำหรับอีเมล"
+        },
+        {
+          "en": "I'm writing about the hotel booking for your team.",
+          "th": "ดิฉัน/ผมเขียนมาเรื่องการจองโรงแรมของทีมคุณ"
+        },
+        {
+          "en": "Could you please send me the rooming list by Friday, 12 June?",
+          "th": "ช่วยส่งรายชื่อการเข้าพักให้ภายในวันศุกร์ที่ 12 มิถุนายนได้ไหม"
+        },
+        {
+          "en": "Please find attached the competition schedule.",
+          "th": "กำหนดการแข่งขันอยู่ในไฟล์แนบ"
+        },
+        {
+          "en": "Please let me know if you have any questions.",
+          "th": "หากมีคำถาม กรุณาแจ้งได้เลย"
+        },
+        {
+          "en": "Best regards,",
+          "th": "ขอแสดงความนับถือ (คำลงท้ายทั่วไป)"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ขอแบบสุภาพ และบอกกำหนดเวลาด้วย by",
+      "text": "อีเมลงานใช้ Could you please …? หรือ I would like to … แทน I want … ซึ่งฟังห้วนกว่า และ “ภายในวัน…” ใช้ by + วัน ไม่ใช้ until (until = ทำต่อเนื่องไปจนถึง) ส่วน “แนบไฟล์” ใช้ Please find attached … หรือ I have attached …",
+      "compare": [
+        {
+          "wrong": "I want the rooming list.",
+          "right": "Could you please send me the rooming list?",
+          "why": "I want … ฟังเหมือนเรียกร้อง ในอีเมลงานควรขอร้อง"
+        },
+        {
+          "wrong": "Please send it until Friday.",
+          "right": "Please send it by Friday.",
+          "why": "by = ไม่เกิน (กำหนดส่ง) ส่วน until = ทำต่อเนื่องไปจนถึง"
+        },
+        {
+          "wrong": "Attached file schedule.",
+          "right": "Please find attached the competition schedule.",
+          "why": "ต้องเขียนเป็นประโยคเต็ม ไม่ใช่วางคำต่อกัน"
+        },
+        {
+          "wrong": "Dear Khun David,",
+          "right": "Dear Mr Brown, / Dear David,",
+          "why": "ชาวต่างชาติใช้ Mr/Ms + นามสกุล หรือชื่อต้นถ้าสนิทกัน “Khun” ใช้กับคนไทย"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "อ่านวันที่ให้ถูก",
+      "text": "เวลาโทรยืนยันข้อมูลในอีเมล ต้องอ่านวันที่ได้ UK เขียน 12 June อ่านว่า “the twelfth of June” US เขียน June 12 อ่านว่า “June twelfth” ฟังแล้วพูดตาม",
+      "items": [
+        {
+          "en": "Friday, the twelfth of June"
+        },
+        {
+          "en": "by Monday, the first of July"
+        },
+        {
+          "en": "Please find attached the competition schedule."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "ตัวอย่างอีเมล",
+      "lines": [
+        {
+          "who": "Subject",
+          "en": "Rooming list for the City Aquatics Championships",
+          "th": "หัวเรื่อง: รายชื่อการเข้าพักสำหรับการแข่งขัน"
+        },
+        {
+          "who": "",
+          "en": "Dear Mr Brown,",
+          "th": "เรียน คุณบราวน์"
+        },
+        {
+          "who": "",
+          "en": "Thank you for your email. I'm writing about the hotel booking for your team.",
+          "th": "ขอบคุณสำหรับอีเมล ดิฉันเขียนมาเรื่องการจองโรงแรมของทีมคุณ"
+        },
+        {
+          "who": "",
+          "en": "Could you please send me the rooming list by Friday, 12 June?",
+          "th": "ช่วยส่งรายชื่อการเข้าพักให้ภายในวันศุกร์ที่ 12 มิถุนายนได้ไหมคะ"
+        },
+        {
+          "who": "",
+          "en": "Please find attached the competition schedule.",
+          "th": "กำหนดการแข่งขันอยู่ในไฟล์แนบ"
+        },
+        {
+          "who": "",
+          "en": "Please let me know if you have any questions.",
+          "th": "หากมีคำถาม กรุณาแจ้งได้เลย"
+        },
+        {
+          "who": "",
+          "en": "Best regards,\nPloy Srisuk\nCompetition Office",
+          "th": "ขอแสดงความนับถือ พลอย ศรีสุข สำนักงานจัดการแข่งขัน"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "หัวเรื่อง (Subject) ใดดีที่สุด",
+          "options": [
+            {
+              "text": "Hello",
+              "why": "ไม่บอกว่าเรื่องอะไร ผู้รับอาจข้ามไป"
+            },
+            {
+              "text": "Rooming list for the championships"
+            },
+            {
+              "text": "Please read this email urgently now",
+              "why": "ยาวและฟังกดดัน แต่ไม่บอกเนื้อเรื่อง"
+            }
+          ],
+          "answer": 1,
+          "explain": "หัวเรื่องที่ดีบอกเนื้อเรื่องในไม่กี่คำ ผู้รับรู้ทันทีว่าเป็นเรื่องอะไร"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: กำหนดส่ง",
+          "sentence": "Could you please send the entry form ___ Monday?",
+          "answers": [
+            "by"
+          ],
+          "explain": "by + วัน = ไม่เกินวันนั้น ใช้บอกกำหนดส่ง"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: แจ้งไฟล์แนบ",
+          "sentence": "Please find ___ the competition schedule.",
+          "answers": [
+            "attached"
+          ],
+          "explain": "Please find attached … เป็นวลีมาตรฐานในอีเมลงาน แปลว่า “… อยู่ในไฟล์แนบ”"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยคปิดท้ายอีเมล",
+          "answer": "Please let me know if you have any questions.",
+          "explain": "ประโยคปิดท้ายที่ใช้บ่อยที่สุด เชิญให้ผู้รับถามกลับได้"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่ส่วนของอีเมลกับตัวอย่าง",
+          "pairs": [
+            [
+              "Subject",
+              "Rooming list for the championships"
+            ],
+            [
+              "Greeting",
+              "Dear Mr Brown,"
+            ],
+            [
+              "Request",
+              "Could you please send me the list?"
+            ],
+            [
+              "Closing",
+              "Best regards,"
+            ]
+          ],
+          "explain": "อีเมลงานเรียงลำดับ: หัวเรื่อง → คำขึ้นต้น → เหตุผล/สิ่งที่ขอ → คำลงท้าย"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกวันที่ที่ได้ยิน",
+          "say": "by Friday, the twelfth of June",
+          "options": [
+            {
+              "text": "by Friday, 12 June"
+            },
+            {
+              "text": "by Friday, 20 June",
+              "why": "twenty (20) ออกเสียง “ทเวน-ตี้” ส่วนที่ได้ยินคือ twelfth (ที่ 12)"
+            },
+            {
+              "text": "by Friday, 2 June",
+              "why": "second (ที่ 2) ออกเสียง “เซ-คั่น” ส่วนที่ได้ยินคือ twelfth (ที่ 12)"
+            }
+          ],
+          "answer": 0,
+          "explain": "twelfth = ที่ 12 ลำดับที่ของวันที่ใช้ th ท้ายคำ เช่น fourth, fifth, twelfth"
+        },
+        {
+          "type": "choice",
+          "q": "ประโยคใดเหมาะกับอีเมลถึงผู้จัดการทีมต่างชาติที่ไม่เคยติดต่อกัน",
+          "options": [
+            {
+              "text": "Dear Khun Anna,",
+              "why": "“Khun” ใช้กับคนไทย ชาวต่างชาติจะไม่คุ้น"
+            },
+            {
+              "text": "Dear Ms Lee,"
+            },
+            {
+              "text": "Hi dear,",
+              "why": "เป็นกันเองเกินไป และ dear แบบนี้ใช้กับคนสนิท"
+            }
+          ],
+          "answer": 1,
+          "explain": "ครั้งแรกใช้ Mr/Ms + นามสกุล ถ้าอีกฝ่ายลงท้ายด้วยชื่อต้น ครั้งต่อไปใช้ Dear Anna ได้"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เขียนอีเมลขอรายชื่อนักกีฬา",
+      "prompt": "เขียนอีเมลถึงผู้จัดการทีมสมมุติ (Ms Anna Lee) เพื่อขอรายชื่อนักกีฬาที่จะเข้าแข่งขัน (entry list) ภายในวันจันทร์ที่ 1 มิถุนายน และแนบแบบฟอร์มไปด้วย ยาว 4–6 บรรทัด",
+      "model": [
+        "Subject: Entry list for the City Aquatics Championships",
+        "Dear Ms Lee,",
+        "I'm writing about the entries for your team.",
+        "Could you please send me your entry list by Monday, 1 June?",
+        "Please find attached the entry form.",
+        "Please let me know if you have any questions.",
+        "Best regards,",
+        "Ploy Srisuk"
+      ],
+      "checklist": [
+        "มีหัวเรื่องที่บอกเนื้อเรื่องชัด",
+        "ขึ้นต้นด้วย Dear Ms + นามสกุล",
+        "ขอด้วย Could you please …? และบอกกำหนดด้วย by",
+        "แจ้งไฟล์แนบด้วย Please find attached …",
+        "ลงท้ายด้วย Best regards, และชื่อ"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Please check my work email. I am a Thai administrator at a swimming competition and my English level is A2. First, give a corrected version. Then list each change and explain it in Thai in one short sentence. Keep the email short and polite. My email:\n\n[paste your email here — do not include real names, phone numbers or private information]"
+    }
+  ]
+}

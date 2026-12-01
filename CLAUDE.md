@@ -1,0 +1,171 @@
+# TransCOM Learning Platform — free English for Thai adults
+
+Free, ad-free, tracker-free web app (PWA) for Thai working adults (first learners: aquatic-sports administration staff;
+later shop, office, sales …) to use
+English at work and in daily life — CEFR **A1–B1**, not exam prep. Self-study only: placement test, flashcards with
+spaced repetition, situation lessons with instantly checked exercises, progress page. No login, no backend, no
+personal data: progress lives in the learner's browser, with backup/restore to a file.
+Owner: TransCOM (document translation shop; main site https://www.prathaitranslation.com, repo TransCOMLS/TransCOM-Landing-page —
+read-only reference for look and fonts, never edit it).
+Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabus: `docs/syllabus.md`.
+
+## Tech stack (strict)
+- Plain HTML + CSS + vanilla JS. No frameworks, no build step, no npm deps in the site (tests use Node + the
+  pre-installed Playwright only).
+- GitHub Pages (`main`, root) at https://learn.prathaitranslation.com (`CNAME`; Cloudflare DNS only). `.nojekyll`.
+- Font: Sarabun, self-hosted (`css/fonts/`, 400/600/700 × thai/latin/latin-ext + `OFL.txt`, same files and
+  unicode ranges as the main site). No Google Fonts, no third-party hosts at all (a unit test checks).
+- Voice: Web Speech API of the device (Phase 2); hide sound buttons when unsupported; prefer `localService` voices.
+
+## Files
+- `index.html` — single page. CSS/JS carry `?v=<yyyymmdd><letter>`: **every release runs
+  `node tools/bump-version.js`** (changes index.html `?v=`, `js/app.js` and `sw.js` `VERSION` together; a test checks).
+  Panels `<section class="panel" data-route="…" data-title="<str key>">`, ids `page-<route>` (not the route name, so
+  the browser never jumps). Routes = `#name` or `#name/param`; unknown → home. Routes: home, lessons, vocab,
+  placement, progress, settings, about, privacy. Navigation = plain `<a href="#route">` with `data-route-link`
+  (gets `aria-current="page"`). Phone/tablet: fixed bottom tab bar (home, lessons, vocab, progress) + header
+  theme button + ☰ "more" menu (placement, settings, about, privacy, main site). PC ≥1024px: `.top-nav` in the header,
+  no bottom bar. `<head>` title/description/OG are the only literal texts (test: equal to strings.js); `<noscript>` too.
+- `js/strings.js` — `window.STR`, every on-screen text (Thai, formal but concise; years in พ.ศ.). Bind with
+  `data-t`, `data-t-aria`, `data-t-title`; in JS `App.t(key, vars)`. Tokens `{appName}` `{appShort}` `{version}` + vars.
+  No literal UI text in HTML/JS (test).
+- `js/config.js` — `window.APP_CONFIG`: main site / contact URLs, `levels` (S = ปูพื้น, A1–B2), `tracks` (every tag
+  content may use), `trackChoices` (what Settings offers — only tracks with content: aquatics, office, daily), `maxTracks` 2,
+  `newPerDay` 10 + `newPerDayChoices`, `quizLength` 10, backup size limit.
+- `js/store.js` — **the only place that touches storage** (`window.Store`; Node: `createStore(backend, now)`).
+  Keys saved as `tl.<key>` JSON; `get/set/update/remove/keys/clear/onChange/changedAt`; meta `tl._meta` = per-key change
+  time (for a future sync adapter: merge by newest). Blocked/full storage → memory for the visit, `Store.persistent =
+  false`, event `storage-failed`, banner `#storage-warn`. Backup: `exportData()` → `{app:"transcom-learn", schema:1,
+  exportedAt, data, meta}`; `validate()` / `importData()` (`invalid` | `newer`; nothing changes unless ok).
+- `js/stats.js` — `Stats.dayKey/prevDay/streak/addDay/today/markStudied(store)` (local dates; streak survives until the
+  day ends). Call `Stats.markStudied(Store)` whenever a learner finishes something.
+- `js/app.js` — shell, `window.App` = { version, config, store, t, applyStrings, go, route, onRoute(name, fn(param,
+  panel)), toast, confirm({title,text,ok,danger}) → Promise, counts(), refresh() }. Fires `routechange` and
+  `datachange` (after restore/reset) on `document`. Theme Auto/Light/Dark (`tl.theme`, removed for Auto), `<head>`
+  script sets `data-theme` before paint; `data-theme-pref` picks the header icon. Install card (beforeinstallprompt
+  button, else iOS/Android steps; hidden when standalone). SW registration with `updateViaCache:'none'`,
+  `reg.update()` on return after 30 min; `controllerchange` → update bar (or "ready offline" toast on first install).
+- `js/srs.js` — spaced repetition, pure (`window.SRS`, Node module): `grade(state, 0|1|2, now)`, `preview`, `buildQueue(ids,
+  srs, now, newLimit)`, `newLeft(log, day, perDay)`, `remembered` (interval ≥ 21). Good: 1·3·7·16·37 days; again: 1 min.
+- `js/speech.js` — `window.Speech` {supported, speak(text,{slow}), accentMissing, onChange}; sets `<html data-speech="yes|no">`
+  (CSS shows `.speak-btn` / `.play-btn` only on yes). Any element with `data-speak="text"` (+ `data-slow`) reads aloud.
+  Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
+- `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
+  unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
+- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards), `#vocab/set/<id>` word list,
+  `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
+  `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
+  are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
+  (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
+  `window.Vocab._quiz()/_session()` for tests.
+- `js/ui.js` — `window.UI` {h (element builder, text only), speakBtn, icon, en, shuffle, clear, copy} shared by vocab/lesson.
+- `js/check.js` — answer checking, pure (`window.Check`, Node): `fill` (case/space/quote/final-punctuation tolerant),
+  `order`, `match`, `scramble` (never the answer order).
+- `js/lesson.js` — lessons page (`#lessons-root`): list by level + "next lesson" card (lowest level first, then the learner's
+  tracks/core; skips levels below `placement.level`), `#lessons/<id>`: goals, intro, phrases, grammar (✗ Thai way / ✓ English),
+  pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — listen skipped without voices; every
+  answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
+  `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
+- `js/levels.js` — placement scoring, pure (`window.Levels`, Node): bands S → A1 → A2 → B1 → B2, a band passes with
+  ≈ ⅔ right (`passed`), the test stops at the first failed band; `result(answers, self, selfAnswers)` → level (highest band
+  passed in a row, S if none), start (next band, capped at B1), gap (understands more than they can say/write → start at
+  own level, speaking/writing first; self-assessment stops at B1), beyond (B2), strong/weak skills (≥ 80 % / < 60 %).
+- `js/placement.js` — `#placement-root`: intro (+ last result) → test (options shuffled, "ไม่รู้" button, **no answers shown
+  during the test**) → 6 self-assessment statements (ทำได้ / ได้บ้าง / ยังทำไม่ได้) → result (level, description, where to start,
+  gap/beyond notes, strengths, recommended lesson via `Lessons.next()`, then **why every item was right or wrong**, by band).
+  Listening items skipped without voices. `window.Placement._run()` for tests.
+- `js/home.js` — home for returning learners (anyone with study days or a placement result): `#home-today` card (streak,
+  words due via `Vocab.today()`, next lesson via `Lessons.next()`, placement if not done) and the hero button turns into
+  "เรียนบทต่อไป" once a placement result exists. New visitors see the plain page (hero → placement test).
+- `js/progress.js` — `#progress-detail` on the progress page: 5-week study calendar, words by set (remembered / learning /
+  not started + best quiz), finished lessons with scores, placement result + history. Top numbers come from app.js.
+- Backup reminder (owner 2026-12-01: option ก — backup file + reminder now; a sync code via Apps Script only if many people
+  use the app): home `#backup-remind` after 2 study days with no backup or 7 since the last; "later" = 3 more study days.
+  Progress shows `#backup-last` and how to move to a new device.
+- `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
+  `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
+  everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
+  added to `VERSIONED` (test checks index.html refs).**
+- `content/index.json` — `{schema:1, files:[{path, type, level, …}]}`; content JSON under `content/` (Phase 2+).
+  Every content file has `review: {status: "draft"|"reviewed", reviewer, date, notes}`; the app shows only
+  `reviewed` (`?drafts=1` shows drafts while developing).
+- Colours (owner 2026-12-01, to match the Learning Platform crest logo): navy `--accent` #01417b is the main colour;
+  crest gold is the accent — `--gold` #c9a040 for decoration only (lines, borders, active markers: 2.4:1 on white),
+  `--gold-text` #7a5710 when gold text is needed, `--gold-soft`/`--gold-line` for tinted cards. Hero = navy with a
+  gold bottom line and a gold button with navy text (6.8:1). Check contrast (≥ 4.5:1 text) for any new pair.
+- Logo (owner 2026-12-01): the owner's crest (shield, lion, griffin, "TRANSCOM" ribbon), source "TransCOM Learning
+  Platform.png" in the owner's Google Drive (1024², transparent). Made from it (Pillow, palette PNG): `img/crest-160.png`
+  (header, 48 px / 54 px on PC, next to text "TransCOM" + "Learning Platform" from strings), `img/crest-480.png`
+  (About page), `icon-192/512`, `apple-touch-icon` (crest on white), `icon-maskable-512` (68 % for the safe zone),
+  `favicon-32` (shield + helmet only — the full crest is unreadable at 32 px). Dark theme puts a soft light disc
+  (`--crest-plate`) behind the crest so its navy outline stays visible. The main site's TransCOM logo is no longer used.
+- `css/style.css` — mobile-first; every colour a token on `:root` / `:root[data-theme="dark"]` (+ no-JS
+  `prefers-color-scheme` fallback). The hero and update bar are always dark (white button tokens). Breakpoints 640
+  (tablet), 1024 (PC). Tap targets ≥ 44 px (test). One primary button per section. `.panel-enter` animation off under
+  reduced motion.
+- `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`.
+- `tools/bump-version.js` — release version.
+
+## Data shapes (learner data in Store)
+`theme` "light"|"dark" · `tracks` [≤ 2 of trackChoices] · `accent` "US"|"UK" · `rate` "normal"|"slow" · `newPerDay` n ·
+`days` ["YYYY-MM-DD"] · `srs` {"<setId>.<wordId>": {reps, interval (days), ease, lapses, due (ms), last}} — "remembered" =
+interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}} · `lessons` {lessonId: {done, score, …}} ·
+`placement` {level, start, gap, beyond, correct, answered, strong[], weak[], day, at} · `placementLog` [{level, day}] (≤ 10) ·
+`lastBackup` ms · `remindSnooze` (study-day count when "later" was pressed).
+
+## Content format
+`content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
+date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?}]}` — `ex` must
+contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; ≥ 8 words. Listed in
+`content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
+`content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
+minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
+{kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en}]} |
+{kind:"dialogue",title,lines:[{who,en,th}]} | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
+{kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
+wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
+`{type:"order", q, answer, explain}` · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
+order and match; every item has a Thai `explain` (owner: every answer explained). Names/organisations are fictional.
+`content/placement/test.json`: `{type:"placement", id, bands:[S,A1,A2,B1,B2], review, items:[{id, band, skill (grammar|
+vocab|reading|listening), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
+self:[{id, level A1|A2|B1, skill speaking|writing, text}]}` — 5–8 items per band, ≤ 1 listening per band.
+`node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab, lessons and the placement
+test, every answer and explanation listed) for the reviewers.
+Change a shape → bump `SCHEMA` in store.js and add a migration.
+
+## Content rules
+All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
+focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
+statistics or claims. A1–A2 explained in Thai; B1 uses more English. Lesson template, exercise types and SRS rules:
+design doc §5. Every set needs review before release (review sheet tool comes in Phase 2).
+
+## Conventions
+- External links `target="_blank" rel="noopener"` + sr-only "(เปิดในแท็บใหม่)".
+- Must work from 320 px, no sideways scroll; design for phone first, then PC, then tablet.
+- No personal data, passwords or keys in the repo (public).
+
+## Testing
+`node tests/run.js` (or `node tests/run.js unit|e2e|<name>`). Also: `unit/contrast.js` computes every text/background
+token pair in both themes (≥ 4.5:1) — add new pairs there; `e2e/site.js` seeds a learner two weeks in and audits every page
+at 4 widths × 2 themes (no sideways scroll, taps ≥ 44, names on buttons/links, labels on fields, alt on images, one h1,
+no errors) + offline lessons/words/placement after the first visit. `tests/unit/` = Node (store, stats, site checks:
+versions, pre-cache list, string keys, no trackers, manifest, content index). `tests/e2e/` = Playwright Chromium on
+port 8766 (`tests/lib/server.js`, outside hosts blocked): 390/320/768/1366 × light/dark on every page (no overflow,
+taps ≥ 44, no console errors, screenshots in `tests/screenshots/`, git-ignored), theme before paint, menus, settings,
+progress, backup/restore, blocked storage, offline, SW update. Add tests with every feature; look at the screenshots.
+
+## Status / phases (owner reviews after each phase)
+- [x] Phase 1 — shell: theme, fonts, strings, Store + backup/restore, PWA/offline + sure updates, about/privacy,
+      settings (theme, track), progress summary, tests, CLAUDE.md, README (2026-12-01).
+- [x] Phase 2 — flashcards + spaced repetition + voice + quiz with explanations + 3 vocab sets (work-basics,
+      pool-venue, people-roles — drafts) + review-sheet tool + settings (2 tracks, voice, new/day) (2026-12-01).
+      Syllabus draft 2 approved (owner 2026-12-01): first learners = aquatics administration staff.
+- [x] Phase 3 — lesson engine (all sections, 5 exercise types with explanations, summary, next-lesson logic) + 4 sample
+      lessons (s-03, a1-01, a1-04, a2-01 — drafts) + backup reminder (2026-12-01). Owner: finish the system first, add
+      content later — the other ★ lessons in `docs/syllabus.md` are content work.
+- [x] Phase 4 — placement test: 30 items (S–B2, band by band, ~10 min) + self-assessment, result with start level,
+      gap advice, strengths, recommended lesson and every item explained; lessons start from `placement.start` (2026-12-01).
+- [x] Phase 5 — progress page (calendar, words by set, lessons, placement history), home "today" card + hero for
+      returning learners, whole-site audit with learner data, contrast test (fixed: dark-mode red button text) (2026-12-01).
+      **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
+- [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

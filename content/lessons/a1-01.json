@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-01",
+  "title": "แนะนำตัวเองและหน่วยงาน",
+  "titleEn": "Hello! Introducing yourself",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office",
+    "aquatics"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": "",
+    "notes": ""
+  },
+  "goals": [
+    "ทักทายและแนะนำชื่อ ตำแหน่ง และหน่วยงานของตนเองได้",
+    "ถามชื่อและหน้าที่ของอีกฝ่ายได้",
+    "ใช้ I'm และ I work … ได้ถูกต้อง"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "การแนะนำตัวที่ดีมีแค่ 3 ส่วน: ชื่อ ตำแหน่งหรือหน้าที่ และที่ทำงาน พูดสั้น ๆ ยิ้ม แล้วถามกลับ อีกฝ่ายจะคุยต่อได้ง่าย"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Hello, I'm Ploy.",
+          "th": "สวัสดีค่ะ ดิฉันชื่อพลอย"
+        },
+        {
+          "en": "I'm an admin officer.",
+          "th": "ดิฉันเป็นเจ้าหน้าที่ธุรการ"
+        },
+        {
+          "en": "I work at the competition office.",
+          "th": "ดิฉันทำงานที่สำนักงานจัดการแข่งขัน"
+        },
+        {
+          "en": "I work for the City Aquatics Association.",
+          "th": "ดิฉันทำงานให้สมาคมกีฬาทางน้ำแห่งหนึ่ง (ชื่อสมมุติ)"
+        },
+        {
+          "en": "Nice to meet you.",
+          "th": "ยินดีที่ได้รู้จัก"
+        },
+        {
+          "en": "Nice to meet you too.",
+          "th": "ยินดีที่ได้รู้จักเช่นกัน"
+        },
+        {
+          "en": "What's your name, please?",
+          "th": "ขอทราบชื่อได้ไหมคะ/ครับ"
+        },
+        {
+          "en": "What do you do?",
+          "th": "คุณทำงานอะไร / มีหน้าที่อะไร"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "I'm + ชื่อ/ตำแหน่ง และ I work + ที่ทำงาน",
+      "text": "ภาษาไทยพูดว่า “ฉันทำงานที่…” ได้เลย แต่ภาษาอังกฤษแยกเป็น 2 แบบ: I'm (= I am) ตามด้วยชื่อหรือตำแหน่ง และ I work ตามด้วย at (สถานที่) หรือ for (องค์กร) ห้ามใช้ I'm กับ work ในประโยคเดียวกัน ตำแหน่งงานนับได้จึงต้องมี a/an นำหน้า",
+      "compare": [
+        {
+          "wrong": "I'm work at the pool.",
+          "right": "I work at the pool.",
+          "why": "work เป็นกริยาอยู่แล้ว ไม่ต้องมี am"
+        },
+        {
+          "wrong": "I'm admin officer.",
+          "right": "I'm an admin officer.",
+          "why": "ตำแหน่งงานต้องมี a/an และ admin ขึ้นต้นด้วยเสียงสระ จึงใช้ an"
+        },
+        {
+          "wrong": "My name Ploy.",
+          "right": "My name is Ploy.",
+          "why": "ภาษาไทยไม่ต้องมีคำว่า “เป็น/คือ” แต่ภาษาอังกฤษต้องมี is ระหว่าง name กับชื่อ"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: เสียงท้ายคำ",
+      "text": "คนไทยมักตัดเสียงท้ายคำทิ้ง ทำให้ฟังไม่ชัด ให้ปิดเสียงท้ายเบา ๆ เช่น work (ปิดเสียง k) meet (ปิดเสียง t) name (ปิดปากเสียง m)",
+      "items": [
+        {
+          "en": "I work at the competition office."
+        },
+        {
+          "en": "Nice to meet you."
+        },
+        {
+          "en": "My name is Ploy."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: พบผู้จัดการทีมที่สนามแข่ง",
+      "lines": [
+        {
+          "who": "Ploy",
+          "en": "Hello, I'm Ploy. I work at the competition office.",
+          "th": "สวัสดีค่ะ ดิฉันชื่อพลอย ทำงานที่สำนักงานจัดการแข่งขัน"
+        },
+        {
+          "who": "Anna",
+          "en": "Hi, Ploy. I'm Anna Lee. I'm the team manager for Harbour Swim Club.",
+          "th": "สวัสดีค่ะพลอย ดิฉันแอนนา ลี เป็นผู้จัดการทีมของสโมสรว่ายน้ำฮาร์เบอร์"
+        },
+        {
+          "who": "Ploy",
+          "en": "Nice to meet you, Ms Lee.",
+          "th": "ยินดีที่ได้รู้จักค่ะ คุณลี"
+        },
+        {
+          "who": "Anna",
+          "en": "Nice to meet you too. Please call me Anna.",
+          "th": "ยินดีที่ได้รู้จักเช่นกันค่ะ เรียกดิฉันว่าแอนนาก็ได้"
+        },
+        {
+          "who": "Ploy",
+          "en": "OK, Anna. Welcome to the championships.",
+          "th": "ได้ค่ะ แอนนา ยินดีต้อนรับสู่การแข่งขันชิงแชมป์"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ประโยคใดถูกต้อง",
+          "options": [
+            {
+              "text": "I'm work at the pool.",
+              "why": "มีทั้ง am และ work ซึ่งเป็นกริยาทั้งคู่ ต้องเลือกใช้อย่างเดียว"
+            },
+            {
+              "text": "I work at the pool."
+            },
+            {
+              "text": "I working at the pool.",
+              "why": "working ต้องมี am นำหน้า (I'm working) และใช้กับสิ่งที่ทำอยู่ชั่วคราว"
+            }
+          ],
+          "answer": 1,
+          "explain": "บอกที่ทำงานประจำใช้ I work at … (present simple)"
+        },
+        {
+          "type": "fill",
+          "q": "เติม a หรือ an",
+          "sentence": "I'm ___ admin officer.",
+          "answers": [
+            "an"
+          ],
+          "explain": "admin ขึ้นต้นด้วยเสียงสระ (แอด-) จึงใช้ an ถ้าเป็นเสียงพยัญชนะ เช่น coach ใช้ a"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำว่า “ให้ (องค์กร)”",
+          "sentence": "I work ___ the City Aquatics Association.",
+          "answers": [
+            "for"
+          ],
+          "explain": "ทำงานให้องค์กรใช้ work for ส่วนทำงาน ณ สถานที่ใช้ work at"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ยินดีที่ได้รู้จักเช่นกัน”",
+          "answer": "Nice to meet you too.",
+          "explain": "too วางท้ายประโยคเพื่อบอกว่า “เช่นกัน”"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่คำถามกับคำตอบ",
+          "pairs": [
+            [
+              "What's your name, please?",
+              "I'm Ploy."
+            ],
+            [
+              "What do you do?",
+              "I'm an admin officer."
+            ],
+            [
+              "Where do you work?",
+              "At the competition office."
+            ],
+            [
+              "Nice to meet you.",
+              "Nice to meet you too."
+            ]
+          ],
+          "explain": "คำถาม What do you do? ถามถึงอาชีพหรือหน้าที่ ไม่ได้ถามว่ากำลังทำอะไรอยู่"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "I work at the competition office.",
+          "options": [
+            {
+              "text": "I work at the competition office."
+            },
+            {
+              "text": "I walk to the competition office.",
+              "why": "walk (เดิน) ไม่มีเสียง r ส่วน work มีเสียง เวิร์ก และคำว่า at ไม่ใช่ to"
+            },
+            {
+              "text": "I'm working at the competition office.",
+              "why": "ประโยคที่ได้ยินไม่มีเสียง I'm และ -ing"
+            }
+          ],
+          "answer": 0,
+          "explain": "work (ทำงาน) กับ walk (เดิน) ออกเสียงใกล้กัน ฟังเสียงสระและเสียง r ให้ดี"
+        },
+        {
+          "type": "choice",
+          "q": "อีกฝ่ายบอกว่า “Nice to meet you.” ควรตอบอย่างไร",
+          "options": [
+            {
+              "text": "Nice to meet you too."
+            },
+            {
+              "text": "Me too nice.",
+              "why": "เรียงคำตามภาษาไทย ไม่ใช่ประโยคภาษาอังกฤษ"
+            },
+            {
+              "text": "Yes, nice.",
+              "why": "สั้นเกินไปและฟังไม่เป็นธรรมชาติ"
+            }
+          ],
+          "answer": 0,
+          "explain": "ตอบกลับด้วยประโยคเดิม + too เป็นแบบที่ใช้มากที่สุด"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: แนะนำตัวใน 3 ประโยค",
+      "prompt": "เขียนแนะนำตัวของคุณเอง 3 ประโยค: ชื่อ ตำแหน่ง และที่ทำงาน (ใช้ชื่อหน่วยงานสมมุติได้) แล้วอ่านออกเสียงให้ได้ภายใน 15 วินาที",
+      "model": [
+        "Hello, I'm Nok.",
+        "I'm a competition coordinator.",
+        "I work for the City Aquatics Association."
+      ],
+      "checklist": [
+        "ไม่ใช้ I'm กับ work ในประโยคเดียวกัน",
+        "ตำแหน่งงานมี a หรือ an",
+        "ใช้ at กับสถานที่ และ for กับองค์กร",
+        "ออกเสียงท้ายคำ work และ meet ให้ชัด"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Let's practise introductions. You are a visiting team manager at a swimming competition. Start by saying hello. Ask me my name, my job and where I work. Use simple English (CEFR A1). After 5 turns, correct my mistakes and explain them in Thai."
+    }
+  ]
+}

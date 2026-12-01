@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "type": "placement",
+  "id": "placement",
+  "title": "แบบทดสอบวัดระดับ",
+  "titleEn": "Placement test",
+  "level": "B2",
+  "review": { "status": "draft", "reviewer": "", "date": "", "notes": "" },
+  "bands": ["S", "A1", "A2", "B1", "B2"],
+  "items": [
+    { "id": "s1", "band": "S", "skill": "vocab", "q": "คำใดใช้ทักทายตอนเช้า",
+      "options": [
+        { "text": "Good morning." },
+        { "text": "Good night.", "why": "ใช้ตอนแยกย้ายหรือก่อนนอน ไม่ใช่คำทักทายตอนเช้า" },
+        { "text": "Good afternoon.", "why": "ใช้ทักทายช่วงบ่าย (หลังเที่ยงถึงเย็น)" }
+      ], "answer": 0, "explain": "Good morning ใช้ทักทายตั้งแต่เช้าจนถึงเที่ยง" },
+    { "id": "s2", "band": "S", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "I ___ Ploy.",
+      "options": [
+        { "text": "am" },
+        { "text": "is", "why": "is ใช้กับ he, she, it หรือคนเดียวที่ไม่ใช่ I" },
+        { "text": "are", "why": "are ใช้กับ you, we, they" }
+      ], "answer": 0, "explain": "I ใช้คู่กับ am เสมอ: I am (I'm) Ploy." },
+    { "id": "s3", "band": "S", "skill": "vocab", "q": "“fifteen” คือเลขใด",
+      "options": [
+        { "text": "15" },
+        { "text": "50", "why": "50 คือ fifty เน้นเสียงพยางค์แรก “ฟิฟ-ตี้” ส่วน fifteen เน้นพยางค์หลัง “ฟิฟ-ทีน”" },
+        { "text": "5", "why": "5 คือ five" }
+      ], "answer": 0, "explain": "เลข 13–19 ลงท้ายด้วย -teen (ทีน) และเน้นเสียงท้าย ส่วน 30, 40, 50 ลงท้ายด้วย -ty (ตี้)" },
+    { "id": "s4", "band": "S", "skill": "reading", "q": "ป้ายนี้หมายถึงอะไร", "text": "EXIT",
+      "options": [
+        { "text": "ทางออก" },
+        { "text": "ทางเข้า", "why": "ทางเข้าคือ ENTRANCE" },
+        { "text": "ห้ามเข้า", "why": "ห้ามเข้าคือ NO ENTRY" }
+      ], "answer": 0, "explain": "EXIT = ทางออก มักเห็นคู่กับป้ายทางหนีไฟ (EMERGENCY EXIT)" },
+    { "id": "s5", "band": "S", "skill": "listening", "q": "ฟังแล้วเลือกประโยคที่ได้ยิน", "say": "Nice to meet you.",
+      "options": [
+        { "text": "Nice to meet you." },
+        { "text": "Nice to see you again.", "why": "ใช้เมื่อเคยพบกันแล้ว และเสียงที่ได้ยินไม่มีคำว่า again" },
+        { "text": "Nice day today.", "why": "เป็นการคุยเรื่องอากาศ เสียงที่ได้ยินมีคำว่า meet" }
+      ], "answer": 0, "explain": "Nice to meet you. ใช้เมื่อพบกันครั้งแรก" },
+    { "id": "s6", "band": "S", "skill": "grammar", "q": "“ฉันมีพี่ชายหนึ่งคน” เติมคำใด", "text": "I have ___ brother.",
+      "options": [
+        { "text": "a" },
+        { "text": "an", "why": "an ใช้กับคำที่ขึ้นต้นด้วยเสียงสระ ส่วน brother ขึ้นต้นด้วยเสียงพยัญชนะ" },
+        { "text": "some", "why": "some ใช้กับของหลายชิ้นหรือนับไม่ได้ ไม่ใช่หนึ่งคน" }
+      ], "answer": 0, "explain": "คำนามนับได้หนึ่งสิ่งที่ขึ้นต้นด้วยเสียงพยัญชนะ ใช้ a" },
+
+    { "id": "a1-1", "band": "A1", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "She ___ at the pool every day.",
+      "options": [
+        { "text": "works" },
+        { "text": "work", "why": "ประธาน he/she/it ในประโยคปัจจุบันต้องเติม s ที่กริยา" },
+        { "text": "working", "why": "working ต้องมี is นำหน้า (She is working) และใช้กับสิ่งที่ทำอยู่ตอนนี้ ไม่ใช่ทุกวัน" }
+      ], "answer": 0, "explain": "every day บอกว่าทำเป็นประจำ ใช้ present simple และ she ต้องใช้ works" },
+    { "id": "a1-2", "band": "A1", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "___ you speak English?",
+      "options": [
+        { "text": "Do" },
+        { "text": "Are", "why": "Are ใช้กับคำคุณศัพท์หรือ -ing เช่น Are you busy? ไม่ใช้กับกริยา speak" },
+        { "text": "Does", "why": "Does ใช้กับ he, she, it ส่วน you ใช้ Do" }
+      ], "answer": 0, "explain": "คำถามที่มีกริยาแท้ใช้ Do + you + กริยา: Do you speak English?" },
+    { "id": "a1-3", "band": "A1", "skill": "vocab", "q": "“deadline” หมายถึงอะไร",
+      "options": [
+        { "text": "วันสุดท้ายที่ต้องส่งงาน" },
+        { "text": "ทุ่นกั้นลู่ในสระ", "why": "ทุ่นกั้นลู่คือ lane rope" },
+        { "text": "วันหยุดราชการ", "why": "วันหยุดราชการคือ public holiday" }
+      ], "answer": 0, "explain": "deadline = กำหนดส่ง มักใช้คู่กับ by: The deadline is Friday. / Please send it by Friday." },
+    { "id": "a1-4", "band": "A1", "skill": "reading", "q": "อ่านประกาศ แล้วตอบว่า สระว่ายน้ำปิดวันไหน", "text": "Swimming pool open 6:00–20:00. Closed on Mondays.",
+      "options": [
+        { "text": "วันจันทร์" },
+        { "text": "วันอาทิตย์", "why": "วันอาทิตย์คือ Sunday ประกาศเขียนว่าปิด Mondays" },
+        { "text": "ทุกวันหลัง 6 โมงเช้า", "why": "6:00 คือเวลาเปิด ส่วนเวลาปิดคือ 20:00" }
+      ], "answer": 0, "explain": "Closed on Mondays = ปิดทุกวันจันทร์ (Mondays เติม s หมายถึงทุกวันจันทร์)" },
+    { "id": "a1-5", "band": "A1", "skill": "listening", "q": "ฟังแล้วเลือกเวลาที่ได้ยิน", "say": "The meeting is at three thirty.",
+      "options": [
+        { "text": "3:30" },
+        { "text": "3:13", "why": "13 คือ thirteen ส่วนที่ได้ยินคือ thirty (30)" },
+        { "text": "13:30", "why": "ที่ได้ยินคือ three (3) ไม่ใช่ thirteen (13)" }
+      ], "answer": 0, "explain": "three thirty = 3:30 ภาษาอังกฤษอ่านเวลาเป็นชั่วโมงแล้วตามด้วยนาที" },
+    { "id": "a1-6", "band": "A1", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "My office is ___ the second floor.",
+      "options": [
+        { "text": "on" },
+        { "text": "in", "why": "in ใช้กับพื้นที่ที่อยู่ข้างใน เช่น in the room แต่ชั้นของอาคารใช้ on" },
+        { "text": "at", "why": "at ใช้กับจุดหรือสถานที่ เช่น at the desk ไม่ใช้กับชั้น" }
+      ], "answer": 0, "explain": "ชั้นของอาคารใช้ on: on the second floor (US: second floor = ชั้น 2 · UK: second floor = ชั้น 3 เพราะเริ่มนับจาก ground floor)" },
+
+    { "id": "a2-1", "band": "A2", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "Yesterday we ___ the entry list to all teams.",
+      "options": [
+        { "text": "sent" },
+        { "text": "send", "why": "yesterday บอกเวลาในอดีต จึงต้องใช้กริยาช่อง 2" },
+        { "text": "sending", "why": "sending ต้องมีกริยาช่วย และไม่ใช่รูปอดีต" }
+      ], "answer": 0, "explain": "เหตุการณ์ที่จบแล้วในอดีตใช้ past simple: send → sent" },
+    { "id": "a2-2", "band": "A2", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "This hotel is ___ than the other one.",
+      "options": [
+        { "text": "cheaper" },
+        { "text": "more cheap", "why": "คำพยางค์เดียวเติม -er ไม่ใช้ more" },
+        { "text": "cheapest", "why": "-est ใช้เปรียบเทียบตั้งแต่ 3 สิ่งขึ้นไป และต้องมี the" }
+      ], "answer": 0, "explain": "เปรียบเทียบ 2 สิ่งด้วย than: คำสั้นเติม -er (cheaper than)" },
+    { "id": "a2-3", "band": "A2", "skill": "vocab", "q": "เลือกคำที่ใช้คู่กันอย่างเป็นธรรมชาติ: “นัดหมาย”", "text": "I'd like to ___ an appointment.",
+      "options": [
+        { "text": "make" },
+        { "text": "do", "why": "do ใช้กับงานหรือกิจกรรม เช่น do homework ไม่ใช้กับ appointment" },
+        { "text": "take", "why": "ภาษาอังกฤษไม่พูด take an appointment" }
+      ], "answer": 0, "explain": "make an appointment = นัดหมาย เป็นคู่คำ (collocation) ที่ต้องจำเป็นชุด" },
+    { "id": "a2-4", "band": "A2", "skill": "reading", "q": "อ่านข้อความ แล้วตอบว่า Anna ต้องการให้ทำอะไร",
+      "text": "Hi Ploy, our team will arrive on Tuesday, not Monday. Could you change the hotel booking? Thanks, Anna",
+      "options": [
+        { "text": "เปลี่ยนการจองโรงแรม" },
+        { "text": "ยกเลิกการเข้าร่วมแข่งขัน", "why": "ข้อความบอกแค่ว่าวันเดินทางมาถึงเปลี่ยน ไม่ได้ยกเลิก" },
+        { "text": "จองโรงแรมเพิ่มคืนวันจันทร์", "why": "ทีมมาถึงวันอังคาร “not Monday” จึงไม่ต้องการห้องคืนวันจันทร์" }
+      ], "answer": 0, "explain": "Could you change the hotel booking? = ช่วยเปลี่ยนการจองโรงแรมได้ไหม เพราะวันมาถึงเปลี่ยนเป็นวันอังคาร" },
+    { "id": "a2-5", "band": "A2", "skill": "listening", "q": "ฟังแล้วเลือกความหมาย", "say": "Could you send me the form by Friday?",
+      "options": [
+        { "text": "ขอให้ส่งแบบฟอร์มภายในวันศุกร์" },
+        { "text": "จะมารับแบบฟอร์มวันศุกร์", "why": "ประโยคที่ได้ยินใช้ send me (ส่งให้ฉัน) ไม่ใช่การมารับ" },
+        { "text": "ขอให้ส่งแบบฟอร์มหลังวันศุกร์", "why": "by = ไม่เกิน ไม่ใช่ “หลัง” (after)" }
+      ], "answer": 0, "explain": "by Friday = ภายในวันศุกร์ (ไม่เกินวันศุกร์)" },
+    { "id": "a2-6", "band": "A2", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "I ___ call you back after the meeting.",
+      "options": [
+        { "text": "'ll" },
+        { "text": "am", "why": "am ไม่ใช้ตามด้วยกริยารูปปกติ (I am call ผิด)" },
+        { "text": "was", "why": "was เป็นอดีต แต่ after the meeting พูดถึงอนาคต" }
+      ], "answer": 0, "explain": "I'll (= I will) + กริยา ใช้เมื่อตัดสินใจหรือรับปากว่าจะทำในอนาคต" },
+
+    { "id": "b1-1", "band": "B1", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "I ___ in this office since 2020.",
+      "options": [
+        { "text": "have worked" },
+        { "text": "work", "why": "since + จุดเริ่มต้นในอดีตที่ยังต่อเนื่องถึงปัจจุบัน ต้องใช้ present perfect" },
+        { "text": "am working", "why": "ไม่ใช้ present continuous กับ since เพื่อบอกระยะเวลา" }
+      ], "answer": 0, "explain": "since 2020 = ตั้งแต่ปี 2020 จนถึงตอนนี้ ใช้ have + กริยาช่อง 3 (have worked)" },
+    { "id": "b1-2", "band": "B1", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "If it rains tomorrow, the race ___ postponed.",
+      "options": [
+        { "text": "will be" },
+        { "text": "would be", "why": "would ใช้กับเงื่อนไขสมมุติที่ไม่น่าเกิด (If it rained …) ส่วนประโยคนี้เป็นเงื่อนไขที่เกิดได้จริง" },
+        { "text": "is being", "why": "is being ใช้กับสิ่งที่กำลังเกิดตอนนี้ แต่ประโยคนี้พูดถึงพรุ่งนี้" }
+      ], "answer": 0, "explain": "If + present simple, … will + กริยา (first conditional) ใช้กับเงื่อนไขที่เป็นไปได้ในอนาคต" },
+    { "id": "b1-3", "band": "B1", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "The results ___ on the website every evening.",
+      "options": [
+        { "text": "are published" },
+        { "text": "publish", "why": "ผลการแข่งไม่ได้ลงประกาศเอง แต่ถูกประกาศ จึงต้องใช้รูป passive" },
+        { "text": "are publishing", "why": "เป็นรูปที่ผลการแข่งเป็นผู้ประกาศเอง ซึ่งไม่สมเหตุสมผล" }
+      ], "answer": 0, "explain": "ประธานเป็นผู้ถูกกระทำ ใช้ passive: be + กริยาช่อง 3 (are published)" },
+    { "id": "b1-4", "band": "B1", "skill": "reading", "q": "อ่านประกาศ แล้วตอบว่า นักกีฬาต้องเช็กอินกี่โมง",
+      "text": "Due to strong currents, the open water race has been moved from 8:00 to 10:30. Athletes must check in 60 minutes before the new start time.",
+      "options": [
+        { "text": "9:30" },
+        { "text": "7:00", "why": "7:00 คือ 60 นาทีก่อนเวลาเดิม (8:00) แต่ประกาศให้นับจากเวลาเริ่มใหม่" },
+        { "text": "10:30", "why": "10:30 คือเวลาเริ่มแข่งใหม่ ไม่ใช่เวลาเช็กอิน" }
+      ], "answer": 0, "explain": "เวลาเริ่มใหม่ 10:30 ลบ 60 นาที = 9:30 (the new start time = เวลาเริ่มใหม่)" },
+    { "id": "b1-5", "band": "B1", "skill": "vocab", "q": "ประโยคใดสุภาพที่สุดสำหรับอีเมลถึงผู้จัดการทีมต่างชาติ",
+      "options": [
+        { "text": "I was wondering if you could send the documents by Monday." },
+        { "text": "Send the documents Monday.", "why": "เป็นประโยคคำสั่ง ห้วนเกินไปสำหรับอีเมลงาน" },
+        { "text": "You must to send the documents.", "why": "ผิดไวยากรณ์ (must ไม่ต้องมี to) และน้ำเสียงเป็นการบังคับ" }
+      ], "answer": 0, "explain": "I was wondering if you could … เป็นรูปขอร้องที่สุภาพมาก เหมาะกับอีเมลทางการ" },
+    { "id": "b1-6", "band": "B1", "skill": "listening", "q": "ฟังแล้วเลือกความหมาย", "say": "I'm afraid the call room has moved to the ground floor.",
+      "options": [
+        { "text": "ห้องรวมตัวนักกีฬาย้ายไปชั้นล่าง" },
+        { "text": "ห้องรวมตัวนักกีฬาปิดแล้ว", "why": "has moved = ย้ายไปแล้ว ไม่ได้ปิด" },
+        { "text": "ห้องรวมตัวนักกีฬาน่ากลัว", "why": "I'm afraid ในที่นี้เป็นการบอกข่าวที่ไม่ดีอย่างสุภาพ (ขอแจ้งว่า…) ไม่ได้แปลว่ากลัว" }
+      ], "answer": 0, "explain": "I'm afraid … = ขอแจ้งว่า (ข่าวที่อาจไม่ถูกใจ) · ground floor = ชั้นล่าง (UK)" },
+
+    { "id": "b2-1", "band": "B2", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "Had we known about the delay, we ___ the athletes earlier.",
+      "options": [
+        { "text": "would have informed" },
+        { "text": "would inform", "why": "เป็นเงื่อนไขในอดีตที่ไม่ได้เกิดขึ้น ต้องใช้ would have + กริยาช่อง 3" },
+        { "text": "will have informed", "why": "will have ใช้กับอนาคต ไม่ใช่การสมมุติย้อนอดีต" }
+      ], "answer": 0, "explain": "Had we known … = If we had known … (third conditional) ตามด้วย would have + กริยาช่อง 3" },
+    { "id": "b2-2", "band": "B2", "skill": "vocab", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "The organisers decided to ___ the event because of the storm.",
+      "options": [
+        { "text": "call off" },
+        { "text": "call on", "why": "call on = ไปเยี่ยม หรือเรียกให้ใครทำอะไร" },
+        { "text": "call up", "why": "call up = โทรหา หรือเรียกตัว (เช่น เข้าทีมชาติ)" }
+      ], "answer": 0, "explain": "call off = ยกเลิก (กิจกรรมหรือการแข่งขัน)" },
+    { "id": "b2-3", "band": "B2", "skill": "reading", "q": "อ่านข้อความ แล้วเลือกใจความสำคัญ",
+      "text": "Although the venue meets the minimum requirements, the committee recommended that additional seating be installed to accommodate the expected number of spectators.",
+      "options": [
+        { "text": "สนามผ่านเกณฑ์ขั้นต่ำ แต่ควรเพิ่มที่นั่งผู้ชม" },
+        { "text": "สนามไม่ผ่านเกณฑ์ขั้นต่ำ", "why": "meets the minimum requirements = ผ่านเกณฑ์ขั้นต่ำ" },
+        { "text": "ควรลดจำนวนผู้ชมลง", "why": "คณะกรรมการแนะนำให้เพิ่มที่นั่ง (additional seating) เพื่อรองรับผู้ชม ไม่ใช่ลดผู้ชม" }
+      ], "answer": 0, "explain": "Although … = แม้ว่า… ประโยคแรกบอกว่าผ่านเกณฑ์ ประโยคหลังแนะนำให้เพิ่มที่นั่ง" },
+    { "id": "b2-4", "band": "B2", "skill": "grammar", "q": "เลือกคำที่เหมาะกับช่องว่าง", "text": "Not only ___ the deadline, but they also sent incomplete forms.",
+      "options": [
+        { "text": "did they miss" },
+        { "text": "they missed", "why": "เมื่อขึ้นต้นประโยคด้วย Not only ต้องสลับกริยาช่วยไว้หน้าประธาน" },
+        { "text": "they did miss", "why": "ยังไม่ได้สลับตำแหน่ง ต้องเป็น did they miss" }
+      ], "answer": 0, "explain": "Not only + กริยาช่วย + ประธาน + กริยา (inversion) เป็นรูปเน้นความหมาย" },
+    { "id": "b2-5", "band": "B2", "skill": "vocab", "q": "ประโยคใดปฏิเสธการสมัครเข้าแข่งที่ส่งช้าได้เหมาะสมที่สุด",
+      "options": [
+        { "text": "Unfortunately, we are unable to accept late entries, as the start lists have already been finalised." },
+        { "text": "Sorry we can't, too late.", "why": "สั้นและไม่เป็นทางการเกินไป ไม่บอกเหตุผล" },
+        { "text": "Late entries is not accepted by us.", "why": "ผิดไวยากรณ์ (entries ต้องใช้ are) และเรียงคำไม่เป็นธรรมชาติ" }
+      ], "answer": 0, "explain": "Unfortunately, we are unable to … + เหตุผล เป็นวิธีปฏิเสธอย่างสุภาพและชัดเจน (US สะกด finalized)" },
+    { "id": "b2-6", "band": "B2", "skill": "listening", "q": "ฟังแล้วเลือกความหมาย", "say": "The technical meeting has been brought forward to nine o'clock.",
+      "options": [
+        { "text": "ประชุมเลื่อนให้เร็วขึ้น เป็น 9 นาฬิกา" },
+        { "text": "ประชุมเลื่อนออกไป เป็น 9 นาฬิกา", "why": "brought forward = เลื่อนให้เร็วขึ้น ส่วนเลื่อนออกไปคือ put back หรือ postponed" },
+        { "text": "ประชุมถูกยกเลิก", "why": "ยกเลิกคือ cancelled หรือ called off" }
+      ], "answer": 0, "explain": "bring forward = เลื่อนให้เร็วขึ้น ตรงข้ามกับ put back / postpone" }
+  ],
+  "self": [
+    { "id": "sa1-speak", "level": "A1", "skill": "speaking", "text": "แนะนำตัวเอง ตำแหน่ง และหน่วยงานเป็นภาษาอังกฤษได้" },
+    { "id": "sa1-write", "level": "A1", "skill": "writing", "text": "กรอกชื่อ ที่อยู่ และอีเมลในแบบฟอร์มภาษาอังกฤษได้ถูกต้อง" },
+    { "id": "sa2-speak", "level": "A2", "skill": "speaking", "text": "รับโทรศัพท์ ถามชื่อ และรับฝากข้อความสั้น ๆ เป็นภาษาอังกฤษได้" },
+    { "id": "sa2-write", "level": "A2", "skill": "writing", "text": "เขียนอีเมลสั้น ๆ เพื่อขอข้อมูลหรือยืนยันวันเวลาได้" },
+    { "id": "sb1-speak", "level": "B1", "skill": "speaking", "text": "อธิบายปัญหาและเสนอทางแก้ในการประชุมเป็นภาษาอังกฤษได้" },
+    { "id": "sb1-write", "level": "B1", "skill": "writing", "text": "เขียนอีเมลทางการหรือรายงานสรุปสั้น ๆ เป็นภาษาอังกฤษได้" }
+  ]
+}
