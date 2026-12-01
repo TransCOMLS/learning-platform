@@ -1,0 +1,20 @@
+{
+  "name": "TransCOM Learning Platform",
+  "short_name": "TransCOM Learn",
+  "description": "เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก",
+  "lang": "th",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8fc",
+  "theme_color": "#01417b",
+  "categories": ["education"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

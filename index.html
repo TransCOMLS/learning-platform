@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- title/description are also in js/strings.js (app.name, app.description); a test keeps them equal -->
+  <title>TransCOM Learning Platform — เรียนภาษาอังกฤษเพื่อใช้งานจริง</title>
+  <meta name="description" content="เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก">
+  <meta name="theme-color" content="#01417b">
+  <link rel="canonical" href="https://learn.prathaitranslation.com/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TransCOM Learn">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TransCOM Learning Platform">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:url" content="https://learn.prathaitranslation.com/">
+  <meta property="og:title" content="TransCOM Learning Platform — เรียนภาษาอังกฤษเพื่อใช้งานจริง">
+  <meta property="og:description" content="เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก">
+  <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
+  <link rel="stylesheet" href="css/style.css?v=20261201a">
+  <script>
+    /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
+    (function () {
+      var pref = "auto";
+      try { pref = JSON.parse(localStorage.getItem("tl.theme")) || "auto"; } catch (e) { /* storage blocked */ }
+      var dark = pref === "dark" || (pref !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
+  <script src="js/config.js?v=20261201a" defer></script>
+  <script src="js/strings.js?v=20261201a" defer></script>
+  <script src="js/store.js?v=20261201a" defer></script>
+  <script src="js/stats.js?v=20261201a" defer></script>
+  <script src="js/app.js?v=20261201a" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-t="a11y.skip"></a>
+
+  <header class="site-header">
+    <div class="header-bar">
+      <a class="brand" href="#home" data-t-aria="a11y.home">
+        <img class="brand-logo logo-on-light" src="img/logo.svg" width="1309" height="473" alt="">
+        <img class="brand-logo logo-on-dark" src="img/logo-white.svg" width="1309" height="473" alt="">
+        <span class="brand-sub" data-t="app.brandSub"></span>
+      </a>
+      <nav class="top-nav" data-t-aria="a11y.nav">
+        <a class="top-link" href="#home" data-route-link="home" data-t="nav.home"></a>
+        <a class="top-link" href="#lessons" data-route-link="lessons" data-t="nav.lessons"></a>
+        <a class="top-link" href="#vocab" data-route-link="vocab" data-t="nav.vocab"></a>
+        <a class="top-link" href="#placement" data-route-link="placement" data-t="nav.placement"></a>
+        <a class="top-link" href="#progress" data-route-link="progress" data-t="nav.progress"></a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="icon-btn theme-btn" id="theme-btn">
+          <svg class="ic ic-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+          <svg class="ic ic-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="ic ic-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn more-btn" id="more-btn" aria-expanded="false" aria-controls="more-menu" data-t-aria="a11y.more">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="more-menu" id="more-menu" hidden>
+      <ul>
+        <li><a class="more-link" href="#placement" data-route-link="placement" data-t="nav.placement"></a></li>
+        <li><a class="more-link" href="#settings" data-route-link="settings" data-t="nav.settings"></a></li>
+        <li><a class="more-link" href="#about" data-route-link="about" data-t="nav.about"></a></li>
+        <li><a class="more-link" href="#privacy" data-route-link="privacy" data-t="nav.privacy"></a></li>
+        <li><a class="more-link" data-main-site target="_blank" rel="noopener"><span data-t="nav.mainSite"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="notice" lang="th">กรุณาเปิดใช้ JavaScript เพื่อใช้งาน TransCOM Learning Platform</p></noscript>
+    <div class="notice notice-warn" id="storage-warn" role="status" hidden>
+      <span data-t="store.memoryOnly"></span>
+      <a href="#progress" data-t="store.memoryLink"></a>
+    </div>
+
+    <!-- ===== Home ===== -->
+    <section class="panel" id="page-home" data-route="home" hidden>
+      <div class="hero">
+        <h1 data-t="home.title"></h1>
+        <p class="lead" data-t="home.lead"></p>
+        <a class="btn btn-primary btn-lg" href="#placement" data-t="home.cta"></a>
+        <p class="hero-note" data-t="home.ctaNote"></p>
+      </div>
+
+      <h2 class="section-title" data-t="home.what"></h2>
+      <div class="feature-grid">
+        <a class="card card-link" href="#lessons">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <span class="card-title" data-t="home.lessons.title"></span>
+          <span class="card-text" data-t="home.lessons.text"></span>
+        </a>
+        <a class="card card-link" href="#vocab">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="card-title" data-t="home.vocab.title"></span>
+          <span class="card-text" data-t="home.vocab.text"></span>
+        </a>
+        <a class="card card-link" href="#progress">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="card-title" data-t="home.progress.title"></span>
+          <span class="card-text" data-t="home.progress.text"></span>
+        </a>
+      </div>
+
+      <div class="card install-card" id="install-card" hidden>
+        <h2 data-t="install.title"></h2>
+        <p data-t="install.text"></p>
+        <button type="button" class="btn btn-outline" id="install-btn" hidden data-t="install.btn"></button>
+        <ul class="install-steps" id="install-steps">
+          <li data-t="install.ios"></li>
+          <li data-t="install.android"></li>
+        </ul>
+      </div>
+
+      <div class="card note-card">
+        <h2 data-t="home.privacy.title"></h2>
+        <p data-t="home.privacy.text"></p>
+        <a class="text-link" href="#privacy" data-t="home.privacy.link"></a>
+      </div>
+    </section>
+
+    <!-- ===== Placement test (Phase 4) ===== -->
+    <section class="panel" id="page-placement" data-route="placement" data-title="nav.placement" hidden>
+      <h1 data-t="placement.title"></h1>
+      <p class="lead" data-t="placement.lead"></p>
+      <div class="card soon-card" data-soon>
+        <h2 data-t="soon.title"></h2>
+        <p data-t="soon.text"></p>
+        <a class="btn btn-outline" href="#settings" data-t="soon.settings"></a>
+      </div>
+    </section>
+
+    <!-- ===== Lessons (Phase 3) ===== -->
+    <section class="panel" id="page-lessons" data-route="lessons" data-title="nav.lessons" hidden>
+      <h1 data-t="lessons.title"></h1>
+      <p class="lead" data-t="lessons.lead"></p>
+      <div class="card soon-card" data-soon>
+        <h2 data-t="soon.title"></h2>
+        <p data-t="soon.text"></p>
+        <a class="btn btn-outline" href="#settings" data-t="soon.settings"></a>
+      </div>
+    </section>
+
+    <!-- ===== Vocabulary (Phase 2) ===== -->
+    <section class="panel" id="page-vocab" data-route="vocab" data-title="nav.vocab" hidden>
+      <h1 data-t="vocab.title"></h1>
+      <p class="lead" data-t="vocab.lead"></p>
+      <div class="card soon-card" data-soon>
+        <h2 data-t="soon.title"></h2>
+        <p data-t="soon.text"></p>
+        <a class="btn btn-outline" href="#settings" data-t="soon.settings"></a>
+      </div>
+    </section>
+
+    <!-- ===== Progress + backup ===== -->
+    <section class="panel" id="page-progress" data-route="progress" data-title="nav.progress" hidden>
+      <h1 data-t="progress.title"></h1>
+      <p class="lead" data-t="progress.lead"></p>
+      <dl class="stat-grid">
+        <div class="stat"><dt data-t="progress.streak"></dt><dd><span class="stat-num" id="stat-streak">0</span> <span data-t="progress.streakUnit"></span></dd></div>
+        <div class="stat"><dt data-t="progress.words"></dt><dd><span class="stat-num" id="stat-words">0</span> <span data-t="progress.wordsUnit"></span></dd></div>
+        <div class="stat"><dt data-t="progress.lessons"></dt><dd><span class="stat-num" id="stat-lessons">0</span> <span data-t="progress.lessonsUnit"></span></dd></div>
+        <div class="stat"><dt data-t="progress.level"></dt><dd><span class="stat-num" id="stat-level"></span></dd></div>
+      </dl>
+      <p class="muted" id="stat-days"></p>
+
+      <div class="card" id="backup">
+        <h2 data-t="backup.title"></h2>
+        <p data-t="backup.text"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="backup-save" data-t="backup.save"></button>
+          <button type="button" class="btn btn-outline" id="backup-restore" data-t="backup.restore"></button>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        </div>
+        <p class="form-msg" id="backup-msg" role="status" aria-live="polite"></p>
+        <button type="button" class="btn-link btn-danger" id="reset-btn" data-t="reset.btn"></button>
+      </div>
+    </section>
+
+    <!-- ===== Settings ===== -->
+    <section class="panel" id="page-settings" data-route="settings" data-title="nav.settings" hidden>
+      <h1 data-t="settings.title"></h1>
+      <p class="lead" data-t="settings.lead"></p>
+      <div class="card">
+        <fieldset class="field">
+          <legend data-t="theme.label"></legend>
+          <div class="seg" id="theme-seg">
+            <label><input type="radio" name="theme" value="auto"><span data-t="theme.auto"></span></label>
+            <label><input type="radio" name="theme" value="light"><span data-t="theme.light"></span></label>
+            <label><input type="radio" name="theme" value="dark"><span data-t="theme.dark"></span></label>
+          </div>
+          <p class="hint" data-t="theme.autoHint"></p>
+        </fieldset>
+      </div>
+      <div class="card">
+        <fieldset class="field">
+          <legend data-t="settings.track"></legend>
+          <p class="hint" data-t="settings.trackHint"></p>
+          <div class="choice-list" id="track-list"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- ===== About ===== -->
+    <section class="panel prose" id="page-about" data-route="about" data-title="nav.about" hidden>
+      <h1 data-t="about.title"></h1>
+      <p data-t="about.p1"></p>
+      <p data-t="about.p2"></p>
+      <h2 data-t="about.h.content"></h2>
+      <ul>
+        <li data-t="about.c1"></li>
+        <li data-t="about.c2"></li>
+        <li data-t="about.c3"></li>
+        <li data-t="about.c4"></li>
+      </ul>
+      <h2 data-t="about.h.sound"></h2>
+      <p data-t="about.sound"></p>
+      <h2 data-t="about.h.install"></h2>
+      <p data-t="about.install"></p>
+      <h2 data-t="about.h.feedback"></h2>
+      <p data-t="about.feedback"></p>
+      <p><a class="text-link" data-contact-link target="_blank" rel="noopener"><span data-t="about.feedbackLink"></span><span class="sr-only" data-t="a11y.newTab"></span></a></p>
+      <p class="muted" id="about-version"></p>
+    </section>
+
+    <!-- ===== Privacy ===== -->
+    <section class="panel prose" id="page-privacy" data-route="privacy" data-title="nav.privacy" hidden>
+      <h1 data-t="privacy.title"></h1>
+      <p class="muted" data-t="privacy.updated"></p>
+      <p class="notice" data-t="privacy.summary"></p>
+      <h2 data-t="privacy.h1"></h2><p data-t="privacy.p1"></p>
+      <h2 data-t="privacy.h2"></h2><p data-t="privacy.p2"></p>
+      <h2 data-t="privacy.h3"></h2><p data-t="privacy.p3"></p>
+      <h2 data-t="privacy.h4"></h2><p data-t="privacy.p4"></p>
+      <h2 data-t="privacy.h5"></h2><p data-t="privacy.p5"></p>
+      <h2 data-t="privacy.h6"></h2><p data-t="privacy.p6"></p>
+      <h2 data-t="privacy.h7"></h2><p data-t="privacy.p7"></p>
+      <p><a class="text-link" href="#progress" data-t="privacy.goBackup"></a></p>
+      <h2 data-t="privacy.h8"></h2><p data-t="privacy.p8"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-by" data-t="footer.by"></p>
+      <p><a class="footer-main" data-main-site target="_blank" rel="noopener"><span data-t="footer.main"></span><span class="sr-only" data-t="a11y.newTab"></span></a></p>
+      <p class="footer-links"><a href="#about" data-t="nav.about"></a> · <a href="#privacy" data-t="nav.privacy"></a></p>
+      <p class="footer-free" data-t="footer.free"></p>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" data-t-aria="a11y.nav">
+    <a class="tab" href="#home" data-route-link="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span data-t="nav.home"></span>
+    </a>
+    <a class="tab" href="#lessons" data-route-link="lessons">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span data-t="nav.lessons"></span>
+    </a>
+    <a class="tab" href="#vocab" data-route-link="vocab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span data-t="nav.vocab"></span>
+    </a>
+    <a class="tab" href="#progress" data-route-link="progress">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span data-t="nav.progress"></span>
+    </a>
+  </nav>
+
+  <div class="update-bar" id="update-bar" role="status" hidden>
+    <span data-t="update.text"></span>
+    <button type="button" class="btn btn-sm btn-on-dark" id="update-btn" data-t="update.btn"></button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" id="confirm-cancel" data-t="dialog.cancel"></button>
+      <button type="button" class="btn btn-primary" id="confirm-ok"></button>
+    </div>
+  </dialog>
+</body>
+</html>
