@@ -143,17 +143,24 @@ check("review: 10 new words, show answer, grade, 'again' comes back, done screen
   await open(page, "vocab");
   assert((await page.textContent("#vocab-root .today-count")).includes("ทวนครบแล้ว"));
   await page.goto(srv.url + "?drafts=1#home");
-  await page.waitForTimeout(300);
-  assert(await page.isHidden("#home-today"), "home card hidden when nothing is due");
+  await page.waitForSelector("#home-today:not([hidden])");
+  assert((await page.textContent("#today-list")).includes("ทวนคำศัพท์วันนี้ครบแล้ว"), "home says today's review is done");
   eq(page.errors, []);
   await ctx.close();
 });
 
-check("home shows today's words when some are waiting", async () => {
+check("home: plain for new visitors; a 'today' card once the learner has started", async () => {
   const { ctx, page } = await newPage();
   await page.goto(srv.url + "?drafts=1#home");
+  await page.waitForTimeout(400);
+  assert(await page.isHidden("#home-today"), "new visitor: no today card");
+  eq(await page.getAttribute("#hero-cta", "href"), "#placement");
+  await page.evaluate(() => Store.set("days", [Stats.today()]));
+  await page.goto(srv.url + "?drafts=1#vocab"); await page.goto(srv.url + "?drafts=1#home");
   await page.waitForSelector("#home-today:not([hidden])");
-  assert((await page.textContent("#home-today-text")).includes("คำใหม่ 10 คำ"));
+  const text = await page.textContent("#today-list");
+  assert(text.includes("เรียนต่อเนื่อง 1 วัน") && text.includes("วันนี้เรียนแล้ว"), text);
+  assert(text.includes("คำใหม่ 10 คำ") && text.includes("บทต่อไป") && text.includes("ยังไม่ได้วัดระดับ"), text);
   await ctx.close();
 });
 

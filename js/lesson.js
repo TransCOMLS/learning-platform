@@ -387,6 +387,7 @@
   document.addEventListener("datachange", function () { run = null; });
   window.Lessons = { _run: function () { return run; }, reload: function () { lessons = null; },
     /* the recommended next lesson (used by the placement result) */
-    next: function () { return load().then(function () { return lessons.length ? nextLesson() : null; }); } };
+    next: function () { return load().then(function () { return lessons.length ? nextLesson() : null; }); },
+    all: function () { return load(); } };
   App.onRoute("lessons", open);
 })();

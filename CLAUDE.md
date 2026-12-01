@@ -74,6 +74,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   during the test**) → 6 self-assessment statements (ทำได้ / ได้บ้าง / ยังทำไม่ได้) → result (level, description, where to start,
   gap/beyond notes, strengths, recommended lesson via `Lessons.next()`, then **why every item was right or wrong**, by band).
   Listening items skipped without voices. `window.Placement._run()` for tests.
+- `js/home.js` — home for returning learners (anyone with study days or a placement result): `#home-today` card (streak,
+  words due via `Vocab.today()`, next lesson via `Lessons.next()`, placement if not done) and the hero button turns into
+  "เรียนบทต่อไป" once a placement result exists. New visitors see the plain page (hero → placement test).
+- `js/progress.js` — `#progress-detail` on the progress page: 5-week study calendar, words by set (remembered / learning /
+  not started + best quiz), finished lessons with scores, placement result + history. Top numbers come from app.js.
 - Backup reminder (owner 2026-12-01: option ก — backup file + reminder now; a sync code via Apps Script only if many people
   use the app): home `#backup-remind` after 2 study days with no backup or 7 since the last; "later" = 3 more study days.
   Progress shows `#backup-last` and how to move to a new device.
@@ -140,7 +145,10 @@ design doc §5. Every set needs review before release (review sheet tool comes i
 - No personal data, passwords or keys in the repo (public).
 
 ## Testing
-`node tests/run.js` (or `node tests/run.js unit|e2e|<name>`). `tests/unit/` = Node (store, stats, site checks:
+`node tests/run.js` (or `node tests/run.js unit|e2e|<name>`). Also: `unit/contrast.js` computes every text/background
+token pair in both themes (≥ 4.5:1) — add new pairs there; `e2e/site.js` seeds a learner two weeks in and audits every page
+at 4 widths × 2 themes (no sideways scroll, taps ≥ 44, names on buttons/links, labels on fields, alt on images, one h1,
+no errors) + offline lessons/words/placement after the first visit. `tests/unit/` = Node (store, stats, site checks:
 versions, pre-cache list, string keys, no trackers, manifest, content index). `tests/e2e/` = Playwright Chromium on
 port 8766 (`tests/lib/server.js`, outside hosts blocked): 390/320/768/1366 × light/dark on every page (no overflow,
 taps ≥ 44, no console errors, screenshots in `tests/screenshots/`, git-ignored), theme before paint, menus, settings,
@@ -157,5 +165,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       content later — the other ★ lessons in `docs/syllabus.md` are content work.
 - [x] Phase 4 — placement test: 30 items (S–B2, band by band, ~10 min) + self-assessment, result with start level,
       gap advice, strengths, recommended lesson and every item explained; lessons start from `placement.start` (2026-12-01).
-- [ ] Phase 5 — full progress page + whole-site check on every size and theme.
+- [x] Phase 5 — progress page (calendar, words by set, lessons, placement history), home "today" card + hero for
+      returning learners, whole-site audit with learner data, contrast test (fixed: dark-mode red button text) (2026-12-01).
+      **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

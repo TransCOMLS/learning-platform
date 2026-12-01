@@ -106,6 +106,7 @@
     radial-gradient(800px 460px at 105% 0%, rgba(227, 189, 99, 0.07), transparent 60%),
     linear-gradient(180deg, #0e1a33 0%, #0b1220 520px);
   --error: #f97066;   --error-soft: #3a1513;   --error-line: #7a2a24;
+  --on-danger: #1a0806;
   --success: #47cd89; --success-soft: #0e2a1c; --success-line: #1d5c3b;
   --warn-bg: #2e2411; --warn-line: #6b5020;   --warn-text: #f5d58a;
   --toast-bg: #e6ecf5; --toast-text: #0b1220;
@@ -548,6 +549,29 @@ main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var
 .seg-3 span { font-size: .9375rem; padding: 0 4px; }
 .band-h { font-size: 1.0625rem; margin: 18px 0 8px; color: var(--accent); }
 .sum-text { color: var(--text-soft); font-size: .9375rem; }
+
+
+/* ---------- home today + progress detail ---------- */
+.today-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.today-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); min-height: 52px; }
+.today-item:last-child { border-bottom: 0; }
+.today-item p { margin: 0; font-weight: 600; min-width: 0; }
+.today-item .btn { flex: none; }
+.today-streak { color: var(--gold-text); }
+.cal { margin: 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 360px; }
+.cal-head { text-align: center; font-size: .8125rem; color: var(--muted); font-weight: 600; }
+.cal-day { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-size: .8125rem; color: var(--muted);
+  background: var(--bg-soft); border: 1px solid var(--border); }
+.cal-day.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+.cal-day.is-today { box-shadow: 0 0 0 2px var(--gold); }
+.cal-day.is-future { visibility: hidden; }
+.prog-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.prog-item p { margin: 0; }
+.prog-name { font-weight: 700; }
+.prog-name a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.prog-meta { color: var(--muted); font-size: .9375rem; }
+.prog-item .bar { margin: 6px 0 0; }
 
 /* ---------- tablet ---------- */
 @media (min-width: 640px) {

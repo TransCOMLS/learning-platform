@@ -353,19 +353,6 @@
     load().then(draw, function () { clear(el); el.appendChild(errorBox(function () { open(param); })); });
   }
 
-  /* home page "today" card */
-  function home() {
-    var card = document.getElementById("home-today");
-    if (!card) return;
-    load().then(function () {
-      if (!sets.length) { card.hidden = true; return; }
-      var q = today();
-      var n = q.due.length + q.fresh.length;
-      card.hidden = n === 0;
-      document.getElementById("home-today-text").textContent = t("vocab.todayDue", { due: q.due.length, fresh: q.fresh.length });
-    }, function () { card.hidden = true; });
-  }
-
   /* keyboard on PC: Space/Enter shows the answer, 1–3 grade */
   document.addEventListener("keydown", function (e) {
     if (!session || param !== "review" || e.target.closest("input, textarea, select")) return;
@@ -374,7 +361,9 @@
   });
   document.addEventListener("datachange", function () { sets = sets ? order(sets) : null; session = null; quiz = null; });
 
-  window.Vocab = { _quiz: function () { return quiz; }, _session: function () { return session; }, reload: function () { sets = null; } };
+  window.Vocab = { _quiz: function () { return quiz; }, _session: function () { return session; }, reload: function () { sets = null; },
+    /* for the home page and progress: today's queue and the loaded sets (null when there are none) */
+    today: function () { return load().then(function () { return sets.length ? today() : null; }); },
+    sets: function () { return load(); } };
   App.onRoute("vocab", open);
-  App.onRoute("home", home);
 })();
