@@ -72,6 +72,25 @@ function lessonSheet(L) {
     </table>`, rows.length + " รายการ · ประมาณ " + L.minutes + " นาที");
 }
 
+function placementSheet(P) {
+  const rows = P.items.map((it, i) => `
+    <tr>
+      <td class="n">${i + 1}</td>
+      <td>${esc(it.band === "S" ? "ปูพื้น" : it.band)} · ${esc(it.skill)}</td>
+      <td class="pre">${esc(it.q)}${it.text ? "\n" + esc(it.text) : ""}${it.say ? "\nเสียง: " + esc(it.say) : ""}</td>
+      <td lang="en" class="pre">${it.options.map((o, k) => (k === it.answer ? "✓ " : "✗ ") + esc(o.text) + (o.why ? "  [ทำไมผิด: " + esc(o.why) + "]" : "")).join("\n")}</td>
+      <td class="pre">${esc(it.explain)}</td>
+      <td class="box">☐ ถูกต้อง<br>☐ ต้องแก้</td>
+      <td class="fix"></td>
+    </tr>`).join("");
+  const self = P.self.map((s, i) => `<tr><td class="n">S${i + 1}</td><td>${esc(s.level)} · ${esc(s.skill)}</td><td colspan="3">${esc(s.text)}</td><td class="box">☐ ถูกต้อง<br>☐ ต้องแก้</td><td class="fix"></td></tr>`).join("");
+  return page(P, `
+    <table>
+      <thead><tr><th>#</th><th>ระดับ · ทักษะ</th><th>คำถาม</th><th>ตัวเลือก (✓ = คำตอบ)</th><th>คำอธิบาย</th><th>ผลตรวจ</th><th>ข้อแก้ไข</th></tr></thead>
+      <tbody>${rows}${self}</tbody>
+    </table>`, P.items.length + " ข้อ + ประเมินตนเอง " + P.self.length + " ข้อ (แต่ละระดับต้องตอบถูกราว 2 ใน 3 จึงไปต่อ)");
+}
+
 function page(set, body, count) {
   return `<!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>รายการตรวจ — ${esc(set.title)}</title>
@@ -116,7 +135,7 @@ function main() {
   for (const f of idx.files) {
     if (only && f.id !== only) continue;
     const set = JSON.parse(fs.readFileSync(path.join(ROOT, "content", f.path), "utf8"));
-    const html = set.type === "vocab" ? vocabSheet(set) : set.type === "lesson" ? lessonSheet(set) : null;
+    const html = set.type === "vocab" ? vocabSheet(set) : set.type === "lesson" ? lessonSheet(set) : set.type === "placement" ? placementSheet(set) : null;
     if (!html) continue;
     const file = path.join(OUT, set.id + ".html");
     fs.writeFileSync(file, html);
@@ -125,4 +144,4 @@ function main() {
   console.log(made.length ? "made:\n  " + made.join("\n  ") : "nothing made");
 }
 if (require.main === module) main();
-module.exports = { vocabSheet, lessonSheet };
+module.exports = { vocabSheet, lessonSheet, placementSheet };

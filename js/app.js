@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261201d"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261201e"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -158,7 +158,7 @@
     $("#stat-streak").textContent = c.streak;
     $("#stat-words").textContent = c.words;
     $("#stat-lessons").textContent = c.lessons;
-    $("#stat-level").textContent = c.level || t("progress.levelNone");
+    $("#stat-level").textContent = c.level ? (c.level === "S" ? t("level.S") : c.level) : t("progress.levelNone");
     $("#stat-level").classList.toggle("stat-empty", !c.level);
     $("#stat-days").textContent = c.days ? t("progress.days", { n: c.days }) : "";
   }

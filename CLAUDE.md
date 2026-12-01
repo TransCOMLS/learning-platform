@@ -66,6 +66,14 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — listen skipped without voices; every
   answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
   `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
+- `js/levels.js` — placement scoring, pure (`window.Levels`, Node): bands S → A1 → A2 → B1 → B2, a band passes with
+  ≈ ⅔ right (`passed`), the test stops at the first failed band; `result(answers, self, selfAnswers)` → level (highest band
+  passed in a row, S if none), start (next band, capped at B1), gap (understands more than they can say/write → start at
+  own level, speaking/writing first; self-assessment stops at B1), beyond (B2), strong/weak skills (≥ 80 % / < 60 %).
+- `js/placement.js` — `#placement-root`: intro (+ last result) → test (options shuffled, "ไม่รู้" button, **no answers shown
+  during the test**) → 6 self-assessment statements (ทำได้ / ได้บ้าง / ยังทำไม่ได้) → result (level, description, where to start,
+  gap/beyond notes, strengths, recommended lesson via `Lessons.next()`, then **why every item was right or wrong**, by band).
+  Listening items skipped without voices. `window.Placement._run()` for tests.
 - Backup reminder (owner 2026-12-01: option ก — backup file + reminder now; a sync code via Apps Script only if many people
   use the app): home `#backup-remind` after 2 study days with no backup or 7 since the last; "later" = 3 more study days.
   Progress shows `#backup-last` and how to move to a new device.
@@ -97,7 +105,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 `theme` "light"|"dark" · `tracks` [≤ 2 of trackChoices] · `accent` "US"|"UK" · `rate` "normal"|"slow" · `newPerDay` n ·
 `days` ["YYYY-MM-DD"] · `srs` {"<setId>.<wordId>": {reps, interval (days), ease, lapses, due (ms), last}} — "remembered" =
 interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}} · `lessons` {lessonId: {done, score, …}} ·
-`placement` {level, date, …} · `lastBackup` ms · `remindSnooze` (study-day count when "later" was pressed).
+`placement` {level, start, gap, beyond, correct, answered, strong[], weak[], day, at} · `placementLog` [{level, day}] (≤ 10) ·
+`lastBackup` ms · `remindSnooze` (study-day count when "later" was pressed).
 
 ## Content format
 `content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
@@ -112,8 +121,11 @@ minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",titl
 wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
 `{type:"order", q, answer, explain}` · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
 order and match; every item has a Thai `explain` (owner: every answer explained). Names/organisations are fictional.
-`node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab and lessons, every answer
-and explanation listed) for the reviewers.
+`content/placement/test.json`: `{type:"placement", id, bands:[S,A1,A2,B1,B2], review, items:[{id, band, skill (grammar|
+vocab|reading|listening), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
+self:[{id, level A1|A2|B1, skill speaking|writing, text}]}` — 5–8 items per band, ≤ 1 listening per band.
+`node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab, lessons and the placement
+test, every answer and explanation listed) for the reviewers.
 Change a shape → bump `SCHEMA` in store.js and add a migration.
 
 ## Content rules
@@ -143,6 +155,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [x] Phase 3 — lesson engine (all sections, 5 exercise types with explanations, summary, next-lesson logic) + 4 sample
       lessons (s-03, a1-01, a1-04, a2-01 — drafts) + backup reminder (2026-12-01). Owner: finish the system first, add
       content later — the other ★ lessons in `docs/syllabus.md` are content work.
-- [ ] Phase 4 — placement test (~30 items, A1–B2, ~10 min) + recommendations by track.
+- [x] Phase 4 — placement test: 30 items (S–B2, band by band, ~10 min) + self-assessment, result with start level,
+      gap advice, strengths, recommended lesson and every item explained; lessons start from `placement.start` (2026-12-01).
 - [ ] Phase 5 — full progress page + whole-site check on every size and theme.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

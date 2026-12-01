@@ -31,7 +31,7 @@
     var p = progress();
     var open = lessons.filter(function (l) { return !(p[l.id] && p[l.id].done); });
     var placed = Store.get("placement", null);
-    var from = placed && placed.level ? LEVELS.indexOf(placed.level === "B2" ? "B1" : placed.level) : 0;
+    var from = placed ? Math.max(0, LEVELS.indexOf(placed.start || (placed.level === "B2" ? "B1" : placed.level))) : 0;
     var ranked = open.map(function (l, i) {
       var lv = LEVELS.indexOf(l.level);
       return { l: l, k: (lv < from ? 100 : 0) + lv * 10 + (mine(l) ? 0 : 5), i: i };
@@ -385,6 +385,8 @@
   }
 
   document.addEventListener("datachange", function () { run = null; });
-  window.Lessons = { _run: function () { return run; }, reload: function () { lessons = null; } };
+  window.Lessons = { _run: function () { return run; }, reload: function () { lessons = null; },
+    /* the recommended next lesson (used by the placement result) */
+    next: function () { return load().then(function () { return lessons.length ? nextLesson() : null; }); } };
   App.onRoute("lessons", open);
 })();

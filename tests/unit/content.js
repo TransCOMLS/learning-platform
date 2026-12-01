@@ -128,6 +128,41 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
   });
 }
 
+
+for (const f of idx.files.filter(f => f.type === "placement")) {
+  const P = JSON.parse(fs.readFileSync(path.join(ROOT, "content", f.path), "utf8"));
+  check("placement test: bands, items and self-assessment are complete", () => {
+    eq(P.type, "placement"); eq(P.id, f.id);
+    assert(P.review && ["draft", "reviewed"].includes(P.review.status));
+    eq(P.bands, ["S", "A1", "A2", "B1", "B2"]);
+    const ids = new Set();
+    P.bands.forEach(b => {
+      const items = P.items.filter(i => i.band === b);
+      assert(items.length >= 5 && items.length <= 8, b + ": 5–8 items");
+      assert(items.filter(i => i.skill === "listening").length <= 1, b + ": at most one listening item");
+      assert(items.filter(i => i.skill !== "listening").length >= 4, b + ": enough items without voice");
+    });
+    P.items.forEach(it => {
+      const where = "placement " + it.id;
+      assert(!ids.has(it.id), where + " duplicate id"); ids.add(it.id);
+      assert(P.bands.includes(it.band), where + " band");
+      assert(["grammar", "vocab", "reading", "listening"].includes(it.skill) && ("skill." + it.skill) in STR, where + " skill");
+      assert(THAI.test(it.q), where + " question in Thai");
+      assert(THAI.test(it.explain) && it.explain.length >= 15, where + " explain (owner: every answer explained)");
+      assert(it.options.length === 3 && Number.isInteger(it.answer) && it.options[it.answer], where + " 3 options + answer");
+      it.options.forEach((o, k) => { if (k !== it.answer) assert(o.why && THAI.test(o.why), where + ` option ${k + 1} needs why`); });
+      eq(new Set(it.options.map(o => o.text)).size, 3, where + " options distinct");
+      if (it.skill === "listening") assert(it.say && !THAI.test(it.say), where + " say"); else assert(!it.say, where + " say only for listening");
+      if (it.text) assert(!THAI.test(it.text), where + " text is English");
+    });
+    eq(P.self.length, 6);
+    P.self.forEach(s => {
+      assert(["A1", "A2", "B1"].includes(s.level) && ["speaking", "writing"].includes(s.skill) && THAI.test(s.text), "self " + s.id);
+    });
+    ["S", "A1", "A2", "B1", "B2"].forEach(l => assert(("levelShow." + l) in STR, "levelShow." + l));
+  });
+}
+
 check("review sheet tool builds a sheet for a vocab set", () => {
   const { vocabSheet } = require("../../tools/review-sheet.js");
   const set = JSON.parse(fs.readFileSync(path.join(ROOT, "content", idx.files[0].path), "utf8"));

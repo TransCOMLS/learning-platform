@@ -529,6 +529,26 @@ main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var
 .remind-card .btn-link { color: var(--warn-text); }
 .backup-last { font-weight: 600; }
 
+
+/* ---------- placement test ---------- */
+.how-list { padding-left: 1.2em; color: var(--text-soft); }
+.how-list li { margin-bottom: 4px; }
+.level-line { margin: 4px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.level-badge { display: inline-grid; place-items: center; min-width: 56px; min-height: 40px; padding: 2px 12px; border-radius: 12px;
+  background: var(--gold-soft); color: var(--gold-text); border: 2px solid var(--gold); font-weight: 700; font-size: 1.25rem; }
+.level-big { min-width: 96px; min-height: 64px; font-size: 2rem; }
+.result-card { text-align: left; border-top: 5px solid var(--gold); }
+.level-desc { font-size: 1.0625rem; font-weight: 600; }
+.start-line { font-weight: 700; color: var(--accent); font-size: 1.125rem; }
+.q-reading { font-weight: 500; font-size: 1.0625rem; line-height: 1.6; }
+.dont-know { display: block; margin: 8px auto 0; min-width: 120px; text-align: center; }
+.self-list { padding-left: 1.2em; display: grid; gap: 14px; margin: 0 0 16px; }
+.self-text { margin: 0 0 6px; }
+.seg-3 { grid-template-columns: repeat(3, 1fr); }
+.seg-3 span { font-size: .9375rem; padding: 0 4px; }
+.band-h { font-size: 1.0625rem; margin: 18px 0 8px; color: var(--accent); }
+.sum-text { color: var(--text-soft); font-size: .9375rem; }
+
 /* ---------- tablet ---------- */
 @media (min-width: 640px) {
   :root { --gutter: 24px; }

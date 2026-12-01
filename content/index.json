@@ -42,6 +42,12 @@
       "type": "lesson",
       "id": "a2-01",
       "level": "A2"
+    },
+    {
+      "path": "placement/test.json",
+      "type": "placement",
+      "id": "placement",
+      "level": "B2"
     }
   ]
 }
