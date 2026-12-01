@@ -21,6 +21,18 @@ You are reviewing teaching content for a free English-learning web app for Thai 
 - Every exercise must explain why the correct answer is right ("explain"). Every wrong option must say why it is wrong ("why").
 - The attached file contains every content file (JSON): vocabulary sets (type "vocab"), lessons (type "lesson") and the placement test (type "placement"). In choice/listen items, "answer" is the 0-based index of the correct option.
 
+## Teaching principles to judge the content against
+- Overall: real communication at work and in daily life, not memorising for exams. Fix the mistakes Thai learners make most: translating word by word from Thai, collocations and phrasal verbs, the sounds /θ/ /ð/ /v/, /r/ vs /l/, final sounds -s and -ed, and linking sounds. Build the confidence to speak.
+- Thai and English in explanations: at A1–A2, explain in short, simple Thai. At B1, use less Thai and more English.
+- Listening and speaking: successful communication and fluency matter more than perfect grammar. Teach real connected speech and survival strategies: asking someone to repeat, checking understanding, and describing a word you have forgotten. Where possible, listening questions should test the main point or the speaker's attitude, not single words.
+- Reading: use realistic texts (signs, chat messages, emails, notices, work instructions). Correct options should paraphrase the text, not copy words from it ("no direct lifting"). Mix detail, main idea and, from A2, inference questions.
+- Writing: teach from a model. Every writing task must state who the learner is, who they are writing to, why, and how long it should be. Teach tone and register (chat vs formal email). Self-check lists should cover organisation and tone, not only grammar.
+- Vocabulary and grammar: cover form, meaning and use. Teach chunks and collocations (make a mistake, take responsibility). Tie grammar to real situations, and test it in context (a sentence, email or dialogue), not as a rule on its own.
+- Lessons are short (about 15–20 minutes) and end with a real task. AI practice prompts are optional extras.
+
+## Outside the scope of this app (do not report these as missing)
+Pop culture, songs, series or video; academic study skills; speaking tests scored by a person or a rubric; timed tests; accents the device voice cannot produce. The app can only check answers automatically (choice, fill, order, match, listen), so writing and speaking are practised with a model answer and a self-check list.
+
 ## What to check
 1. English: grammar, spelling, punctuation, and whether a native speaker at work would really say it this way (natural, polite, not old-fashioned).
 2. Thai translations and Thai explanations: accurate, concise, natural, and easy for an ordinary adult to understand.
@@ -49,5 +61,7 @@ Then one table per file, sorted by severity, with these columns:
 - Report only problems; do not list items that are fine.
 - When you are not certain (especially aquatics terms), write "ควรให้ผู้เชี่ยวชาญยืนยัน" (an expert should confirm) in the reason column.
 
-At the end, list any general patterns, for example the same mistake repeated across files.
+At the end, add two short sections:
+1. Patterns: problems that repeat across files.
+2. Teaching suggestions: places where the content does not yet follow the teaching principles above (for example, a reading question that copies words straight from the text, or a writing task that does not say who the reader is). Write them as concrete suggestions and say which file each belongs to.
 ```
