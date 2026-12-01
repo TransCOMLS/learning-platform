@@ -1,0 +1,38 @@
+/* content.js — loads lesson/vocabulary JSON listed in content/index.json.
+   Only sets whose review.status is "reviewed" are shown, unless the page address has ?drafts=1
+   (for the owner and reviewers; a banner says the content is not reviewed yet). */
+(function () {
+  "use strict";
+  var indexPromise = null;
+  var files = {};
+
+  function drafts() { return /[?&]drafts=1(&|$)/.test(location.search); }
+  function getJSON(path) {
+    return fetch(path, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error(path + " " + r.status);
+      return r.json();
+    });
+  }
+  function index() {
+    if (!indexPromise) indexPromise = getJSON("content/index.json").catch(function (e) { indexPromise = null; throw e; });
+    return indexPromise;
+  }
+  function load(path) {
+    if (!files[path]) files[path] = getJSON("content/" + path).catch(function (e) { delete files[path]; throw e; });
+    return files[path];
+  }
+  function visible(set) { return set && (drafts() || (set.review && set.review.status === "reviewed")); }
+
+  window.Content = {
+    drafts: drafts,
+    /* all sets of one type ("vocab", "lesson", …) in index order; failed files are skipped */
+    list: function (type) {
+      return index().then(function (idx) {
+        var entries = (idx.files || []).filter(function (f) { return f.type === type; });
+        return Promise.all(entries.map(function (f) {
+          return load(f.path).then(function (set) { set._path = f.path; return set; }, function () { return null; });
+        }));
+      }).then(function (sets) { return sets.filter(visible); });
+    }
+  };
+})();

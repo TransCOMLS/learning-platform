@@ -2,9 +2,14 @@
 window.APP_CONFIG = {
   mainSiteUrl: "https://www.prathaitranslation.com/",
   contactUrl: "https://www.prathaitranslation.com/#contact",
-  levels: ["A1", "A2", "B1", "B2"],
-  /* tracks the learner can pick (core = basics, tagged on lessons but not offered as a choice) */
-  trackChoices: ["all", "shop", "office", "sales", "daily"],
-  tracks: ["core", "shop", "office", "sales", "daily"],
+  /* tracks the learner can pick (max 2; none = all). core = basics, tagged on content but not offered.
+     Add a track to trackChoices once it has content (docs/syllabus.md lists the later ones). */
+  trackChoices: ["aquatics", "office", "daily"],
+  maxTracks: 2,
+  tracks: ["core", "aquatics", "office", "daily", "shop", "food", "hotel", "sales", "online", "factory", "health"],
+  levels: ["S", "A1", "A2", "B1", "B2"],
+  newPerDay: 10,
+  newPerDayChoices: [5, 10, 15, 20],
+  quizLength: 10,
   backupMaxBytes: 5 * 1024 * 1024
 };

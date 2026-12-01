@@ -1,6 +1,7 @@
 # TransCOM Learning Platform — free English for Thai adults
 
-Free, ad-free, tracker-free web app (PWA) for Thai working adults (shop staff, document/office workers, sales) to use
+Free, ad-free, tracker-free web app (PWA) for Thai working adults (first learners: aquatic-sports administration staff;
+later shop, office, sales …) to use
 English at work and in daily life — CEFR **A1–B1**, not exam prep. Self-study only: placement test, flashcards with
 spaced repetition, situation lessons with instantly checked exercises, progress page. No login, no backend, no
 personal data: progress lives in the learner's browser, with backup/restore to a file.
@@ -28,8 +29,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - `js/strings.js` — `window.STR`, every on-screen text (Thai, formal but concise; years in พ.ศ.). Bind with
   `data-t`, `data-t-aria`, `data-t-title`; in JS `App.t(key, vars)`. Tokens `{appName}` `{appShort}` `{version}` + vars.
   No literal UI text in HTML/JS (test).
-- `js/config.js` — `window.APP_CONFIG`: main site / contact URLs, levels, `tracks` (core shop office sales daily),
-  `trackChoices` (all + the four careers), backup size limit.
+- `js/config.js` — `window.APP_CONFIG`: main site / contact URLs, `levels` (S = ปูพื้น, A1–B2), `tracks` (every tag
+  content may use), `trackChoices` (what Settings offers — only tracks with content: aquatics, office, daily), `maxTracks` 2,
+  `newPerDay` 10 + `newPerDayChoices`, `quizLength` 10, backup size limit.
 - `js/store.js` — **the only place that touches storage** (`window.Store`; Node: `createStore(backend, now)`).
   Keys saved as `tl.<key>` JSON; `get/set/update/remove/keys/clear/onChange/changedAt`; meta `tl._meta` = per-key change
   time (for a future sync adapter: merge by newest). Blocked/full storage → memory for the visit, `Store.persistent =
@@ -43,6 +45,19 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   script sets `data-theme` before paint; `data-theme-pref` picks the header icon. Install card (beforeinstallprompt
   button, else iOS/Android steps; hidden when standalone). SW registration with `updateViaCache:'none'`,
   `reg.update()` on return after 30 min; `controllerchange` → update bar (or "ready offline" toast on first install).
+- `js/srs.js` — spaced repetition, pure (`window.SRS`, Node module): `grade(state, 0|1|2, now)`, `preview`, `buildQueue(ids,
+  srs, now, newLimit)`, `newLeft(log, day, perDay)`, `remembered` (interval ≥ 21). Good: 1·3·7·16·37 days; again: 1 min.
+- `js/speech.js` — `window.Speech` {supported, speak(text,{slow}), accentMissing, onChange}; sets `<html data-speech="yes|no">`
+  (CSS shows `.speak-btn` / `.play-btn` only on yes). Any element with `data-speak="text"` (+ `data-slow`) reads aloud.
+  Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
+- `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
+  unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
+- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards), `#vocab/set/<id>` word list,
+  `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
+  `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
+  are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
+  (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
+  `window.Vocab._quiz()/_session()` for tests.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
@@ -68,8 +83,17 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - `tools/bump-version.js` — release version.
 
 ## Data shapes (learner data in Store)
-`theme` "light"|"dark" · `track` one of trackChoices · `days` ["YYYY-MM-DD"] · `srs` {wordId: {interval (days), due,
-ease, reps, …}} — "remembered" = interval ≥ 21 · `lessons` {lessonId: {done, score, …}} · `placement` {level, date, …}.
+`theme` "light"|"dark" · `tracks` [≤ 2 of trackChoices] · `accent` "US"|"UK" · `rate` "normal"|"slow" · `newPerDay` n ·
+`days` ["YYYY-MM-DD"] · `srs` {"<setId>.<wordId>": {reps, interval (days), ease, lapses, due (ms), last}} — "remembered" =
+interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}} · `lessons` {lessonId: {done, score, …}} ·
+`placement` {level, date, …}.
+
+## Content format
+`content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
+date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?}]}` — `ex` must
+contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; ≥ 8 words. Listed in
+`content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
+`node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New) for the reviewers.
 Change a shape → bump `SCHEMA` in store.js and add a migration.
 
 ## Content rules
@@ -93,7 +117,9 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 ## Status / phases (owner reviews after each phase)
 - [x] Phase 1 — shell: theme, fonts, strings, Store + backup/restore, PWA/offline + sure updates, about/privacy,
       settings (theme, track), progress summary, tests, CLAUDE.md, README (2026-12-01).
-- [ ] Phase 2 — flashcards + spaced repetition + voice + first vocabulary sets + review-sheet tool.
+- [x] Phase 2 — flashcards + spaced repetition + voice + quiz with explanations + 3 vocab sets (work-basics,
+      pool-venue, people-roles — drafts) + review-sheet tool + settings (2 tracks, voice, new/day) (2026-12-01).
+      Syllabus draft 2 approved (owner 2026-12-01): first learners = aquatics administration staff.
 - [ ] Phase 3 — lessons + exercises (first set from `docs/syllabus.md` ★).
 - [ ] Phase 4 — placement test (~30 items, A1–B2, ~10 min) + recommendations by track.
 - [ ] Phase 5 — full progress page + whole-site check on every size and theme.

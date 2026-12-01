@@ -1,0 +1,271 @@
+/* Browser tests of the vocabulary page: drafts gate, word lists with voice, spaced-repetition review,
+   quiz with right/wrong explanations and summary, settings that affect it, and layout at every size/theme. */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+const { check, assert, eq, run } = require("../lib/harness");
+const server = require("../lib/server");
+
+const SHOTS = path.join(__dirname, "../screenshots");
+let srv, browser;
+
+/* a stand-in for the device voices, so tests do not depend on the machine */
+function fakeSpeech() {
+  window.__spoken = [];
+  const voices = [{ lang: "en-US", name: "Test US", localService: true }, { lang: "en-GB", name: "Test UK", localService: true }];
+  window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+  Object.defineProperty(window, "speechSynthesis", { value: {
+    getVoices: () => voices, cancel() {}, addEventListener() {},
+    speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate }); }
+  } });
+}
+function noSpeech() {
+  Object.defineProperty(window, "speechSynthesis", { value: undefined });
+}
+
+async function newPage(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: opts.width || 390, height: 860 }, colorScheme: opts.scheme || "light",
+    serviceWorkers: "block", reducedMotion: "reduce" });
+  await ctx.route(/^https?:\/\/(?!localhost:8766)/, r => r.abort());
+  await ctx.addInitScript(opts.speech === false ? noSpeech : fakeSpeech);
+  if (opts.init) await ctx.addInitScript(opts.init);
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on("pageerror", e => page.errors.push(e.message));
+  page.on("console", m => { if (m.type() === "error") page.errors.push(m.text()); });
+  return { ctx, page };
+}
+async function open(page, hash, drafts = true) {
+  await page.goto(srv.url + (drafts ? "?drafts=1" : "") + "#" + hash);
+  await page.waitForFunction(() => document.querySelector("#vocab-root") && document.querySelector("#vocab-root").children.length > 0);
+}
+async function layoutOk(page, label) {
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(over <= 0, label + ": horizontal overflow " + over);
+  const small = await page.evaluate(() => [...document.querySelectorAll("#vocab-root a, #vocab-root button")].filter(el => {
+    const b = el.getBoundingClientRect(); if (!b.width && !b.height) return false;
+    return b.height < 44 || b.width < 44;
+  }).map(el => el.textContent.trim().slice(0, 20)));
+  eq(small, [], label + ": small tap targets");
+}
+/* answers the current quiz question; right = true picks the answer, false a wrong option */
+async function answer(page, right) {
+  const idx = await page.evaluate(r => {
+    const q = Vocab._quiz(), cur = q.qs[q.i];
+    return cur.options.findIndex(o => (o === cur.w) === r);
+  }, right);
+  await page.locator(".options .option").nth(idx).click();
+  await page.waitForSelector("#quiz-feedback");
+}
+
+check("start", async () => {
+  srv = await server.start(8766);
+  browser = await chromium.launch();
+  fs.mkdirSync(SHOTS, { recursive: true });
+});
+
+check("unreviewed sets stay hidden from learners; ?drafts=1 shows them with a banner", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "vocab", false);
+  assert((await page.textContent("#vocab-root")).includes("ยังไม่มีชุดคำศัพท์ที่ผ่านการตรวจ"));
+  await open(page, "vocab", true);
+  assert(await page.isVisible("#vocab-root .notice-warn"));
+  eq(await page.locator(".set-card").count(), 3);
+  assert((await page.textContent("#vocab-root .today-count")).includes("คำใหม่ 10 คำ"));
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("sets matching the learner's tracks come first", async () => {
+  const { ctx, page } = await newPage({ init: () => localStorage.setItem("tl.tracks", '["office"]') });
+  await open(page, "vocab");
+  const titles = await page.locator(".set-title-en").allTextContents();
+  eq(titles[0], "Everyday work words", "the office set leads");
+  await page.evaluate(() => { Store.set("tracks", ["daily"]); document.dispatchEvent(new CustomEvent("datachange")); });
+  await open(page, "vocab");
+  eq((await page.locator(".set-title-en").allTextContents()).length, 3, "no match keeps every set");
+  await ctx.close();
+});
+
+check("word list: Thai meaning, example, US/UK note, tip, and voice buttons that read aloud", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "vocab/set/pool-venue");
+  eq(await page.locator(".word").count(), 19);
+  assert(await page.isVisible('.word:has-text("changing room") .word-note'));
+  assert((await page.textContent('.word:has-text("changing room")')).includes("locker room"));
+  await page.locator('.word:has-text("lane rope") .word-head .speak-btn').first().click();
+  await page.locator('.word:has-text("lane rope") .word-head .speak-slow').click();
+  const spoken = await page.evaluate(() => window.__spoken);
+  eq(spoken[0].text, "lane rope"); assert(spoken[1].rate < spoken[0].rate, "slow button is slower");
+  await layoutOk(page, "word list");
+  await ctx.close();
+});
+
+check("no voices on the device: sound buttons hidden, settings explain why, no listening questions", async () => {
+  const { ctx, page } = await newPage({ speech: false });
+  await open(page, "vocab/set/work-basics");
+  eq(await page.locator(".speak-btn:visible").count(), 0);
+  await page.goto(srv.url + "?drafts=1#settings");
+  assert(await page.isVisible("#voice-none"));
+  assert(await page.isHidden("#voice-opts"));
+  await open(page, "vocab/quiz/work-basics");
+  const types = await page.evaluate(() => Vocab._quiz().qs.map(q => q.type));
+  assert(!types.includes("listen"));
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("review: 10 new words, show answer, grade, 'again' comes back, done screen, data saved", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "vocab");
+  await page.click('#vocab-root a[href="#vocab/review"]');
+  await page.waitForSelector("#flash-show");
+  assert((await page.textContent(".session-top")).includes("คำที่ 1 จาก 10"));
+  await page.click("#flash-show");
+  await page.waitForSelector(".grade-row");
+  eq(await page.locator(".grade").count(), 3);
+  assert((await page.textContent(".grade-0")).includes("1 นาที"));
+  await page.click(".grade-0");                         /* again → queue grows to 11 */
+  assert((await page.textContent(".session-top")).includes("จาก 11"));
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press(" ");                     /* keyboard path on PC */
+    await page.waitForSelector(".grade-row");
+    await page.keyboard.press("3");
+  }
+  await page.waitForSelector(".done-card");
+  assert((await page.textContent(".done-card")).includes("11 คำ"));
+  const data = await page.evaluate(() => ({ srs: Store.get("srs"), log: Store.get("srsNew"), days: Store.get("days") }));
+  eq(Object.keys(data.srs).length, 10);
+  eq(data.log.count, 10);
+  eq(data.days.length, 1);
+  assert(Object.values(data.srs).every(s => s.interval === 1));
+  await open(page, "vocab");
+  assert((await page.textContent("#vocab-root .today-count")).includes("ทวนครบแล้ว"));
+  await page.goto(srv.url + "?drafts=1#home");
+  await page.waitForTimeout(300);
+  assert(await page.isHidden("#home-today"), "home card hidden when nothing is due");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("home shows today's words when some are waiting", async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(srv.url + "?drafts=1#home");
+  await page.waitForSelector("#home-today:not([hidden])");
+  assert((await page.textContent("#home-today-text")).includes("คำใหม่ 10 คำ"));
+  await ctx.close();
+});
+
+check("new words per day setting changes today's count", async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(srv.url + "?drafts=1#settings");
+  await page.click('#newday-seg label:has(input[value="5"])');
+  eq(await page.evaluate(() => Store.get("newPerDay")), 5);
+  await open(page, "vocab");
+  assert((await page.textContent("#vocab-root .today-count")).includes("คำใหม่ 5 คำ"));
+  await ctx.close();
+});
+
+check("quiz: every answer explains why it is right or wrong, then a summary with all explanations", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "vocab/quiz/work-basics");
+  const n = await page.evaluate(() => Vocab._quiz().qs.length);
+  eq(n, 10);
+  const types = await page.evaluate(() => Vocab._quiz().qs.map(q => q.type));
+  ["meaning", "word", "blank", "listen"].forEach(tp => assert(types.includes(tp), "has " + tp));
+  /* first answer wrong */
+  await answer(page, false);
+  const fb = await page.textContent("#quiz-feedback");
+  assert(fb.includes("ยังไม่ถูก") && fb.includes("คำตอบที่ถูก") && fb.includes("ส่วน"), "wrong answer explained: " + fb);
+  eq(await page.locator(".option:disabled").count(), 4, "options locked after answering");
+  await layoutOk(page, "quiz feedback");
+  await page.screenshot({ path: path.join(SHOTS, "vocab-quiz-feedback.png"), fullPage: true });
+  await page.click("#quiz-next");
+  for (let i = 1; i < n; i++) {
+    await answer(page, true);
+    const ok = await page.textContent("#quiz-feedback");
+    assert(ok.includes("ถูกต้อง") && !ok.includes("ส่วน “"), "right answer explained: " + ok);
+    await page.click("#quiz-next");
+  }
+  await page.waitForSelector(".summary-card");
+  assert((await page.textContent(".score")).includes("ได้ 9 จาก 10"));
+  eq(await page.locator(".sum-item").count(), 10);
+  eq(await page.locator(".sum-item.is-wrong").count(), 1);
+  assert(await page.locator(".sum-item .why li").count() >= 10, "every question has an explanation");
+  assert((await page.textContent(".sum-item.is-wrong")).includes("คำตอบของคุณ"));
+  eq(await page.evaluate(() => Store.get("quiz")["work-basics"].best), 9);
+  await layoutOk(page, "summary");
+  await page.screenshot({ path: path.join(SHOTS, "vocab-quiz-summary.png"), fullPage: true });
+  /* wrong word goes to review */
+  const wrongGid = await page.evaluate(() => Vocab._quiz().qs.find(q => q.chosen !== q.w).w.gid);
+  await page.click("#quiz-to-review");
+  await page.waitForSelector("#flash-show");
+  eq(await page.evaluate(() => Vocab._session().queue[0]), wrongGid);
+  /* again */
+  await open(page, "vocab/quiz/work-basics");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("blank questions have exactly one option that fits (other parts of speech)", async () => {
+  const { ctx, page } = await newPage();
+  for (let k = 0; k < 5; k++) {
+    await open(page, "vocab/quiz/people-roles");
+    const bad = await page.evaluate(() => Vocab._quiz().qs.filter(q => q.type === "blank")
+      .filter(q => q.options.some(o => o !== q.w && o.pos === q.w.pos)).length);
+    eq(bad, 0);
+    await page.evaluate(() => Vocab.reload());
+  }
+  await ctx.close();
+});
+
+check("listening question plays the word by itself", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "vocab/quiz/pool-venue");
+  for (let i = 0; i < 10; i++) {
+    const type = await page.evaluate(() => { const q = Vocab._quiz(); return q.qs[q.i].type; });
+    if (type === "listen") {
+      await page.waitForFunction(() => window.__spoken.length > 0);
+      const w = await page.evaluate(() => { const q = Vocab._quiz(); return q.qs[q.i].w.en; });
+      eq(await page.evaluate(() => window.__spoken[window.__spoken.length - 1].text), w);
+      break;
+    }
+    await answer(page, true); await page.click("#quiz-next");
+  }
+  await ctx.close();
+});
+
+check("settings: accent picks the UK voice", async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(srv.url + "#settings");
+  assert(await page.isVisible("#voice-opts"));
+  await page.click('#accent-seg label:has(input[value="UK"])');
+  await page.click("#voice-test");
+  eq(await page.evaluate(() => window.__spoken[0].lang), "en-GB");
+  await ctx.close();
+});
+
+for (const width of [390, 320, 768, 1366]) {
+  for (const scheme of ["light", "dark"]) {
+    check(`${width}px ${scheme}: vocab pages fit and look right`, async () => {
+      const { ctx, page } = await newPage({ width, scheme });
+      const pages = [["vocab", "overview"], ["vocab/set/people-roles", "set"], ["vocab/review", "review"]];
+      for (const [hash, name] of pages) {
+        await open(page, hash);
+        if (name === "review") { await page.click("#flash-show"); await page.waitForSelector(".grade-row"); }
+        await layoutOk(page, `${width} ${scheme} ${name}`);
+        await page.screenshot({ path: path.join(SHOTS, `vocab-${width}-${scheme}-${name}.png`), fullPage: true });
+      }
+      await open(page, "vocab/quiz/pool-venue");
+      await answer(page, false);
+      await layoutOk(page, `${width} ${scheme} quiz`);
+      await page.screenshot({ path: path.join(SHOTS, `vocab-${width}-${scheme}-quiz.png`), fullPage: true });
+      eq(page.errors, []);
+      await ctx.close();
+    });
+  }
+}
+
+check("close", async () => { await browser.close(); await srv.close(); });
+run("e2e/vocab").then(f => process.exit(f ? 1 : 0));

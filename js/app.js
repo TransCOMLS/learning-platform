@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261201b"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261201c"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -220,14 +220,24 @@
   /* ---------- settings ---------- */
   function renderTracks() {
     var box = $("#track-list");
-    var cur = Store.get("track", "all");
-    box.innerHTML = "";
+    var max = CFG.maxTracks || 2;
+    var cur = (Store.get("tracks", []) || []).filter(function (x) { return (CFG.trackChoices || []).indexOf(x) !== -1; });
+    box.textContent = "";
+    function sync() {
+      var picked = $$("input", box).filter(function (i) { return i.checked; });
+      $$("input", box).forEach(function (i) { i.disabled = !i.checked && picked.length >= max; });
+    }
     (CFG.trackChoices || []).forEach(function (id) {
       var label = doc.createElement("label");
       label.className = "choice";
       var input = doc.createElement("input");
-      input.type = "radio"; input.name = "track"; input.value = id; input.checked = id === cur;
-      input.addEventListener("change", function () { Store.set("track", id); toast(t("settings.saved")); });
+      input.type = "checkbox"; input.name = "tracks"; input.value = id; input.checked = cur.indexOf(id) !== -1;
+      input.addEventListener("change", function () {
+        Store.set("tracks", $$("input", box).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }));
+        sync();
+        doc.dispatchEvent(new CustomEvent("datachange"));
+        toast(t("settings.saved"));
+      });
       var body = doc.createElement("span");
       body.className = "choice-body";
       var title = doc.createElement("span"); title.className = "choice-title"; title.textContent = t("track." + id);
@@ -236,17 +246,55 @@
       label.appendChild(input); label.appendChild(body);
       box.appendChild(label);
     });
+    sync();
+  }
+  function seg(sel, value) { $$(sel + " input").forEach(function (r) { r.checked = String(r.value) === String(value); }); }
+  function renderVoice() {
+    var S = window.Speech;
+    var ok = !!(S && S.supported());
+    $("#voice-none").hidden = ok;
+    $("#voice-opts").hidden = !ok;
+    seg("#accent-seg", Store.get("accent", "US"));
+    seg("#rate-seg", Store.get("rate", "normal"));
+    $("#accent-missing").hidden = !(ok && S.accentMissing());
+  }
+  function renderNewPerDay() {
+    var box = $("#newday-seg");
+    if (!box.firstChild) {
+      (CFG.newPerDayChoices || []).forEach(function (n) {
+        var label = doc.createElement("label");
+        var input = doc.createElement("input");
+        input.type = "radio"; input.name = "newday"; input.value = n;
+        input.addEventListener("change", function () { if (input.checked) { Store.set("newPerDay", n); toast(t("settings.saved")); } });
+        var span = doc.createElement("span"); span.textContent = String(n);
+        label.appendChild(input); label.appendChild(span);
+        box.appendChild(label);
+      });
+    }
+    seg("#newday-seg", Store.get("newPerDay", CFG.newPerDay || 10));
   }
   function initSettings() {
     $$('#theme-seg input').forEach(function (r) {
       r.addEventListener("change", function () { if (r.checked) setTheme(r.value); });
     });
+    $$('#accent-seg input').forEach(function (r) {
+      r.addEventListener("change", function () { if (r.checked) { Store.set("accent", r.value); renderVoice(); toast(t("settings.saved")); } });
+    });
+    $$('#rate-seg input').forEach(function (r) {
+      r.addEventListener("change", function () { if (r.checked) { Store.set("rate", r.value); toast(t("settings.saved")); } });
+    });
+    $("#voice-test").addEventListener("click", function () { if (window.Speech) Speech.speak(t("settings.testText")); });
+    if (window.Speech) Speech.onChange(renderVoice);
     renderTracks();
+    renderVoice();
+    renderNewPerDay();
   }
 
   function refreshAll() {
     applyTheme();
     renderTracks();
+    renderVoice();
+    renderNewPerDay();
     renderProgress();
     doc.dispatchEvent(new CustomEvent("datachange"));
   }

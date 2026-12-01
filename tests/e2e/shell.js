@@ -150,14 +150,18 @@ check("more menu opens, closes with Escape and outside click, links work", async
   await ctx.close();
 });
 
-check("settings: picking a track is saved", async () => {
+check("settings: up to two career tracks, saved", async () => {
   const { ctx, page } = await newPage();
   await go(page, "settings");
-  eq(await page.locator(".choice").count(), 5);
+  eq(await page.locator(".choice").count(), 3);
+  await page.click('.choice:has(input[value="aquatics"])');
   await page.click('.choice:has(input[value="office"])');
-  eq(await page.evaluate(() => Store.get("track")), "office");
+  assert(await page.isDisabled('input[name="tracks"][value="daily"]'), "third choice disabled");
+  eq(await page.evaluate(() => Store.get("tracks")), ["aquatics", "office"]);
   await page.reload(); await go(page, "settings");
-  assert(await page.isChecked('input[name="track"][value="office"]'));
+  assert(await page.isChecked('input[name="tracks"][value="office"]'));
+  await page.click('.choice:has(input[value="office"])');
+  assert(await page.isEnabled('input[name="tracks"][value="daily"]'));
   await ctx.close();
 });
 
@@ -182,13 +186,13 @@ check("progress shows streak, remembered words, lessons and level from stored da
 check("backup file → reset → restore brings everything back", async () => {
   const { ctx, page } = await newPage();
   await go(page, "progress");
-  await page.evaluate(() => { Store.set("track", "sales"); Store.set("placement", { level: "B1" }); Store.set("theme", "dark"); });
+  await page.evaluate(() => { Store.set("tracks", ["office"]); Store.set("placement", { level: "B1" }); Store.set("theme", "dark"); });
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#backup-save")]);
   assert(/^transcom-learn-backup-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   const file = path.join(SHOTS, "backup-test.json");
   await dl.saveAs(file);
   const saved = JSON.parse(fs.readFileSync(file, "utf8"));
-  eq(saved.app, "transcom-learn"); eq(saved.data.track, "sales");
+  eq(saved.app, "transcom-learn"); eq(saved.data.tracks, ["office"]);
   /* reset */
   await page.click("#reset-btn");
   assert(await page.isVisible("#confirm-dialog"));
@@ -203,7 +207,7 @@ check("backup file → reset → restore brings everything back", async () => {
   await page.click("#backup-restore").catch(() => {});
   await page.setInputFiles("#backup-file", file);
   await page.click("#confirm-ok");
-  eq(await page.evaluate(() => Store.get("track")), "sales");
+  eq(await page.evaluate(() => Store.get("tracks")), ["office"]);
   eq(await page.textContent("#stat-level"), "B1");
   eq(await page.getAttribute("html", "data-theme"), "dark");
   assert((await page.textContent("#backup-msg")).includes("เรียบร้อย"));
@@ -214,13 +218,13 @@ check("backup file → reset → restore brings everything back", async () => {
 check("restore refuses a file that is not a backup", async () => {
   const { ctx, page } = await newPage();
   await go(page, "progress");
-  await page.evaluate(() => Store.set("track", "shop"));
+  await page.evaluate(() => Store.set("tracks", ["daily"]));
   await page.setInputFiles("#backup-file", { name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"hello":1}') });
   await page.waitForFunction(() => document.querySelector("#backup-msg").textContent.length > 0);
   assert(await page.evaluate(() => document.querySelector("#backup-msg").classList.contains("is-error")));
   await page.setInputFiles("#backup-file", { name: "y.json", mimeType: "application/json", buffer: Buffer.from("not json") });
   assert(await page.isHidden("#confirm-dialog"));
-  eq(await page.evaluate(() => Store.get("track")), "shop");
+  eq(await page.evaluate(() => Store.get("tracks")), ["daily"]);
   await ctx.close();
 });
 
@@ -234,7 +238,7 @@ check("storage blocked: warning shown, app still works for the visit", async () 
   eq(await page.getAttribute("html", "data-theme-pref"), "light");
   await go(page, "settings");
   await page.click('.choice:has(input[value="daily"])');
-  eq(await page.evaluate(() => Store.get("track")), "daily");
+  eq(await page.evaluate(() => Store.get("tracks")), ["daily"]);
   eq(page.errors, []);
   await ctx.close();
 });

@@ -4,9 +4,10 @@
    - A new sw.js (VERSION changed) installs at once, deletes old caches, and the page shows "reload".
    VERSION must equal ?v= in index.html and VERSION in js/app.js (tools/bump-version.js changes all three). */
 "use strict";
-var VERSION = "20261201b";
+var VERSION = "20261201c";
 var CACHE = "tl-" + VERSION;
-var VERSIONED = ["css/style.css", "js/config.js", "js/strings.js", "js/store.js", "js/stats.js", "js/app.js"];
+var VERSIONED = ["css/style.css", "js/config.js", "js/strings.js", "js/store.js", "js/stats.js", "js/srs.js", "js/speech.js",
+  "js/content.js", "js/app.js", "js/vocab.js"];
 var STATIC = [
   "./", "index.html", "manifest.webmanifest", "content/index.json",
   "img/crest-160.png", "img/crest-480.png", "img/favicon-32.png", "img/icon-192.png", "img/icon-512.png",

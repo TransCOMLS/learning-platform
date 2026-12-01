@@ -1,4 +1,8 @@
 {
   "schema": 1,
-  "files": []
+  "files": [
+    { "path": "vocab/work-basics.json", "type": "vocab", "id": "work-basics", "level": "A1" },
+    { "path": "vocab/pool-venue.json", "type": "vocab", "id": "pool-venue", "level": "A1" },
+    { "path": "vocab/people-roles.json", "type": "vocab", "id": "people-roles", "level": "A1" }
+  ]
 }

@@ -22,7 +22,7 @@
   <meta property="og:description" content="เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก">
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
   <meta property="og:image:alt" content="TransCOM Learning Platform">
-  <link rel="stylesheet" href="css/style.css?v=20261201b">
+  <link rel="stylesheet" href="css/style.css?v=20261201c">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -32,11 +32,15 @@
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     })();
   </script>
-  <script src="js/config.js?v=20261201b" defer></script>
-  <script src="js/strings.js?v=20261201b" defer></script>
-  <script src="js/store.js?v=20261201b" defer></script>
-  <script src="js/stats.js?v=20261201b" defer></script>
-  <script src="js/app.js?v=20261201b" defer></script>
+  <script src="js/config.js?v=20261201c" defer></script>
+  <script src="js/strings.js?v=20261201c" defer></script>
+  <script src="js/store.js?v=20261201c" defer></script>
+  <script src="js/stats.js?v=20261201c" defer></script>
+  <script src="js/srs.js?v=20261201c" defer></script>
+  <script src="js/speech.js?v=20261201c" defer></script>
+  <script src="js/content.js?v=20261201c" defer></script>
+  <script src="js/app.js?v=20261201c" defer></script>
+  <script src="js/vocab.js?v=20261201c" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -90,6 +94,12 @@
         <p class="lead" data-t="home.lead"></p>
         <a class="btn btn-primary btn-lg" href="#placement" data-t="home.cta"></a>
         <p class="hero-note" data-t="home.ctaNote"></p>
+      </div>
+
+      <div class="card today-card" id="home-today" hidden>
+        <h2 data-t="home.today.title"></h2>
+        <p class="today-count" id="home-today-text"></p>
+        <a class="btn btn-outline" href="#vocab/review" data-t="home.today.go"></a>
       </div>
 
       <h2 class="section-title" data-t="home.what"></h2>
@@ -154,11 +164,7 @@
     <section class="panel" id="page-vocab" data-route="vocab" data-title="nav.vocab" hidden>
       <h1 data-t="vocab.title"></h1>
       <p class="lead" data-t="vocab.lead"></p>
-      <div class="card soon-card" data-soon>
-        <h2 data-t="soon.title"></h2>
-        <p data-t="soon.text"></p>
-        <a class="btn btn-outline" href="#settings" data-t="soon.settings"></a>
-      </div>
+      <div id="vocab-root"></div>
     </section>
 
     <!-- ===== Progress + backup ===== -->
@@ -203,9 +209,39 @@
       </div>
       <div class="card">
         <fieldset class="field">
-          <legend data-t="settings.track"></legend>
-          <p class="hint" data-t="settings.trackHint"></p>
+          <legend data-t="settings.tracks"></legend>
+          <p class="hint" data-t="settings.tracksHint"></p>
           <div class="choice-list" id="track-list"></div>
+        </fieldset>
+      </div>
+      <div class="card" id="voice-card">
+        <h2 data-t="settings.voice"></h2>
+        <p class="hint" id="voice-none" data-t="settings.noVoice"></p>
+        <div id="voice-opts" hidden>
+          <fieldset class="field">
+            <legend data-t="settings.accent"></legend>
+            <div class="seg seg-2" id="accent-seg">
+              <label><input type="radio" name="accent" value="US"><span data-t="accent.US"></span></label>
+              <label><input type="radio" name="accent" value="UK"><span data-t="accent.UK"></span></label>
+            </div>
+            <p class="hint" data-t="settings.accentHint"></p>
+            <p class="hint hint-warn" id="accent-missing" data-t="settings.accentMissing" hidden></p>
+          </fieldset>
+          <fieldset class="field">
+            <legend data-t="settings.rate"></legend>
+            <div class="seg seg-2" id="rate-seg">
+              <label><input type="radio" name="rate" value="normal"><span data-t="settings.rateNormal"></span></label>
+              <label><input type="radio" name="rate" value="slow"><span data-t="settings.rateSlow"></span></label>
+            </div>
+          </fieldset>
+          <button type="button" class="btn btn-outline" id="voice-test" data-t="settings.test"></button>
+        </div>
+      </div>
+      <div class="card">
+        <fieldset class="field">
+          <legend data-t="settings.newPerDay"></legend>
+          <p class="hint" data-t="settings.newPerDayHint"></p>
+          <div class="seg seg-4" id="newday-seg"></div>
         </fieldset>
       </div>
     </section>
