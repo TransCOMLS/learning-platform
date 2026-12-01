@@ -103,6 +103,13 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `prefers-color-scheme` fallback). The hero and update bar are always dark (white button tokens). Breakpoints 640
   (tablet), 1024 (PC). Tap targets ≥ 44 px (test). One primary button per section. `.panel-enter` animation off under
   reduced motion.
+- Page background (owner 2026-12-01: "too plain"): `--page-grad` washes (navy, blue, crest gold) + faint logo-like wave
+  lines `--waves` (blue, top right) and `--waves-gold` (lower left), as on the main site. Body is a flex column so the
+  footer sits at the bottom of short pages.
+- Footer (owner 2026-12-01: like the main site, with this platform's crest and name, **no DBD badge**): brand (crest on a
+  light disc + "TransCOM / Learning Platform" + tagline), menu, "ติดต่อ TransCOM" (LINE, phone, email, hours, main site —
+  `APP_CONFIG.contact`, the shop's public business contacts, same as the main site; `showLine:false` hides LINE), bottom row
+  "© <BE year> TransCOM Learning Platform" + privacy/about. Filled by app.js `initFooter()`.
 - `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`.
 - `tools/bump-version.js` — release version.
 

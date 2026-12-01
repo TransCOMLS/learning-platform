@@ -22,7 +22,7 @@
   <meta property="og:description" content="เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก">
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
   <meta property="og:image:alt" content="TransCOM Learning Platform">
-  <link rel="stylesheet" href="css/style.css?v=20261201f">
+  <link rel="stylesheet" href="css/style.css?v=20261201g">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -32,22 +32,22 @@
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     })();
   </script>
-  <script src="js/config.js?v=20261201f" defer></script>
-  <script src="js/strings.js?v=20261201f" defer></script>
-  <script src="js/store.js?v=20261201f" defer></script>
-  <script src="js/stats.js?v=20261201f" defer></script>
-  <script src="js/srs.js?v=20261201f" defer></script>
-  <script src="js/speech.js?v=20261201f" defer></script>
-  <script src="js/content.js?v=20261201f" defer></script>
-  <script src="js/check.js?v=20261201f" defer></script>
-  <script src="js/levels.js?v=20261201f" defer></script>
-  <script src="js/app.js?v=20261201f" defer></script>
-  <script src="js/ui.js?v=20261201f" defer></script>
-  <script src="js/vocab.js?v=20261201f" defer></script>
-  <script src="js/lesson.js?v=20261201f" defer></script>
-  <script src="js/placement.js?v=20261201f" defer></script>
-  <script src="js/progress.js?v=20261201f" defer></script>
-  <script src="js/home.js?v=20261201f" defer></script>
+  <script src="js/config.js?v=20261201g" defer></script>
+  <script src="js/strings.js?v=20261201g" defer></script>
+  <script src="js/store.js?v=20261201g" defer></script>
+  <script src="js/stats.js?v=20261201g" defer></script>
+  <script src="js/srs.js?v=20261201g" defer></script>
+  <script src="js/speech.js?v=20261201g" defer></script>
+  <script src="js/content.js?v=20261201g" defer></script>
+  <script src="js/check.js?v=20261201g" defer></script>
+  <script src="js/levels.js?v=20261201g" defer></script>
+  <script src="js/app.js?v=20261201g" defer></script>
+  <script src="js/ui.js?v=20261201g" defer></script>
+  <script src="js/vocab.js?v=20261201g" defer></script>
+  <script src="js/lesson.js?v=20261201g" defer></script>
+  <script src="js/placement.js?v=20261201g" defer></script>
+  <script src="js/progress.js?v=20261201g" defer></script>
+  <script src="js/home.js?v=20261201g" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -298,10 +298,41 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p class="footer-by" data-t="footer.by"></p>
-      <p><a class="footer-main" data-main-site target="_blank" rel="noopener"><span data-t="footer.main"></span><span class="sr-only" data-t="a11y.newTab"></span></a></p>
-      <p class="footer-links"><a href="#about" data-t="nav.about"></a> · <a href="#privacy" data-t="nav.privacy"></a></p>
-      <p class="footer-free" data-t="footer.free"></p>
+      <div class="footer-brand">
+        <p class="footer-name">
+          <img class="footer-crest" src="img/crest-160.png" width="164" height="160" alt="" loading="lazy">
+          <span class="footer-title-text"><span class="footer-app" data-t="app.brandTop"></span><span class="footer-app-sub" data-t="app.brandSub"></span></span>
+        </p>
+        <p class="footer-tagline" data-t="footer.tagline"></p>
+        <p class="footer-free" data-t="footer.free"></p>
+      </div>
+      <nav class="footer-col" data-t-aria="footer.menu">
+        <h2 class="footer-title" data-t="footer.menu"></h2>
+        <ul>
+          <li><a class="footer-link" href="#lessons" data-t="nav.lessons"></a></li>
+          <li><a class="footer-link" href="#vocab" data-t="nav.vocab"></a></li>
+          <li><a class="footer-link" href="#placement" data-t="nav.placement"></a></li>
+          <li><a class="footer-link" href="#progress" data-t="nav.progress"></a></li>
+          <li><a class="footer-link" href="#about" data-t="nav.about"></a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2 class="footer-title" data-t="footer.contactTitle"></h2>
+        <ul>
+          <li data-contact-item="line"><a class="footer-link" data-contact="line" target="_blank" rel="noopener noreferrer"><span data-t="footer.line"></span>&nbsp;<span data-contact-text="line"></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+          <li><a class="footer-link" data-contact="phone" target="_blank" rel="noopener"><span data-contact-text="phone"></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+          <li><a class="footer-link" data-contact="email" target="_blank" rel="noopener"><span data-contact-text="email"></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+          <li class="footer-hours" data-contact-text="hours"></li>
+          <li><a class="footer-link" data-main-site target="_blank" rel="noopener"><span data-t="footer.main"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p id="footer-rights"></p>
+      <div class="footer-legal">
+        <a class="footer-link" href="#privacy" data-t="nav.privacy"></a>
+        <a class="footer-link" href="#about" data-t="nav.about"></a>
+      </div>
     </div>
   </footer>
 

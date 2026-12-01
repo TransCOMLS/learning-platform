@@ -74,7 +74,7 @@ check("no trackers, ads or third-party hosts in site files", () => {
     const s = read(f);
     assert(!/googletagmanager|google-analytics|gtag\(|fbq\(|doubleclick|fonts\.googleapis|fonts\.gstatic|hotjar|clarity\.ms/.test(s), "tracker/3rd party in " + f);
     const hosts = [...s.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(m => m[1].toLowerCase())
-      .filter(h => !/(^|\.)prathaitranslation\.com$/.test(h) && h !== "www.w3.org" && h !== "www.sitemaps.org");
+      .filter(h => !/(^|\.)prathaitranslation\.com$/.test(h) && h !== "www.w3.org" && h !== "www.sitemaps.org" && h !== "line.me");
     eq(hosts, [], "external hosts in " + f);
   }
 });
