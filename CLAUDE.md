@@ -129,6 +129,8 @@ order and match; every item has a Thai `explain` (owner: every answer explained)
 `content/placement/test.json`: `{type:"placement", id, bands:[S,A1,A2,B1,B2], review, items:[{id, band, skill (grammar|
 vocab|reading|listening), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
 self:[{id, level A1|A2|B1, skill speaking|writing, text}]}` — 5–8 items per band, ≤ 1 listening per band.
+`node tools/review-bundle.js [id …]` → `review/content-bundle.md` (every content file as exact JSON) for an AI reviewer with
+the prompt in `docs/review-prompt.md` (findings table by file/location/severity; AI review never sets `reviewed`).
 `node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab, lessons and the placement
 test, every answer and explanation listed) for the reviewers.
 Change a shape → bump `SCHEMA` in store.js and add a migration.
