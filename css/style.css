@@ -26,6 +26,7 @@
   --gold-soft: #fbf4e4;
   --gold-line: #ead7a6;
   --gold-text: #7a5710;
+  --crest-plate: transparent;
   --on-hero: #ffffff;
   --on-hero-soft: rgba(255, 255, 255, 0.86);
   --hero-btn-bg: #d4a63f;     /* gold button on the always-navy hero / update bar (navy text 6.8:1) */
@@ -88,6 +89,7 @@
   --gold-soft: #2a2312;
   --gold-line: #5a4a22;
   --gold-text: #e3bd63;
+  --crest-plate: radial-gradient(circle, rgba(255, 255, 255, 0.92) 55%, rgba(255, 255, 255, 0) 72%);
   --text: #e6ecf5;
   --text-soft: #c9d3e1;
   --muted: #9aa8bd;
@@ -165,11 +167,12 @@ a { color: var(--accent); }
   padding: 8px var(--gutter); min-height: 60px;
 }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); min-height: var(--tap); min-width: 0; margin-right: auto; }
-.brand-logo { height: 34px; width: auto; display: block; flex: none; }
-.logo-on-dark { display: none; }
-:root[data-theme="dark"] .logo-on-light { display: none; }
-:root[data-theme="dark"] .logo-on-dark { display: block; }
-.brand-sub { font-size: .8125rem; font-weight: 700; line-height: 1.15; color: var(--accent); border-left: 2px solid var(--gold); padding-left: 8px; max-width: 5.5em; }
+.brand-crest { height: 48px; width: auto; display: block; flex: none; }
+/* dark header: a soft light disc behind the crest so its navy outline stays visible */
+:root[data-theme="dark"] .brand-crest { background: var(--crest-plate); border-radius: 50%; padding: 2px; }
+.brand-text { display: grid; line-height: 1.15; min-width: 0; }
+.brand-top { font-weight: 700; font-size: 1.0625rem; color: var(--accent); letter-spacing: .01em; }
+.brand-sub { font-size: .8125rem; font-weight: 600; color: var(--gold-text); }
 .header-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .icon-btn {
   width: var(--tap); height: var(--tap); display: inline-grid; place-items: center;
@@ -294,6 +297,8 @@ main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var
 
 /* ---------- long text ---------- */
 .prose h2 { margin-top: 1.4em; font-size: 1.1875rem; }
+.about-crest { display: block; width: 180px; height: auto; margin: 4px auto 16px; }
+:root[data-theme="dark"] .about-crest { background: var(--crest-plate); border-radius: 50%; }
 .prose p, .prose li { color: var(--text-soft); }
 .prose ul { padding-left: 1.3em; }
 
@@ -364,7 +369,6 @@ main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var
   .dialog-actions { flex-direction: row; justify-content: flex-end; }
   .dialog-actions .btn { width: auto; }
   .choice-list { grid-template-columns: 1fr 1fr; }
-  .brand-sub { max-width: none; font-size: .9375rem; }
 }
 
 /* ---------- PC: menu in the header, no bottom bar ---------- */
@@ -372,7 +376,9 @@ main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var
   .site-footer { padding-bottom: 0; }
   .bottom-nav { display: none; }
   .header-bar { min-height: 68px; gap: 16px; }
-  .brand-logo { height: 38px; }
+  .brand-crest { height: 54px; }
+  .brand-top { font-size: 1.1875rem; }
+  .brand-sub { font-size: .875rem; }
   .top-nav { display: flex; gap: 2px; }
   .top-link {
     display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-radius: var(--radius);

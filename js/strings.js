@@ -3,6 +3,7 @@
 window.STR = {
   "app.name": "TransCOM Learning Platform",
   "app.short": "TransCOM Learn",
+  "app.brandTop": "TransCOM",
   "app.brandSub": "Learning Platform",
   "app.description": "เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก",
   "noscript": "กรุณาเปิดใช้ JavaScript เพื่อใช้งาน {appName}",

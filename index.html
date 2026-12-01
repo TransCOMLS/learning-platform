@@ -21,7 +21,8 @@
   <meta property="og:title" content="TransCOM Learning Platform — เรียนภาษาอังกฤษเพื่อใช้งานจริง">
   <meta property="og:description" content="เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน สำหรับผู้ใหญ่คนไทย ระดับ A1–B1 ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก">
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
-  <link rel="stylesheet" href="css/style.css?v=20261201a">
+  <meta property="og:image:alt" content="TransCOM Learning Platform">
+  <link rel="stylesheet" href="css/style.css?v=20261201b">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -31,11 +32,11 @@
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     })();
   </script>
-  <script src="js/config.js?v=20261201a" defer></script>
-  <script src="js/strings.js?v=20261201a" defer></script>
-  <script src="js/store.js?v=20261201a" defer></script>
-  <script src="js/stats.js?v=20261201a" defer></script>
-  <script src="js/app.js?v=20261201a" defer></script>
+  <script src="js/config.js?v=20261201b" defer></script>
+  <script src="js/strings.js?v=20261201b" defer></script>
+  <script src="js/store.js?v=20261201b" defer></script>
+  <script src="js/stats.js?v=20261201b" defer></script>
+  <script src="js/app.js?v=20261201b" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -43,9 +44,8 @@
   <header class="site-header">
     <div class="header-bar">
       <a class="brand" href="#home" data-t-aria="a11y.home">
-        <img class="brand-logo logo-on-light" src="img/logo.svg" width="1309" height="473" alt="">
-        <img class="brand-logo logo-on-dark" src="img/logo-white.svg" width="1309" height="473" alt="">
-        <span class="brand-sub" data-t="app.brandSub"></span>
+        <img class="brand-crest" src="img/crest-160.png" width="164" height="160" alt="">
+        <span class="brand-text"><span class="brand-top" data-t="app.brandTop"></span><span class="brand-sub" data-t="app.brandSub"></span></span>
       </a>
       <nav class="top-nav" data-t-aria="a11y.nav">
         <a class="top-link" href="#home" data-route-link="home" data-t="nav.home"></a>
@@ -212,6 +212,7 @@
 
     <!-- ===== About ===== -->
     <section class="panel prose" id="page-about" data-route="about" data-title="nav.about" hidden>
+      <img class="about-crest" src="img/crest-480.png" width="491" height="480" alt="" loading="lazy">
       <h1 data-t="about.title"></h1>
       <p data-t="about.p1"></p>
       <p data-t="about.p2"></p>

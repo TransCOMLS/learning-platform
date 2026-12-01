@@ -54,14 +54,16 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   crest gold is the accent — `--gold` #c9a040 for decoration only (lines, borders, active markers: 2.4:1 on white),
   `--gold-text` #7a5710 when gold text is needed, `--gold-soft`/`--gold-line` for tinted cards. Hero = navy with a
   gold bottom line and a gold button with navy text (6.8:1). Check contrast (≥ 4.5:1 text) for any new pair.
-- Logo: the owner's crest (shield, lion, griffin, "TRANSCOM" ribbon) is the Learning Platform logo — **file not in
-  the repo yet** (sent as a chat image only); header still shows the main TransCOM logo + "Learning Platform".
-  When it arrives: `img/crest.png` (transparent), header + app icons (192/512/maskable/apple/favicon) from it.
+- Logo (owner 2026-12-01): the owner's crest (shield, lion, griffin, "TRANSCOM" ribbon), source "TransCOM Learning
+  Platform.png" in the owner's Google Drive (1024², transparent). Made from it (Pillow, palette PNG): `img/crest-160.png`
+  (header, 48 px / 54 px on PC, next to text "TransCOM" + "Learning Platform" from strings), `img/crest-480.png`
+  (About page), `icon-192/512`, `apple-touch-icon` (crest on white), `icon-maskable-512` (68 % for the safe zone),
+  `favicon-32` (shield + helmet only — the full crest is unreadable at 32 px). Dark theme puts a soft light disc
+  (`--crest-plate`) behind the crest so its navy outline stays visible. The main site's TransCOM logo is no longer used.
 - `css/style.css` — mobile-first; every colour a token on `:root` / `:root[data-theme="dark"]` (+ no-JS
   `prefers-color-scheme` fallback). The hero and update bar are always dark (white button tokens). Breakpoints 640
   (tablet), 1024 (PC). Tap targets ≥ 44 px (test). One primary button per section. `.panel-enter` animation off under
   reduced motion.
-- `img/` — logos and icons copied from the main site; `icon-maskable-512.png` made with padding for Android.
 - `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`.
 - `tools/bump-version.js` — release version.
 
