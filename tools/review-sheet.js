@@ -29,6 +29,49 @@ function vocabSheet(set) {
     </table>`, set.words.length + " คำ");
 }
 
+/* one row per piece of text the learner sees; reviewers tick and correct each row */
+function lessonSheet(L) {
+  const rows = [];
+  const add = (part, en, th) => rows.push({ part, en: en || "", th: th || "" });
+  add("ชื่อบท", L.titleEn, L.title);
+  L.goals.forEach(g => add("เป้าหมาย", "", g));
+  for (const s of L.sections) {
+    if (s.kind === "intro") add("เกริ่นนำ", "", s.text);
+    if (s.kind === "phrases") s.items.forEach(i => add("ประโยคสำเร็จรูป", i.en, i.th + (i.note ? " — " + i.note : "")));
+    if (s.kind === "grammar") {
+      add("ไวยากรณ์: " + s.title, "", s.text);
+      s.compare.forEach(c => add("เทียบไทย ✗ / อังกฤษ ✓", "✗ " + c.wrong + "\n✓ " + c.right, c.why));
+    }
+    if (s.kind === "pron") { add("ออกเสียง: " + s.title, "", s.text); s.items.forEach(i => add("ฟังแล้วพูดตาม", i.en, "")); }
+    if (s.kind === "dialogue") s.lines.forEach(l => add("บทสนทนา" + (l.who ? " (" + l.who + ")" : ""), l.en, l.th));
+    if (s.kind === "practice") s.items.forEach((it, n) => {
+      let en = "";
+      if (it.options) en = it.options.map((o, k) => (k === it.answer ? "✓ " : "✗ ") + o.text + (o.why ? "  [ทำไมผิด: " + o.why + "]" : "")).join("\n");
+      if (it.type === "listen") en = "เสียง: " + it.say + "\n" + en;
+      if (it.type === "fill") en = it.sentence + "\nคำตอบที่รับ: " + it.answers.join(" / ");
+      if (it.type === "order") en = it.answer;
+      if (it.type === "match") en = it.pairs.map(p => p[0] + " = " + p[1]).join("\n");
+      add(`แบบฝึกหัด ${n + 1} (${it.type})`, en, it.q + "\nคำอธิบาย: " + it.explain);
+    });
+    if (s.kind === "task") add("ภารกิจ", s.model.join("\n"), s.prompt + "\nเช็กลิสต์: " + s.checklist.join(" · "));
+    if (s.kind === "ai") add("Prompt ฝึกกับ AI", s.prompt, "");
+  }
+  const body = rows.map((r, i) => `
+    <tr>
+      <td class="n">${i + 1}</td>
+      <td>${esc(r.part)}</td>
+      <td lang="en" class="pre">${esc(r.en)}</td>
+      <td class="pre">${esc(r.th)}</td>
+      <td class="box">☐ ถูกต้อง<br>☐ ต้องแก้</td>
+      <td class="fix"></td>
+    </tr>`).join("");
+  return page(L, `
+    <table>
+      <thead><tr><th>#</th><th>ส่วน</th><th>ภาษาอังกฤษ / คำตอบ</th><th>ภาษาไทย / คำอธิบาย</th><th>ผลตรวจ</th><th>ข้อแก้ไข</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>`, rows.length + " รายการ · ประมาณ " + L.minutes + " นาที");
+}
+
 function page(set, body, count) {
   return `<!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>รายการตรวจ — ${esc(set.title)}</title>
@@ -49,13 +92,15 @@ function page(set, body, count) {
   .box { width: 22mm; white-space: nowrap; }
   .fix { width: 50mm; }
   .sign { margin-top: 6mm; display: flex; gap: 20mm; }
+  .pre { white-space: pre-line; }
 </style></head>
 <body>
   <h1>รายการตรวจเนื้อหา: ${esc(set.title)} <span lang="en">(${esc(set.titleEn)})</span></h1>
-  <p class="meta">รหัสชุด ${esc(set.id)} · ระดับ ${esc(set.level)} · ${esc(count)} · สถานะปัจจุบัน: ${set.review && set.review.status === "reviewed" ? "ตรวจแล้ว" : "ฉบับร่าง"}</p>
+  <p class="meta">รหัส ${esc(set.id)} · ระดับ ${esc(set.level === "S" ? "ปูพื้น" : set.level)} · ${esc(count)} · สถานะปัจจุบัน: ${set.review && set.review.status === "reviewed" ? "ตรวจแล้ว" : "ฉบับร่าง"}</p>
   <div class="howto">
     <p>โปรดตรวจ: (1) ภาษาอังกฤษถูกต้องและเป็นธรรมชาติ (2) คำแปลไทยถูกต้อง กระชับ (3) ประโยคตัวอย่างใช้ได้จริงในงาน
-    (4) หมายเหตุ US/UK และข้อควรระวังถูกต้อง (5) ศัพท์เฉพาะตรงกับที่ใช้จริงในวงการ — ติ๊กผลตรวจทุกข้อ และเขียนข้อแก้ไขในช่องขวาสุด</p>
+    (4) หมายเหตุ US/UK ข้อควรระวัง และคำอธิบายเฉลย (ทำไมถูก/ทำไมผิด) ถูกต้องและเข้าใจง่าย (5) ศัพท์เฉพาะตรงกับที่ใช้จริงในวงการ
+    — ติ๊กผลตรวจทุกข้อ และเขียนข้อแก้ไขในช่องขวาสุด</p>
   </div>
   ${body}
   <div class="sign"><p>ผู้ตรวจ ...........................................</p><p>วันที่ ............................</p></div>
@@ -71,12 +116,13 @@ function main() {
   for (const f of idx.files) {
     if (only && f.id !== only) continue;
     const set = JSON.parse(fs.readFileSync(path.join(ROOT, "content", f.path), "utf8"));
-    if (set.type !== "vocab") continue; /* lesson sheets come with Phase 3 */
+    const html = set.type === "vocab" ? vocabSheet(set) : set.type === "lesson" ? lessonSheet(set) : null;
+    if (!html) continue;
     const file = path.join(OUT, set.id + ".html");
-    fs.writeFileSync(file, vocabSheet(set));
+    fs.writeFileSync(file, html);
     made.push(path.relative(ROOT, file));
   }
   console.log(made.length ? "made:\n  " + made.join("\n  ") : "nothing made");
 }
 if (require.main === module) main();
-module.exports = { vocabSheet };
+module.exports = { vocabSheet, lessonSheet };

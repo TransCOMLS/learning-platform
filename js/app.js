@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261201c"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261201d"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -106,6 +106,7 @@
     closeMenu();
     current = r;
     if (r.name === "progress") renderProgress();
+    if (r.name === "home") renderBackupInfo();
     if (routeHooks[r.name]) routeHooks[r.name].forEach(function (fn) { try { fn(r.param, panel); } catch (e) { console.error(e); } });
     doc.dispatchEvent(new CustomEvent("routechange", { detail: r }));
     if (!first) {
@@ -152,6 +153,7 @@
     };
   }
   function renderProgress() {
+    renderBackupInfo();
     var c = counts();
     $("#stat-streak").textContent = c.streak;
     $("#stat-words").textContent = c.words;
@@ -168,6 +170,7 @@
     el.className = "form-msg" + (kind ? " is-" + kind : "");
   }
   function saveBackup() {
+    Store.set("lastBackup", Date.now());
     var data = Store.exportData();
     var name = "transcom-learn-backup-" + Stats.today() + ".json";
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
@@ -177,6 +180,26 @@
     doc.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     setMsg(t("backup.saved", { file: name }), "ok");
+    renderBackupInfo();
+    return name;
+  }
+
+  /* reminder (owner 2026-12-01: backup file first; a sync code only if many people use the app):
+     show after 2 study days with no backup, or 7 study days since the last one; "later" waits 3 more study days */
+  function backupDue() {
+    var days = Store.get("days", []) || [];
+    var last = Store.get("lastBackup", 0);
+    var since = last ? days.filter(function (d) { return d > Stats.dayKey(new Date(last)); }).length : days.length;
+    var snooze = Store.get("remindSnooze", -1);
+    if (snooze >= 0 && days.length < snooze + 3) return false;
+    return last ? since >= 7 : days.length >= 2;
+  }
+  function renderBackupInfo() {
+    var last = Store.get("lastBackup", 0);
+    var el = $("#backup-last");
+    if (el) el.textContent = last ? t("backup.last", { date: new Date(last).toLocaleDateString("th-TH", { dateStyle: "long" }) }) : t("backup.never");
+    var card = $("#backup-remind");
+    if (card) card.hidden = !backupDue();
   }
   function restoreFile(file) {
     if (!file) return;
@@ -215,6 +238,11 @@
     $("#backup-restore").addEventListener("click", function () { setMsg(""); input.value = ""; input.click(); });
     input.addEventListener("change", function () { restoreFile(input.files && input.files[0]); });
     $("#reset-btn").addEventListener("click", resetAll);
+    $("#remind-save").addEventListener("click", function () { var name = saveBackup(); toast(t("backup.saved", { file: name })); });
+    $("#remind-later").addEventListener("click", function () {
+      Store.set("remindSnooze", (Store.get("days", []) || []).length);
+      renderBackupInfo();
+    });
   }
 
   /* ---------- settings ---------- */

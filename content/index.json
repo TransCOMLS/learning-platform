@@ -1,8 +1,47 @@
 {
   "schema": 1,
   "files": [
-    { "path": "vocab/work-basics.json", "type": "vocab", "id": "work-basics", "level": "A1" },
-    { "path": "vocab/pool-venue.json", "type": "vocab", "id": "pool-venue", "level": "A1" },
-    { "path": "vocab/people-roles.json", "type": "vocab", "id": "people-roles", "level": "A1" }
+    {
+      "path": "vocab/work-basics.json",
+      "type": "vocab",
+      "id": "work-basics",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/pool-venue.json",
+      "type": "vocab",
+      "id": "pool-venue",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/people-roles.json",
+      "type": "vocab",
+      "id": "people-roles",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/s-03.json",
+      "type": "lesson",
+      "id": "s-03",
+      "level": "S"
+    },
+    {
+      "path": "lessons/a1-01.json",
+      "type": "lesson",
+      "id": "a1-01",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-04.json",
+      "type": "lesson",
+      "id": "a1-04",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a2-01.json",
+      "type": "lesson",
+      "id": "a2-01",
+      "level": "A2"
+    }
   ]
 }

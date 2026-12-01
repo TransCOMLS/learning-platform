@@ -68,6 +68,66 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
     eq(th.length, new Set(th).size);
   });
 }
+
+const KINDS = ["intro", "phrases", "grammar", "pron", "dialogue", "practice", "task", "ai"];
+const EX = ["choice", "fill", "order", "match", "listen"];
+for (const f of idx.files.filter(f => f.type === "lesson")) {
+  const L = JSON.parse(fs.readFileSync(path.join(ROOT, "content", f.path), "utf8"));
+  check(`${f.id}: lesson fields match the index`, () => {
+    eq(L.schema, 1); eq(L.type, "lesson"); eq(L.id, f.id); eq(L.level, f.level);
+    assert(CFG.levels.includes(L.level));
+    assert(THAI.test(L.title) && L.titleEn && !THAI.test(L.titleEn), "titles");
+    L.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "track " + t));
+    assert(L.review && ["draft", "reviewed"].includes(L.review.status));
+    if (L.review.status === "reviewed") assert(L.review.reviewer && L.review.date);
+    assert(Number.isInteger(L.minutes) && L.minutes >= 5 && L.minutes <= 30, "minutes");
+    assert(Array.isArray(L.goals) && L.goals.length >= 2 && L.goals.every(g => THAI.test(g)), "goals in Thai");
+    L.sections.forEach(s => assert(KINDS.includes(s.kind), "unknown section " + s.kind));
+    ["phrases", "grammar", "dialogue", "practice", "task"].forEach(k => assert(L.sections.some(s => s.kind === k), "missing section " + k));
+  });
+  check(`${f.id}: phrases, grammar, pronunciation, dialogue and task are complete`, () => {
+    for (const s of L.sections) {
+      if (s.kind === "intro") assert(THAI.test(s.text));
+      if (s.kind === "phrases") s.items.forEach(i => assert(i.en && !THAI.test(i.en) && THAI.test(i.th), "phrase " + i.en));
+      if (s.kind === "grammar") { assert(THAI.test(s.text)); assert(s.compare.length >= 2);
+        s.compare.forEach(c => assert(c.wrong && c.right && c.wrong !== c.right && THAI.test(c.why), "compare " + c.wrong)); }
+      if (s.kind === "pron") s.items.forEach(i => assert(i.en && !THAI.test(i.en)));
+      if (s.kind === "dialogue") s.lines.forEach(l => assert(l.en && !THAI.test(l.en) && THAI.test(l.th), "line " + l.en));
+      if (s.kind === "task") { assert(THAI.test(s.prompt)); assert(s.model.length >= 2 && s.model.every(m => !THAI.test(m)));
+        assert(s.checklist.length >= 2 && s.checklist.every(c => THAI.test(c))); }
+      if (s.kind === "ai") assert(s.prompt && !THAI.test(s.prompt) && s.prompt.length > 60, "ai prompt in English");
+    }
+  });
+  check(`${f.id}: every exercise can be checked and explains why (owner's rule)`, () => {
+    const items = L.sections.find(s => s.kind === "practice").items;
+    assert(items.length >= 5, "at least 5 exercises");
+    const types = new Set(items.map(i => i.type));
+    items.forEach((it, n) => {
+      const where = `${f.id} #${n + 1}`;
+      assert(EX.includes(it.type), where + " type " + it.type);
+      assert(THAI.test(it.q), where + " question in Thai");
+      assert(THAI.test(it.explain) && it.explain.length >= 15, where + " explain (why the answer is right)");
+      if (it.type === "choice" || it.type === "listen") {
+        assert(it.options.length >= 3, where + " ≥ 3 options");
+        assert(Number.isInteger(it.answer) && it.options[it.answer], where + " answer index");
+        it.options.forEach((o, k) => { if (k !== it.answer) assert(o.why && THAI.test(o.why), where + ` option ${k + 1} needs why (why it is wrong)`); });
+        assert(new Set(it.options.map(o => o.text)).size === it.options.length, where + " options distinct");
+        if (it.type === "listen") assert(it.say && !THAI.test(it.say), where + " say");
+      }
+      if (it.type === "fill") {
+        eq(it.sentence.split("___").length, 2, where + " one blank ___");
+        assert(it.answers.length >= 1 && it.answers.every(a => a && !THAI.test(a)), where + " answers");
+      }
+      if (it.type === "order") assert(it.answer.split(" ").length >= 3 && !THAI.test(it.answer), where + " order answer");
+      if (it.type === "match") {
+        assert(it.pairs.length >= 3 && it.pairs.length <= 6, where + " 3–6 pairs");
+        eq(new Set(it.pairs.map(p => p[1])).size, it.pairs.length, where + " right side distinct");
+      }
+    });
+    ["choice", "fill", "order", "match"].forEach(tp => assert(types.has(tp), f.id + " uses " + tp));
+  });
+}
+
 check("review sheet tool builds a sheet for a vocab set", () => {
   const { vocabSheet } = require("../../tools/review-sheet.js");
   const set = JSON.parse(fs.readFileSync(path.join(ROOT, "content", idx.files[0].path), "utf8"));

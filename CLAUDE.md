@@ -58,6 +58,17 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
   (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
   `window.Vocab._quiz()/_session()` for tests.
+- `js/ui.js` — `window.UI` {h (element builder, text only), speakBtn, icon, en, shuffle, clear, copy} shared by vocab/lesson.
+- `js/check.js` — answer checking, pure (`window.Check`, Node): `fill` (case/space/quote/final-punctuation tolerant),
+  `order`, `match`, `scramble` (never the answer order).
+- `js/lesson.js` — lessons page (`#lessons-root`): list by level + "next lesson" card (lowest level first, then the learner's
+  tracks/core; skips levels below `placement.level`), `#lessons/<id>`: goals, intro, phrases, grammar (✗ Thai way / ✓ English),
+  pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — listen skipped without voices; every
+  answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
+  `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
+- Backup reminder (owner 2026-12-01: option ก — backup file + reminder now; a sync code via Apps Script only if many people
+  use the app): home `#backup-remind` after 2 study days with no backup or 7 since the last; "later" = 3 more study days.
+  Progress shows `#backup-last` and how to move to a new device.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
@@ -86,14 +97,23 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 `theme` "light"|"dark" · `tracks` [≤ 2 of trackChoices] · `accent` "US"|"UK" · `rate` "normal"|"slow" · `newPerDay` n ·
 `days` ["YYYY-MM-DD"] · `srs` {"<setId>.<wordId>": {reps, interval (days), ease, lapses, due (ms), last}} — "remembered" =
 interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}} · `lessons` {lessonId: {done, score, …}} ·
-`placement` {level, date, …}.
+`placement` {level, date, …} · `lastBackup` ms · `remindSnooze` (study-day count when "later" was pressed).
 
 ## Content format
 `content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
 date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?}]}` — `ex` must
 contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; ≥ 8 words. Listed in
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
-`node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New) for the reviewers.
+`content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
+minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
+{kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en}]} |
+{kind:"dialogue",title,lines:[{who,en,th}]} | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
+{kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
+wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
+`{type:"order", q, answer, explain}` · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
+order and match; every item has a Thai `explain` (owner: every answer explained). Names/organisations are fictional.
+`node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab and lessons, every answer
+and explanation listed) for the reviewers.
 Change a shape → bump `SCHEMA` in store.js and add a migration.
 
 ## Content rules
@@ -120,6 +140,9 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [x] Phase 2 — flashcards + spaced repetition + voice + quiz with explanations + 3 vocab sets (work-basics,
       pool-venue, people-roles — drafts) + review-sheet tool + settings (2 tracks, voice, new/day) (2026-12-01).
       Syllabus draft 2 approved (owner 2026-12-01): first learners = aquatics administration staff.
-- [ ] Phase 3 — lessons + exercises (first set from `docs/syllabus.md` ★).
+- [x] Phase 3 — lesson engine (all sections, 5 exercise types with explanations, summary, next-lesson logic) + 4 sample
+      lessons (s-03, a1-01, a1-04, a2-01 — drafts) + backup reminder (2026-12-01). Owner: finish the system first, add
+      content later — the other ★ lessons in `docs/syllabus.md` are content work.
 - [ ] Phase 4 — placement test (~30 items, A1–B2, ~10 min) + recommendations by track.
 - [ ] Phase 5 — full progress page + whole-site check on every size and theme.
+- [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
