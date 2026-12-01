@@ -2,6 +2,16 @@
 window.APP_CONFIG = {
   mainSiteUrl: "https://www.prathaitranslation.com/",
   contactUrl: "https://www.prathaitranslation.com/#contact",
+  /* TransCOM's public business contacts (same as the main site's js/config.js); showLine false hides LINE */
+  contact: {
+    email: "contact@prathaitranslation.com",
+    phoneDisplay: "080-629-7450",
+    phoneTel: "+66806297450",
+    showLine: true,
+    lineId: "@transcomls",
+    lineUrl: "https://line.me/R/ti/p/@transcomls",
+    hours: "ทุกวัน 09:00–17:00 น."
+  },
   /* tracks the learner can pick (max 2; none = all). core = basics, tagged on content but not offered.
      Add a track to trackChoices once it has content (docs/syllabus.md lists the later ones). */
   trackChoices: ["aquatics", "office", "daily"],

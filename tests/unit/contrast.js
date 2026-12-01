@@ -32,7 +32,7 @@ const PAIRS = [
   ["error", "surface"], ["error", "error-soft"], ["success", "surface"], ["success", "success-soft"],
   ["warn-text", "warn-bg"], ["on-danger", "error"],
   ["on-footer", "footer-bg"], ["on-footer-soft", "footer-bg"], ["on-footer-strong", "footer-bg"],
-  ["toast-text", "toast-bg"], ["hero-btn-text", "hero-btn-bg"], ["on-hero", "update-bg"]
+  ["toast-text", "toast-bg"], ["hero-btn-text", "hero-btn-bg"], ["on-hero", "update-bg"], ["footer-gold", "footer-bg"]
 ];
 for (const [name, theme] of [["light", light], ["dark", dark]]) {
   check(`${name} theme: every text colour pair reaches 4.5:1`, () => {

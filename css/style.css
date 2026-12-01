@@ -1,4 +1,12 @@
-/* Sarabun (OFL), self-hosted: same files and unicode ranges Google Fonts serves */
+/* Ekkamai Vibe Free 1.001 (SIL OFL 1.1, Reserved Font Name "Ekkamai Vibe"; fonts/EkkamaiVibe-OFL.txt) — the site font
+   (owner 2026-12-01). WOFF2 made losslessly from the TTFs (no glyphs removed, name kept). Its U+0080–00FF slots hold old
+   Thai-encoding shapes, so unicode-range limits it to Basic Latin, Thai and general punctuation; anything else (· © é → ✓)
+   falls back to Sarabun below. The design is light, so CSS 500–600 uses the Bold file and 700–900 (headings,
+   buttons) the Heavy file — about as dark as Sarabun Bold was. */
+@font-face { font-family: 'Ekkamai Vibe'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ekkamai-vibe-400.woff2) format('woff2'); unicode-range: U+0000-007F, U+0E00-0E7F, U+200B, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026; }
+@font-face { font-family: 'Ekkamai Vibe'; font-style: normal; font-weight: 500 600; font-display: swap; src: url(fonts/ekkamai-vibe-700.woff2) format('woff2'); unicode-range: U+0000-007F, U+0E00-0E7F, U+200B, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026; }
+@font-face { font-family: 'Ekkamai Vibe'; font-style: normal; font-weight: 700 900; font-display: swap; src: url(fonts/ekkamai-vibe-900.woff2) format('woff2'); unicode-range: U+0000-007F, U+0E00-0E7F, U+200B, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026; }
+/* Sarabun (OFL, fonts/Sarabun-OFL.txt): fallback for characters Ekkamai Vibe does not cover */
 @font-face { font-family: 'Sarabun'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/sarabun-400-thai.woff2) format('woff2'); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
 @font-face { font-family: 'Sarabun'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/sarabun-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Sarabun'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/sarabun-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -39,6 +47,9 @@
   --footer-bg: #0f1b2e;
   --on-footer: #dbe4f0;
   --on-footer-soft: #9fb0c8;
+  --footer-gold: #e3bd63;
+  --footer-line: #22324b;
+  --footer-crest-plate: radial-gradient(circle, rgba(255, 255, 255, 0.95) 58%, rgba(255, 255, 255, 0) 72%);
 
   --text: #1d2433;
   --text-soft: #343c4c;
@@ -52,9 +63,13 @@
   --header-bg: rgba(255, 255, 255, 0.9);
   --nav-bg: rgba(255, 255, 255, 0.96);
   --page-grad:
-    radial-gradient(900px 480px at -5% -10%, rgba(1, 65, 123, 0.08), transparent 60%),
-    radial-gradient(800px 460px at 105% 0%, rgba(201, 160, 64, 0.08), transparent 60%),
-    linear-gradient(180deg, #f3f6fa 0%, #f7f8fb 420px, #f7f8fb 100%);
+    radial-gradient(1100px 560px at -5% -10%, rgba(0, 97, 146, 0.13), transparent 60%),
+    radial-gradient(900px 520px at 105% 0%, rgba(1, 65, 123, 0.10), transparent 60%),
+    radial-gradient(900px 600px at 0% 75%, rgba(201, 160, 64, 0.09), transparent 60%),
+    linear-gradient(180deg, #edf3fa 0%, #f4f7fb 420px, #f7f8fb 100%);
+  /* faint wave lines like the TransCOM logo: blue top right, crest gold lower left */
+  --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' fill='none' stroke='%23006192' stroke-opacity='0.10' stroke-width='1.5'%3E%3Cpath d='M0 60C160 20 260 120 420 90S640 10 720 40'/%3E%3Cpath d='M0 85C160 45 260 145 420 115S640 35 720 65'/%3E%3Cpath d='M0 110C160 70 260 170 420 140S640 60 720 90'/%3E%3Cpath d='M0 135C160 95 260 195 420 165S640 85 720 115'/%3E%3Cpath d='M0 160C160 120 260 220 420 190S640 110 720 140'/%3E%3Cpath d='M0 185C160 145 260 245 420 215S640 135 720 165'/%3E%3Cpath d='M0 210C160 170 260 270 420 240S640 160 720 190'/%3E%3C/svg%3E");
+  --waves-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' fill='none' stroke='%23c9a040' stroke-opacity='0.16' stroke-width='1.5'%3E%3Cpath d='M0 60C160 20 260 120 420 90S640 10 720 40'/%3E%3Cpath d='M0 85C160 45 260 145 420 115S640 35 720 65'/%3E%3Cpath d='M0 110C160 70 260 170 420 140S640 60 720 90'/%3E%3Cpath d='M0 135C160 95 260 195 420 165S640 85 720 115'/%3E%3Cpath d='M0 160C160 120 260 220 420 190S640 110 720 140'/%3E%3Cpath d='M0 185C160 145 260 245 420 215S640 135 720 165'/%3E%3Cpath d='M0 210C160 170 260 270 420 240S640 160 720 190'/%3E%3C/svg%3E");
 
   --error: #b42318;   --error-soft: #fef3f2;   --error-line: #fecdca;
   --success: #067647; --success-soft: #ecfdf3; --success-line: #a6f4c5;
@@ -73,7 +88,7 @@
   --maxw-wide: 1100px;
   --tap: 44px;
   --nav-h: 64px;
-  --font: "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Tahoma", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font: "Ekkamai Vibe", "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Tahoma", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -102,9 +117,12 @@
   --header-bg: rgba(11, 18, 32, 0.88);
   --nav-bg: rgba(13, 21, 37, 0.97);
   --page-grad:
-    radial-gradient(900px 480px at -5% -10%, rgba(1, 65, 123, 0.35), transparent 60%),
-    radial-gradient(800px 460px at 105% 0%, rgba(227, 189, 99, 0.07), transparent 60%),
+    radial-gradient(1100px 560px at -5% -10%, rgba(0, 97, 146, 0.32), transparent 60%),
+    radial-gradient(900px 520px at 105% 0%, rgba(1, 65, 123, 0.38), transparent 60%),
+    radial-gradient(900px 600px at 0% 75%, rgba(227, 189, 99, 0.06), transparent 60%),
     linear-gradient(180deg, #0e1a33 0%, #0b1220 520px);
+  --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' fill='none' stroke='%236cb4ec' stroke-opacity='0.10' stroke-width='1.5'%3E%3Cpath d='M0 60C160 20 260 120 420 90S640 10 720 40'/%3E%3Cpath d='M0 85C160 45 260 145 420 115S640 35 720 65'/%3E%3Cpath d='M0 110C160 70 260 170 420 140S640 60 720 90'/%3E%3Cpath d='M0 135C160 95 260 195 420 165S640 85 720 115'/%3E%3Cpath d='M0 160C160 120 260 220 420 190S640 110 720 140'/%3E%3Cpath d='M0 185C160 145 260 245 420 215S640 135 720 165'/%3E%3Cpath d='M0 210C160 170 260 270 420 240S640 160 720 190'/%3E%3C/svg%3E");
+  --waves-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='300' viewBox='0 0 720 300' fill='none' stroke='%23e3bd63' stroke-opacity='0.10' stroke-width='1.5'%3E%3Cpath d='M0 60C160 20 260 120 420 90S640 10 720 40'/%3E%3Cpath d='M0 85C160 45 260 145 420 115S640 35 720 65'/%3E%3Cpath d='M0 110C160 70 260 170 420 140S640 60 720 90'/%3E%3Cpath d='M0 135C160 95 260 195 420 165S640 85 720 115'/%3E%3Cpath d='M0 160C160 120 260 220 420 190S640 110 720 140'/%3E%3Cpath d='M0 185C160 145 260 245 420 215S640 135 720 165'/%3E%3Cpath d='M0 210C160 170 260 270 420 240S640 160 720 190'/%3E%3C/svg%3E");
   --error: #f97066;   --error-soft: #3a1513;   --error-line: #7a2a24;
   --on-danger: #1a0806;
   --success: #47cd89; --success-soft: #0e2a1c; --success-line: #1d5c3b;
@@ -138,7 +156,12 @@ body {
   font-size: 1.0625rem;
   line-height: 1.65;
   color: var(--text);
-  background: var(--bg) var(--page-grad) no-repeat;
+  /* column layout keeps the footer at the bottom of short pages */
+  display: flex; flex-direction: column;
+  background:
+    var(--waves) no-repeat right -140px top 30px / 780px auto,
+    var(--waves-gold) no-repeat left -220px top 640px / 760px auto,
+    var(--page-grad), var(--bg);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -205,7 +228,7 @@ a { color: var(--accent); }
 .ic-ext { width: 16px; height: 16px; flex: none; color: var(--muted); }
 
 /* ---------- main + panels ---------- */
-main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var(--gutter) 32px; outline: none; }
+main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 20px var(--gutter) 32px; outline: none; }
 .panel > h1 { margin-top: 4px; }
 .panel h1:focus { outline: none; }
 .lead { font-size: 1.125rem; color: var(--text-soft); }
@@ -303,14 +326,33 @@ main { display: block; max-width: var(--maxw); margin: 0 auto; padding: 20px var
 .prose p, .prose li { color: var(--text-soft); }
 .prose ul { padding-left: 1.3em; }
 
-/* ---------- footer ---------- */
-.site-footer { background: var(--footer-bg); color: var(--on-footer); margin-top: 24px; border-top: 4px solid var(--hero-line); padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
-.footer-inner { max-width: var(--maxw-wide); margin: 0 auto; padding: 24px var(--gutter) 28px; font-size: .9375rem; }
-.footer-inner p { margin: 0 0 6px; }
-.site-footer a { color: var(--on-footer-strong); display: inline-flex; align-items: center; min-height: var(--tap); }
-.footer-by { font-weight: 700; color: var(--on-footer-strong); }
-.footer-main { font-weight: 700; text-underline-offset: 3px; }
-.footer-free { color: var(--on-footer-soft); }
+/* ---------- footer (layout like the main site; the learning platform's crest and name; no DBD badge) ---------- */
+.site-footer { background: var(--footer-bg); color: var(--on-footer); margin-top: 32px; border-top: 4px solid var(--hero-line);
+  font-size: .9375rem; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+.footer-inner { max-width: var(--maxw-wide); margin: 0 auto; padding: 32px var(--gutter) 20px; display: grid; gap: 24px; }
+.site-footer p { margin: 0; }
+.footer-name { display: flex; align-items: center; gap: 12px; margin-bottom: 12px !important; }
+.footer-crest { width: 64px; height: auto; flex: none; border-radius: 50%; background: var(--footer-crest-plate); padding: 3px; }
+.footer-title-text { display: grid; line-height: 1.2; }
+.footer-app { font-size: 1.375rem; font-weight: 700; color: var(--on-footer-strong); }
+.footer-app-sub { font-size: 1rem; font-weight: 600; color: var(--footer-gold); }
+.footer-tagline { color: var(--on-footer); max-width: 34em; }
+.footer-free { color: var(--on-footer-soft); margin-top: 6px !important; }
+.footer-title { margin: 0 0 6px; font-size: 1rem; color: var(--on-footer-strong); }
+.footer-col ul { list-style: none; margin: 0; padding: 0; }
+.footer-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: var(--on-footer); text-decoration: none; overflow-wrap: anywhere; }
+.footer-link:hover { color: var(--on-footer-strong); text-decoration: underline; text-underline-offset: 3px; }
+.footer-link .ic-ext { color: var(--on-footer-soft); }
+.footer-hours { padding: 4px 0; color: var(--on-footer-soft); font-size: .875rem; }
+.footer-bottom { width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--maxw-wide) - 2 * var(--gutter)); margin: 0 auto; padding: 8px 0 20px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 0 16px; border-top: 1px solid var(--footer-line); color: var(--on-footer-soft); font-size: .875rem; }
+.footer-bottom p { padding: 10px 0; }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.site-footer :focus-visible { outline-color: var(--on-footer-soft); }
+@media (min-width: 640px) {
+  .footer-inner { grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+  .footer-crest { width: 76px; }
+}
 
 /* ---------- bottom tab bar (phone/tablet) ---------- */
 .bottom-nav {

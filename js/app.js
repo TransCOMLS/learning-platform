@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261201f"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261201h"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -370,11 +370,30 @@
     }).catch(function () { /* offline use unavailable; the site still works */ });
   }
 
+  /* ---------- footer: contacts from config, © year in the Buddhist era ---------- */
+  function initFooter() {
+    var c = CFG.contact || {};
+    var href = { line: c.lineUrl, phone: c.phoneTel ? "tel:" + c.phoneTel : "", email: c.email ? "mailto:" + c.email : "" };
+    var text = { line: c.lineId, phone: c.phoneDisplay, email: c.email, hours: c.hours };
+    $$("[data-contact]").forEach(function (a) {
+      var k = a.getAttribute("data-contact");
+      if (href[k]) a.href = href[k]; else a.closest("li").hidden = true;
+    });
+    $$("[data-contact-text]").forEach(function (el) {
+      var k = el.getAttribute("data-contact-text");
+      if (text[k]) el.textContent = text[k]; else if (el.tagName === "LI") el.hidden = true;
+    });
+    if (c.showLine === false) $$('[data-contact-item="line"]').forEach(function (li) { li.hidden = true; });
+    var rights = $("#footer-rights");
+    if (rights) rights.textContent = t("footer.rights", { year: new Date().getFullYear() + 543 });
+  }
+
   /* ---------- start ---------- */
   function init() {
     applyStrings(doc);
     $$("[data-main-site]").forEach(function (a) { a.href = CFG.mainSiteUrl; });
     $$("[data-contact-link]").forEach(function (a) { a.href = CFG.contactUrl; });
+    initFooter();
     $("#about-version").textContent = t("about.version");
     applyTheme();
     if (media) {

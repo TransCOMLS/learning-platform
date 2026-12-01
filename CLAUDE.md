@@ -13,8 +13,15 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - Plain HTML + CSS + vanilla JS. No frameworks, no build step, no npm deps in the site (tests use Node + the
   pre-installed Playwright only).
 - GitHub Pages (`main`, root) at https://learn.prathaitranslation.com (`CNAME`; Cloudflare DNS only). `.nojekyll`.
-- Font: Sarabun, self-hosted (`css/fonts/`, 400/600/700 × thai/latin/latin-ext + `OFL.txt`, same files and
-  unicode ranges as the main site). No Google Fonts, no third-party hosts at all (a unit test checks).
+- Font (owner 2026-12-01): **Ekkamai Vibe Free 1.001** (SIL OFL 1.1, Reserved Font Name "Ekkamai Vibe",
+  `css/fonts/EkkamaiVibe-OFL.txt`; source https://stratophic.gumroad.com/l/ekkamai). The woff2 files are made
+  losslessly from the TTFs with fontTools (only the DSIG signature table drops; glyphs, cmap, names unchanged) — **never
+  subset or edit them** (that is a Modified Version under the OFL and would have to drop the name). Its U+0080–00FF slots
+  hold old Thai-encoding shapes, so the `@font-face` unicode-range covers only Basic Latin, Thai and general punctuation;
+  other characters fall back to **Sarabun** (self-hosted, OFL `Sarabun-OFL.txt`, same files/ranges as the main site).
+  The design is light: CSS 400 = Regular, 500–600 = the Bold file (labels, nav, chips), 700–900 = the Heavy file (headings,
+  buttons — about as dark as Sarabun Bold). `ekkamai-vibe-400/700/900.woff2`. Regular is preloaded. (Ekkamai New, the owner's first choice, was not used: its
+  3-weight version is sold/granted individually, not licensed for public web hosting.) No Google Fonts, no third-party hosts.
 - Voice: Web Speech API of the device (Phase 2); hide sound buttons when unsupported; prefer `localService` voices.
 
 ## Files
@@ -103,6 +110,13 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `prefers-color-scheme` fallback). The hero and update bar are always dark (white button tokens). Breakpoints 640
   (tablet), 1024 (PC). Tap targets ≥ 44 px (test). One primary button per section. `.panel-enter` animation off under
   reduced motion.
+- Page background (owner 2026-12-01: "too plain"): `--page-grad` washes (navy, blue, crest gold) + faint logo-like wave
+  lines `--waves` (blue, top right) and `--waves-gold` (lower left), as on the main site. Body is a flex column so the
+  footer sits at the bottom of short pages.
+- Footer (owner 2026-12-01: like the main site, with this platform's crest and name, **no DBD badge**): brand (crest on a
+  light disc + "TransCOM / Learning Platform" + tagline), menu, "ติดต่อ TransCOM" (LINE, phone, email, hours, main site —
+  `APP_CONFIG.contact`, the shop's public business contacts, same as the main site; `showLine:false` hides LINE), bottom row
+  "© <BE year> TransCOM Learning Platform" + privacy/about. Filled by app.js `initFooter()`.
 - `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`.
 - `tools/bump-version.js` — release version.
 

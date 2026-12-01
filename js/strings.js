@@ -223,6 +223,11 @@ window.STR = {
   "privacy.goBackup": "ไปที่การสำรองและลบข้อมูล",
 
   "footer.by": "จัดทำโดย TransCOM บริการแปลเอกสาร",
+  "footer.tagline": "เรียนภาษาอังกฤษเพื่อใช้งานจริงในงานและชีวิตประจำวัน จัดทำโดย TransCOM บริการแปลเอกสาร",
+  "footer.menu": "เมนู",
+  "footer.contactTitle": "ติดต่อ TransCOM",
+  "footer.line": "LINE",
+  "footer.rights": "© {year} {appName} สงวนลิขสิทธิ์",
   "footer.main": "ไปยังเว็บไซต์หลัก TransCOM",
   "footer.free": "ใช้ฟรี ไม่มีโฆษณา ไม่มีตัวติดตาม",
 
