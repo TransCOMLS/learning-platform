@@ -35,7 +35,7 @@ check("every pre-cached file exists", () => {
 });
 check("every font in style.css is pre-cached", () => {
   const fonts = [...read("css/style.css").matchAll(/url\((fonts\/[^)]+)\)/g)].map(m => "css/" + m[1]);
-  assert(fonts.length === 9, "9 font files");
+  assert(fonts.length === 12, "12 font files (Ekkamai Vibe 3 + Sarabun fallback 9)");
   fonts.forEach(f => assert(swCtx.PRECACHE.includes(f), "font not cached: " + f));
 });
 check("every data-t / data-t-aria key in index.html exists in strings.js", () => {

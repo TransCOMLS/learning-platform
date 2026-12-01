@@ -175,5 +175,25 @@ check("offline after the first visit: lessons, word lists and the placement test
   await ctx.close();
 });
 
+check("site font is Ekkamai Vibe (Thai + Latin); characters it does not cover fall back to Sarabun", async () => {
+  const { ctx, page } = await newPage({ seed: false });
+  await page.goto(srv.url + "#home");
+  await page.waitForFunction(() => document.fonts.status === "loaded");
+  const r = await page.evaluate(async () => {
+    await document.fonts.load('400 16px "Ekkamai Vibe"', "ภาษาอังกฤษ English");
+    await document.fonts.load('700 16px "Ekkamai Vibe"', "ภาษา");
+    return {
+      family: getComputedStyle(document.body).fontFamily,
+      thai: document.fonts.check('16px "Ekkamai Vibe"', "ภาษาไทย"),
+      bold: [...document.fonts].some(f => f.family.replace(/"/g, "") === "Ekkamai Vibe" && f.weight === "700 900" && f.status === "loaded"),
+      dotCovered: [...document.fonts].filter(f => f.family.replace(/"/g, "") === "Ekkamai Vibe").every(f => !/00B7|0080-00FF/i.test(f.unicodeRange))
+    };
+  });
+  assert(r.family.startsWith('"Ekkamai Vibe"'), r.family);
+  assert(r.thai && r.bold, JSON.stringify(r));
+  assert(r.dotCovered, "U+00B7 must not be in Ekkamai Vibe's range");
+  await ctx.close();
+});
+
 check("close", async () => { await browser.close(); await srv.close(); });
 run("e2e/site").then(f => process.exit(f ? 1 : 0));
