@@ -102,7 +102,8 @@
       return h("section", { class: "card" }, [h("h3", { text: s.title }), h("p", { text: s.text }),
         h("p", { class: "hint", text: t("lessons.repeat") }),
         h("ul", { class: "phrase-list" }, s.items.map(function (it) {
-          return h("li", { class: "phrase" }, [h("div", { class: "phrase-en" }, [en(it.en), h("span", { class: "speak-group" }, [speakBtn(it.en), speakBtn(it.en, true)])])]);
+          return h("li", { class: "phrase" }, [h("div", { class: "phrase-en" }, [en(it.en), h("span", { class: "speak-group" }, [speakBtn(it.en), speakBtn(it.en, true)])]),
+            it.note ? h("p", { class: "phrase-th pron-note", text: it.note }) : null]);
         }))]);
     },
     dialogue: function (s) {
@@ -114,7 +115,12 @@
             h("p", { class: "muted line-th", text: ln.th })
           ])
         ]);
-      }))]);
+      })),
+      /* explanation under the dialogue (not a line anyone says): Thai text, optional English example with voice */
+      s.note ? h("div", { class: "dialogue-note" }, [
+        h("p", { text: s.note.text }),
+        s.note.en ? h("p", { class: "line-en" }, [en(s.note.en), speakBtn(s.note.en)]) : null
+      ]) : null]);
     },
     practice: function (s, lesson) {
       var box = h("section", { class: "card practice", id: "practice" });
@@ -239,7 +245,9 @@
   var exercise = {
     choice: function (box, it, a, done) {
       var list = h("div", { class: "options", role: "group" });
-      it.options.forEach(function (o, i) {
+      if (!run.state || !run.state.optionOrder) run.state = { optionOrder: shuffle(it.options.map(function (o, k) { return k; })) };
+      run.state.optionOrder.forEach(function (i) {
+        var o = it.options[i];
         var cls = !a ? "" : i === it.answer ? " is-right" : i === a.pick ? " is-wrong" : " is-dim";
         list.appendChild(h("button", { type: "button", class: "option" + cls, disabled: !!a, lang: /[฀-๿]/.test(o.text) ? null : "en",
           onclick: function () { done({ pick: i, ok: i === it.answer }); } }, [o.text]));
@@ -267,7 +275,7 @@
       if (!a) setTimeout(function () { input.focus({ preventScroll: true }); }, 0);
     },
     order: function (box, it, a, done) {
-      var words = it.answer.split(" ");
+      var words = Check.tiles(it.answer);
       if (!run.state) run.state = { bank: Check.scramble(words).map(function (w, i) { return { w: w, k: i }; }), line: [] };
       var st = run.state;
       var line = h("div", { class: "order-line" + (st.line.length ? "" : " is-empty"), lang: "en" },
@@ -289,7 +297,7 @@
         box.appendChild(h("div", { class: "set-actions" }, [
           h("button", { type: "button", class: "btn btn-outline", id: "ex-check", disabled: st.bank.length > 0, text: t("lessons.check"), onclick: function () {
             var tokens = st.line.map(function (x) { return x.w; });
-            done({ tokens: tokens, ok: Check.order(tokens, it.answer) });
+            done({ tokens: tokens, ok: Check.order(tokens, it.answer, it.also) });
           } }),
           st.line.length ? h("button", { type: "button", class: "btn-link", text: t("lessons.orderReset"), onclick: function () {
             run.state = null; drawOrder();

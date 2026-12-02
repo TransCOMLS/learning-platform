@@ -23,15 +23,16 @@
     return { bands: bands, skills: skills };
   }
 
-  /* highest level where every statement of that level (and below) is answered 2 */
+  /* highest level where every statement of that level (and below) is answered 2.
+     -1 = not even the starter statements (owner 2026-12-02 added S statements; without any, S counts as met) */
   function productive(selfItems, selfAnswers) {
-    var best = 0;
-    ["A1", "A2", "B1"].forEach(function (lv) {
+    var best = -1;
+    ["S", "A1", "A2", "B1"].forEach(function (lv) {
       var mine = selfItems.filter(function (s) { return s.level === lv; });
-      var ok = mine.length && mine.every(function (s) { return selfAnswers[s.id] === 2; });
+      var ok = mine.length ? mine.every(function (s) { return selfAnswers[s.id] === 2; }) : lv === "S";
       if (ok && best === BANDS.indexOf(lv) - 1) best = BANDS.indexOf(lv);
     });
-    return best; /* 0 = S (none), 1 = A1, 2 = A2, 3 = B1 */
+    return best; /* -1 none, 0 = S, 1 = A1, 2 = A2, 3 = B1 */
   }
 
   function result(answers, selfItems, selfAnswers) {
@@ -43,8 +44,9 @@
     var startIdx = Math.min(cap, top + 1);
     var prod = productive(selfItems || [], selfAnswers || {});
     /* self-assessment stops at B1, so a B2 result is compared with B1 */
-    var gap = top >= 1 && prod < Math.min(top, BANDS.indexOf("B1"));
-    if (gap) startIdx = Math.min(cap, Math.max(1, top));
+    /* passed S but cannot yet say/write the starter things → starter lessons first; same idea at every level */
+    var gap = top >= 0 && prod < Math.min(top, BANDS.indexOf("B1"));
+    if (gap) startIdx = Math.min(cap, top);
     var strong = [], weak = [];
     Object.keys(tl.skills).forEach(function (k) {
       var s = tl.skills[k];
@@ -54,7 +56,7 @@
     });
     return {
       level: BANDS[levelIdx], start: BANDS[startIdx], gap: gap, beyond: top === BANDS.length - 1,
-      productive: BANDS[prod], bands: tl.bands, skills: tl.skills, strong: strong, weak: weak,
+      productive: prod >= 0 ? BANDS[prod] : null, bands: tl.bands, skills: tl.skills, strong: strong, weak: weak,
       correct: answers.filter(function (a) { return a.ok; }).length, answered: answers.length
     };
   }

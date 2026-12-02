@@ -5,93 +5,276 @@
   "title": "ต้อนรับทีมที่โต๊ะลงทะเบียน",
   "titleEn": "At the registration desk",
   "level": "A1",
-  "tracks": ["aquatics"],
+  "tracks": [
+    "aquatics"
+  ],
   "minutes": 15,
-  "review": { "status": "draft", "reviewer": "", "date": "", "notes": "" },
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": "",
+    "notes": ""
+  },
   "goals": [
     "ต้อนรับทีมและขอข้อมูลที่ต้องใช้ลงทะเบียนได้",
     "ส่งมอบบัตรประจำตัวและแจ้งข้อปฏิบัติสั้น ๆ ได้",
     "บอกตำแหน่งของสถานที่สำคัญในสนามแข่งได้"
   ],
   "sections": [
-    { "kind": "intro",
-      "text": "โต๊ะลงทะเบียนเป็นจุดแรกที่ทีมต่างชาติพบเจ้าหน้าที่ ประโยคที่ใช้ซ้ำ ๆ มีไม่มาก ถ้าจำ 6–8 ประโยคในบทนี้ได้ ก็รับลงทะเบียนได้ทั้งวัน" },
-    { "kind": "phrases", "title": "ประโยคสำเร็จรูป",
+    {
+      "kind": "intro",
+      "text": "โต๊ะลงทะเบียนเป็นจุดแรกที่ทีมต่างชาติพบเจ้าหน้าที่ ประโยคที่ใช้ซ้ำ ๆ มีไม่มาก ถ้าจำ 6–8 ประโยคในบทนี้ได้ ก็รับลงทะเบียนได้ทั้งวัน"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
       "items": [
-        { "en": "Welcome to the championships.", "th": "ยินดีต้อนรับสู่การแข่งขันชิงแชมป์" },
-        { "en": "Can I have your team name, please?", "th": "ขอทราบชื่อทีมด้วยค่ะ/ครับ" },
-        { "en": "Can I see your passport, please?", "th": "ขอดูหนังสือเดินทางด้วยค่ะ/ครับ" },
-        { "en": "Here is your accreditation card.", "th": "นี่คือบัตรประจำตัวของคุณ" },
-        { "en": "Please wear it at all times.", "th": "กรุณาสวมไว้ตลอดเวลา" },
-        { "en": "Here you are.", "th": "นี่ค่ะ/ครับ (ใช้ตอนยื่นของให้)" },
-        { "en": "The call room is over there, next to the warm-up pool.", "th": "ห้องรวมตัวนักกีฬาอยู่ทางนั้น ติดกับสระวอร์มอัป" },
-        { "en": "Is there anything else I can help you with?", "th": "มีอะไรให้ช่วยอีกไหมคะ/ครับ" }
-      ] },
-    { "kind": "grammar", "title": "ขอข้อมูลด้วย Can I have / Can I see … please?",
-      "text": "เวลาขอสิ่งของหรือข้อมูลจากลูกค้า ภาษาไทยพูดว่า “ขอ…ด้วย” ภาษาอังกฤษใช้ Can I have …? หรือ Can I see …? + please ไม่ใช้ Give me ซึ่งฟังเหมือนสั่ง และเมื่อยื่นของให้ พูดว่า Here you are. หรือ Here is your …",
+        {
+          "en": "Welcome to the championships.",
+          "th": "ยินดีต้อนรับสู่การแข่งขันชิงแชมป์"
+        },
+        {
+          "en": "Can I have your team name, please?",
+          "th": "ขอทราบชื่อทีมด้วยค่ะ/ครับ"
+        },
+        {
+          "en": "Can I see your passport, please?",
+          "th": "ขอดูหนังสือเดินทางด้วยค่ะ/ครับ"
+        },
+        {
+          "en": "Here is your accreditation card.",
+          "th": "นี่คือบัตรประจำตัวของคุณ"
+        },
+        {
+          "en": "Please wear it at all times.",
+          "th": "กรุณาสวมไว้ตลอดเวลา"
+        },
+        {
+          "en": "Here you are.",
+          "th": "นี่ค่ะ/ครับ (ใช้ตอนยื่นของให้)"
+        },
+        {
+          "en": "The call room is over there, next to the warm-up pool.",
+          "th": "ห้องรวมตัวนักกีฬาอยู่ทางนั้น ติดกับสระวอร์มอัป"
+        },
+        {
+          "en": "Is there anything else I can help you with?",
+          "th": "มีอะไรให้ช่วยอีกไหมคะ/ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ขอข้อมูลด้วย Can I have / Can I see … please?",
+      "text": "เวลาขอสิ่งของหรือข้อมูลจากลูกค้า ภาษาไทยพูดว่า “ขอ…ด้วย” ภาษาอังกฤษใช้ Can I have …? หรือ Can I see …? + please ไม่ใช้ Give me ซึ่งฟังเหมือนสั่ง และเมื่อยื่นของให้ พูดว่า Here you are. (US นิยม Here you go.) หรือ Here is your …",
       "compare": [
-        { "wrong": "Give me your passport.", "right": "Can I see your passport, please?", "why": "Give me … เป็นคำสั่ง ฟังไม่สุภาพกับแขก" },
-        { "wrong": "This is for you card.", "right": "Here is your accreditation card.", "why": "บอกความเป็นเจ้าของต้องใช้ your และใช้ Here is … เมื่อยื่นให้" },
-        { "wrong": "Please wear always.", "right": "Please wear it at all times.", "why": "ต้องบอกว่าใส่อะไร (it) และ “ตลอดเวลา” ใช้ at all times" }
-      ] },
-    { "kind": "pron", "title": "ฝึกออกเสียง: เชื่อมเสียงให้ลื่น",
+        {
+          "wrong": "Give me your passport.",
+          "right": "Can I see your passport, please?",
+          "why": "Give me … เป็นคำสั่ง ฟังไม่สุภาพกับแขก"
+        },
+        {
+          "wrong": "Here is you card.",
+          "right": "Here is your accreditation card.",
+          "why": "บอกความเป็นเจ้าของต้องใช้ your (ของคุณ) ไม่ใช่ you (คุณ)"
+        },
+        {
+          "wrong": "Please wear always.",
+          "right": "Please wear it at all times.",
+          "why": "ต้องบอกว่าใส่อะไร (it) “ตลอดเวลา” ใช้ at all times หรือพูดว่า Please always wear it. ก็ได้"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: เชื่อมเสียงให้ลื่น",
       "text": "ภาษาอังกฤษพูดต่อเนื่องเป็นกลุ่มคำ เสียงท้ายคำหนึ่งจะเชื่อมกับเสียงสระของคำถัดไป เช่น Here_is → “เฮีย-ริซ” Can_I → “แค-นาย” ฟังแล้วพูดตาม",
       "items": [
-        { "en": "Here is your accreditation card." },
-        { "en": "Can I have your team name, please?" },
-        { "en": "Here you are." }
-      ] },
-    { "kind": "dialogue", "title": "บทสนทนา: ลงทะเบียนทีม",
+        {
+          "en": "Here is your accreditation card."
+        },
+        {
+          "en": "Can I have your team name, please?"
+        },
+        {
+          "en": "Here you are."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ลงทะเบียนทีม",
       "lines": [
-        { "who": "Ploy", "en": "Good morning. Welcome to the championships.", "th": "สวัสดีตอนเช้าค่ะ ยินดีต้อนรับสู่การแข่งขันชิงแชมป์" },
-        { "who": "Tom", "en": "Good morning. We're here to register.", "th": "สวัสดีครับ เรามาลงทะเบียนครับ" },
-        { "who": "Ploy", "en": "Can I have your team name, please?", "th": "ขอทราบชื่อทีมด้วยค่ะ" },
-        { "who": "Tom", "en": "Harbour Swim Club.", "th": "สโมสรว่ายน้ำฮาร์เบอร์ครับ" },
-        { "who": "Ploy", "en": "Thank you. Here are your accreditation cards. Please wear them at all times.", "th": "ขอบคุณค่ะ นี่คือบัตรประจำตัวของทีม กรุณาสวมไว้ตลอดเวลา" },
-        { "who": "Tom", "en": "Thanks. Where is the call room?", "th": "ขอบคุณครับ ห้องรวมตัวนักกีฬาอยู่ที่ไหนครับ" },
-        { "who": "Ploy", "en": "It's over there, next to the warm-up pool.", "th": "อยู่ทางนั้นค่ะ ติดกับสระวอร์มอัป" },
-        { "who": "Ploy", "en": "Is there anything else I can help you with?", "th": "มีอะไรให้ช่วยอีกไหมคะ" },
-        { "who": "Tom", "en": "No, that's all. Thank you!", "th": "ไม่มีแล้วครับ ขอบคุณครับ" }
-      ] },
-    { "kind": "practice", "items": [
-      { "type": "choice", "q": "ขอดูหนังสือเดินทางของนักกีฬาอย่างสุภาพ",
-        "options": [
-          { "text": "Give me your passport.", "why": "เป็นคำสั่ง ฟังไม่สุภาพ" },
-          { "text": "Can I see your passport, please?" },
-          { "text": "You have passport?", "why": "ขาดคำช่วย Do และคำนำหน้า a ควรเป็น Do you have your passport? และยังฟังห้วน" }
-        ],
-        "answer": 1, "explain": "Can I see … please? ใช้ขอดูเอกสาร สุภาพและสั้น" },
-      { "type": "fill", "q": "เติมคำ: ยื่นบัตรให้", "sentence": "Here ___ your accreditation card.", "answers": ["is", "'s"],
-        "explain": "Here is + สิ่งของหนึ่งชิ้น (Here are + หลายชิ้น)" },
-      { "type": "fill", "q": "เติมคำ: “ตลอดเวลา”", "sentence": "Please wear it at ___ times.", "answers": ["all"],
-        "explain": "at all times = ตลอดเวลา เป็นวลีตายตัวที่ใช้ในประกาศและข้อปฏิบัติ" },
-      { "type": "order", "q": "เรียงคำเป็นประโยค: “ขอทราบชื่อทีมด้วย”", "answer": "Can I have your team name, please?",
-        "explain": "Can I have + สิ่งที่ขอ + please? ใช้ได้ทั้งขอข้อมูลและขอสิ่งของ" },
-      { "type": "match", "q": "จับคู่สถานที่กับความหมาย",
-        "pairs": [
-          ["call room", "ห้องรวมตัวนักกีฬาก่อนลงแข่ง"],
-          ["warm-up pool", "สระวอร์มอัป"],
-          ["information desk", "จุดประชาสัมพันธ์"],
-          ["first aid room", "ห้องปฐมพยาบาล"]
-        ],
-        "explain": "ชื่อสถานที่เหล่านี้อยู่ในชุดคำศัพท์ “สระและสนามแข่ง” ทวนต่อได้ที่หน้าคำศัพท์" },
-      { "type": "listen", "q": "ฟังแล้วเลือกประโยคที่ได้ยิน", "say": "Here you are.",
-        "options": [
-          { "text": "Here you are." },
-          { "text": "Where are you?", "why": "ขึ้นต้นด้วยเสียง w (แวร์) และเป็นคำถาม ส่วนที่ได้ยินขึ้นต้นด้วย h และเป็นประโยคบอกเล่า" },
-          { "text": "How are you?", "why": "ขึ้นต้นด้วย How (ฮาว) ซึ่งเป็นคำทักทาย ไม่ใช่ตอนยื่นของ" }
-        ],
-        "answer": 0, "explain": "Here you are. พูดตอนยื่นของให้ เช่น ยื่นบัตรหรือเอกสารคืน" },
-      { "type": "choice", "q": "ทีมถามว่า “Where is the call room?” ควรตอบว่าอะไร",
-        "options": [
-          { "text": "It's over there, next to the warm-up pool." },
-          { "text": "It over there.", "why": "ขาด is: ต้องเป็น It's (It is) over there." },
-          { "text": "Yes, call room.", "why": "ไม่ได้ตอบคำถาม Where (ที่ไหน)" }
-        ],
-        "answer": 0, "explain": "ตอบคำถาม Where ด้วย It's + ตำแหน่ง เช่น over there, next to …, on the left" }
-    ] },
-    { "kind": "task", "title": "ภารกิจ: ซ้อมรับลงทะเบียน",
-      "prompt": "เขียนสิ่งที่คุณจะพูดกับทีมที่มาลงทะเบียน 4 ประโยค: ทักทาย ขอชื่อทีม ยื่นบัตรและแจ้งให้สวมตลอดเวลา และบอกว่าห้องรวมตัวนักกีฬาอยู่ที่ไหน (ใช้ตำแหน่งจริงในสนามของคุณ)",
+        {
+          "who": "Ploy",
+          "en": "Good morning. Welcome to the championships.",
+          "th": "สวัสดีตอนเช้าค่ะ ยินดีต้อนรับสู่การแข่งขันชิงแชมป์"
+        },
+        {
+          "who": "Tom",
+          "en": "Good morning. We're here to register.",
+          "th": "สวัสดีครับ เรามาลงทะเบียนครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Can I have your team name, please?",
+          "th": "ขอทราบชื่อทีมด้วยค่ะ"
+        },
+        {
+          "who": "Tom",
+          "en": "Harbour Swim Club.",
+          "th": "สโมสรว่ายน้ำฮาร์เบอร์ครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Thank you. Here are your accreditation cards. Please wear them at all times.",
+          "th": "ขอบคุณค่ะ นี่คือบัตรประจำตัวของทีม กรุณาสวมไว้ตลอดเวลา"
+        },
+        {
+          "who": "Tom",
+          "en": "Thanks. Where is the call room?",
+          "th": "ขอบคุณครับ ห้องรวมตัวนักกีฬาอยู่ที่ไหนครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "It's over there, next to the warm-up pool.",
+          "th": "อยู่ทางนั้นค่ะ ติดกับสระวอร์มอัป"
+        },
+        {
+          "who": "Tom",
+          "en": "Thank you.",
+          "th": "ขอบคุณครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Is there anything else I can help you with?",
+          "th": "มีอะไรให้ช่วยอีกไหมคะ"
+        },
+        {
+          "who": "Tom",
+          "en": "No, that's all. Thank you!",
+          "th": "ไม่มีแล้วครับ ขอบคุณครับ"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ขอดูหนังสือเดินทางของนักกีฬาอย่างสุภาพ",
+          "options": [
+            {
+              "text": "Give me your passport.",
+              "why": "เป็นคำสั่ง ฟังไม่สุภาพ"
+            },
+            {
+              "text": "Can I see your passport, please?"
+            },
+            {
+              "text": "You have passport?",
+              "why": "ขาดคำช่วย Do และคำนำหน้านาม (a/your) ควรเป็น Do you have your passport? และยังฟังห้วน"
+            }
+          ],
+          "answer": 1,
+          "explain": "Can I see … please? ใช้ขอดูเอกสาร สุภาพและสั้น"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ยื่นบัตรให้",
+          "sentence": "Here ___ your accreditation card.",
+          "answers": [
+            "is",
+            "'s"
+          ],
+          "explain": "Here is + สิ่งของหนึ่งชิ้น (Here are + หลายชิ้น)"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: “ตลอดเวลา”",
+          "sentence": "Please wear it at ___ times.",
+          "answers": [
+            "all"
+          ],
+          "explain": "at all times = ตลอดเวลา เป็นวลีตายตัวที่ใช้ในประกาศและข้อปฏิบัติ"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ขอทราบชื่อทีมด้วย”",
+          "answer": "Can I have your team name, please?",
+          "explain": "Can I have + สิ่งที่ขอ + please? ใช้ได้ทั้งขอข้อมูลและขอสิ่งของ",
+          "also": [
+            "Can I please have your team name?"
+          ]
+        },
+        {
+          "type": "match",
+          "q": "จับคู่สถานที่กับความหมาย",
+          "pairs": [
+            [
+              "call room",
+              "ห้องรวมตัวนักกีฬาก่อนลงแข่ง"
+            ],
+            [
+              "warm-up pool",
+              "สระวอร์มอัป"
+            ],
+            [
+              "information desk",
+              "จุดประชาสัมพันธ์"
+            ],
+            [
+              "first aid room",
+              "ห้องปฐมพยาบาล"
+            ]
+          ],
+          "explain": "ชื่อสถานที่เหล่านี้อยู่ในชุดคำศัพท์ “สระและสนามแข่ง” ทวนต่อได้ที่หน้าคำศัพท์"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "Here you are.",
+          "options": [
+            {
+              "text": "Here you are."
+            },
+            {
+              "text": "Where are you?",
+              "why": "ขึ้นต้นด้วยเสียง w (แวร์) และเป็นคำถาม ส่วนที่ได้ยินขึ้นต้นด้วย h และเป็นประโยคบอกเล่า"
+            },
+            {
+              "text": "How are you?",
+              "why": "ขึ้นต้นด้วย How (ฮาว) ซึ่งเป็นคำทักทาย ไม่ใช่ตอนยื่นของ"
+            }
+          ],
+          "answer": 0,
+          "explain": "Here you are. พูดตอนยื่นของให้ เช่น ยื่นบัตรหรือเอกสารคืน"
+        },
+        {
+          "type": "choice",
+          "q": "ทีมถามว่า “Where is the call room?” ควรตอบว่าอะไร",
+          "options": [
+            {
+              "text": "It's over there, next to the warm-up pool."
+            },
+            {
+              "text": "It over there.",
+              "why": "ขาด is: ต้องเป็น It's (It is) over there."
+            },
+            {
+              "text": "Yes, call room.",
+              "why": "ไม่ได้ตอบคำถาม Where (ที่ไหน)"
+            }
+          ],
+          "answer": 0,
+          "explain": "ตอบคำถาม Where ด้วย It's + ตำแหน่ง เช่น over there, next to …, on the left"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ซ้อมรับลงทะเบียน",
+      "prompt": "เขียนสิ่งที่คุณจะพูดกับทีมที่มาลงทะเบียน 4 ข้อความ (ประมาณ 4–6 ประโยค): ทักทาย ขอชื่อทีม ยื่นบัตรและแจ้งให้สวมตลอดเวลา และบอกว่าห้องรวมตัวนักกีฬาอยู่ที่ไหน (ใช้ตำแหน่งจริงในสนามของคุณ)",
       "model": [
         "Good afternoon. Welcome to the championships.",
         "Can I have your team name, please?",
@@ -102,8 +285,12 @@
         "ใช้ Can I have … please? เมื่อขอข้อมูล",
         "ใช้ Here is / Here are ตอนยื่นบัตร (บัตรหลายใบใช้ are และ them)",
         "บอกตำแหน่งด้วย over there, next to, on the left, behind"
-      ] },
-    { "kind": "ai", "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
-      "prompt": "Role-play: you are a team manager arriving at the registration desk of a swimming competition. I am the volunteer at the desk. Use simple English (CEFR A1). Ask me two questions about where things are. After 6 turns, tell me in Thai which sentences were polite and correct, and fix my mistakes." }
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Role-play: you are a team manager arriving at the registration desk of a swimming competition. I am the volunteer at the desk. Use simple English (CEFR A1). Ask me two questions about where things are. After 6 turns, tell me in Thai which sentences were polite and correct, and fix my mistakes."
+    }
   ]
 }

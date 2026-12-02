@@ -5,51 +5,168 @@
   "title": "บทบาทและเจ้าหน้าที่",
   "titleEn": "People and roles",
   "level": "A1",
-  "tracks": ["aquatics"],
-  "review": { "status": "draft", "reviewer": "", "date": "", "notes": "" },
+  "tracks": [
+    "aquatics"
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": "",
+    "notes": "[เจ้าของตอบ 2026-12-02] PR-5 พูดว่า “เข้าที่” เขียนว่า “เข้าประจำที่” — ใส่เป็นข้อควรรู้แล้ว\n[เจ้าของตอบ 2026-12-02] PR-2 judge แปลและใส่ข้อควรรู้แล้ว"
+  },
   "words": [
-    { "id": "athlete", "en": "athlete", "pos": "noun", "th": "นักกีฬา",
-      "ex": "Every athlete needs an accreditation card.", "exTh": "นักกีฬาทุกคนต้องมีบัตรประจำตัว",
-      "tip": "ออกเสียงสองพยางค์ “แอธ-ลีท” ไม่มีเสียง “ทะ” ตรงกลาง" },
-    { "id": "swimmer", "en": "swimmer", "pos": "noun", "th": "นักว่ายน้ำ",
-      "ex": "The swimmer is in lane 5.", "exTh": "นักว่ายน้ำคนนั้นอยู่ลู่ที่ 5" },
-    { "id": "diver", "en": "diver", "pos": "noun", "th": "นักกีฬากระโดดน้ำ",
-      "ex": "The diver is ready on the platform.", "exTh": "นักกีฬากระโดดน้ำพร้อมอยู่บนหอกระโดดแล้ว",
-      "tip": "diver ยังหมายถึงนักดำน้ำได้ด้วย ให้ดูจากบริบท" },
-    { "id": "coach", "en": "coach", "pos": "noun", "th": "ผู้ฝึกสอน โค้ช",
-      "ex": "The coach is talking to the team.", "exTh": "โค้ชกำลังคุยกับทีม",
-      "usuk": "ใน UK “coach” ยังหมายถึงรถโดยสารปรับอากาศได้ด้วย" },
-    { "id": "team-manager", "en": "team manager", "pos": "noun", "th": "ผู้จัดการทีม",
-      "ex": "Please give this form to your team manager.", "exTh": "กรุณาให้แบบฟอร์มนี้แก่ผู้จัดการทีมของคุณ" },
-    { "id": "referee", "en": "referee", "pos": "noun", "th": "ผู้ชี้ขาด ผู้ตัดสิน",
-      "ex": "The referee blows the whistle.", "exTh": "ผู้ชี้ขาดเป่านกหวีด",
-      "tip": "เน้นเสียงท้ายคำ “เร-ฟะ-รี๊”" },
-    { "id": "judge", "en": "judge", "pos": "noun", "th": "กรรมการให้คะแนน",
-      "ex": "The judges give a score for each dive.", "exTh": "กรรมการให้คะแนนการกระโดดแต่ละครั้ง" },
-    { "id": "starter", "en": "starter", "pos": "noun", "th": "ผู้ปล่อยตัว",
-      "ex": "The starter says, \"Take your marks.\"", "exTh": "ผู้ปล่อยตัวพูดว่า “Take your marks.” (เข้าที่)" },
-    { "id": "timekeeper", "en": "timekeeper", "pos": "noun", "th": "เจ้าหน้าที่จับเวลา",
-      "ex": "The timekeeper writes down the time.", "exTh": "เจ้าหน้าที่จับเวลาจดเวลาไว้" },
-    { "id": "official", "en": "official", "pos": "noun", "th": "เจ้าหน้าที่ (ฝ่ายเทคนิค)",
-      "ex": "Only officials can enter this area.", "exTh": "เฉพาะเจ้าหน้าที่เท่านั้นที่เข้าพื้นที่นี้ได้" },
-    { "id": "volunteer", "en": "volunteer", "pos": "noun", "th": "อาสาสมัคร",
-      "ex": "We need twenty volunteers for the event.", "exTh": "เราต้องการอาสาสมัครยี่สิบคนสำหรับการแข่งขันนี้",
-      "tip": "เน้นเสียงพยางค์สุดท้าย “วอ-ลัน-เทีย”" },
-    { "id": "spectator", "en": "spectator", "pos": "noun", "th": "ผู้ชม",
-      "ex": "Spectators can buy tickets at the gate.", "exTh": "ผู้ชมซื้อบัตรได้ที่ประตูทางเข้า" },
-    { "id": "announcer", "en": "announcer", "pos": "noun", "th": "ผู้ประกาศ",
-      "ex": "The announcer reads the names of the swimmers.", "exTh": "ผู้ประกาศอ่านรายชื่อนักว่ายน้ำ" },
-    { "id": "physio", "en": "physio", "pos": "noun", "th": "นักกายภาพบำบัด",
-      "ex": "The physio is in the first aid room.", "exTh": "นักกายภาพบำบัดอยู่ในห้องปฐมพยาบาล",
-      "usuk": "UK “physio” (ย่อจาก physiotherapist) · US “physical therapist” หรือ “PT”" },
-    { "id": "organiser", "en": "organiser", "pos": "noun", "th": "ผู้จัดงาน",
-      "ex": "The organiser sends the schedule to all teams.", "exTh": "ผู้จัดงานส่งกำหนดการให้ทุกทีม",
-      "usuk": "UK “organiser” · US “organizer”" },
-    { "id": "delegation", "en": "delegation", "pos": "noun", "th": "คณะ (นักกีฬาและเจ้าหน้าที่)",
-      "ex": "The delegation arrives on Monday.", "exTh": "คณะนักกีฬาเดินทางมาถึงวันจันทร์" },
-    { "id": "media", "en": "media", "pos": "noun", "th": "สื่อมวลชน",
-      "ex": "The media can take photos from this area.", "exTh": "สื่อมวลชนถ่ายภาพได้จากพื้นที่นี้" },
-    { "id": "participant", "en": "participant", "pos": "noun", "th": "ผู้เข้าร่วม",
-      "ex": "Each participant gets a bag.", "exTh": "ผู้เข้าร่วมทุกคนได้รับกระเป๋าหนึ่งใบ" }
+    {
+      "id": "athlete",
+      "en": "athlete",
+      "pos": "noun",
+      "th": "นักกีฬา",
+      "ex": "Every athlete needs an accreditation card.",
+      "exTh": "นักกีฬาทุกคนต้องมีบัตรประจำตัว",
+      "tip": "ออกเสียงสองพยางค์ “แอธ-ลีท” ไม่มีเสียง “ทะ” ตรงกลาง"
+    },
+    {
+      "id": "swimmer",
+      "en": "swimmer",
+      "pos": "noun",
+      "th": "นักว่ายน้ำ",
+      "ex": "The swimmer is in lane 5.",
+      "exTh": "นักว่ายน้ำคนนั้นอยู่ลู่ที่ 5"
+    },
+    {
+      "id": "diver",
+      "en": "diver",
+      "pos": "noun",
+      "th": "นักกีฬากระโดดน้ำ",
+      "ex": "The diver is ready on the platform.",
+      "exTh": "นักกีฬากระโดดน้ำพร้อมอยู่บนหอกระโดดแล้ว",
+      "tip": "diver ยังหมายถึงนักดำน้ำได้ด้วย ให้ดูจากบริบท"
+    },
+    {
+      "id": "coach",
+      "en": "coach",
+      "pos": "noun",
+      "th": "ผู้ฝึกสอน โค้ช",
+      "ex": "The coach is talking to the team.",
+      "exTh": "โค้ชกำลังคุยกับทีม",
+      "usuk": "ใน UK “coach” ยังหมายถึงรถโดยสารทางไกล (รถทัวร์) ได้ด้วย"
+    },
+    {
+      "id": "team-manager",
+      "en": "team manager",
+      "pos": "noun",
+      "th": "ผู้จัดการทีม",
+      "ex": "Please give this form to your team manager.",
+      "exTh": "กรุณาให้แบบฟอร์มนี้แก่ผู้จัดการทีมของคุณ"
+    },
+    {
+      "id": "referee",
+      "en": "referee",
+      "pos": "noun",
+      "th": "ผู้ชี้ขาด ผู้ตัดสิน",
+      "ex": "The referee blows the whistle.",
+      "exTh": "ผู้ชี้ขาดเป่านกหวีด",
+      "tip": "เน้นเสียงท้ายคำ “เร-ฟะ-รี๊”"
+    },
+    {
+      "id": "judge",
+      "en": "judge",
+      "pos": "noun",
+      "th": "กรรมการให้คะแนน (กระโดดน้ำ/ว่ายน้ำลีลา)",
+      "ex": "The judges give a score for each dive.",
+      "exTh": "กรรมการให้คะแนนการกระโดดแต่ละครั้ง",
+      "tip": "ในว่ายน้ำ judge (เช่น stroke judge, turn judge) ไม่ได้ให้คะแนน แต่ตัดสินว่าท่าว่ายและการกลับตัวถูกกติกาหรือไม่"
+    },
+    {
+      "id": "starter",
+      "en": "starter",
+      "pos": "noun",
+      "th": "ผู้ปล่อยตัว",
+      "ex": "The starter says, \"Take your marks.\"",
+      "exTh": "ผู้ปล่อยตัวพูดว่า “Take your marks.” (เข้าที่)",
+      "tip": "คำสั่ง “Take your marks.” ภาษาพูดมักแปลว่า “เข้าที่” ภาษาเขียนใช้ “เข้าประจำที่”"
+    },
+    {
+      "id": "timekeeper",
+      "en": "timekeeper",
+      "pos": "noun",
+      "th": "เจ้าหน้าที่จับเวลา",
+      "ex": "The timekeeper writes down the time.",
+      "exTh": "เจ้าหน้าที่จับเวลาจดเวลาไว้"
+    },
+    {
+      "id": "official",
+      "en": "official",
+      "pos": "noun",
+      "th": "เจ้าหน้าที่ (ฝ่ายเทคนิค)",
+      "ex": "Only officials can enter this area.",
+      "exTh": "เฉพาะเจ้าหน้าที่เท่านั้นที่เข้าพื้นที่นี้ได้"
+    },
+    {
+      "id": "volunteer",
+      "en": "volunteer",
+      "pos": "noun",
+      "th": "อาสาสมัคร",
+      "ex": "We need twenty volunteers for the event.",
+      "exTh": "เราต้องการอาสาสมัครยี่สิบคนสำหรับงานนี้",
+      "tip": "เน้นเสียงพยางค์สุดท้าย “วอ-ลัน-เทีย”"
+    },
+    {
+      "id": "spectator",
+      "en": "spectator",
+      "pos": "noun",
+      "th": "ผู้ชม",
+      "ex": "Spectators can buy tickets at the gate.",
+      "exTh": "ผู้ชมซื้อบัตรได้ที่ประตูทางเข้า"
+    },
+    {
+      "id": "announcer",
+      "en": "announcer",
+      "pos": "noun",
+      "th": "ผู้ประกาศ",
+      "ex": "The announcer reads the names of the swimmers.",
+      "exTh": "ผู้ประกาศอ่านรายชื่อนักว่ายน้ำ"
+    },
+    {
+      "id": "physio",
+      "en": "physio",
+      "pos": "noun",
+      "th": "นักกายภาพบำบัด",
+      "ex": "The physio is in the first aid room.",
+      "exTh": "นักกายภาพบำบัดอยู่ในห้องปฐมพยาบาล",
+      "usuk": "UK “physio” (ย่อจาก physiotherapist) · US “physical therapist” หรือ “PT”"
+    },
+    {
+      "id": "organiser",
+      "en": "organiser",
+      "pos": "noun",
+      "th": "ผู้จัดงาน",
+      "ex": "The organiser sends the schedule to all teams.",
+      "exTh": "ผู้จัดงานส่งกำหนดการให้ทุกทีม",
+      "usuk": "UK “organiser” · US “organizer”"
+    },
+    {
+      "id": "delegation",
+      "en": "delegation",
+      "pos": "noun",
+      "th": "คณะ (นักกีฬาและเจ้าหน้าที่)",
+      "ex": "The delegation arrives on Monday.",
+      "exTh": "คณะผู้แทนเดินทางมาถึงวันจันทร์"
+    },
+    {
+      "id": "media",
+      "en": "media",
+      "pos": "noun",
+      "th": "สื่อมวลชน",
+      "ex": "The media can take photos from this area.",
+      "exTh": "สื่อมวลชนถ่ายภาพได้จากพื้นที่นี้"
+    },
+    {
+      "id": "participant",
+      "en": "participant",
+      "pos": "noun",
+      "th": "ผู้เข้าร่วม",
+      "ex": "Each participant gets a bag.",
+      "exTh": "ผู้เข้าร่วมทุกคนได้รับกระเป๋าหนึ่งใบ"
+    }
   ]
 }

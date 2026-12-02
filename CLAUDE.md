@@ -70,13 +70,15 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `order`, `match`, `scramble` (never the answer order).
 - `js/lesson.js` — lessons page (`#lessons-root`): list by level + "next lesson" card (lowest level first, then the learner's
   tracks/core; skips levels below `placement.level`), `#lessons/<id>`: goals, intro, phrases, grammar (✗ Thai way / ✓ English),
-  pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — listen skipped without voices; every
+  pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — choice/listen options shuffled on screen;
+  listen skipped without voices; every
   answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
   `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
 - `js/levels.js` — placement scoring, pure (`window.Levels`, Node): bands S → A1 → A2 → B1 → B2, a band passes with
   ≈ ⅔ right (`passed`), the test stops at the first failed band; `result(answers, self, selfAnswers)` → level (highest band
   passed in a row, S if none), start (next band, capped at B1), gap (understands more than they can say/write → start at
-  own level, speaking/writing first; self-assessment stops at B1), beyond (B2), strong/weak skills (≥ 80 % / < 60 %).
+  own level, speaking/writing first; self-assessment stops at B1; passed S but not the S statements → starter lessons),
+  beyond (B2), strong/weak skills (≥ 80 % / < 60 %).
 - `js/placement.js` — `#placement-root`: intro (+ last result) → test (options shuffled, "ไม่รู้" button, **no answers shown
   during the test**) → 6 self-assessment statements (ทำได้ / ได้บ้าง / ยังทำไม่ได้) → result (level, description, where to start,
   gap/beyond notes, strengths, recommended lesson via `Lessons.next()`, then **why every item was right or wrong**, by band).
@@ -134,15 +136,16 @@ contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct w
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
 minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
-{kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en}]} |
-{kind:"dialogue",title,lines:[{who,en,th}]} | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
+{kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en, note? (Thai; tone arrows ↗ ↘ go here, never in en — the voice reads en)}]} |
+{kind:"dialogue",title,lines:[{who ("" for email lines),en,th}],note?:{text (Thai), en?}} (note = explanation under the dialogue, not a spoken line) | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
 {kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
 wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
-`{type:"order", q, answer, explain}` · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
+`{type:"order", q, answer, also?:[other accepted orders, same words], explain}` (tiles carry no punctuation; only the
+words are compared) · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
 order and match; every item has a Thai `explain` (owner: every answer explained). Names/organisations are fictional.
 `content/placement/test.json`: `{type:"placement", id, bands:[S,A1,A2,B1,B2], review, items:[{id, band, skill (grammar|
-vocab|reading|listening), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
-self:[{id, level A1|A2|B1, skill speaking|writing, text}]}` — 5–8 items per band, ≤ 1 listening per band.
+vocab|reading|listening|pragmatics), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
+self:[{id, level S|A1|A2|B1, skill speaking|writing, text}]}` (8: two per level) — 5–8 items per band, ≤ 1 listening per band.
 `node tools/review-bundle.js [id …]` → `review/content-bundle.md` (every content file as exact JSON) for an AI reviewer with
 the prompt in `docs/review-prompt.md` (findings table by file/location/severity; AI review never sets `reviewed`).
 `node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab, lessons and the placement
@@ -183,5 +186,9 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       gap advice, strengths, recommended lesson and every item explained; lessons start from `placement.start` (2026-12-01).
 - [x] Phase 5 — progress page (calendar, words by set, lessons, placement history), home "today" card + hero for
       returning learners, whole-site audit with learner data, contrast test (fixed: dark-mode red button text) (2026-12-01).
+      AI content review (Sonnet, owner 2026-12-01, `review-result.md`) applied 2026-12-02: 3 must-fix + 31 should/minor fixes;
+      [EXPERT] items recorded in each file's `review.notes`; owner's answers applied 2026-12-02 (PV-3/PV-5/PR-5 as tips; S3-1 accepts
+      can't/cannot; no weekday next to a date — dates would only fit one year; a2-01 gains chat vs email (LINE, Messenger,
+      WhatsApp); placement b2-1/b2-4 use B2 structures; S self-assessment). PR-2 (judge) and S3-6 (intonation ↗ ↘ in s-03) also confirmed by the owner 2026-12-02. All still `draft`.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

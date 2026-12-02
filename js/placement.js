@@ -117,7 +117,8 @@
           }))
         ]);
       })),
-      h("button", { type: "button", class: "btn btn-primary btn-block", id: "self-done", text: t("placement.seeResult"), onclick: finish })
+      h("button", { type: "button", class: "btn btn-primary btn-block", id: "self-done", text: t("placement.seeResult"), onclick: finish,
+        disabled: Object.keys(run.self).length < test.self.length })
     ]));
     function ready() { var b = document.getElementById("self-done"); if (b) b.disabled = Object.keys(run.self).length < test.self.length; }
     setTimeout(ready, 0);

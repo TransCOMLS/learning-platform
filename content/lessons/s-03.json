@@ -5,98 +5,298 @@
   "title": "ประโยคเอาตัวรอด เมื่อฟังไม่ทัน",
   "titleEn": "When you don't understand",
   "level": "S",
-  "tracks": ["core"],
+  "tracks": [
+    "core"
+  ],
   "minutes": 15,
-  "review": { "status": "draft", "reviewer": "", "date": "", "notes": "" },
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": "",
+    "notes": "[เจ้าของยืนยัน 2026-12-02] S3-6 น้ำเสียงขึ้น/ลงท้ายประโยค ใส่ในส่วนออกเสียงพร้อมลูกศร ↗ ↘ แล้ว"
+  },
   "goals": [
     "ขอให้อีกฝ่ายพูดซ้ำ พูดช้าลง หรือสะกดคำได้อย่างสุภาพ",
     "บอกว่าไม่เข้าใจ และขอเวลาตรวจสอบได้",
     "คุยต่อไปได้แม้ฟังไม่ทันทุกคำ"
   ],
   "sections": [
-    { "kind": "intro",
-      "text": "การฟังไม่ทันเป็นเรื่องปกติ แม้แต่เจ้าของภาษาเองก็ขอให้อีกฝ่ายพูดซ้ำบ่อย ๆ สิ่งสำคัญคืออย่าเงียบหรือตอบว่า “Yes” ทั้งที่ไม่เข้าใจ บทนี้มีประโยคสั้น ๆ ที่ช่วยให้คุยต่อได้เสมอ" },
-    { "kind": "phrases", "title": "ประโยคสำเร็จรูป",
+    {
+      "kind": "intro",
+      "text": "การฟังไม่ทันเป็นเรื่องปกติ แม้แต่เจ้าของภาษาเองก็ขอให้อีกฝ่ายพูดซ้ำบ่อย ๆ สิ่งสำคัญคืออย่าเงียบหรือตอบว่า “Yes” ทั้งที่ไม่เข้าใจ บทนี้มีประโยคสั้น ๆ ที่ช่วยให้คุยต่อได้"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
       "items": [
-        { "en": "Sorry?", "th": "ขอโทษนะคะ/ครับ อะไรนะคะ/ครับ", "note": "พูดเสียงขึ้นท้ายคำ เมื่อได้ยินไม่ชัด" },
-        { "en": "Could you say that again, please?", "th": "ช่วยพูดอีกครั้งได้ไหมคะ/ครับ" },
-        { "en": "Could you speak more slowly, please?", "th": "ช่วยพูดช้าลงหน่อยได้ไหมคะ/ครับ" },
-        { "en": "How do you spell that?", "th": "สะกดอย่างไรคะ/ครับ" },
-        { "en": "Could you write it down, please?", "th": "ช่วยเขียนให้หน่อยได้ไหมคะ/ครับ" },
-        { "en": "I'm sorry, I don't understand.", "th": "ขอโทษค่ะ/ครับ ไม่เข้าใจ" },
-        { "en": "What does \"deadline\" mean?", "th": "“deadline” แปลว่าอะไรคะ/ครับ" },
-        { "en": "Just a moment, please.", "th": "รอสักครู่นะคะ/ครับ" },
-        { "en": "Let me check.", "th": "ขอตรวจสอบก่อนนะคะ/ครับ" }
-      ] },
-    { "kind": "grammar", "title": "ขอร้องอย่างสุภาพด้วย Could you … please?",
+        {
+          "en": "Sorry?",
+          "th": "ขอโทษนะคะ/ครับ อะไรนะคะ/ครับ",
+          "note": "พูดเสียงขึ้นท้ายคำ เมื่อได้ยินไม่ชัด"
+        },
+        {
+          "en": "Could you say that again, please?",
+          "th": "ช่วยพูดอีกครั้งได้ไหมคะ/ครับ"
+        },
+        {
+          "en": "Could you speak more slowly, please?",
+          "th": "ช่วยพูดช้าลงหน่อยได้ไหมคะ/ครับ"
+        },
+        {
+          "en": "How do you spell that?",
+          "th": "สะกดอย่างไรคะ/ครับ"
+        },
+        {
+          "en": "Could you write it down, please?",
+          "th": "ช่วยเขียนให้หน่อยได้ไหมคะ/ครับ"
+        },
+        {
+          "en": "I'm sorry, I don't understand.",
+          "th": "ขอโทษค่ะ/ครับ ไม่เข้าใจ"
+        },
+        {
+          "en": "What does \"deadline\" mean?",
+          "th": "“deadline” แปลว่าอะไรคะ/ครับ"
+        },
+        {
+          "en": "Just a moment, please.",
+          "th": "รอสักครู่นะคะ/ครับ"
+        },
+        {
+          "en": "Let me check.",
+          "th": "ขอตรวจสอบก่อนนะคะ/ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ขอร้องอย่างสุภาพด้วย Could you … please?",
       "text": "ภาษาไทยใช้คำลงท้าย “หน่อย” “นะคะ/ครับ” เพื่อให้สุภาพ ภาษาอังกฤษใช้โครงสร้าง Could you + กริยา … please? แทน ถ้าพูดแค่กริยาเฉย ๆ จะฟังเหมือนสั่ง",
       "compare": [
-        { "wrong": "Speak slowly.", "right": "Could you speak more slowly, please?", "why": "ประโยคคำสั่งฟังห้วน เหมือนสั่งให้ทำ" },
-        { "wrong": "I no understand.", "right": "I don't understand.", "why": "ปฏิเสธกริยาต้องใช้ do not (don't) ไม่ใช้ no" },
-        { "wrong": "Again, again.", "right": "Could you say that again, please?", "why": "พูดคำเดียวซ้ำ ๆ ฟังไม่สุภาพ ควรพูดเป็นประโยค" }
-      ] },
-    { "kind": "pron", "title": "ฝึกออกเสียง: น้ำเสียงขึ้นท้ายคำถาม",
-      "text": "คำถามแบบตอบ yes/no และคำว่า “Sorry?” ให้ลากเสียงขึ้นท้ายประโยค ส่วน could you มักพูดติดกันเป็น “คู-จู” ฟังแล้วพูดตามทีละประโยค",
+        {
+          "wrong": "Speak slowly.",
+          "right": "Could you speak more slowly, please?",
+          "why": "ประโยคคำสั่งฟังห้วน เหมือนสั่งให้ทำ"
+        },
+        {
+          "wrong": "I no understand.",
+          "right": "I don't understand.",
+          "why": "ปฏิเสธกริยาต้องใช้ do not (don't) ไม่ใช้ no"
+        },
+        {
+          "wrong": "What?",
+          "right": "Sorry? / Could you say that again, please?",
+          "why": "What? คำเดียวฟังเหมือนไม่พอใจ ใช้ Sorry? หรือขอให้พูดซ้ำเป็นประโยค"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: น้ำเสียงขึ้นหรือลงท้ายประโยค",
+      "text": "น้ำเสียงท้ายประโยคช่วยให้ฟังสุภาพและเข้าใจตรงกัน: คำถามแบบตอบ yes/no และ Sorry? ↗ เสียงขึ้นท้าย · คำถาม What/How ↘ เสียงลงท้าย (ถ้าถามซ้ำเพราะฟังไม่ทัน ให้ขึ้นท้าย) · คำขอร้อง Could you …, please? ↘ ลงเบา ๆ ท้ายประโยค (ขึ้นเล็กน้อยท้าย please จะฟังนุ่มขึ้น) · ประโยคบอกเล่า ↘ เสียงลง · could you มักพูดติดกันเป็น “คุด-จะ” ฟังแล้วพูดตามทีละประโยค",
       "items": [
-        { "en": "Sorry?" },
-        { "en": "Could you say that again, please?" },
-        { "en": "Could you spell your name, please?" }
-      ] },
-    { "kind": "dialogue", "title": "บทสนทนา: รับสายจากผู้จัดการทีม",
+        {
+          "en": "Sorry?",
+          "note": "↗ เสียงขึ้นท้าย (ขอให้พูดซ้ำ)"
+        },
+        {
+          "en": "Is that right?",
+          "note": "↗ เสียงขึ้นท้าย (คำถามแบบตอบ yes/no)"
+        },
+        {
+          "en": "How do you spell that?",
+          "note": "↘ เสียงลงท้าย (คำถาม How/What)"
+        },
+        {
+          "en": "Could you say that again, please?",
+          "note": "↘ ลงเบา ๆ ท้ายประโยค (คำขอร้อง)"
+        },
+        {
+          "en": "Could you spell your name, please?",
+          "note": "↘ ลงเบา ๆ ท้ายประโยค (คำขอร้อง)"
+        },
+        {
+          "en": "Let me check.",
+          "note": "↘ เสียงลงท้าย (ประโยคบอกเล่า)"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: รับสายจากทีมต่างชาติ",
       "lines": [
-        { "who": "David", "en": "Hello, this is David Brown from Riverside Swim Club.", "th": "สวัสดีครับ ผมเดวิด บราวน์ จากสโมสรว่ายน้ำริเวอร์ไซด์" },
-        { "who": "Ploy", "en": "Sorry? Could you speak more slowly, please?", "th": "ขอโทษค่ะ ช่วยพูดช้าลงหน่อยได้ไหมคะ" },
-        { "who": "David", "en": "Of course. My name is David Brown. Riverside Swim Club.", "th": "ได้ครับ ผมชื่อเดวิด บราวน์ สโมสรว่ายน้ำริเวอร์ไซด์" },
-        { "who": "Ploy", "en": "Thank you. How do you spell Riverside?", "th": "ขอบคุณค่ะ ริเวอร์ไซด์สะกดอย่างไรคะ" },
-        { "who": "David", "en": "R-I-V-E-R-S-I-D-E.", "th": "อาร์-ไอ-วี-อี-อาร์-เอส-ไอ-ดี-อี" },
-        { "who": "Ploy", "en": "Thank you, Mr Brown. Just a moment, please. Let me check.", "th": "ขอบคุณค่ะ คุณบราวน์ รอสักครู่นะคะ ขอตรวจสอบก่อน" }
-      ] },
-    { "kind": "practice", "items": [
-      { "type": "choice", "q": "ได้ยินไม่ชัด อยากให้อีกฝ่ายพูดอีกครั้งอย่างสุภาพ ควรพูดว่าอะไร",
-        "options": [
-          { "text": "Could you say that again, please?" },
-          { "text": "Say again!", "why": "เป็นประโยคคำสั่ง ฟังห้วนและไม่สุภาพ" },
-          { "text": "What you say?", "why": "ผิดไวยากรณ์ ต้องเป็น What did you say? และยังฟังห้วนอยู่" }
-        ],
-        "answer": 0, "explain": "Could you … please? เป็นรูปขอร้องที่สุภาพ ใช้ได้ทั้งกับลูกค้าและหัวหน้า" },
-      { "type": "fill", "q": "เติมคำให้ถูก: บอกว่า “ไม่เข้าใจ”",
-        "sentence": "I'm sorry, I ___ understand.", "answers": ["don't", "do not"],
-        "explain": "ปฏิเสธกริยาในปัจจุบันใช้ don't (do not) + กริยา จึงเป็น I don't understand. ไม่ใช่ I no understand." },
-      { "type": "order", "q": "เรียงคำเป็นประโยค: “ช่วยพูดช้าลงหน่อยได้ไหม”",
-        "answer": "Could you speak more slowly, please?",
-        "explain": "ขึ้นต้นด้วย Could you ตามด้วยกริยา speak แล้วจึงบอกวิธี more slowly และปิดท้ายด้วย please" },
-      { "type": "match", "q": "จับคู่ประโยคกับความหมาย",
-        "pairs": [
-          ["How do you spell that?", "สะกดอย่างไร"],
-          ["Just a moment, please.", "รอสักครู่"],
-          ["Let me check.", "ขอตรวจสอบก่อน"],
-          ["Could you write it down, please?", "ช่วยเขียนให้หน่อย"]
-        ],
-        "explain": "ประโยคทั้งสี่ใช้ซื้อเวลาและขอข้อมูลให้ชัดเจน เมื่อฟังไม่ทันหรือยังตอบไม่ได้ทันที" },
-      { "type": "listen", "q": "ฟังแล้วเลือกประโยคที่ได้ยิน", "say": "Could you spell your name, please?",
-        "options": [
-          { "text": "Could you spell your name, please?" },
-          { "text": "Could you tell your name, please?", "why": "tell แปลว่า บอก ส่วนที่ได้ยินคือ spell (สะกด) ซึ่งมีเสียง s นำหน้า" },
-          { "text": "Could you sell your name, please?", "why": "sell แปลว่า ขาย ไม่มีเสียง p ส่วนคำที่ได้ยินคือ spell" }
-        ],
-        "answer": 0, "explain": "spell = สะกด ใช้บ่อยมากเวลาจดชื่อและอีเมลของคนต่างชาติ" },
-      { "type": "choice", "q": "ลูกค้าถามเรื่องที่ยังไม่รู้คำตอบ ควรตอบว่าอะไร",
-        "options": [
-          { "text": "Yes, yes." , "why": "ตอบ Yes ทั้งที่ไม่รู้ อาจทำให้เข้าใจผิดว่ารับปากแล้ว" },
-          { "text": "Just a moment, please. Let me check." },
-          { "text": "I don't know.", "why": "ถูกไวยากรณ์ แต่จบการสนทนาโดยไม่ช่วยอะไร ควรบอกว่าจะตรวจสอบให้" }
-        ],
-        "answer": 1, "explain": "ขอเวลาแล้วไปตรวจสอบ เป็นคำตอบที่สุภาพและช่วยให้คุยต่อได้" },
-      { "type": "choice", "q": "ประโยคใดถูกต้อง",
-        "options": [
-          { "text": "What does \"entry\" mean?" },
-          { "text": "What is mean \"entry\"?", "why": "แปลตรงจาก “แปลว่าอะไร” ทำให้ลำดับคำผิด ต้องใช้ What does … mean?" },
-          { "text": "What mean \"entry\"?", "why": "ขาด does ซึ่งต้องมีในคำถามที่ใช้กริยา mean" }
-        ],
-        "answer": 0, "explain": "ถามความหมายของคำใช้รูป What does + คำ + mean? เสมอ" }
-    ] },
-    { "kind": "task", "title": "ภารกิจ: เตรียมประโยคของคุณ",
-      "prompt": "เขียนประโยคที่คุณจะใช้เมื่อ (1) ฟังชื่อคนไม่ทัน (2) อีกฝ่ายพูดเร็วเกินไป (3) ยังตอบคำถามไม่ได้ทันที แล้วอ่านออกเสียง 3 รอบ",
+        {
+          "who": "David",
+          "en": "Hello, this is David Brown from Riverside Swim Club.",
+          "th": "สวัสดีครับ ผมเดวิด บราวน์ จากสโมสรว่ายน้ำริเวอร์ไซด์"
+        },
+        {
+          "who": "Ploy",
+          "en": "Sorry? Could you speak more slowly, please?",
+          "th": "ขอโทษค่ะ ช่วยพูดช้าลงหน่อยได้ไหมคะ"
+        },
+        {
+          "who": "David",
+          "en": "Of course. My name is David Brown. Riverside Swim Club.",
+          "th": "ได้ครับ ผมชื่อเดวิด บราวน์ สโมสรว่ายน้ำริเวอร์ไซด์"
+        },
+        {
+          "who": "Ploy",
+          "en": "Thank you. How do you spell Riverside?",
+          "th": "ขอบคุณค่ะ ริเวอร์ไซด์สะกดอย่างไรคะ"
+        },
+        {
+          "who": "David",
+          "en": "R-I-V-E-R-S-I-D-E.",
+          "th": "อาร์-ไอ-วี-อี-อาร์-เอส-ไอ-ดี-อี"
+        },
+        {
+          "who": "Ploy",
+          "en": "Great. How can I help you?",
+          "th": "ดีค่ะ มีอะไรให้ช่วยคะ"
+        },
+        {
+          "who": "David",
+          "en": "I'm calling about the entry deadline. When is it?",
+          "th": "ผมโทรมาสอบถามเรื่องกำหนดส่งรายชื่อเข้าแข่งขันครับ กำหนดส่งคือวันไหนครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Thank you, Mr Brown. Just a moment, please. Let me check.",
+          "th": "ขอบคุณค่ะ คุณบราวน์ รอสักครู่นะคะ ขอตรวจสอบก่อน"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ได้ยินไม่ชัด อยากให้อีกฝ่ายพูดอีกครั้งอย่างสุภาพ ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "Could you say that again, please?"
+            },
+            {
+              "text": "Say again!",
+              "why": "เป็นประโยคคำสั่ง ฟังห้วนและไม่สุภาพ"
+            },
+            {
+              "text": "What you say?",
+              "why": "ต้องเป็น What did you say? ซึ่งยังฟังห้วนและอาจฟังเหมือนไม่พอใจ"
+            }
+          ],
+          "answer": 0,
+          "explain": "Could you … please? เป็นรูปขอร้องที่สุภาพ ใช้ได้ทั้งกับลูกค้าและหัวหน้า"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: บอกว่า “ไม่เข้าใจ”",
+          "sentence": "I'm sorry, I ___ understand.",
+          "answers": [
+            "don't",
+            "do not",
+            "can't",
+            "cannot"
+          ],
+          "explain": "ปฏิเสธกริยาในปัจจุบันใช้ don't (do not) + กริยา จึงเป็น I don't understand. ไม่ใช่ I no understand. (I can't understand. ก็ใช้ได้ หมายถึงพยายามแล้วแต่ยังไม่เข้าใจ)"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ช่วยพูดช้าลงหน่อยได้ไหม”",
+          "answer": "Could you speak more slowly, please?",
+          "explain": "ขึ้นต้นด้วย Could you ตามด้วยกริยา speak แล้วบอกวิธี more slowly ส่วน please วางท้ายประโยคหรือหลัง you ก็ได้",
+          "also": [
+            "Could you please speak more slowly?"
+          ]
+        },
+        {
+          "type": "match",
+          "q": "จับคู่ประโยคกับความหมาย",
+          "pairs": [
+            [
+              "How do you spell that?",
+              "สะกดอย่างไร"
+            ],
+            [
+              "Just a moment, please.",
+              "รอสักครู่"
+            ],
+            [
+              "Let me check.",
+              "ขอตรวจสอบก่อน"
+            ],
+            [
+              "Could you write it down, please?",
+              "ช่วยเขียนให้หน่อย"
+            ]
+          ],
+          "explain": "ประโยคทั้งสี่ใช้ซื้อเวลาและขอข้อมูลให้ชัดเจน เมื่อฟังไม่ทันหรือยังตอบไม่ได้ทันที"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "Could you spell your name, please?",
+          "options": [
+            {
+              "text": "Could you spell your name, please?"
+            },
+            {
+              "text": "Could you tell me your name, please?",
+              "why": "tell me = บอกฉัน ส่วนที่ได้ยินคือ spell (สะกด)"
+            },
+            {
+              "text": "Could you spell your email, please?",
+              "why": "ประโยคที่ได้ยินลงท้ายด้วย name ไม่ใช่ email"
+            }
+          ],
+          "answer": 0,
+          "explain": "spell = สะกด ใช้บ่อยมากเวลาจดชื่อและอีเมลของคนต่างชาติ"
+        },
+        {
+          "type": "choice",
+          "q": "ลูกค้าถามเรื่องที่ยังไม่รู้คำตอบ ควรตอบว่าอะไร",
+          "options": [
+            {
+              "text": "Yes, yes.",
+              "why": "ตอบ Yes ทั้งที่ไม่รู้ อาจทำให้เข้าใจผิดว่ารับปากแล้ว"
+            },
+            {
+              "text": "Just a moment, please. Let me check."
+            },
+            {
+              "text": "I don't know.",
+              "why": "ตรงไปตรงมาเกินไปในงานบริการ ควรบอกต่อว่าจะตรวจสอบให้"
+            }
+          ],
+          "answer": 1,
+          "explain": "ขอเวลาแล้วไปตรวจสอบ เป็นคำตอบที่สุภาพและช่วยให้คุยต่อได้"
+        },
+        {
+          "type": "choice",
+          "q": "ประโยคใดถูกต้อง",
+          "options": [
+            {
+              "text": "What does \"entry\" mean?"
+            },
+            {
+              "text": "What is mean \"entry\"?",
+              "why": "แปลตรงจาก “แปลว่าอะไร” ทำให้ลำดับคำผิด ต้องใช้ What does … mean?"
+            },
+            {
+              "text": "What mean \"entry\"?",
+              "why": "ขาด does ซึ่งต้องมีในคำถามที่ใช้กริยา mean"
+            }
+          ],
+          "answer": 0,
+          "explain": "ถามความหมายของคำใช้รูป What does … mean? บ่อยที่สุด (อีกรูปที่ถูกคือ What's the meaning of …?)"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เตรียมประโยคของคุณ",
+      "prompt": "สถานการณ์: คุณรับโทรศัพท์ที่สำนักงานจัดการแข่งขัน ผู้โทรเป็นผู้จัดการทีมต่างชาติ เขียนประโยคที่คุณจะใช้เมื่อ (1) ฟังชื่อคนไม่ทัน (2) อีกฝ่ายพูดเร็วเกินไป (3) ยังตอบคำถามไม่ได้ทันที แล้วอ่านออกเสียง 3 รอบ",
       "model": [
         "Sorry? Could you spell your name, please?",
         "Could you speak more slowly, please?",
@@ -105,9 +305,13 @@
       "checklist": [
         "ใช้ Could you … please? เมื่อขอร้อง",
         "ไม่ใช้ประโยคคำสั่งสั้น ๆ เช่น Speak slowly.",
-        "อ่านออกเสียงโดยลากเสียงขึ้นท้ายคำถาม"
-      ] },
-    { "kind": "ai", "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
-      "prompt": "You are a team manager from another country. Call me at the competition office and speak a bit fast. I am a beginner in English. When I ask you to repeat, slow down or spell, please do it. After 6 turns, tell me in Thai which phrases I used well." }
+        "ขึ้นเสียงท้าย Sorry? ส่วนประโยคอื่นออกเสียงตามที่ฝึกในหัวข้อออกเสียง"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "You are a team manager from another country. Send me short messages about a swimming competition, as if we were talking on the phone. I am a beginner in English. Use a few difficult words (for example \"entry deadline\") and some long sentences. When I ask you to repeat, slow down, spell or explain a word, please do it. After 6 turns, tell me in Thai which phrases I used well and correct my mistakes."
+    }
   ]
 }

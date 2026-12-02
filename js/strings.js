@@ -109,6 +109,7 @@ window.STR = {
   "skill.listening": "การฟัง",
   "skill.speaking": "การพูด",
   "skill.writing": "การเขียน",
+  "skill.pragmatics": "การใช้ภาษาให้เหมาะกับสถานการณ์",
   "lessons.title": "บทเรียน",
   "lessons.lead": "บทเรียนสั้นตามสถานการณ์จริง ระดับ A1–B1 อธิบายเป็นภาษาไทย",
   "vocab.title": "คำศัพท์",

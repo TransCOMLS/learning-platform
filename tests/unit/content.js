@@ -91,8 +91,12 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
       if (s.kind === "phrases") s.items.forEach(i => assert(i.en && !THAI.test(i.en) && THAI.test(i.th), "phrase " + i.en));
       if (s.kind === "grammar") { assert(THAI.test(s.text)); assert(s.compare.length >= 2);
         s.compare.forEach(c => assert(c.wrong && c.right && c.wrong !== c.right && THAI.test(c.why), "compare " + c.wrong)); }
-      if (s.kind === "pron") s.items.forEach(i => assert(i.en && !THAI.test(i.en)));
-      if (s.kind === "dialogue") s.lines.forEach(l => assert(l.en && !THAI.test(l.en) && THAI.test(l.th), "line " + l.en));
+      if (s.kind === "pron") s.items.forEach(i => { assert(i.en && !THAI.test(i.en) && !/[↗↘]/.test(i.en), "pron en: English only (arrows go in note)");
+        if (i.note !== undefined) assert(THAI.test(i.note), "pron note in Thai"); });
+      if (s.kind === "dialogue") {
+        s.lines.forEach(l => assert(l.en && !THAI.test(l.en) && THAI.test(l.th), "line " + l.en));
+        if (s.note) { assert(THAI.test(s.note.text), "dialogue note text in Thai"); if (s.note.en) assert(!THAI.test(s.note.en), "dialogue note en"); }
+      }
       if (s.kind === "task") { assert(THAI.test(s.prompt)); assert(s.model.length >= 2 && s.model.every(m => !THAI.test(m)));
         assert(s.checklist.length >= 2 && s.checklist.every(c => THAI.test(c))); }
       if (s.kind === "ai") assert(s.prompt && !THAI.test(s.prompt) && s.prompt.length > 60, "ai prompt in English");
@@ -118,7 +122,13 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
         eq(it.sentence.split("___").length, 2, where + " one blank ___");
         assert(it.answers.length >= 1 && it.answers.every(a => a && !THAI.test(a)), where + " answers");
       }
-      if (it.type === "order") assert(it.answer.split(" ").length >= 3 && !THAI.test(it.answer), where + " order answer");
+      if (it.type === "order") {
+        assert(it.answer.split(" ").length >= 3 && !THAI.test(it.answer), where + " order answer");
+        const C = require("../../js/check.js");
+        (it.also || []).forEach(alt => {
+          eq(C.tiles(alt).map(w => w.toLowerCase()).sort(), C.tiles(it.answer).map(w => w.toLowerCase()).sort(), where + " 'also' must use the same words: " + alt);
+        });
+      }
       if (it.type === "match") {
         assert(it.pairs.length >= 3 && it.pairs.length <= 6, where + " 3–6 pairs");
         eq(new Set(it.pairs.map(p => p[1])).size, it.pairs.length, where + " right side distinct");
@@ -146,7 +156,7 @@ for (const f of idx.files.filter(f => f.type === "placement")) {
       const where = "placement " + it.id;
       assert(!ids.has(it.id), where + " duplicate id"); ids.add(it.id);
       assert(P.bands.includes(it.band), where + " band");
-      assert(["grammar", "vocab", "reading", "listening"].includes(it.skill) && ("skill." + it.skill) in STR, where + " skill");
+      assert(["grammar", "vocab", "reading", "listening", "pragmatics"].includes(it.skill) && ("skill." + it.skill) in STR, where + " skill");
       assert(THAI.test(it.q), where + " question in Thai");
       assert(THAI.test(it.explain) && it.explain.length >= 15, where + " explain (owner: every answer explained)");
       assert(it.options.length === 3 && Number.isInteger(it.answer) && it.options[it.answer], where + " 3 options + answer");
@@ -155,9 +165,9 @@ for (const f of idx.files.filter(f => f.type === "placement")) {
       if (it.skill === "listening") assert(it.say && !THAI.test(it.say), where + " say"); else assert(!it.say, where + " say only for listening");
       if (it.text) assert(!THAI.test(it.text), where + " text is English");
     });
-    eq(P.self.length, 6);
+    eq(P.self.length, 8);
     P.self.forEach(s => {
-      assert(["A1", "A2", "B1"].includes(s.level) && ["speaking", "writing"].includes(s.skill) && THAI.test(s.text), "self " + s.id);
+      assert(["S", "A1", "A2", "B1"].includes(s.level) && ["speaking", "writing"].includes(s.skill) && THAI.test(s.text), "self " + s.id);
     });
     ["S", "A1", "A2", "B1", "B2"].forEach(l => assert(("levelShow." + l) in STR, "levelShow." + l));
   });
