@@ -102,7 +102,8 @@
       return h("section", { class: "card" }, [h("h3", { text: s.title }), h("p", { text: s.text }),
         h("p", { class: "hint", text: t("lessons.repeat") }),
         h("ul", { class: "phrase-list" }, s.items.map(function (it) {
-          return h("li", { class: "phrase" }, [h("div", { class: "phrase-en" }, [en(it.en), h("span", { class: "speak-group" }, [speakBtn(it.en), speakBtn(it.en, true)])])]);
+          return h("li", { class: "phrase" }, [h("div", { class: "phrase-en" }, [en(it.en), h("span", { class: "speak-group" }, [speakBtn(it.en), speakBtn(it.en, true)])]),
+            it.note ? h("p", { class: "phrase-th pron-note", text: it.note }) : null]);
         }))]);
     },
     dialogue: function (s) {

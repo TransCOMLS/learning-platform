@@ -136,7 +136,7 @@ contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct w
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
 minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
-{kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en}]} |
+{kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en, note? (Thai; tone arrows ↗ ↘ go here, never in en — the voice reads en)}]} |
 {kind:"dialogue",title,lines:[{who,en,th}]} | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
 {kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
 wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
@@ -189,7 +189,6 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       AI content review (Sonnet, owner 2026-12-01, `review-result.md`) applied 2026-12-02: 3 must-fix + 31 should/minor fixes;
       [EXPERT] items recorded in each file's `review.notes`; owner's answers applied 2026-12-02 (PV-3/PV-5/PR-5 as tips; S3-1 accepts
       can't/cannot; no weekday next to a date — dates would only fit one year; a2-01 gains chat vs email (LINE, Messenger,
-      WhatsApp); placement b2-1/b2-4 use B2 structures; S self-assessment). Open: PR-2 (judge) and S3-6 (intonation, for an
-      English teacher). All still `draft`.
+      WhatsApp); placement b2-1/b2-4 use B2 structures; S self-assessment). PR-2 (judge) and S3-6 (intonation ↗ ↘ in s-03) also confirmed by the owner 2026-12-02. All still `draft`.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
