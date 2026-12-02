@@ -210,6 +210,18 @@ check("order exercise accepts the alternative word order in 'also' (s-03: Could 
   await ctx.close();
 });
 
+check("a dialogue note shows under the chat example; only its English example has a voice button", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "lessons/a2-01");
+  const note = page.locator(".dialogue-note");
+  eq(await note.count(), 1);
+  assert((await note.textContent()).includes("ในอีเมล คำขอเดียวกัน"));
+  eq(await note.locator(".speak-btn").count(), 1);
+  eq(await note.locator(".speak-btn").getAttribute("data-speak"), "Could you please send me your entry list by 1 June?");
+  assert(!(await page.textContent(".dialogue:not(:has(+ .dialogue-note))")).includes("In an email"), "no longer a dialogue line");
+  await ctx.close();
+});
+
 check("no voices: listening exercises are skipped and the learner is told", async () => {
   const { ctx, page } = await newPage({ speech: false });
   await open(page, "lessons/a2-01");

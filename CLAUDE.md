@@ -137,7 +137,7 @@ contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct w
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
 minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
 {kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en, note? (Thai; tone arrows ↗ ↘ go here, never in en — the voice reads en)}]} |
-{kind:"dialogue",title,lines:[{who,en,th}]} | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
+{kind:"dialogue",title,lines:[{who ("" for email lines),en,th}],note?:{text (Thai), en?}} (note = explanation under the dialogue, not a spoken line) | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
 {kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
 wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
 `{type:"order", q, answer, also?:[other accepted orders, same words], explain}` (tiles carry no punctuation; only the

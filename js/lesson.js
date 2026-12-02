@@ -115,7 +115,12 @@
             h("p", { class: "muted line-th", text: ln.th })
           ])
         ]);
-      }))]);
+      })),
+      /* explanation under the dialogue (not a line anyone says): Thai text, optional English example with voice */
+      s.note ? h("div", { class: "dialogue-note" }, [
+        h("p", { text: s.note.text }),
+        s.note.en ? h("p", { class: "line-en" }, [en(s.note.en), speakBtn(s.note.en)]) : null
+      ]) : null]);
     },
     practice: function (s, lesson) {
       var box = h("section", { class: "card practice", id: "practice" });

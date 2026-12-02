@@ -530,6 +530,9 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 .line-en { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; white-space: pre-line; }
 .line-en > span { flex: 1; min-width: 0; }
 .line-th { margin: 0; font-size: .9375rem; }
+.dialogue-note { margin-top: 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--border); }
+.dialogue-note p { margin: 0 0 4px; }
+.dialogue-note p:last-child { margin-bottom: 0; }
 .practice { border: 2px solid var(--accent-line); }
 .practice .q-prompt { margin-top: 12px; }
 .fill-sentence { line-height: 2.4; }

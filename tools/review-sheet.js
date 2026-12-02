@@ -43,7 +43,8 @@ function lessonSheet(L) {
       s.compare.forEach(c => add("เทียบไทย ✗ / อังกฤษ ✓", "✗ " + c.wrong + "\n✓ " + c.right, c.why));
     }
     if (s.kind === "pron") { add("ออกเสียง: " + s.title, "", s.text); s.items.forEach(i => add("ฟังแล้วพูดตาม", i.en, "")); }
-    if (s.kind === "dialogue") s.lines.forEach(l => add("บทสนทนา" + (l.who ? " (" + l.who + ")" : ""), l.en, l.th));
+    if (s.kind === "dialogue") { s.lines.forEach(l => add("บทสนทนา" + (l.who ? " (" + l.who + ")" : ""), l.en, l.th));
+      if (s.note) add("หมายเหตุใต้บทสนทนา", s.note.en || "", s.note.text); }
     if (s.kind === "practice") s.items.forEach((it, n) => {
       let en = "";
       if (it.options) en = it.options.map((o, k) => (k === it.answer ? "✓ " : "✗ ") + o.text + (o.why ? "  [ทำไมผิด: " + o.why + "]" : "")).join("\n");

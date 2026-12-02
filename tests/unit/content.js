@@ -93,7 +93,10 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
         s.compare.forEach(c => assert(c.wrong && c.right && c.wrong !== c.right && THAI.test(c.why), "compare " + c.wrong)); }
       if (s.kind === "pron") s.items.forEach(i => { assert(i.en && !THAI.test(i.en) && !/[↗↘]/.test(i.en), "pron en: English only (arrows go in note)");
         if (i.note !== undefined) assert(THAI.test(i.note), "pron note in Thai"); });
-      if (s.kind === "dialogue") s.lines.forEach(l => assert(l.en && !THAI.test(l.en) && THAI.test(l.th), "line " + l.en));
+      if (s.kind === "dialogue") {
+        s.lines.forEach(l => assert(l.en && !THAI.test(l.en) && THAI.test(l.th), "line " + l.en));
+        if (s.note) { assert(THAI.test(s.note.text), "dialogue note text in Thai"); if (s.note.en) assert(!THAI.test(s.note.en), "dialogue note en"); }
+      }
       if (s.kind === "task") { assert(THAI.test(s.prompt)); assert(s.model.length >= 2 && s.model.every(m => !THAI.test(m)));
         assert(s.checklist.length >= 2 && s.checklist.every(c => THAI.test(c))); }
       if (s.kind === "ai") assert(s.prompt && !THAI.test(s.prompt) && s.prompt.length > 60, "ai prompt in English");

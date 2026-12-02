@@ -179,13 +179,12 @@
           "who": "Ploy",
           "en": "Great, thanks!",
           "th": "ดีเลยค่ะ ขอบคุณค่ะ"
-        },
-        {
-          "who": "",
-          "en": "In an email, the same request is longer and more formal: \"Could you please send me your entry list by 1 June?\"",
-          "th": "ในอีเมล คำขอเดียวกันจะยาวและเป็นทางการกว่า: “Could you please send me your entry list by 1 June?”"
         }
-      ]
+      ],
+      "note": {
+        "text": "ในอีเมล คำขอเดียวกันจะยาวและเป็นทางการกว่า เช่น",
+        "en": "Could you please send me your entry list by 1 June?"
+      }
     },
     {
       "kind": "practice",
