@@ -16,10 +16,13 @@
     var n = norm(input);
     return n !== "" && (answers || []).some(function (a) { return norm(a) === n; });
   }
-  /* order: the words the learner put in order, joined, against the sentence (punctuation-light) */
-  function order(tokens, answer) {
-    function bare(s) { return norm(s).replace(/[,;:]/g, "").replace(/\s+/g, " "); }
-    return bare((tokens || []).join(" ")) === bare(answer);
+  /* order: the words the learner put in order against the sentence or any accepted alternative ("also").
+     Only the words count: tiles carry no punctuation, so commas and the final mark are ignored. */
+  function words(s) { return norm(s).replace(/[.,;:!?"]/g, " ").replace(/\s+/g, " ").trim(); }
+  function tiles(answer) { return words(answer) ? String(answer).replace(/[.,;:!?"“”]/g, " ").replace(/\s+/g, " ").trim().split(" ") : []; }
+  function order(tokens, answer, also) {
+    var got = words((tokens || []).join(" "));
+    return [answer].concat(also || []).some(function (a) { return words(a) === got; });
   }
   /* match: picks = {leftIndex: rightIndex}; correct when every left item is matched with its own pair */
   function match(picks, count) {
@@ -38,7 +41,7 @@
     return words.slice(1).concat(words[0]);
   }
 
-  var Check = { norm: norm, fill: fill, order: order, match: match, scramble: scramble };
+  var Check = { norm: norm, fill: fill, order: order, tiles: tiles, match: match, scramble: scramble };
   if (typeof module !== "undefined" && module.exports) module.exports = Check;
   else root.Check = Check;
 })(typeof window !== "undefined" ? window : this);

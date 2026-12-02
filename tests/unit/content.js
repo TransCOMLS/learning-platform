@@ -118,7 +118,13 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
         eq(it.sentence.split("___").length, 2, where + " one blank ___");
         assert(it.answers.length >= 1 && it.answers.every(a => a && !THAI.test(a)), where + " answers");
       }
-      if (it.type === "order") assert(it.answer.split(" ").length >= 3 && !THAI.test(it.answer), where + " order answer");
+      if (it.type === "order") {
+        assert(it.answer.split(" ").length >= 3 && !THAI.test(it.answer), where + " order answer");
+        const C = require("../../js/check.js");
+        (it.also || []).forEach(alt => {
+          eq(C.tiles(alt).map(w => w.toLowerCase()).sort(), C.tiles(it.answer).map(w => w.toLowerCase()).sort(), where + " 'also' must use the same words: " + alt);
+        });
+      }
       if (it.type === "match") {
         assert(it.pairs.length >= 3 && it.pairs.length <= 6, where + " 3–6 pairs");
         eq(new Set(it.pairs.map(p => p[1])).size, it.pairs.length, where + " right side distinct");
@@ -146,7 +152,7 @@ for (const f of idx.files.filter(f => f.type === "placement")) {
       const where = "placement " + it.id;
       assert(!ids.has(it.id), where + " duplicate id"); ids.add(it.id);
       assert(P.bands.includes(it.band), where + " band");
-      assert(["grammar", "vocab", "reading", "listening"].includes(it.skill) && ("skill." + it.skill) in STR, where + " skill");
+      assert(["grammar", "vocab", "reading", "listening", "pragmatics"].includes(it.skill) && ("skill." + it.skill) in STR, where + " skill");
       assert(THAI.test(it.q), where + " question in Thai");
       assert(THAI.test(it.explain) && it.explain.length >= 15, where + " explain (owner: every answer explained)");
       assert(it.options.length === 3 && Number.isInteger(it.answer) && it.options[it.answer], where + " 3 options + answer");

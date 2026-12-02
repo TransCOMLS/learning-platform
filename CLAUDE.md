@@ -70,7 +70,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `order`, `match`, `scramble` (never the answer order).
 - `js/lesson.js` — lessons page (`#lessons-root`): list by level + "next lesson" card (lowest level first, then the learner's
   tracks/core; skips levels below `placement.level`), `#lessons/<id>`: goals, intro, phrases, grammar (✗ Thai way / ✓ English),
-  pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — listen skipped without voices; every
+  pron, dialogue, practice (one item at a time: choice, fill, order, match, listen — choice/listen options shuffled on screen;
+  listen skipped without voices; every
   answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
   `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
 - `js/levels.js` — placement scoring, pure (`window.Levels`, Node): bands S → A1 → A2 → B1 → B2, a band passes with
@@ -138,10 +139,11 @@ minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",titl
 {kind:"dialogue",title,lines:[{who,en,th}]} | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
 {kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
 wrong option)}], answer, explain, say (listen)}` · `{type:"fill", q, sentence (one ___), answers[], explain}` ·
-`{type:"order", q, answer, explain}` · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
+`{type:"order", q, answer, also?:[other accepted orders, same words], explain}` (tiles carry no punctuation; only the
+words are compared) · `{type:"match", q, pairs:[[en,th]] (3–6), explain}`. ≥ 5 items using choice, fill,
 order and match; every item has a Thai `explain` (owner: every answer explained). Names/organisations are fictional.
 `content/placement/test.json`: `{type:"placement", id, bands:[S,A1,A2,B1,B2], review, items:[{id, band, skill (grammar|
-vocab|reading|listening), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
+vocab|reading|listening|pragmatics), q (th), text? (English), say? (listening only), options:[3 × {text, why on wrong}], answer, explain}],
 self:[{id, level A1|A2|B1, skill speaking|writing, text}]}` — 5–8 items per band, ≤ 1 listening per band.
 `node tools/review-bundle.js [id …]` → `review/content-bundle.md` (every content file as exact JSON) for an AI reviewer with
 the prompt in `docs/review-prompt.md` (findings table by file/location/severity; AI review never sets `reviewed`).
@@ -183,5 +185,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       gap advice, strengths, recommended lesson and every item explained; lessons start from `placement.start` (2026-12-01).
 - [x] Phase 5 — progress page (calendar, words by set, lessons, placement history), home "today" card + hero for
       returning learners, whole-site audit with learner data, contrast test (fixed: dark-mode red button text) (2026-12-01).
+      AI content review (Sonnet, owner 2026-12-01, `review-result.md`) applied 2026-12-02: 3 must-fix + 31 should/minor fixes;
+      [EXPERT] items recorded in each file's `review.notes`; [ถามผม] items asked; all still `draft`.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

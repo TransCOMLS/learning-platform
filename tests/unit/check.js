@@ -14,6 +14,13 @@ check("order compares the built sentence, ignoring commas and final punctuation 
   assert(C.order(["Could", "you", "speak", "more", "slowly,", "please?"], "Could you speak more slowly, please?"));
   assert(!C.order(["you", "Could", "speak", "more", "slowly,", "please?"], "Could you speak more slowly, please?"));
 });
+check("order: tiles carry no punctuation; alternatives in 'also' are accepted", () => {
+  eq(C.tiles("Could you speak more slowly, please?"), ["Could", "you", "speak", "more", "slowly", "please"]);
+  const ans = "Could you speak more slowly, please?", also = ["Could you please speak more slowly?"];
+  assert(C.order(["Could", "you", "please", "speak", "more", "slowly"], ans, also));
+  assert(C.order(["could", "you", "speak", "more", "slowly", "please"], ans, also));
+  assert(!C.order(["Could", "you", "more", "speak", "slowly", "please"], ans, also));
+});
 check("match is right only when every item is paired with its own", () => {
   assert(C.match({ 0: 0, 1: 1, 2: 2 }, 3));
   assert(!C.match({ 0: 1, 1: 0, 2: 2 }, 3));

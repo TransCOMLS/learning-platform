@@ -45,18 +45,20 @@ async function layoutOk(page, label) {
   eq(small, [], label + ": small tap targets");
 }
 /* answers the current exercise; right = false gives a wrong answer */
-async function answer(page, right) {
+function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+async function answer(page, right, opts = {}) {
   const it = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i]; });
   if (it.type === "choice" || it.type === "listen") {
     const idx = right ? it.answer : it.options.findIndex((o, k) => k !== it.answer);
-    await page.locator("#practice .option").nth(idx).click();
+    /* options are shuffled on screen: pick by text */
+    await page.locator("#practice .option").filter({ hasText: new RegExp("^" + esc(it.options[idx].text) + "$") }).click();
   } else if (it.type === "fill") {
     await page.fill("#fill-input", right ? it.answers[0] : "zzz");
     await page.click("#ex-check");
   } else if (it.type === "order") {
-    const words = it.answer.split(" ");
+    const words = await page.evaluate(a => Check.tiles(a), opts.alt || it.answer);
     const seq = right ? words : words.slice().reverse();
-    for (const w of seq) await page.locator("#practice .order-bank .token", { hasText: w }).first().click();
+    for (const w of seq) await page.locator("#practice .order-bank .token").filter({ hasText: new RegExp("^" + esc(w) + "$") }).first().click();
     await page.click("#ex-check");
   } else if (it.type === "match") {
     for (let i = 0; i < it.pairs.length; i++) {
@@ -177,6 +179,33 @@ check("order exercise: tokens move back when tapped again; check waits until all
   await page.locator("#practice .order-line .token").first().click();
   eq(await page.locator("#practice .order-line .token").count(), 0);
   await answer(page, true);
+  assert((await page.textContent("#ex-feedback")).includes("ถูกต้อง"));
+  await ctx.close();
+});
+
+check("choice options are shuffled on screen (the answer is not always first)", async () => {
+  const { ctx, page } = await newPage();
+  const firsts = new Set();
+  for (let k = 0; k < 8; k++) {
+    await page.goto(srv.url + "?drafts=1#lessons/a1-04");
+    await page.reload();
+    await page.waitForSelector("#practice-start");
+    await page.click("#practice-start");
+    firsts.add(await page.locator("#practice .option").first().textContent());
+  }
+  assert(firsts.size > 1, "first option changes between runs");
+  await ctx.close();
+});
+
+check("order exercise accepts the alternative word order in 'also' (s-03: Could you please speak more slowly?)", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "lessons/s-03");
+  await page.click("#practice-start");
+  for (let i = 0; i < 2; i++) { await answer(page, true); await page.click("#ex-next"); }
+  const it = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i]; });
+  eq(it.type, "order");
+  assert(!(await page.locator("#practice .order-bank .token").allTextContents()).some(w => /[,?.]/.test(w)), "tiles have no punctuation");
+  await answer(page, true, { alt: it.also[0] });
   assert((await page.textContent("#ex-feedback")).includes("ถูกต้อง"));
   await ctx.close();
 });
