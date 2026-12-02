@@ -82,7 +82,7 @@
         {
           "wrong": "I'm admin officer.",
           "right": "I'm an admin officer.",
-          "why": "ตำแหน่งงานต้องมี a/an และ admin ขึ้นต้นด้วยเสียงสระ จึงใช้ an"
+          "why": "ตำแหน่งงานมักต้องมี a/an และ admin ขึ้นต้นด้วยเสียงสระ จึงใช้ an"
         },
         {
           "wrong": "My name Ploy.",
