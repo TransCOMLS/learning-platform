@@ -175,9 +175,11 @@
           "sentence": "I'm sorry, I ___ understand.",
           "answers": [
             "don't",
-            "do not"
+            "do not",
+            "can't",
+            "cannot"
           ],
-          "explain": "ปฏิเสธกริยาในปัจจุบันใช้ don't (do not) + กริยา จึงเป็น I don't understand. ไม่ใช่ I no understand."
+          "explain": "ปฏิเสธกริยาในปัจจุบันใช้ don't (do not) + กริยา จึงเป็น I don't understand. ไม่ใช่ I no understand. (I can't understand. ก็ใช้ได้ หมายถึงพยายามแล้วแต่ยังไม่เข้าใจ)"
         },
         {
           "type": "order",

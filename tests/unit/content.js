@@ -161,9 +161,9 @@ for (const f of idx.files.filter(f => f.type === "placement")) {
       if (it.skill === "listening") assert(it.say && !THAI.test(it.say), where + " say"); else assert(!it.say, where + " say only for listening");
       if (it.text) assert(!THAI.test(it.text), where + " text is English");
     });
-    eq(P.self.length, 6);
+    eq(P.self.length, 8);
     P.self.forEach(s => {
-      assert(["A1", "A2", "B1"].includes(s.level) && ["speaking", "writing"].includes(s.skill) && THAI.test(s.text), "self " + s.id);
+      assert(["S", "A1", "A2", "B1"].includes(s.level) && ["speaking", "writing"].includes(s.skill) && THAI.test(s.text), "self " + s.id);
     });
     ["S", "A1", "A2", "B1", "B2"].forEach(l => assert(("levelShow." + l) in STR, "levelShow." + l));
   });

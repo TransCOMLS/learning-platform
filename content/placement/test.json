@@ -9,7 +9,7 @@
     "status": "draft",
     "reviewer": "",
     "date": "",
-    "notes": "[AI review 2026-12-01 · ให้ครูภาษาอังกฤษยืนยัน] PL-2 · b2-1 (Had we known …) และ b2-4 (Not only did …): การสลับประธานกับกริยาช่วยอาจเป็นระดับ C1 รอเจ้าของตัดสินใจว่าจะเปลี่ยนเป็นโครงสร้าง B2 หรือไม่"
+    "notes": "[เจ้าของตอบ 2026-12-02] PL-2 เปลี่ยน b2-1, b2-4 เป็นโครงสร้าง B2 · PL-12 เพิ่มคำถามประเมินตนเองระดับปูพื้น 2 ข้อ"
   },
   "bands": [
     "S",
@@ -548,14 +548,14 @@
       "band": "B2",
       "skill": "grammar",
       "q": "เลือกคำที่เหมาะกับช่องว่าง",
-      "text": "Had we known about the delay, we ___ the athletes earlier.",
+      "text": "If we had known about the delay, we ___ the athletes earlier.",
       "options": [
         {
           "text": "would have informed"
         },
         {
           "text": "would inform",
-          "why": "เป็นเงื่อนไขในอดีตที่ไม่ได้เกิดขึ้น ต้องใช้ would have + กริยาช่อง 3"
+          "why": "เป็นเงื่อนไขในอดีตที่ไม่ได้เกิดขึ้น ต้องใช้ would have + กริยาช่อง 3 ไม่ใช่ would + กริยาช่อง 1"
         },
         {
           "text": "will have informed",
@@ -563,7 +563,7 @@
         }
       ],
       "answer": 0,
-      "explain": "Had we known … = If we had known … (third conditional) ตามด้วย would have + กริยาช่อง 3"
+      "explain": "If + had + กริยาช่อง 3, … would have + กริยาช่อง 3 (third conditional) ใช้สมมติเรื่องในอดีตที่ไม่ได้เกิดขึ้นจริง"
     },
     {
       "id": "b2-2",
@@ -614,22 +614,22 @@
       "band": "B2",
       "skill": "grammar",
       "q": "เลือกคำที่เหมาะกับช่องว่าง",
-      "text": "Not only ___ the deadline, but they also sent incomplete forms.",
+      "text": "The athletes ___ about the schedule change before they arrived.",
       "options": [
         {
-          "text": "did they miss"
+          "text": "should have been told"
         },
         {
-          "text": "they missed",
-          "why": "เมื่อขึ้นต้นประโยคด้วย Not only ต้องสลับกริยาช่วยไว้หน้าประธาน"
+          "text": "should tell",
+          "why": "นักกีฬาเป็นผู้ได้รับแจ้ง (ถูกบอก) ไม่ใช่ผู้บอก และเรื่องนี้เกิดในอดีตแล้ว"
         },
         {
-          "text": "they did miss",
-          "why": "ยังไม่ได้สลับตำแหน่ง ต้องเป็น did they miss"
+          "text": "should have told",
+          "why": "เป็นรูปที่นักกีฬาเป็นผู้บอกคนอื่น แต่ประโยคนี้นักกีฬาเป็นผู้ที่ควรได้รับแจ้ง จึงต้องเป็น passive"
         }
       ],
       "answer": 0,
-      "explain": "Not only + กริยาช่วย + ประธาน + กริยา (inversion) เป็นรูปเน้นความหมาย"
+      "explain": "should have been + กริยาช่อง 3 = ควรได้รับ…(แต่ไม่ได้รับ) เป็นการบอกว่าสิ่งที่ควรเกิดในอดีตไม่ได้เกิด และประธานเป็นผู้ถูกกระทำ"
     },
     {
       "id": "b2-5",
@@ -676,6 +676,18 @@
     }
   ],
   "self": [
+    {
+      "id": "ss-speak",
+      "level": "S",
+      "skill": "speaking",
+      "text": "ทักทาย บอกชื่อตัวเอง และขอบคุณเป็นภาษาอังกฤษได้"
+    },
+    {
+      "id": "ss-write",
+      "level": "S",
+      "skill": "writing",
+      "text": "สะกดชื่อและอีเมลของตัวเองเป็นภาษาอังกฤษได้"
+    },
     {
       "id": "sa1-speak",
       "level": "A1",

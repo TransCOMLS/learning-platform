@@ -12,7 +12,7 @@
     "status": "draft",
     "reviewer": "",
     "date": "",
-    "notes": "[AI review 2026-12-01 · ให้ผู้เชี่ยวชาญกีฬาทางน้ำยืนยัน] PV-3 · starting block: คงคำไว้ ผู้ตรวจ AI เสนอหมายเหตุว่าในกติกาทางการมักใช้ starting platform\n[AI review 2026-12-01 · ให้ผู้เชี่ยวชาญกีฬาทางน้ำยืนยัน] PV-5 · call room: คงคำแปลไว้ ผู้ตรวจ AI เสนอหมายเหตุว่าบางงานเรียก marshalling area"
+    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว"
   },
   "words": [
     {
@@ -48,7 +48,8 @@
       "pos": "noun",
       "th": "แท่นออกตัว",
       "ex": "The swimmers are on the starting blocks.",
-      "exTh": "นักว่ายน้ำอยู่บนแท่นออกตัวแล้ว"
+      "exTh": "นักว่ายน้ำอยู่บนแท่นออกตัวแล้ว",
+      "tip": "ในกติกาและหน้างานใช้ได้ทั้ง starting block และ starting platform"
     },
     {
       "id": "pool-deck",
@@ -72,7 +73,8 @@
       "pos": "noun",
       "th": "ห้องรวมตัวนักกีฬาก่อนลงแข่ง",
       "ex": "Please go to the call room now.",
-      "exTh": "กรุณาไปที่ห้องรวมตัวนักกีฬาตอนนี้"
+      "exTh": "กรุณาไปที่ห้องรวมตัวนักกีฬาตอนนี้",
+      "tip": "บางงานเรียกพื้นที่นี้ว่า marshalling area"
     },
     {
       "id": "diving-pool",
