@@ -155,7 +155,9 @@ Change a shape → bump `SCHEMA` in store.js and add a migration.
 ## Content rules
 **Main goal (owner 2026-12-03): learners can use it for real, as much as possible.** Every lesson, word and exercise must
 answer "when will the learner use this at work or in daily life?"; frequent situations first, ready-to-use sentences, only the
-grammar the situation needs, tasks that are real work (reply to an email, take a call, welcome a team). Expansion plan (future,
+grammar the situation needs, tasks that are real work (reply to an email, take a call, welcome a team).
+**Aquatics is only one part (owner 2026-12-03):** it is the first learner group, not the focus of the platform. The app is for
+Thai working adults in every line of work and daily life, so core, daily and the other tracks grow alongside aquatics. Expansion plan (future,
 not started): `docs/syllabus.md` "แผนขยายในอนาคต".
 All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
 focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
