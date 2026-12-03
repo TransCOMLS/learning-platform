@@ -80,10 +80,13 @@ check("start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("hidden from learners until reviewed; ?drafts=1 shows the intro", async () => {
+check("shown to learners only once reviewed; ?drafts=1 shows the intro", async () => {
   const { ctx, page } = await newPage();
+  const reviewed = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/placement/test.json"), "utf8")).review.status === "reviewed";
   await open(page, false);
-  assert((await page.textContent("#placement-root")).includes("ระหว่างการตรวจ"));
+  if (reviewed) assert(await page.isVisible("#placement-start"), "learners can start the test");
+  else assert((await page.textContent("#placement-root")).includes("ระหว่างการตรวจ"));
+  await page.reload();
   await open(page);
   assert(await page.isVisible("#placement-start"));
   eq(await page.locator(".how-list li").count(), 4);

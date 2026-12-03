@@ -12,10 +12,10 @@
   ],
   "minutes": 15,
   "review": {
-    "status": "draft",
-    "reviewer": "",
-    "date": "",
-    "notes": ""
+    "status": "reviewed",
+    "reviewer": "TransCOM",
+    "date": "2026-12-03",
+    "notes": "[ตรวจโดยคน 2026-12-03] spreadsheet ตรวจเนื้อหา: ทุกแถว “ถูกต้อง” หลังแก้ competition office → organizing committee office และเพิ่ม What is your role? ตามผู้ตรวจ"
   },
   "goals": [
     "ทักทายและแนะนำชื่อ ตำแหน่ง และหน่วยงานของตนเองได้",
@@ -40,7 +40,7 @@
           "th": "ดิฉันเป็นเจ้าหน้าที่ธุรการ"
         },
         {
-          "en": "I work at the competition office.",
+          "en": "I work at the organizing committee office.",
           "th": "ดิฉันทำงานที่สำนักงานจัดการแข่งขัน"
         },
         {
@@ -61,7 +61,8 @@
         },
         {
           "en": "What do you do?",
-          "th": "คุณทำงานอะไร / มีหน้าที่อะไร"
+          "th": "คุณทำงานอะไร / มีหน้าที่อะไร",
+          "note": "ในงาน ถามหน้าที่ของอีกฝ่ายได้อีกแบบว่า What is your role?"
         },
         {
           "en": "Where do you work?",
@@ -97,7 +98,7 @@
       "text": "คนไทยมักตัดเสียงท้ายคำทิ้ง ทำให้ฟังไม่ชัด ให้ปิดเสียงท้ายเบา ๆ เช่น work (ปิดเสียง k) meet (ปิดเสียง t) name (ปิดปากเสียง m)",
       "items": [
         {
-          "en": "I work at the competition office."
+          "en": "I work at the organizing committee office."
         },
         {
           "en": "Nice to meet you."
@@ -113,7 +114,7 @@
       "lines": [
         {
           "who": "Ploy",
-          "en": "Hello, I'm Ploy. I work at the competition office.",
+          "en": "Hello, I'm Ploy. I work at the organizing committee office.",
           "th": "สวัสดีค่ะ ดิฉันชื่อพลอย ทำงานที่สำนักงานจัดการแข่งขัน"
         },
         {
@@ -198,7 +199,7 @@
             ],
             [
               "Where do you work?",
-              "At the competition office."
+              "At the organizing committee office."
             ],
             [
               "Nice to meet you.",
@@ -210,17 +211,17 @@
         {
           "type": "listen",
           "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
-          "say": "I work at the competition office.",
+          "say": "I work at the organizing committee office.",
           "options": [
             {
-              "text": "I work at the competition office."
+              "text": "I work at the organizing committee office."
             },
             {
-              "text": "I walk to the competition office.",
+              "text": "I walk to the organizing committee office.",
               "why": "walk (วอล์ก = เดิน) กับ work (เวิร์ก = ทำงาน) ต่างกันที่เสียงสระ ออ กับ เออ และประโยคที่ได้ยินใช้ at ไม่ใช่ to"
             },
             {
-              "text": "I'm working at the competition office.",
+              "text": "I'm working at the organizing committee office.",
               "why": "ประโยคที่ได้ยินไม่มีเสียง I'm และ -ing"
             }
           ],

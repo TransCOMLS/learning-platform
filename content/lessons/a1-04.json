@@ -10,10 +10,10 @@
   ],
   "minutes": 15,
   "review": {
-    "status": "draft",
-    "reviewer": "",
-    "date": "",
-    "notes": ""
+    "status": "reviewed",
+    "reviewer": "TransCOM",
+    "date": "2026-12-03",
+    "notes": "[ตรวจโดยคน 2026-12-03] ทุกแถว “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)"
   },
   "goals": [
     "ต้อนรับทีมและขอข้อมูลที่ต้องใช้ลงทะเบียนได้",

@@ -10,10 +10,10 @@
   ],
   "minutes": 15,
   "review": {
-    "status": "draft",
-    "reviewer": "",
-    "date": "",
-    "notes": "[เจ้าของยืนยัน 2026-12-02] S3-6 น้ำเสียงขึ้น/ลงท้ายประโยค ใส่ในส่วนออกเสียงพร้อมลูกศร ↗ ↘ แล้ว"
+    "status": "reviewed",
+    "reviewer": "TransCOM",
+    "date": "2026-12-03",
+    "notes": "[เจ้าของยืนยัน 2026-12-02] S3-6 น้ำเสียงขึ้น/ลงท้ายประโยค ใส่ในส่วนออกเสียงพร้อมลูกศร ↗ ↘ แล้ว\n[ตรวจโดยคน 2026-12-03] spreadsheet ตรวจเนื้อหา: ทุกแถว “ถูกต้อง” หลังแก้ 6 จุดตามผู้ตรวจ (repeat that · Could you tell me when the deadline is? · OK, Mr Brown · spell your name for me · Please wait a moment. Let me check.)"
   },
   "goals": [
     "ขอให้อีกฝ่ายพูดซ้ำ พูดช้าลง หรือสะกดคำได้อย่างสุภาพ",
@@ -35,7 +35,7 @@
           "note": "พูดเสียงขึ้นท้ายคำ เมื่อได้ยินไม่ชัด"
         },
         {
-          "en": "Could you say that again, please?",
+          "en": "Could you repeat that, please?",
           "th": "ช่วยพูดอีกครั้งได้ไหมคะ/ครับ"
         },
         {
@@ -85,7 +85,7 @@
         },
         {
           "wrong": "What?",
-          "right": "Sorry? / Could you say that again, please?",
+          "right": "Sorry? / Could you repeat that, please?",
           "why": "What? คำเดียวฟังเหมือนไม่พอใจ ใช้ Sorry? หรือขอให้พูดซ้ำเป็นประโยค"
         }
       ]
@@ -108,11 +108,11 @@
           "note": "↘ เสียงลงท้าย (คำถาม How/What)"
         },
         {
-          "en": "Could you say that again, please?",
+          "en": "Could you repeat that, please?",
           "note": "↘ ลงเบา ๆ ท้ายประโยค (คำขอร้อง)"
         },
         {
-          "en": "Could you spell your name, please?",
+          "en": "Could you spell your name for me, please?",
           "note": "↘ ลงเบา ๆ ท้ายประโยค (คำขอร้อง)"
         },
         {
@@ -157,13 +157,13 @@
         },
         {
           "who": "David",
-          "en": "I'm calling about the entry deadline. When is it?",
-          "th": "ผมโทรมาสอบถามเรื่องกำหนดส่งรายชื่อเข้าแข่งขันครับ กำหนดส่งคือวันไหนครับ"
+          "en": "I'm calling about the entry deadline. Could you tell me when the deadline is?",
+          "th": "ผมโทรมาสอบถามเรื่องกำหนดส่งรายชื่อเข้าแข่งขันครับ ช่วยบอกได้ไหมครับว่ากำหนดส่งคือวันไหน"
         },
         {
           "who": "Ploy",
-          "en": "Thank you, Mr Brown. Just a moment, please. Let me check.",
-          "th": "ขอบคุณค่ะ คุณบราวน์ รอสักครู่นะคะ ขอตรวจสอบก่อน"
+          "en": "OK, Mr Brown. Just a moment, please. Let me check.",
+          "th": "ได้ค่ะ คุณบราวน์ รอสักครู่นะคะ ขอตรวจสอบก่อน"
         }
       ]
     },
@@ -175,7 +175,7 @@
           "q": "ได้ยินไม่ชัด อยากให้อีกฝ่ายพูดอีกครั้งอย่างสุภาพ ควรพูดว่าอะไร",
           "options": [
             {
-              "text": "Could you say that again, please?"
+              "text": "Could you repeat that, please?"
             },
             {
               "text": "Say again!",
@@ -236,17 +236,17 @@
         {
           "type": "listen",
           "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
-          "say": "Could you spell your name, please?",
+          "say": "Could you spell your name for me, please?",
           "options": [
             {
-              "text": "Could you spell your name, please?"
+              "text": "Could you spell your name for me, please?"
             },
             {
               "text": "Could you tell me your name, please?",
               "why": "tell me = บอกฉัน ส่วนที่ได้ยินคือ spell (สะกด)"
             },
             {
-              "text": "Could you spell your email, please?",
+              "text": "Could you spell your email for me, please?",
               "why": "ประโยคที่ได้ยินลงท้ายด้วย name ไม่ใช่ email"
             }
           ],
@@ -262,7 +262,7 @@
               "why": "ตอบ Yes ทั้งที่ไม่รู้ อาจทำให้เข้าใจผิดว่ารับปากแล้ว"
             },
             {
-              "text": "Just a moment, please. Let me check."
+              "text": "Please wait a moment. Let me check."
             },
             {
               "text": "I don't know.",
@@ -298,9 +298,9 @@
       "title": "ภารกิจ: เตรียมประโยคของคุณ",
       "prompt": "สถานการณ์: คุณรับโทรศัพท์ที่สำนักงานจัดการแข่งขัน ผู้โทรเป็นผู้จัดการทีมต่างชาติ เขียนประโยคที่คุณจะใช้เมื่อ (1) ฟังชื่อคนไม่ทัน (2) อีกฝ่ายพูดเร็วเกินไป (3) ยังตอบคำถามไม่ได้ทันที แล้วอ่านออกเสียง 3 รอบ",
       "model": [
-        "Sorry? Could you spell your name, please?",
+        "Could you spell your name for me, please?",
         "Could you speak more slowly, please?",
-        "Just a moment, please. Let me check."
+        "Please wait a moment. Let me check."
       ],
       "checklist": [
         "ใช้ Could you … please? เมื่อขอร้อง",

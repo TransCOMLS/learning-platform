@@ -201,5 +201,8 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       can't/cannot; no weekday next to a date — dates would only fit one year; a2-01 gains chat vs email (LINE, Messenger,
       WhatsApp); placement b2-1/b2-4 use B2 structures; S self-assessment). PR-2 (judge) and S3-6 (intonation ↗ ↘ in s-03) also confirmed by the owner 2026-12-02. All still `draft`.
       Human review 2026-12-03 (owner, review spreadsheet): the 3 vocab sets are `reviewed` (reviewer "TransCOM").
+      Human review 2026-12-03 (second round): placement test and the 4 lessons `reviewed` after the owner's fixes (s-03: repeat that,
+      Could you tell me when the deadline is?, OK Mr Brown, spell your name for me, Please wait a moment.; a1-01: organizing committee office,
+      What is your role? as a note). **All current content is live for learners.**
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
