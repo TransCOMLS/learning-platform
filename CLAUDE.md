@@ -59,7 +59,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
   (vocab also shows when `checked`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
-- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards), `#vocab/set/<id>` word list,
+- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), `#vocab/set/<id>` word list,
   `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
   `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
   are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
@@ -143,7 +143,7 @@ date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, e
 contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; **20–30 words** (owner 2026-12-03: a wider topic is split into sub-sets, e.g. shopping / travel / restaurant; the end-of-set quiz stays 10 questions). Listed in
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
-minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
+minutes, review, goals[th], vocab:[1–4 vocab set ids the lesson uses — owner 2026-12-03: lessons and words link both ways so learners switch between them; lesson page card `#lesson-vocab`, "words first" link on the next-lesson card, word list `#set-lessons`], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
 {kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en, note? (Thai; tone arrows ↗ ↘ go here, never in en — the voice reads en)}]} |
 {kind:"dialogue",title,lines:[{who ("" for email lines),en,th}],note?:{text (Thai), en?}} (note = explanation under the dialogue, not a spoken line) | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
 {kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every

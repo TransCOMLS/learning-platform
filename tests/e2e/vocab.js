@@ -85,6 +85,26 @@ check("learners see only reviewed sets; ?drafts=1 shows every set with a banner"
   await ctx.close();
 });
 
+check("set cards start folded; tapping one opens it and folds the one open before", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "vocab");
+  eq(await page.locator(".set-body:visible").count(), 0, "all folded");
+  const heads = page.locator(".set-head");
+  assert((await heads.first().textContent()).includes("30 คำ"), "folded row shows the word count");
+  await heads.nth(0).click();
+  eq(await page.locator(".set-body:visible").count(), 1);
+  eq(await heads.nth(0).getAttribute("aria-expanded"), "true");
+  assert(await page.locator(".set-card").nth(0).locator('a[href^="#vocab/quiz/"]').isVisible());
+  await heads.nth(2).click();
+  eq(await page.locator(".set-body:visible").count(), 1, "only one open");
+  eq(await heads.nth(0).getAttribute("aria-expanded"), "false");
+  eq(await heads.nth(2).getAttribute("aria-expanded"), "true");
+  await heads.nth(2).click();
+  eq(await page.locator(".set-body:visible").count(), 0, "tapping the open one folds it");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
 check("sets matching the learner's tracks come first", async () => {
   const { ctx, page } = await newPage({ init: () => localStorage.setItem("tl.tracks", '["office"]') });
   await open(page, "vocab");

@@ -84,6 +84,11 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
     assert(Array.isArray(L.goals) && L.goals.length >= 2 && L.goals.every(g => THAI.test(g)), "goals in Thai");
     L.sections.forEach(s => assert(KINDS.includes(s.kind), "unknown section " + s.kind));
     ["phrases", "grammar", "dialogue", "practice", "task"].forEach(k => assert(L.sections.some(s => s.kind === k), "missing section " + k));
+    /* owner 2026-12-03: every lesson lists the vocabulary sets it uses, so learners can switch between them */
+    const vocabIds = idx.files.filter(x => x.type === "vocab").map(x => x.id);
+    assert(Array.isArray(L.vocab) && L.vocab.length >= 1 && L.vocab.length <= 4, "vocab: 1–4 linked sets");
+    eq(new Set(L.vocab).size, L.vocab.length, "vocab ids unique");
+    L.vocab.forEach(id => assert(vocabIds.includes(id), "vocab set not in index: " + id));
   });
   check(`${f.id}: phrases, grammar, pronunciation, dialogue and task are complete`, () => {
     for (const s of L.sections) {
