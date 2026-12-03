@@ -140,7 +140,7 @@ interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}}
 ## Content format
 `content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
 date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?}]}` — `ex` must
-contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; ≥ 8 words. Listed in
+contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; **20–30 words** (owner 2026-12-03: a wider topic is split into sub-sets, e.g. shopping / travel / restaurant; the end-of-set quiz stays 10 questions). Listed in
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
 minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
@@ -213,5 +213,8 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       What is your role? as a note). **All current content is live for learners.**
       2026-12-03: 5 general vocab sets (time-dates, phone-chat, visitors-directions, daily-life, email-documents; 89 words) live as
       `checked` (WordNet 3.0 + tests + AI; words missing from WordNet listed in each `review.notes`).
+      2026-12-03 (owner: sets of 20–30 words): daily-life split into shopping / travel / restaurant; the other 7 sets grown to 30;
+      10 sets, 279 words. work-basics, pool-venue and people-roles went back to `checked` (original words human-reviewed, new
+      ones system-checked — see their notes; set `reviewed` again after a person checks the new words).
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

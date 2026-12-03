@@ -26,9 +26,21 @@
       "level": "A1"
     },
     {
-      "path": "vocab/daily-life.json",
+      "path": "vocab/shopping.json",
       "type": "vocab",
-      "id": "daily-life",
+      "id": "shopping",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/travel.json",
+      "type": "vocab",
+      "id": "travel",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/restaurant.json",
+      "type": "vocab",
+      "id": "restaurant",
       "level": "A1"
     },
     {

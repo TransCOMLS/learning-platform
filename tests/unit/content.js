@@ -42,7 +42,7 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
     set.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "unknown track " + t));
     assert(set.review && ["draft", "checked", "reviewed"].includes(set.review.status), "review.status");
     if (set.review.status !== "draft") assert(set.review.reviewer && set.review.date, "checked/reviewed sets need reviewer + date");
-    assert(set.words.length >= 8, "at least 8 words for a 4-option quiz");
+    assert(set.words.length >= 20 && set.words.length <= 30, "20–30 words per set (owner 2026-12-03; wider topics are split into sub-sets), has " + set.words.length);
   });
   check(`${f.id}: every word is complete and consistent`, () => {
     const ids = new Set(), ens = new Set();

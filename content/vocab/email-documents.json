@@ -13,7 +13,7 @@
     "status": "checked",
     "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: inbox, folder (ความหมายในคอมพิวเตอร์), as soon as possible, look forward to, Kind regards · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: inbox, folder (ความหมายในคอมพิวเตอร์), as soon as possible, look forward to, Kind regards · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)\n[เพิ่มคำ 2026-12-03] เพิ่ม 12 คำ (cc, recipient, upload, save, delete, version, contract, letter, request, information, Dear Sir or Madam, on behalf of) ตรวจแบบเดียวกัน · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): cc/verb, Dear Sir or Madam, on behalf of"
   },
   "words": [
     {
@@ -168,6 +168,105 @@
       "ex": "End your email with \"Kind regards,\" and your name.",
       "exTh": "ปิดท้ายอีเมลด้วย “Kind regards,” แล้วตามด้วยชื่อ",
       "tip": "สุภาพและใช้ได้เกือบทุกโอกาส · กันเองขึ้น: Best regards หรือ Best"
+    },
+    {
+      "id": "cc",
+      "en": "cc",
+      "pos": "verb",
+      "th": "ส่งสำเนา (cc)",
+      "ex": "Please cc your manager.",
+      "exTh": "กรุณาส่งสำเนาอีเมลถึงผู้จัดการของคุณด้วย",
+      "tip": "cc ย่อมาจาก carbon copy · bcc = ส่งสำเนาแบบผู้รับคนอื่นไม่เห็นชื่อ"
+    },
+    {
+      "id": "recipient",
+      "en": "recipient",
+      "pos": "noun",
+      "th": "ผู้รับ",
+      "ex": "Check the recipients before you click Send.",
+      "exTh": "ตรวจรายชื่อผู้รับก่อนกดส่ง"
+    },
+    {
+      "id": "upload",
+      "en": "upload",
+      "pos": "verb",
+      "th": "อัปโหลด",
+      "ex": "Please upload the photos to the shared folder.",
+      "exTh": "กรุณาอัปโหลดรูปไปที่โฟลเดอร์ที่ใช้ร่วมกัน"
+    },
+    {
+      "id": "save",
+      "en": "save",
+      "pos": "verb",
+      "th": "บันทึก (ไฟล์)",
+      "ex": "Don't forget to save the file.",
+      "exTh": "อย่าลืมบันทึกไฟล์"
+    },
+    {
+      "id": "delete",
+      "en": "delete",
+      "pos": "verb",
+      "th": "ลบ",
+      "ex": "Please delete the old version.",
+      "exTh": "กรุณาลบฉบับเก่าทิ้ง"
+    },
+    {
+      "id": "version",
+      "en": "version",
+      "pos": "noun",
+      "th": "ฉบับ (ที่แก้ไข)",
+      "ex": "This is the latest version of the contract.",
+      "exTh": "นี่คือสัญญาฉบับล่าสุด"
+    },
+    {
+      "id": "contract",
+      "en": "contract",
+      "pos": "noun",
+      "th": "สัญญา",
+      "ex": "Please read the contract carefully before you sign.",
+      "exTh": "กรุณาอ่านสัญญาให้ละเอียดก่อนลงนาม"
+    },
+    {
+      "id": "letter",
+      "en": "letter",
+      "pos": "noun",
+      "th": "จดหมาย หนังสือ",
+      "ex": "We sent an official letter to the association.",
+      "exTh": "เราส่งหนังสือราชการถึงสมาคมแล้ว"
+    },
+    {
+      "id": "request",
+      "en": "request",
+      "pos": "noun",
+      "th": "คำขอ",
+      "ex": "We have received your request.",
+      "exTh": "เราได้รับคำขอของคุณแล้ว"
+    },
+    {
+      "id": "information",
+      "en": "information",
+      "pos": "noun",
+      "th": "ข้อมูล",
+      "ex": "Please send us more information.",
+      "exTh": "กรุณาส่งข้อมูลเพิ่มเติมให้เรา",
+      "tip": "นับไม่ได้ ไม่เติม s (ไม่ใช่ informations) · หนึ่งข้อ = a piece of information"
+    },
+    {
+      "id": "dear-sir-or-madam",
+      "en": "Dear Sir or Madam",
+      "pos": "phrase",
+      "th": "เรียน ท่านผู้เกี่ยวข้อง (ไม่ทราบชื่อผู้รับ)",
+      "ex": "Start with \"Dear Sir or Madam,\" if you do not know the name.",
+      "exTh": "ขึ้นต้นด้วย “Dear Sir or Madam,” ถ้าไม่ทราบชื่อผู้รับ",
+      "tip": "ถ้าทราบชื่อ ใช้ Dear Ms Lee, หรือ Dear Mr Brown,"
+    },
+    {
+      "id": "on-behalf-of",
+      "en": "on behalf of",
+      "pos": "phrase",
+      "th": "ในนามของ",
+      "ex": "I am writing on behalf of the organising committee.",
+      "exTh": "ดิฉัน/ผมเขียนมาในนามของคณะกรรมการจัดการแข่งขัน"
     }
   ]
 }

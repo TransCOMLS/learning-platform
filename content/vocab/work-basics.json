@@ -11,10 +11,10 @@
     "aquatics"
   ],
   "review": {
-    "status": "reviewed",
-    "reviewer": "TransCOM",
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)"
+    "notes": "[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)\n[เพิ่มคำ 2026-12-03] คำเดิม 20 คำคนตรวจแล้ว · เพิ่ม 10 คำใหม่ (team, task, agenda, minutes, update, approve, prepare, responsible for, ready, office): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ — เมื่อคนตรวจคำใหม่แล้วเปลี่ยนกลับเป็น reviewed"
   },
   "words": [
     {
@@ -190,6 +190,89 @@
       "ex": "She is on leave today.",
       "exTh": "วันนี้เธอลางาน",
       "tip": "ไม่พูดว่า “She leaves today.” ซึ่งแปลว่า วันนี้เธอจะออกเดินทาง/จะกลับ (ลาออกจากงานใช้ resign หรือ quit)"
+    },
+    {
+      "id": "team",
+      "en": "team",
+      "pos": "noun",
+      "th": "ทีม คณะทำงาน",
+      "ex": "Our team has six people.",
+      "exTh": "ทีมของเรามีหกคน"
+    },
+    {
+      "id": "task",
+      "en": "task",
+      "pos": "noun",
+      "th": "งาน (แต่ละชิ้นที่ได้รับมอบหมาย)",
+      "ex": "I have three tasks to finish today.",
+      "exTh": "วันนี้ดิฉัน/ผมมีงานต้องทำให้เสร็จสามอย่าง",
+      "tip": "งานโดยรวม = work (นับไม่ได้) · งานแต่ละชิ้น = a task"
+    },
+    {
+      "id": "agenda",
+      "en": "agenda",
+      "pos": "noun",
+      "th": "วาระการประชุม",
+      "ex": "The agenda is attached to the email.",
+      "exTh": "วาระการประชุมแนบมากับอีเมล"
+    },
+    {
+      "id": "minutes",
+      "en": "minutes",
+      "pos": "noun",
+      "th": "รายงานการประชุม",
+      "ex": "Could you take the minutes today?",
+      "exTh": "วันนี้ช่วยจดรายงานการประชุมได้ไหม",
+      "tip": "ความหมายนี้ใช้รูป minutes เสมอ · จดรายงานการประชุม = take the minutes"
+    },
+    {
+      "id": "update",
+      "en": "update",
+      "pos": "noun",
+      "th": "ความคืบหน้า ข้อมูลล่าสุด",
+      "ex": "Can you give me an update on the project?",
+      "exTh": "ช่วยเล่าความคืบหน้าของโครงการให้ฟังหน่อย"
+    },
+    {
+      "id": "approve",
+      "en": "approve",
+      "pos": "verb",
+      "th": "อนุมัติ",
+      "ex": "The manager needs to approve the budget.",
+      "exTh": "ผู้จัดการต้องอนุมัติงบประมาณ"
+    },
+    {
+      "id": "prepare",
+      "en": "prepare",
+      "pos": "verb",
+      "th": "เตรียม",
+      "ex": "I will prepare the room before the meeting.",
+      "exTh": "ดิฉัน/ผมจะเตรียมห้องก่อนการประชุม"
+    },
+    {
+      "id": "responsible-for",
+      "en": "responsible for",
+      "pos": "phrase",
+      "th": "รับผิดชอบ (งาน)",
+      "ex": "Who is responsible for the tickets?",
+      "exTh": "ใครรับผิดชอบเรื่องตั๋ว",
+      "tip": "ใช้ for เสมอ: responsible for something"
+    },
+    {
+      "id": "ready",
+      "en": "ready",
+      "pos": "adjective",
+      "th": "พร้อม (เสร็จแล้ว)",
+      "ex": "Your documents are ready to collect.",
+      "exTh": "เอกสารของคุณพร้อมให้มารับแล้ว"
+    },
+    {
+      "id": "office",
+      "en": "office",
+      "pos": "noun",
+      "th": "สำนักงาน",
+      "ex": "Our office opens at 8.30.",
+      "exTh": "สำนักงานของเราเปิด 8.30 น."
     }
   ]
 }

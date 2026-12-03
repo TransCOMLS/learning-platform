@@ -14,7 +14,7 @@
     "status": "checked",
     "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: text (กริยา), voice message, missed call, group chat, video call, wrong number, who's calling · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: text (กริยา), voice message, missed call, group chat, video call, wrong number, who's calling · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)\n[เพิ่มคำ 2026-12-03] เพิ่ม 13 คำ (answer, line, transfer, online, link, screen, charger, cut off, hear, contact, spell, repeat, slowly) ตรวจแบบเดียวกัน"
   },
   "words": [
     {
@@ -159,6 +159,116 @@
       "ex": "May I ask who's calling, please?",
       "exTh": "ขอทราบชื่อผู้ที่โทรมาได้ไหม",
       "tip": "สุภาพกว่า “Who are you?” ซึ่งฟังห้วนเกินไป"
+    },
+    {
+      "id": "answer",
+      "en": "answer",
+      "pos": "verb",
+      "th": "รับสาย ตอบ",
+      "ex": "Sorry, I was in a meeting and couldn't answer your call.",
+      "exTh": "ขอโทษ ดิฉัน/ผมติดประชุมจึงรับสายไม่ได้",
+      "tip": "รับโทรศัพท์ = answer the phone หรือ pick up"
+    },
+    {
+      "id": "line",
+      "en": "line",
+      "pos": "noun",
+      "th": "สาย (โทรศัพท์)",
+      "ex": "The line is busy. Please try again later.",
+      "exTh": "สายไม่ว่าง กรุณาโทรใหม่ภายหลัง",
+      "usuk": "UK: the line is engaged · US: the line is busy"
+    },
+    {
+      "id": "transfer",
+      "en": "transfer",
+      "pos": "verb",
+      "th": "โอนสาย",
+      "ex": "I'll transfer you to the sales team.",
+      "exTh": "ดิฉัน/ผมจะโอนสายไปที่ฝ่ายขาย",
+      "tip": "พูดอีกแบบได้ว่า “I'll put you through to …”"
+    },
+    {
+      "id": "online",
+      "en": "online",
+      "pos": "adjective",
+      "th": "ออนไลน์",
+      "ex": "The meeting will be online, not in the office.",
+      "exTh": "การประชุมจะจัดแบบออนไลน์ ไม่ได้จัดที่สำนักงาน"
+    },
+    {
+      "id": "link",
+      "en": "link",
+      "pos": "noun",
+      "th": "ลิงก์",
+      "ex": "I'll send you the link to the meeting.",
+      "exTh": "ดิฉัน/ผมจะส่งลิงก์เข้าประชุมให้"
+    },
+    {
+      "id": "screen",
+      "en": "screen",
+      "pos": "noun",
+      "th": "หน้าจอ",
+      "ex": "Can everyone see my screen?",
+      "exTh": "ทุกคนเห็นหน้าจอของดิฉัน/ผมไหม",
+      "tip": "แชร์หน้าจอ = share my screen"
+    },
+    {
+      "id": "charger",
+      "en": "charger",
+      "pos": "noun",
+      "th": "ที่ชาร์จ สายชาร์จ",
+      "ex": "Can I borrow your phone charger?",
+      "exTh": "ขอยืมที่ชาร์จโทรศัพท์หน่อยได้ไหม"
+    },
+    {
+      "id": "cut-off",
+      "en": "cut off",
+      "pos": "phrase",
+      "th": "สายหลุด (ระหว่างคุย)",
+      "ex": "Sorry, we got cut off. The signal is bad here.",
+      "exTh": "ขอโทษ สายหลุดไป ตรงนี้สัญญาณไม่ดี"
+    },
+    {
+      "id": "hear",
+      "en": "hear",
+      "pos": "verb",
+      "th": "ได้ยิน",
+      "ex": "Sorry, I can't hear you very well.",
+      "exTh": "ขอโทษ ได้ยินเสียงคุณไม่ค่อยชัด",
+      "tip": "hear = ได้ยิน · listen = ตั้งใจฟัง"
+    },
+    {
+      "id": "contact",
+      "en": "contact",
+      "pos": "verb",
+      "th": "ติดต่อ",
+      "ex": "How can I contact you?",
+      "exTh": "ติดต่อคุณได้ทางไหน",
+      "tip": "contact someone ไม่ต้องมี to (ไม่ใช่ contact to you)"
+    },
+    {
+      "id": "spell",
+      "en": "spell",
+      "pos": "verb",
+      "th": "สะกด",
+      "ex": "Could you spell your name for me, please?",
+      "exTh": "ช่วยสะกดชื่อของคุณให้หน่อยได้ไหม"
+    },
+    {
+      "id": "repeat",
+      "en": "repeat",
+      "pos": "verb",
+      "th": "พูดซ้ำ ทวน",
+      "ex": "Could you repeat that, please?",
+      "exTh": "ช่วยพูดอีกครั้งได้ไหม"
+    },
+    {
+      "id": "slowly",
+      "en": "slowly",
+      "pos": "adverb",
+      "th": "ช้า ๆ",
+      "ex": "Could you speak more slowly, please?",
+      "exTh": "ช่วยพูดช้าลงหน่อยได้ไหม"
     }
   ]
 }

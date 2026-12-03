@@ -105,7 +105,7 @@ check("sets matching the learner's tracks come first", async () => {
 check("word list: Thai meaning, example, US/UK note, tip, and voice buttons that read aloud", async () => {
   const { ctx, page } = await newPage();
   await open(page, "vocab/set/pool-venue");
-  eq(await page.locator(".word").count(), 19);
+  eq(await page.locator(".word").count(), require("../../content/vocab/pool-venue.json").words.length);
   assert(await page.isVisible('.word:has-text("changing room") .word-note'));
   assert((await page.textContent('.word:has-text("changing room")')).includes("locker room"));
   await page.locator('.word:has-text("lane rope") .word-head .speak-btn').first().click();

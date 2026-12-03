@@ -14,7 +14,7 @@
     "status": "checked",
     "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: half past · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: half past · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)\n[เพิ่มคำ 2026-12-03] เพิ่ม 11 คำ (today, morning, afternoon, o'clock, holiday, day off, in advance, reschedule, arrive, daily, due) ตรวจแบบเดียวกัน"
   },
   "words": [
     {
@@ -186,6 +186,98 @@
       "ex": "Can we postpone the meeting until next week?",
       "exTh": "เราเลื่อนการประชุมไปเป็นสัปดาห์หน้าได้ไหม",
       "tip": "เลื่อนให้เร็วขึ้น = bring forward · เลื่อนไปวันอื่น พูดว่า move หรือ reschedule ก็ได้"
+    },
+    {
+      "id": "today",
+      "en": "today",
+      "pos": "adverb",
+      "th": "วันนี้",
+      "ex": "I can't meet today. How about Friday?",
+      "exTh": "วันนี้ดิฉัน/ผมไม่สะดวกพบ วันศุกร์ได้ไหม"
+    },
+    {
+      "id": "morning",
+      "en": "morning",
+      "pos": "noun",
+      "th": "ตอนเช้า",
+      "ex": "I have a meeting in the morning.",
+      "exTh": "ดิฉัน/ผมมีประชุมตอนเช้า",
+      "tip": "in the morning / in the afternoon / in the evening แต่ใช้ at night"
+    },
+    {
+      "id": "afternoon",
+      "en": "afternoon",
+      "pos": "noun",
+      "th": "ตอนบ่าย",
+      "ex": "The training starts at three in the afternoon.",
+      "exTh": "การฝึกซ้อมเริ่มบ่ายสามโมง"
+    },
+    {
+      "id": "oclock",
+      "en": "o'clock",
+      "pos": "adverb",
+      "th": "นาฬิกา (เวลาเต็มชั่วโมง)",
+      "ex": "The meeting is at ten o'clock.",
+      "exTh": "การประชุมเริ่มสิบนาฬิกา",
+      "tip": "ใช้กับเวลาเต็มชั่วโมงเท่านั้น: ten o'clock (ไม่ใช่ ten thirty o'clock)"
+    },
+    {
+      "id": "holiday",
+      "en": "holiday",
+      "pos": "noun",
+      "th": "วันหยุด (นักขัตฤกษ์) การพักร้อน",
+      "ex": "Monday is a public holiday.",
+      "exTh": "วันจันทร์เป็นวันหยุดนักขัตฤกษ์",
+      "usuk": "UK: holiday ใช้กับการลาพักร้อนด้วย · US: vacation"
+    },
+    {
+      "id": "day-off",
+      "en": "day off",
+      "pos": "noun",
+      "th": "วันหยุด (ของตัวเอง)",
+      "ex": "Tomorrow is my day off.",
+      "exTh": "พรุ่งนี้เป็นวันหยุดของดิฉัน/ผม"
+    },
+    {
+      "id": "in-advance",
+      "en": "in advance",
+      "pos": "phrase",
+      "th": "ล่วงหน้า",
+      "ex": "Please book at least two days in advance.",
+      "exTh": "กรุณาจองล่วงหน้าอย่างน้อยสองวัน"
+    },
+    {
+      "id": "reschedule",
+      "en": "reschedule",
+      "pos": "verb",
+      "th": "เปลี่ยนวันเวลานัด",
+      "ex": "Can we reschedule the call for Thursday?",
+      "exTh": "เราเปลี่ยนเวลาโทรคุยเป็นวันพฤหัสบดีได้ไหม"
+    },
+    {
+      "id": "arrive",
+      "en": "arrive",
+      "pos": "verb",
+      "th": "มาถึง",
+      "ex": "What time will you arrive?",
+      "exTh": "คุณจะมาถึงกี่โมง",
+      "tip": "ถึงเมืองหรือประเทศ = arrive in · ถึงสถานที่ = arrive at (ไม่ใช่ arrive to)"
+    },
+    {
+      "id": "daily",
+      "en": "daily",
+      "pos": "adjective",
+      "th": "ประจำวัน",
+      "ex": "We have a daily meeting at 9.",
+      "exTh": "เรามีประชุมประจำวันตอน 9 โมง"
+    },
+    {
+      "id": "due",
+      "en": "due",
+      "pos": "adjective",
+      "th": "ถึงกำหนด (ส่ง จ่าย)",
+      "ex": "The report is due on Friday.",
+      "exTh": "รายงานครบกำหนดส่งวันศุกร์"
     }
   ]
 }

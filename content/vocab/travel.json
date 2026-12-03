@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "travel",
+  "title": "การเดินทาง",
+  "titleEn": "Getting around",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] แยกจากชุด daily-life เดิม + เพิ่มคำใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): motorbike taxi, how far"
+  },
+  "words": [
+    {
+      "id": "ticket",
+      "en": "ticket",
+      "pos": "noun",
+      "th": "ตั๋ว",
+      "ex": "Where can I buy a ticket?",
+      "exTh": "ซื้อตั๋วได้ที่ไหน"
+    },
+    {
+      "id": "bus-stop",
+      "en": "bus stop",
+      "pos": "noun",
+      "th": "ป้ายรถเมล์",
+      "ex": "The bus stop is in front of the hospital.",
+      "exTh": "ป้ายรถเมล์อยู่หน้าโรงพยาบาล"
+    },
+    {
+      "id": "station",
+      "en": "station",
+      "pos": "noun",
+      "th": "สถานี",
+      "ex": "How do I get to the train station?",
+      "exTh": "ไปสถานีรถไฟอย่างไร"
+    },
+    {
+      "id": "taxi",
+      "en": "taxi",
+      "pos": "noun",
+      "th": "แท็กซี่",
+      "ex": "Could you call a taxi for me?",
+      "exTh": "ช่วยเรียกแท็กซี่ให้หน่อยได้ไหม"
+    },
+    {
+      "id": "motorbike-taxi",
+      "en": "motorbike taxi",
+      "pos": "noun",
+      "th": "วินมอเตอร์ไซค์",
+      "ex": "Let's take a motorbike taxi to the station.",
+      "exTh": "นั่งวินมอเตอร์ไซค์ไปสถานีกันเถอะ"
+    },
+    {
+      "id": "airport",
+      "en": "airport",
+      "pos": "noun",
+      "th": "สนามบิน",
+      "ex": "How long does it take to get to the airport?",
+      "exTh": "ไปสนามบินใช้เวลานานเท่าไร"
+    },
+    {
+      "id": "flight",
+      "en": "flight",
+      "pos": "noun",
+      "th": "เที่ยวบิน",
+      "ex": "My flight leaves at 6 p.m.",
+      "exTh": "เที่ยวบินของดิฉัน/ผมออกเวลา 18.00 น."
+    },
+    {
+      "id": "passport",
+      "en": "passport",
+      "pos": "noun",
+      "th": "หนังสือเดินทาง",
+      "ex": "Please show your passport.",
+      "exTh": "กรุณาแสดงหนังสือเดินทาง"
+    },
+    {
+      "id": "luggage",
+      "en": "luggage",
+      "pos": "noun",
+      "th": "สัมภาระ กระเป๋าเดินทาง",
+      "ex": "How much luggage can I take?",
+      "exTh": "นำสัมภาระไปได้เท่าไร",
+      "tip": "นับไม่ได้ ไม่เติม s · นับเป็นใบใช้ a bag หรือ a suitcase",
+      "usuk": "US ใช้ baggage บ่อยกว่า"
+    },
+    {
+      "id": "platform",
+      "en": "platform",
+      "pos": "noun",
+      "th": "ชานชาลา",
+      "ex": "The train leaves from platform 3.",
+      "exTh": "รถไฟออกจากชานชาลาที่ 3",
+      "usuk": "US มักพูดว่า track: track 3"
+    },
+    {
+      "id": "return-ticket",
+      "en": "return ticket",
+      "pos": "noun",
+      "th": "ตั๋วไปกลับ",
+      "ex": "A return ticket to Chiang Mai, please.",
+      "exTh": "ขอตั๋วไปกลับเชียงใหม่หนึ่งใบ",
+      "usuk": "UK: return ticket · US: round-trip ticket"
+    },
+    {
+      "id": "fare",
+      "en": "fare",
+      "pos": "noun",
+      "th": "ค่าโดยสาร",
+      "ex": "How much is the fare to the city centre?",
+      "exTh": "ค่าโดยสารเข้าตัวเมืองเท่าไร"
+    },
+    {
+      "id": "timetable",
+      "en": "timetable",
+      "pos": "noun",
+      "th": "ตารางเวลาเดินรถ",
+      "ex": "Check the bus timetable online.",
+      "exTh": "ดูตารางเวลารถบัสทางออนไลน์",
+      "usuk": "US: schedule"
+    },
+    {
+      "id": "seat",
+      "en": "seat",
+      "pos": "noun",
+      "th": "ที่นั่ง",
+      "ex": "Is this seat free?",
+      "exTh": "ที่นั่งนี้ว่างไหม"
+    },
+    {
+      "id": "get-on",
+      "en": "get on",
+      "pos": "phrase",
+      "th": "ขึ้น (รถ เรือ เครื่องบิน)",
+      "ex": "You can get on the train now.",
+      "exTh": "ขึ้นรถไฟได้แล้ว",
+      "tip": "ขึ้นรถยนต์หรือแท็กซี่ใช้ get into a car / a taxi"
+    },
+    {
+      "id": "get-off",
+      "en": "get off",
+      "pos": "phrase",
+      "th": "ลง (รถ)",
+      "ex": "Get off at the third stop.",
+      "exTh": "ลงป้ายที่สาม"
+    },
+    {
+      "id": "check-in",
+      "en": "check in",
+      "pos": "phrase",
+      "th": "เช็กอิน",
+      "ex": "What time can I check in?",
+      "exTh": "เช็กอินได้กี่โมง",
+      "tip": "ออกจากโรงแรม = check out"
+    },
+    {
+      "id": "how-far",
+      "en": "how far",
+      "pos": "phrase",
+      "th": "ไกลแค่ไหน",
+      "ex": "How far is it to the hotel?",
+      "exTh": "ไปโรงแรมไกลแค่ไหน"
+    },
+    {
+      "id": "far",
+      "en": "far",
+      "pos": "adjective",
+      "th": "ไกล",
+      "ex": "Is the station far from here?",
+      "exTh": "สถานีอยู่ไกลจากที่นี่ไหม"
+    },
+    {
+      "id": "walk",
+      "en": "walk",
+      "pos": "verb",
+      "th": "เดิน",
+      "ex": "Can I walk there from here?",
+      "exTh": "เดินไปจากที่นี่ได้ไหม"
+    },
+    {
+      "id": "traffic",
+      "en": "traffic",
+      "pos": "noun",
+      "th": "การจราจร",
+      "ex": "The traffic is very bad today.",
+      "exTh": "วันนี้รถติดมาก",
+      "tip": "รถติด = heavy traffic หรือ a traffic jam"
+    },
+    {
+      "id": "delayed",
+      "en": "delayed",
+      "pos": "adjective",
+      "th": "ล่าช้า",
+      "ex": "Our flight is delayed by two hours.",
+      "exTh": "เที่ยวบินของเราล่าช้าสองชั่วโมง"
+    }
+  ]
+}

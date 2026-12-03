@@ -14,7 +14,7 @@
     "status": "checked",
     "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: reception (ความหมายจุดต้อนรับ), straight on, turn left, on the left, next to, this way, have a seat · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: reception (ความหมายจุดต้อนรับ), straight on, turn left, on the left, next to, this way, have a seat · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)\n[เพิ่มคำ 2026-12-03] เพิ่ม 12 คำ (welcome to, guest, visitor pass, meeting room, wait, drink, exit, upstairs, downstairs, in front of, map, canteen) ตรวจแบบเดียวกัน · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): welcome to, visitor pass, meeting room, in front of"
   },
   "words": [
     {
@@ -30,7 +30,7 @@
       "id": "visitor",
       "en": "visitor",
       "pos": "noun",
-      "th": "ผู้มาติดต่อ แขก",
+      "th": "ผู้มาติดต่อ",
       "ex": "All visitors must sign in at reception.",
       "exTh": "ผู้มาติดต่อทุกคนต้องลงชื่อที่แผนกต้อนรับ"
     },
@@ -172,6 +172,105 @@
       "th": "หลงทาง",
       "ex": "Excuse me, I'm lost. Where is Building B?",
       "exTh": "ขอโทษ ดิฉัน/ผมหลงทาง อาคาร B อยู่ที่ไหน"
+    },
+    {
+      "id": "welcome-to",
+      "en": "welcome to",
+      "pos": "phrase",
+      "th": "ยินดีต้อนรับสู่",
+      "ex": "Welcome to our office.",
+      "exTh": "ยินดีต้อนรับสู่สำนักงานของเรา"
+    },
+    {
+      "id": "guest",
+      "en": "guest",
+      "pos": "noun",
+      "th": "แขก (ที่ได้รับเชิญ)",
+      "ex": "We have three guests from Japan today.",
+      "exTh": "วันนี้เรามีแขกจากญี่ปุ่นสามท่าน"
+    },
+    {
+      "id": "visitor-pass",
+      "en": "visitor pass",
+      "pos": "noun",
+      "th": "บัตรผู้มาติดต่อ",
+      "ex": "Please wear your visitor pass at all times.",
+      "exTh": "กรุณาติดบัตรผู้มาติดต่อตลอดเวลา"
+    },
+    {
+      "id": "meeting-room",
+      "en": "meeting room",
+      "pos": "noun",
+      "th": "ห้องประชุม",
+      "ex": "Let me take you to the meeting room.",
+      "exTh": "ดิฉัน/ผมจะพาคุณไปที่ห้องประชุม"
+    },
+    {
+      "id": "wait",
+      "en": "wait",
+      "pos": "verb",
+      "th": "รอ",
+      "ex": "Could you wait a few minutes, please?",
+      "exTh": "ช่วยรอสักสองสามนาทีได้ไหม"
+    },
+    {
+      "id": "drink",
+      "en": "drink",
+      "pos": "noun",
+      "th": "เครื่องดื่ม",
+      "ex": "Would you like a drink?",
+      "exTh": "รับเครื่องดื่มอะไรไหม",
+      "tip": "เสนออย่างสุภาพใช้ Would you like …? · ตอบ Yes, please. หรือ No, thank you."
+    },
+    {
+      "id": "exit",
+      "en": "exit",
+      "pos": "noun",
+      "th": "ทางออก",
+      "ex": "The exit is behind you.",
+      "exTh": "ทางออกอยู่ข้างหลังคุณ",
+      "tip": "ทางออกฉุกเฉิน = emergency exit"
+    },
+    {
+      "id": "upstairs",
+      "en": "upstairs",
+      "pos": "adverb",
+      "th": "ขึ้นไปชั้นบน",
+      "ex": "Please go upstairs to the second floor.",
+      "exTh": "กรุณาขึ้นไปที่ชั้นสอง"
+    },
+    {
+      "id": "downstairs",
+      "en": "downstairs",
+      "pos": "adverb",
+      "th": "ลงไปชั้นล่าง (อยู่ชั้นล่าง)",
+      "ex": "The car park is downstairs, under the building.",
+      "exTh": "ที่จอดรถอยู่ชั้นล่าง ใต้อาคาร"
+    },
+    {
+      "id": "in-front-of",
+      "en": "in front of",
+      "pos": "phrase",
+      "th": "ด้านหน้า",
+      "ex": "I'll wait for you in front of the building.",
+      "exTh": "ดิฉัน/ผมจะรอคุณที่หน้าอาคาร"
+    },
+    {
+      "id": "map",
+      "en": "map",
+      "pos": "noun",
+      "th": "แผนที่ แผนผัง",
+      "ex": "Here is a map of the building.",
+      "exTh": "นี่คือแผนผังอาคาร"
+    },
+    {
+      "id": "canteen",
+      "en": "canteen",
+      "pos": "noun",
+      "th": "โรงอาหาร",
+      "ex": "Lunch is served in the canteen.",
+      "exTh": "อาหารกลางวันจัดไว้ที่โรงอาหาร",
+      "usuk": "US นิยม cafeteria"
     }
   ]
 }

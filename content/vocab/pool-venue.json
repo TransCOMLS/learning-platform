@@ -9,10 +9,10 @@
     "aquatics"
   ],
   "review": {
-    "status": "reviewed",
-    "reviewer": "TransCOM",
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)"
+    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)\n[เพิ่มคำ 2026-12-03] คำเดิม 19 คำคนตรวจแล้ว · เพิ่ม 11 คำใหม่ (shallow end, deep end, wall, backstroke flags, false start rope, shower, locker, mixed zone, podium, water temperature, crowded): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ — เมื่อคนตรวจคำใหม่แล้วเปลี่ยนกลับเป็น reviewed · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): shallow end, deep end, backstroke flags, false start rope, mixed zone, water temperature"
   },
   "words": [
     {
@@ -176,6 +176,95 @@
       "ex": "Be careful. The floor is slippery.",
       "exTh": "ระวังนะ พื้นลื่น",
       "tip": "พื้นลื่น คือ “slippery” ไม่ใช่ “slip” (slip เป็นคำกริยา = ลื่นล้ม)"
+    },
+    {
+      "id": "shallow-end",
+      "en": "shallow end",
+      "pos": "noun",
+      "th": "ฝั่งน้ำตื้น",
+      "ex": "Children must stay in the shallow end.",
+      "exTh": "เด็กต้องอยู่ฝั่งน้ำตื้น"
+    },
+    {
+      "id": "deep-end",
+      "en": "deep end",
+      "pos": "noun",
+      "th": "ฝั่งน้ำลึก",
+      "ex": "The pool is 3 metres deep at the deep end.",
+      "exTh": "สระลึก 3 เมตรที่ฝั่งน้ำลึก"
+    },
+    {
+      "id": "wall",
+      "en": "wall",
+      "pos": "noun",
+      "th": "ผนังสระ",
+      "ex": "In breaststroke, touch the wall with both hands.",
+      "exTh": "ในท่ากบ ต้องแตะผนังสระด้วยสองมือ"
+    },
+    {
+      "id": "backstroke-flags",
+      "en": "backstroke flags",
+      "pos": "noun",
+      "th": "ธงท่ากรรเชียง",
+      "ex": "The backstroke flags are 5 metres from the wall.",
+      "exTh": "ธงท่ากรรเชียงอยู่ห่างผนังสระ 5 เมตร"
+    },
+    {
+      "id": "false-start-rope",
+      "en": "false start rope",
+      "pos": "noun",
+      "th": "เชือกฟาวล์ออกตัว",
+      "ex": "The false start rope is 15 metres from the start.",
+      "exTh": "เชือกฟาวล์ออกตัวอยู่ห่างจุดปล่อยตัว 15 เมตร"
+    },
+    {
+      "id": "shower",
+      "en": "shower",
+      "pos": "noun",
+      "th": "ที่อาบน้ำ ฝักบัว",
+      "ex": "Please take a shower before you swim.",
+      "exTh": "กรุณาอาบน้ำก่อนลงสระ",
+      "usuk": "อาบน้ำ: take a shower (US/UK) · have a shower (นิยมใน UK)"
+    },
+    {
+      "id": "locker",
+      "en": "locker",
+      "pos": "noun",
+      "th": "ตู้ล็อกเกอร์",
+      "ex": "You can leave your bag in a locker.",
+      "exTh": "คุณฝากกระเป๋าไว้ในตู้ล็อกเกอร์ได้"
+    },
+    {
+      "id": "mixed-zone",
+      "en": "mixed zone",
+      "pos": "noun",
+      "th": "มิกซ์โซน (จุดสื่อสัมภาษณ์นักกีฬา)",
+      "ex": "Athletes pass through the mixed zone after their race.",
+      "exTh": "นักกีฬาเดินผ่านมิกซ์โซนหลังแข่งเสร็จ"
+    },
+    {
+      "id": "podium",
+      "en": "podium",
+      "pos": "noun",
+      "th": "แท่นรับเหรียญ",
+      "ex": "The three winners stand on the podium.",
+      "exTh": "ผู้ชนะสามอันดับแรกยืนบนแท่นรับเหรียญ"
+    },
+    {
+      "id": "water-temperature",
+      "en": "water temperature",
+      "pos": "noun",
+      "th": "อุณหภูมิน้ำ",
+      "ex": "The water temperature is 26 degrees.",
+      "exTh": "อุณหภูมิน้ำอยู่ที่ 26 องศา"
+    },
+    {
+      "id": "crowded",
+      "en": "crowded",
+      "pos": "adjective",
+      "th": "คนแน่น แออัด",
+      "ex": "The warm-up pool is very crowded.",
+      "exTh": "สระวอร์มอัปคนแน่นมาก"
     }
   ]
 }

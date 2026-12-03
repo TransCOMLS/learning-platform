@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "restaurant",
+  "title": "ร้านอาหาร",
+  "titleEn": "At a restaurant",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] แยกจากชุด daily-life เดิม + เพิ่มคำใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): vegetarian (WordNet มีเฉพาะคำนาม), allergic to"
+  },
+  "words": [
+    {
+      "id": "menu",
+      "en": "menu",
+      "pos": "noun",
+      "th": "เมนู รายการอาหาร",
+      "ex": "Could I see the menu, please?",
+      "exTh": "ขอดูเมนูหน่อย"
+    },
+    {
+      "id": "spicy",
+      "en": "spicy",
+      "pos": "adjective",
+      "th": "เผ็ด",
+      "ex": "Is this dish spicy?",
+      "exTh": "อาหารจานนี้เผ็ดไหม",
+      "tip": "ไม่เผ็ด = not spicy · เผ็ดน้อย = a little spicy หรือ mild"
+    },
+    {
+      "id": "bill",
+      "en": "bill",
+      "pos": "noun",
+      "th": "ใบเรียกเก็บเงิน (ค่าอาหาร)",
+      "ex": "Could we have the bill, please?",
+      "exTh": "ขอเช็กบิลด้วย",
+      "usuk": "UK: the bill · US: the check"
+    },
+    {
+      "id": "takeaway",
+      "en": "takeaway",
+      "pos": "noun",
+      "th": "อาหารสั่งกลับบ้าน",
+      "ex": "Let's get a takeaway tonight.",
+      "exTh": "คืนนี้สั่งอาหารกลับบ้านกันเถอะ",
+      "usuk": "UK: takeaway · US: takeout — ที่ร้านอาจถามว่า “Eat in or take away?” (UK) หรือ “For here or to go?” (US)"
+    },
+    {
+      "id": "table",
+      "en": "table",
+      "pos": "noun",
+      "th": "โต๊ะ",
+      "ex": "A table for two, please.",
+      "exTh": "ขอโต๊ะสำหรับสองที่"
+    },
+    {
+      "id": "order",
+      "en": "order",
+      "pos": "verb",
+      "th": "สั่ง (อาหาร)",
+      "ex": "Are you ready to order?",
+      "exTh": "พร้อมสั่งอาหารหรือยัง"
+    },
+    {
+      "id": "recommend",
+      "en": "recommend",
+      "pos": "verb",
+      "th": "แนะนำ",
+      "ex": "What do you recommend?",
+      "exTh": "มีอะไรแนะนำไหม",
+      "tip": "ถามว่า What do you recommend? หรือ Can you recommend a dish? (ไม่ใช่ recommend me)"
+    },
+    {
+      "id": "waiter",
+      "en": "waiter",
+      "pos": "noun",
+      "th": "พนักงานเสิร์ฟ",
+      "ex": "Let's ask the waiter.",
+      "exTh": "ถามพนักงานเสิร์ฟกันเถอะ",
+      "tip": "เรียกพนักงานอย่างสุภาพ: Excuse me! (ไม่ใช่ Hey!)",
+      "usuk": "US นิยมพูดว่า server"
+    },
+    {
+      "id": "dish",
+      "en": "dish",
+      "pos": "noun",
+      "th": "อาหาร (หนึ่งจาน)",
+      "ex": "What is your most popular dish?",
+      "exTh": "อาหารจานไหนขายดีที่สุด"
+    },
+    {
+      "id": "vegetarian",
+      "en": "vegetarian",
+      "pos": "adjective",
+      "th": "มังสวิรัติ",
+      "ex": "Do you have any vegetarian food?",
+      "exTh": "มีอาหารมังสวิรัติไหม"
+    },
+    {
+      "id": "allergic-to",
+      "en": "allergic to",
+      "pos": "phrase",
+      "th": "แพ้ (อาหาร)",
+      "ex": "I'm allergic to peanuts.",
+      "exTh": "ดิฉัน/ผมแพ้ถั่วลิสง"
+    },
+    {
+      "id": "delicious",
+      "en": "delicious",
+      "pos": "adjective",
+      "th": "อร่อย",
+      "ex": "The soup was delicious.",
+      "exTh": "ซุปอร่อยมาก",
+      "tip": "delicious แปลว่าอร่อยมากอยู่แล้ว นิยมพูด really delicious มากกว่า very delicious"
+    },
+    {
+      "id": "sweet",
+      "en": "sweet",
+      "pos": "adjective",
+      "th": "หวาน",
+      "ex": "This dessert is too sweet for me.",
+      "exTh": "ของหวานนี้หวานเกินไปสำหรับดิฉัน/ผม"
+    },
+    {
+      "id": "salty",
+      "en": "salty",
+      "pos": "adjective",
+      "th": "เค็ม",
+      "ex": "The soup is a bit salty.",
+      "exTh": "ซุปเค็มไปนิด"
+    },
+    {
+      "id": "full",
+      "en": "full",
+      "pos": "adjective",
+      "th": "อิ่ม",
+      "ex": "No more, thank you. I'm full.",
+      "exTh": "พอแล้ว ขอบคุณ อิ่มแล้ว"
+    },
+    {
+      "id": "chopsticks",
+      "en": "chopsticks",
+      "pos": "noun",
+      "th": "ตะเกียบ",
+      "ex": "Could I have some chopsticks, please?",
+      "exTh": "ขอตะเกียบหน่อย"
+    },
+    {
+      "id": "spoon",
+      "en": "spoon",
+      "pos": "noun",
+      "th": "ช้อน",
+      "ex": "Could I have a spoon and fork, please?",
+      "exTh": "ขอช้อนส้อมหน่อย"
+    },
+    {
+      "id": "share",
+      "en": "share",
+      "pos": "verb",
+      "th": "แบ่งกัน (กิน ใช้)",
+      "ex": "Let's share a plate of fried rice.",
+      "exTh": "แบ่งกันกินข้าวผัดจานหนึ่งเถอะ"
+    },
+    {
+      "id": "breakfast",
+      "en": "breakfast",
+      "pos": "noun",
+      "th": "อาหารเช้า",
+      "ex": "Breakfast is served from 6 to 10 a.m.",
+      "exTh": "อาหารเช้าเสิร์ฟตั้งแต่ 6.00 ถึง 10.00 น."
+    },
+    {
+      "id": "lunch",
+      "en": "lunch",
+      "pos": "noun",
+      "th": "อาหารกลางวัน",
+      "ex": "Let's have lunch together.",
+      "exTh": "ไปกินข้าวกลางวันด้วยกันเถอะ"
+    },
+    {
+      "id": "dinner",
+      "en": "dinner",
+      "pos": "noun",
+      "th": "อาหารเย็น",
+      "ex": "We're having dinner with the team tonight.",
+      "exTh": "คืนนี้เราจะกินข้าวเย็นกับทีม"
+    },
+    {
+      "id": "tip",
+      "en": "tip",
+      "pos": "noun",
+      "th": "ทิป (เงินพิเศษให้พนักงาน)",
+      "ex": "Is the tip included in the bill?",
+      "exTh": "รวมทิปในบิลแล้วหรือยัง"
+    }
+  ]
+}
