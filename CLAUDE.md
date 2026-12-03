@@ -218,4 +218,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       health, office-equipment → 14 sets, 396 words, all `checked`. work-basics, pool-venue and people-roles went back to `checked` (original words human-reviewed, new
       ones system-checked — see their notes; set `reviewed` again after a person checks the new words).
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
+- [ ] Noted, not started (owner 2026-12-03): vocab review as multiple choice (hear/see the word → pick the meaning, or the reverse),
+      right/wrong shown with why, and the SRS grade set from the answer instead of self-grading after the answer is shown
+      (self-grading lets learners press "remembered" after seeing it). See `docs/syllabus.md` "แผนขยายในอนาคต".
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
