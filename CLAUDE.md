@@ -58,7 +58,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   (CSS shows `.speak-btn` / `.play-btn` only on yes). Any element with `data-speak="text"` (+ `data-slow`) reads aloud.
   Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
-  unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
+  (vocab also shows when `checked`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
 - `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards), `#vocab/set/<id>` word list,
   `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
   `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
@@ -100,8 +100,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
   added to `VERSIONED` (test checks index.html refs).**
 - `content/index.json` — `{schema:1, files:[{path, type, level, …}]}`; content JSON under `content/` (Phase 2+).
-  Every content file has `review: {status: "draft"|"reviewed", reviewer, date, notes}`; the app shows only
-  `reviewed` (`?drafts=1` shows drafts while developing).
+  Every content file has `review: {status: "draft"|"checked"|"reviewed", reviewer, date, notes}`; the app shows
+  `reviewed`, and vocab also `checked` (`?drafts=1` shows drafts while developing). **Owner 2026-12-03: vocab may go live
+  without a human review** (dictionaries back it): `checked` = meanings/pos checked against dictionaries + unit tests + AI review
+  (`docs/review-prompt.md`) with every finding fixed; reviewer "TransCOM (ระบบ)"; a person may later upgrade it to `reviewed`.
+  Lessons and the placement test still need `reviewed` (unit test refuses `checked` on them). Later the same approach may
+  extend to other content — owner decides.
 - Colours (owner 2026-12-01, to match the Learning Platform crest logo): navy `--accent` #01417b is the main colour;
   crest gold is the accent — `--gold` #c9a040 for decoration only (lines, borders, active markers: 2.4:1 on white),
   `--gold-text` #7a5710 when gold text is needed, `--gold-soft`/`--gold-line` for tinted cards. Hero = navy with a

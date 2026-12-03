@@ -69,7 +69,7 @@ check("learners see only reviewed sets; ?drafts=1 shows every set with a banner"
   const { ctx, page } = await newPage();
   const reviewed = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/index.json"), "utf8")).files
     .filter(f => f.type === "vocab")
-    .filter(f => JSON.parse(fs.readFileSync(path.join(__dirname, "../../content", f.path), "utf8")).review.status === "reviewed").length;
+    .filter(f => JSON.parse(fs.readFileSync(path.join(__dirname, "../../content", f.path), "utf8")).review.status !== "draft").length;
   await open(page, "vocab", false);
   if (reviewed) eq(await page.locator(".set-card").count(), reviewed);
   else assert((await page.textContent("#vocab-root")).includes("ยังไม่มีชุดคำศัพท์ที่ผ่านการตรวจ"));

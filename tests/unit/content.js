@@ -40,8 +40,8 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
     assert(THAI.test(set.title) && set.titleEn, "titles");
     assert(Array.isArray(set.tracks) && set.tracks.length, "tracks");
     set.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "unknown track " + t));
-    assert(set.review && ["draft", "reviewed"].includes(set.review.status), "review.status");
-    if (set.review.status === "reviewed") assert(set.review.reviewer && set.review.date, "reviewed sets need reviewer + date");
+    assert(set.review && ["draft", "checked", "reviewed"].includes(set.review.status), "review.status");
+    if (set.review.status !== "draft") assert(set.review.reviewer && set.review.date, "checked/reviewed sets need reviewer + date");
     assert(set.words.length >= 8, "at least 8 words for a 4-option quiz");
   });
   check(`${f.id}: every word is complete and consistent`, () => {
@@ -179,6 +179,26 @@ check("review sheet tool builds a sheet for a vocab set", () => {
   const html = vocabSheet(set);
   assert(html.includes("TH Sarabun New") && html.includes(set.words[0].en) && html.includes("ผู้ตรวจ"));
   assert(!/<script/i.test(html));
+});
+
+check("gate (js/content.js): reviewed shows; checked shows only for vocab; draft only with ?drafts=1", async () => {
+  const sets = {
+    "v1.json": { type: "vocab", id: "v1", review: { status: "checked" } },
+    "v2.json": { type: "vocab", id: "v2", review: { status: "draft" } },
+    "v3.json": { type: "vocab", id: "v3", review: { status: "reviewed" } },
+    "l1.json": { type: "lesson", id: "l1", review: { status: "checked" } },
+    "l2.json": { type: "lesson", id: "l2", review: { status: "reviewed" } }
+  };
+  const files = Object.keys(sets).map(p => ({ path: p, type: sets[p].type }));
+  async function ids(search, type) {
+    const c = { window: {}, location: { search }, Promise };
+    c.fetch = async url => ({ ok: true, json: async () => url.endsWith("index.json") ? { files } : JSON.parse(JSON.stringify(sets[url.replace("content/", "")])) });
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/content.js"), "utf8"), c);
+    return (await c.window.Content.list(type)).map(x => x.id);
+  }
+  eq(await ids("", "vocab"), ["v1", "v3"]);
+  eq(await ids("", "lesson"), ["l2"]);
+  eq(await ids("?drafts=1", "vocab"), ["v1", "v2", "v3"]);
 });
 
 run("unit/content").then(f => process.exit(f ? 1 : 0));
