@@ -77,10 +77,15 @@ check("start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("drafts hidden from learners; ?drafts=1 lists lessons by level with the next one first", async () => {
+check("learners see only reviewed lessons; ?drafts=1 lists lessons by level with the next one first", async () => {
   const { ctx, page } = await newPage();
+  const reviewed = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/index.json"), "utf8")).files
+    .filter(f => f.type === "lesson")
+    .filter(f => JSON.parse(fs.readFileSync(path.join(__dirname, "../../content", f.path), "utf8")).review.status === "reviewed").length;
   await open(page, "lessons", false);
-  assert((await page.textContent("#lessons-root")).includes("ยังไม่มีบทเรียนที่ผ่านการตรวจ"));
+  if (reviewed) eq(await page.locator(".lesson-card").count(), reviewed);
+  else assert((await page.textContent("#lessons-root")).includes("ยังไม่มีบทเรียนที่ผ่านการตรวจ"));
+  await page.reload();
   await open(page, "lessons");
   eq(await page.locator(".lesson-card").count(), 4);
   const heads = await page.locator("#lessons-root .section-title").allTextContents();

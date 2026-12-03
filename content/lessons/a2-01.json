@@ -11,10 +11,10 @@
   ],
   "minutes": 20,
   "review": {
-    "status": "draft",
-    "reviewer": "",
-    "date": "",
-    "notes": ""
+    "status": "reviewed",
+    "reviewer": "TransCOM",
+    "date": "2026-12-03",
+    "notes": "[ตรวจโดยคน 2026-12-03] ทุกแถว “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)"
   },
   "goals": [
     "เขียนอีเมลสั้นที่มีหัวเรื่อง คำขึ้นต้น เนื้อหา และคำลงท้ายครบ",
