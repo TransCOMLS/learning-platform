@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "time-dates",
+  "title": "เวลา วันที่ และการนัดหมาย",
+  "titleEn": "Time, dates and appointments",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: half past · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+  },
+  "words": [
+    {
+      "id": "appointment",
+      "en": "appointment",
+      "pos": "noun",
+      "th": "การนัดหมาย",
+      "ex": "I have an appointment with the doctor at 3 p.m.",
+      "exTh": "ดิฉัน/ผมมีนัดพบแพทย์เวลา 15.00 น.",
+      "tip": "ทำนัด = make an appointment · นัดเจอเพื่อนแบบกันเอง มักพูดว่า “meet” หรือ “I have plans” ไม่ใช้ appointment"
+    },
+    {
+      "id": "hour",
+      "en": "hour",
+      "pos": "noun",
+      "th": "ชั่วโมง",
+      "ex": "The meeting will take about an hour.",
+      "exTh": "การประชุมจะใช้เวลาประมาณหนึ่งชั่วโมง",
+      "tip": "ตัว h ไม่ออกเสียง จึงใช้ “an hour” ไม่ใช่ “a hour”"
+    },
+    {
+      "id": "minute",
+      "en": "minute",
+      "pos": "noun",
+      "th": "นาที",
+      "ex": "The taxi will be here in five minutes.",
+      "exTh": "แท็กซี่จะมาถึงในอีกห้านาที",
+      "tip": "ขอให้รอสักครู่ พูดว่า “Just a minute, please.”"
+    },
+    {
+      "id": "quarter",
+      "en": "quarter",
+      "pos": "noun",
+      "th": "สิบห้านาที (หนึ่งในสี่ชั่วโมง)",
+      "ex": "The bus leaves at a quarter past ten.",
+      "exTh": "รถบัสออกเวลา 10.15 น.",
+      "tip": "a quarter past ten = 10.15 · a quarter to ten = 9.45",
+      "usuk": "US พูดว่า “a quarter after ten” ได้ด้วย"
+    },
+    {
+      "id": "half-past",
+      "en": "half past",
+      "pos": "phrase",
+      "th": "ครึ่ง (เช่น เก้าโมงครึ่ง)",
+      "ex": "Let's meet at half past nine.",
+      "exTh": "มาเจอกันเวลา 9.30 น.",
+      "tip": "half past nine = 9.30 (ไม่ใช่ “nine half”)",
+      "usuk": "US นิยมพูดตัวเลขตรง ๆ ว่า “nine thirty” (UK ก็พูดแบบนี้ได้)"
+    },
+    {
+      "id": "noon",
+      "en": "noon",
+      "pos": "noun",
+      "th": "เที่ยงวัน",
+      "ex": "The shop closes at noon on Saturdays.",
+      "exTh": "ร้านปิดตอนเที่ยงวันในวันเสาร์",
+      "tip": "12 p.m. = เที่ยงวัน · 12 a.m. = เที่ยงคืน — กันสับสนได้ด้วยการเขียน “12 noon” หรือ “12 midnight”"
+    },
+    {
+      "id": "midnight",
+      "en": "midnight",
+      "pos": "noun",
+      "th": "เที่ยงคืน",
+      "ex": "The online form closes at midnight.",
+      "exTh": "แบบฟอร์มออนไลน์ปิดรับตอนเที่ยงคืน"
+    },
+    {
+      "id": "weekday",
+      "en": "weekday",
+      "pos": "noun",
+      "th": "วันธรรมดา (จันทร์–ศุกร์)",
+      "ex": "The office is open on weekdays from 8.30 to 4.30.",
+      "exTh": "สำนักงานเปิดวันจันทร์–ศุกร์ เวลา 8.30–16.30 น.",
+      "usuk": "เขียนเวลา: UK 8.30 · US 8:30"
+    },
+    {
+      "id": "weekend",
+      "en": "weekend",
+      "pos": "noun",
+      "th": "วันหยุดสุดสัปดาห์ (เสาร์–อาทิตย์)",
+      "ex": "Have a nice weekend!",
+      "exTh": "ขอให้มีความสุขในวันหยุดสุดสัปดาห์",
+      "usuk": "UK: at the weekend · US: on the weekend"
+    },
+    {
+      "id": "date",
+      "en": "date",
+      "pos": "noun",
+      "th": "วันที่",
+      "ex": "What's the date today?",
+      "exTh": "วันนี้วันที่เท่าไร",
+      "usuk": "UK 3 December 2026 (3/12/2026) · US December 3, 2026 (12/3/2026) — เขียนชื่อเดือนเป็นตัวอักษรจะไม่สับสน"
+    },
+    {
+      "id": "calendar",
+      "en": "calendar",
+      "pos": "noun",
+      "th": "ปฏิทิน",
+      "ex": "I'll put the meeting in my calendar.",
+      "exTh": "ดิฉัน/ผมจะลงการประชุมไว้ในปฏิทิน",
+      "usuk": "UK อาจพูดว่า “in my diary” (สมุดนัด) ก็ได้"
+    },
+    {
+      "id": "tomorrow",
+      "en": "tomorrow",
+      "pos": "adverb",
+      "th": "พรุ่งนี้",
+      "ex": "See you tomorrow!",
+      "exTh": "แล้วพบกันพรุ่งนี้",
+      "tip": "พรุ่งนี้เช้า = tomorrow morning · มะรืนนี้ = the day after tomorrow"
+    },
+    {
+      "id": "yesterday",
+      "en": "yesterday",
+      "pos": "adverb",
+      "th": "เมื่อวานนี้",
+      "ex": "Yesterday was a holiday.",
+      "exTh": "เมื่อวานเป็นวันหยุด",
+      "tip": "ใช้กับกริยาช่องที่ 2 เช่น I sent it yesterday. (ไม่ใช่ I send it yesterday.)"
+    },
+    {
+      "id": "early",
+      "en": "early",
+      "pos": "adjective",
+      "th": "เร็ว ก่อนเวลา",
+      "ex": "We are very early. The doors open at ten.",
+      "exTh": "เรามาเร็วมาก ประตูเปิดสิบโมง"
+    },
+    {
+      "id": "late",
+      "en": "late",
+      "pos": "adjective",
+      "th": "สาย ช้ากว่ากำหนด",
+      "ex": "Sorry I'm late. The traffic was bad.",
+      "exTh": "ขอโทษที่มาสาย รถติดมาก"
+    },
+    {
+      "id": "on-time",
+      "en": "on time",
+      "pos": "phrase",
+      "th": "ตรงเวลา",
+      "ex": "The train was on time, so I wasn't late.",
+      "exTh": "รถไฟมาตรงเวลา ดิฉัน/ผมจึงไม่สาย",
+      "tip": "on time = ตรงเวลาตามกำหนด · in time = ทันเวลา (ก่อนจะสายเกินไป)"
+    },
+    {
+      "id": "book",
+      "en": "book",
+      "pos": "verb",
+      "th": "จอง",
+      "ex": "I'd like to book a meeting room for Friday.",
+      "exTh": "ดิฉัน/ผมต้องการจองห้องประชุมสำหรับวันศุกร์",
+      "tip": "book เป็นคำนาม = หนังสือ · เป็นกริยา = จอง (ใช้ reserve ก็ได้)"
+    },
+    {
+      "id": "cancel",
+      "en": "cancel",
+      "pos": "verb",
+      "th": "ยกเลิก",
+      "ex": "We have to cancel the meeting.",
+      "exTh": "เราต้องยกเลิกการประชุม",
+      "usuk": "รูปอดีต: UK cancelled · US canceled"
+    },
+    {
+      "id": "postpone",
+      "en": "postpone",
+      "pos": "verb",
+      "th": "เลื่อนออกไป",
+      "ex": "Can we postpone the meeting until next week?",
+      "exTh": "เราเลื่อนการประชุมไปเป็นสัปดาห์หน้าได้ไหม",
+      "tip": "เลื่อนให้เร็วขึ้น = bring forward · เลื่อนไปวันอื่น พูดว่า move หรือ reschedule ก็ได้"
+    }
+  ]
+}

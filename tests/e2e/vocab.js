@@ -59,6 +59,8 @@ async function answer(page, right) {
   await page.waitForSelector("#quiz-feedback");
 }
 
+const VOCAB_SETS = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/index.json"), "utf8")).files.filter(f => f.type === "vocab").length;
+
 check("start", async () => {
   srv = await server.start(8766);
   browser = await chromium.launch();
@@ -77,7 +79,7 @@ check("learners see only reviewed sets; ?drafts=1 shows every set with a banner"
   await page.reload();
   await open(page, "vocab", true);
   assert(await page.isVisible("#vocab-root .notice-warn"));
-  eq(await page.locator(".set-card").count(), 3);
+  eq(await page.locator(".set-card").count(), VOCAB_SETS);
   assert((await page.textContent("#vocab-root .today-count")).includes("คำใหม่ 10 คำ"));
   eq(page.errors, []);
   await ctx.close();
@@ -88,10 +90,16 @@ check("sets matching the learner's tracks come first", async () => {
   await open(page, "vocab");
   const titles = await page.locator(".set-title-en").allTextContents();
   eq(titles[0], "Everyday work words", "the office set leads");
-  await page.evaluate(() => { Store.set("tracks", ["daily"]); document.dispatchEvent(new CustomEvent("datachange")); });
-  await open(page, "vocab");
-  eq((await page.locator(".set-title-en").allTextContents()).length, 3, "no match keeps every set");
   await ctx.close();
+  /* the init script sets tracks on every load, so each choice gets its own page */
+  for (const [tracks, first] of [['["daily"]', "Time, dates and appointments"], ['["shop"]', "Everyday work words"]]) {
+    const p2 = await newPage({ init: new Function("localStorage.setItem('tl.tracks', '" + tracks + "')") });
+    await open(p2.page, "vocab");
+    const t2 = await p2.page.locator(".set-title-en").allTextContents();
+    eq(t2[0], first, tracks + " → first set");
+    eq(t2.length, VOCAB_SETS, tracks + ": every set is still listed");
+    await p2.ctx.close();
+  }
 });
 
 check("word list: Thai meaning, example, US/UK note, tip, and voice buttons that read aloud", async () => {

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "phone-chat",
+  "title": "โทรศัพท์และแชตงาน",
+  "titleEn": "Phone calls and work chat",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: text (กริยา), voice message, missed call, group chat, video call, wrong number, who's calling · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+  },
+  "words": [
+    {
+      "id": "call",
+      "en": "call",
+      "pos": "verb",
+      "th": "โทรหา",
+      "ex": "I'll call you after lunch.",
+      "exTh": "ดิฉัน/ผมจะโทรหาคุณหลังพักกลางวัน",
+      "tip": "โทรหาใคร = call someone (ไม่ต้องมี to) ไม่ใช่ “call to you”"
+    },
+    {
+      "id": "phone-number",
+      "en": "phone number",
+      "pos": "noun",
+      "th": "เบอร์โทรศัพท์",
+      "ex": "Can I have your phone number, please?",
+      "exTh": "ขอเบอร์โทรศัพท์ของคุณได้ไหม",
+      "tip": "เลข 0 อ่านว่า “oh” หรือ “zero” · เลขซ้ำ เช่น 55 มักพูดว่า “double five”"
+    },
+    {
+      "id": "message",
+      "en": "message",
+      "pos": "noun",
+      "th": "ข้อความ",
+      "ex": "She's not here. Can I take a message?",
+      "exTh": "เธอไม่อยู่ ฝากข้อความไว้ไหม",
+      "tip": "รับฝากข้อความ = take a message · ฝากข้อความ = leave a message"
+    },
+    {
+      "id": "voice-message",
+      "en": "voice message",
+      "pos": "noun",
+      "th": "ข้อความเสียง",
+      "ex": "I left you a voice message this morning.",
+      "exTh": "เมื่อเช้าดิฉัน/ผมฝากข้อความเสียงไว้ให้คุณ"
+    },
+    {
+      "id": "missed-call",
+      "en": "missed call",
+      "pos": "noun",
+      "th": "สายที่ไม่ได้รับ",
+      "ex": "Hello, I have a missed call from this number.",
+      "exTh": "สวัสดี มีสายจากเบอร์นี้ที่ดิฉัน/ผมไม่ได้รับ"
+    },
+    {
+      "id": "hold-on",
+      "en": "hold on",
+      "pos": "phrase",
+      "th": "รอสักครู่ (อย่าเพิ่งวางสาย)",
+      "ex": "Hold on, please. I'll get her.",
+      "exTh": "กรุณารอสักครู่ ดิฉัน/ผมจะไปตามเธอมา",
+      "tip": "ทางการกว่า: “Please hold.” หรือ “One moment, please.”"
+    },
+    {
+      "id": "hang-up",
+      "en": "hang up",
+      "pos": "phrase",
+      "th": "วางสาย",
+      "ex": "Please don't hang up. I'll transfer your call.",
+      "exTh": "กรุณาอย่าเพิ่งวางสาย ดิฉัน/ผมจะโอนสายให้"
+    },
+    {
+      "id": "speak-up",
+      "en": "speak up",
+      "pos": "phrase",
+      "th": "พูดดังขึ้น",
+      "ex": "Could you speak up, please? It's very noisy here.",
+      "exTh": "ช่วยพูดดังขึ้นอีกหน่อยได้ไหม ที่นี่เสียงดังมาก"
+    },
+    {
+      "id": "text",
+      "en": "text",
+      "pos": "verb",
+      "th": "ส่งข้อความ (SMS หรือแชต)",
+      "ex": "I'll text you the address.",
+      "exTh": "ดิฉัน/ผมจะส่งที่อยู่ไปให้ทางข้อความ"
+    },
+    {
+      "id": "signal",
+      "en": "signal",
+      "pos": "noun",
+      "th": "สัญญาณ (โทรศัพท์)",
+      "ex": "Sorry, the signal is bad here. I'll call you back.",
+      "exTh": "ขอโทษ ตรงนี้สัญญาณไม่ดี เดี๋ยวโทรกลับ"
+    },
+    {
+      "id": "battery",
+      "en": "battery",
+      "pos": "noun",
+      "th": "แบตเตอรี่",
+      "ex": "My battery is low. Can I call you later?",
+      "exTh": "แบตเตอรี่ใกล้หมดแล้ว เดี๋ยวโทรหาทีหลังได้ไหม"
+    },
+    {
+      "id": "group-chat",
+      "en": "group chat",
+      "pos": "noun",
+      "th": "กลุ่มแชต",
+      "ex": "I'll post the schedule in the group chat.",
+      "exTh": "ดิฉัน/ผมจะโพสต์กำหนดการไว้ในกลุ่มแชต"
+    },
+    {
+      "id": "video-call",
+      "en": "video call",
+      "pos": "noun",
+      "th": "วิดีโอคอล",
+      "ex": "Can we have a quick video call at two?",
+      "exTh": "เราวิดีโอคอลกันสั้น ๆ ตอนบ่ายสองได้ไหม"
+    },
+    {
+      "id": "wrong-number",
+      "en": "wrong number",
+      "pos": "noun",
+      "th": "เบอร์ผิด (โทรผิด)",
+      "ex": "Sorry, I think you have the wrong number.",
+      "exTh": "ขอโทษ คิดว่าคุณโทรผิดเบอร์"
+    },
+    {
+      "id": "extension",
+      "en": "extension",
+      "pos": "noun",
+      "th": "เบอร์ต่อ (โทรศัพท์ภายใน)",
+      "ex": "Please call extension 204.",
+      "exTh": "กรุณาโทรเบอร์ต่อ 204",
+      "tip": "เขียนย่อว่า ext. เช่น ext. 204"
+    },
+    {
+      "id": "mute",
+      "en": "mute",
+      "pos": "verb",
+      "th": "ปิดเสียง (ไมค์)",
+      "ex": "Please mute your microphone when you are not speaking.",
+      "exTh": "กรุณาปิดไมค์เมื่อไม่ได้พูด",
+      "tip": "เปิดไมค์ = unmute · ได้ยินบ่อยในประชุมออนไลน์: “You're on mute.” = คุณยังปิดไมค์อยู่"
+    },
+    {
+      "id": "whos-calling",
+      "en": "who's calling",
+      "pos": "phrase",
+      "th": "ขอทราบชื่อผู้โทร",
+      "ex": "May I ask who's calling, please?",
+      "exTh": "ขอทราบชื่อผู้ที่โทรมาได้ไหม",
+      "tip": "สุภาพกว่า “Who are you?” ซึ่งฟังห้วนเกินไป"
+    }
+  ]
+}

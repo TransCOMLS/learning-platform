@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "email-documents",
+  "title": "อีเมลและเอกสาร",
+  "titleEn": "Emails and documents",
+  "level": "A2",
+  "tracks": [
+    "core",
+    "office"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: inbox, folder (ความหมายในคอมพิวเตอร์), as soon as possible, look forward to, Kind regards · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+  },
+  "words": [
+    {
+      "id": "subject",
+      "en": "subject",
+      "pos": "noun",
+      "th": "หัวเรื่อง (อีเมล)",
+      "ex": "Please put the invoice number in the subject line.",
+      "exTh": "กรุณาใส่เลขที่ใบแจ้งหนี้ไว้ในหัวเรื่องอีเมล",
+      "tip": "ช่องหัวเรื่องอีเมลเรียกว่า subject หรือ subject line"
+    },
+    {
+      "id": "inbox",
+      "en": "inbox",
+      "pos": "noun",
+      "th": "กล่องจดหมายเข้า",
+      "ex": "I have 50 new emails in my inbox.",
+      "exTh": "ในกล่องจดหมายเข้ามีอีเมลใหม่ 50 ฉบับ"
+    },
+    {
+      "id": "attach",
+      "en": "attach",
+      "pos": "verb",
+      "th": "แนบ (ไฟล์)",
+      "ex": "Please attach a photo to the form.",
+      "exTh": "กรุณาแนบรูปถ่ายมากับแบบฟอร์ม",
+      "tip": "ในอีเมลมักเขียนว่า “Please find attached …” หรือ “I've attached …” = ส่งไฟล์แนบมาด้วย"
+    },
+    {
+      "id": "forward",
+      "en": "forward",
+      "pos": "verb",
+      "th": "ส่งต่อ (อีเมล)",
+      "ex": "Could you forward this email to the team?",
+      "exTh": "ช่วยส่งต่ออีเมลนี้ให้ทีมได้ไหม"
+    },
+    {
+      "id": "print",
+      "en": "print",
+      "pos": "verb",
+      "th": "พิมพ์ (ออกทางเครื่องพิมพ์)",
+      "ex": "Please print two copies of the contract.",
+      "exTh": "กรุณาพิมพ์สัญญาสองชุด",
+      "tip": "พิมพ์ข้อความบนแป้นพิมพ์ = type ไม่ใช่ print"
+    },
+    {
+      "id": "scan",
+      "en": "scan",
+      "pos": "verb",
+      "th": "สแกน",
+      "ex": "Can you scan this page and email it to me?",
+      "exTh": "ช่วยสแกนหน้านี้แล้วส่งอีเมลมาให้ได้ไหม"
+    },
+    {
+      "id": "download",
+      "en": "download",
+      "pos": "verb",
+      "th": "ดาวน์โหลด",
+      "ex": "You can download the form from our website.",
+      "exTh": "ดาวน์โหลดแบบฟอร์มได้จากเว็บไซต์ของเรา"
+    },
+    {
+      "id": "file",
+      "en": "file",
+      "pos": "noun",
+      "th": "ไฟล์ แฟ้ม",
+      "ex": "The file is too big to send by email.",
+      "exTh": "ไฟล์ใหญ่เกินกว่าจะส่งทางอีเมลได้"
+    },
+    {
+      "id": "folder",
+      "en": "folder",
+      "pos": "noun",
+      "th": "โฟลเดอร์",
+      "ex": "I saved it in the shared folder.",
+      "exTh": "ดิฉัน/ผมบันทึกไว้ในโฟลเดอร์ที่ใช้ร่วมกัน"
+    },
+    {
+      "id": "report",
+      "en": "report",
+      "pos": "noun",
+      "th": "รายงาน",
+      "ex": "I need to finish this report by Friday.",
+      "exTh": "ดิฉัน/ผมต้องทำรายงานนี้ให้เสร็จภายในวันศุกร์"
+    },
+    {
+      "id": "invoice",
+      "en": "invoice",
+      "pos": "noun",
+      "th": "ใบแจ้งหนี้",
+      "ex": "We will send the invoice after the event.",
+      "exTh": "เราจะส่งใบแจ้งหนี้หลังจบงาน",
+      "tip": "จ่ายเงินแล้วจะได้ receipt (ใบเสร็จรับเงิน)"
+    },
+    {
+      "id": "receipt",
+      "en": "receipt",
+      "pos": "noun",
+      "th": "ใบเสร็จรับเงิน",
+      "ex": "Could I have a receipt, please?",
+      "exTh": "ขอใบเสร็จรับเงินด้วย",
+      "tip": "ตัว p ไม่ออกเสียง อ่านว่า “รี-ซีท”"
+    },
+    {
+      "id": "signature",
+      "en": "signature",
+      "pos": "noun",
+      "th": "ลายมือชื่อ ลายเซ็น",
+      "ex": "We need your signature on page 2.",
+      "exTh": "เราต้องการลายมือชื่อของคุณที่หน้า 2",
+      "tip": "ลายเซ็น = signature (คำนาม) · เซ็นชื่อ = sign (กริยา)"
+    },
+    {
+      "id": "draft",
+      "en": "draft",
+      "pos": "noun",
+      "th": "ฉบับร่าง",
+      "ex": "Here is the first draft of the letter.",
+      "exTh": "นี่คือร่างแรกของจดหมาย"
+    },
+    {
+      "id": "password",
+      "en": "password",
+      "pos": "noun",
+      "th": "รหัสผ่าน",
+      "ex": "Never share your password with anyone.",
+      "exTh": "อย่าบอกรหัสผ่านของคุณกับใคร"
+    },
+    {
+      "id": "as-soon-as-possible",
+      "en": "as soon as possible",
+      "pos": "phrase",
+      "th": "โดยเร็วที่สุด",
+      "ex": "Please reply as soon as possible.",
+      "exTh": "กรุณาตอบกลับโดยเร็วที่สุด",
+      "tip": "เขียนย่อว่า ASAP ได้ในทีม แต่ถึงลูกค้าหรือผู้ใหญ่ควรเขียนเต็ม"
+    },
+    {
+      "id": "look-forward-to",
+      "en": "look forward to",
+      "pos": "phrase",
+      "th": "ตั้งตารอ (มักใช้ท้ายอีเมล)",
+      "ex": "I look forward to hearing from you.",
+      "exTh": "หวังว่าจะได้รับคำตอบจากคุณ",
+      "tip": "หลัง to ใช้กริยาเติม -ing: look forward to meeting you (ไม่ใช่ to meet you)"
+    },
+    {
+      "id": "kind-regards",
+      "en": "Kind regards",
+      "pos": "phrase",
+      "th": "ขอแสดงความนับถือ (คำลงท้ายอีเมล)",
+      "ex": "End your email with \"Kind regards,\" and your name.",
+      "exTh": "ปิดท้ายอีเมลด้วย “Kind regards,” แล้วตามด้วยชื่อ",
+      "tip": "สุภาพและใช้ได้เกือบทุกโอกาส · กันเองขึ้น: Best regards หรือ Best"
+    }
+  ]
+}

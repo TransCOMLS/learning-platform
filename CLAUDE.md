@@ -211,5 +211,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       Human review 2026-12-03 (second round): placement test and the 4 lessons `reviewed` after the owner's fixes (s-03: repeat that,
       Could you tell me when the deadline is?, OK Mr Brown, spell your name for me, Please wait a moment.; a1-01: organizing committee office,
       What is your role? as a note). **All current content is live for learners.**
+      2026-12-03: 5 general vocab sets (time-dates, phone-chat, visitors-directions, daily-life, email-documents; 89 words) live as
+      `checked` (WordNet 3.0 + tests + AI; words missing from WordNet listed in each `review.notes`).
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "visitors-directions",
+  "title": "ต้อนรับแขกและบอกทาง",
+  "titleEn": "Welcoming visitors and giving directions",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ไม่มีในพจนานุกรมนี้ (คำใหม่หรือวลี) จึงตรวจด้วย AI อย่างเดียว: reception (ความหมายจุดต้อนรับ), straight on, turn left, on the left, next to, this way, have a seat · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+  },
+  "words": [
+    {
+      "id": "reception",
+      "en": "reception",
+      "pos": "noun",
+      "th": "แผนกต้อนรับ (จุดติดต่อ)",
+      "ex": "Please go to reception on the ground floor.",
+      "exTh": "กรุณาติดต่อแผนกต้อนรับที่ชั้นล่าง",
+      "usuk": "US มักพูดว่า “the front desk”"
+    },
+    {
+      "id": "visitor",
+      "en": "visitor",
+      "pos": "noun",
+      "th": "ผู้มาติดต่อ แขก",
+      "ex": "All visitors must sign in at reception.",
+      "exTh": "ผู้มาติดต่อทุกคนต้องลงชื่อที่แผนกต้อนรับ"
+    },
+    {
+      "id": "sign-in",
+      "en": "sign in",
+      "pos": "phrase",
+      "th": "ลงชื่อเข้า (เมื่อมาถึง)",
+      "ex": "Could you sign in here, please?",
+      "exTh": "กรุณาลงชื่อตรงนี้",
+      "tip": "ลงชื่อออก = sign out · ใช้กับการเข้าสู่ระบบเว็บหรือแอปด้วย (sign in / log in)"
+    },
+    {
+      "id": "lobby",
+      "en": "lobby",
+      "pos": "noun",
+      "th": "ล็อบบี้ (โถงทางเข้า)",
+      "ex": "Your guest is waiting in the lobby.",
+      "exTh": "แขกของคุณรออยู่ที่ล็อบบี้"
+    },
+    {
+      "id": "lift",
+      "en": "lift",
+      "pos": "noun",
+      "th": "ลิฟต์",
+      "ex": "Take the lift to the fifth floor.",
+      "exTh": "ขึ้นลิฟต์ไปชั้นห้า",
+      "usuk": "UK: lift · US: elevator"
+    },
+    {
+      "id": "stairs",
+      "en": "stairs",
+      "pos": "noun",
+      "th": "บันได",
+      "ex": "The stairs are next to the lift.",
+      "exTh": "บันไดอยู่ข้างลิฟต์",
+      "tip": "บันไดทั้งช่วงใช้รูปพหูพจน์ “the stairs” เสมอ"
+    },
+    {
+      "id": "floor",
+      "en": "floor",
+      "pos": "noun",
+      "th": "ชั้น (ของอาคาร)",
+      "ex": "The meeting room is on the third floor.",
+      "exTh": "ห้องประชุมอยู่ชั้นสาม",
+      "usuk": "UK: ground floor = ชั้นล่าง, first floor = ชั้นสอง · US: first floor = ชั้นล่าง"
+    },
+    {
+      "id": "corridor",
+      "en": "corridor",
+      "pos": "noun",
+      "th": "ทางเดิน (ในอาคาร)",
+      "ex": "Room 305 is at the end of the corridor.",
+      "exTh": "ห้อง 305 อยู่สุดทางเดิน",
+      "usuk": "US นิยมพูดว่า “hallway”"
+    },
+    {
+      "id": "toilet",
+      "en": "toilet",
+      "pos": "noun",
+      "th": "ห้องน้ำ",
+      "ex": "Excuse me, where's the toilet?",
+      "exTh": "ขอโทษ ห้องน้ำอยู่ที่ไหน",
+      "usuk": "UK: toilet · US: restroom (ในอเมริกา toilet มักหมายถึงตัวโถส้วม)"
+    },
+    {
+      "id": "car-park",
+      "en": "car park",
+      "pos": "noun",
+      "th": "ที่จอดรถ",
+      "ex": "Visitors can use the car park behind the building.",
+      "exTh": "ผู้มาติดต่อจอดรถได้ที่ลานจอดหลังอาคาร",
+      "usuk": "UK: car park · US: parking lot"
+    },
+    {
+      "id": "straight-on",
+      "en": "straight on",
+      "pos": "phrase",
+      "th": "ตรงไป",
+      "ex": "Go straight on and turn right at the traffic lights.",
+      "exTh": "ตรงไปแล้วเลี้ยวขวาที่ไฟสัญญาณจราจร",
+      "usuk": "US: go straight ahead (UK ก็ใช้ได้)"
+    },
+    {
+      "id": "turn-left",
+      "en": "turn left",
+      "pos": "phrase",
+      "th": "เลี้ยวซ้าย",
+      "ex": "Turn left after the information desk.",
+      "exTh": "เลี้ยวซ้ายหลังผ่านจุดประชาสัมพันธ์",
+      "tip": "เลี้ยวขวา = turn right"
+    },
+    {
+      "id": "on-the-left",
+      "en": "on the left",
+      "pos": "phrase",
+      "th": "อยู่ทางซ้ายมือ",
+      "ex": "The meeting room is the second door on the left.",
+      "exTh": "ห้องประชุมคือประตูที่สองทางซ้ายมือ",
+      "tip": "ทางขวามือ = on the right · พูดกับผู้ฟังโดยตรงว่า “on your left” ก็ได้"
+    },
+    {
+      "id": "next-to",
+      "en": "next to",
+      "pos": "phrase",
+      "th": "ติดกับ ข้าง ๆ",
+      "ex": "The café is next to the main entrance.",
+      "exTh": "ร้านกาแฟอยู่ติดกับทางเข้าหลัก"
+    },
+    {
+      "id": "this-way",
+      "en": "this way",
+      "pos": "phrase",
+      "th": "ทางนี้",
+      "ex": "This way, please. The meeting room is on the right.",
+      "exTh": "เชิญทางนี้ ห้องประชุมอยู่ทางขวามือ"
+    },
+    {
+      "id": "follow",
+      "en": "follow",
+      "pos": "verb",
+      "th": "เดินตาม",
+      "ex": "Please follow me.",
+      "exTh": "เชิญเดินตามดิฉัน/ผมมา"
+    },
+    {
+      "id": "have-a-seat",
+      "en": "have a seat",
+      "pos": "phrase",
+      "th": "เชิญนั่ง",
+      "ex": "Please have a seat. Ms Lee will be with you in a moment.",
+      "exTh": "เชิญนั่งก่อน คุณลีจะมาพบในอีกสักครู่",
+      "tip": "สุภาพกว่า “Sit down.” ซึ่งฟังเหมือนออกคำสั่ง"
+    },
+    {
+      "id": "lost",
+      "en": "lost",
+      "pos": "adjective",
+      "th": "หลงทาง",
+      "ex": "Excuse me, I'm lost. Where is Building B?",
+      "exTh": "ขอโทษ ดิฉัน/ผมหลงทาง อาคาร B อยู่ที่ไหน"
+    }
+  ]
+}

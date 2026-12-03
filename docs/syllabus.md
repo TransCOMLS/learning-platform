@@ -84,6 +84,11 @@
 | ★ คำทั่วไปที่ทำงาน | ปูพื้น–A1 | meeting, deadline, form, schedule |
 | ★ สระและสนามแข่ง | A1 | lane, starting block, pool deck, call room, warm-up pool |
 | ★ บทบาทและเจ้าหน้าที่ | A1–A2 | referee, starter, judge, timekeeper, team manager, coach |
+| ★ เวลา วันที่ และการนัดหมาย (ทั่วไป) | A1 | appointment, half past, weekday, on time, postpone |
+| ★ โทรศัพท์และแชตงาน (ทั่วไป) | A1 | hold on, missed call, group chat, extension, mute |
+| ★ ต้อนรับแขกและบอกทาง (ทั่วไป) | A1 | reception, lift, straight on, next to, have a seat |
+| ★ ชีวิตประจำวัน: ซื้อของ เดินทาง อาหาร (ทั่วไป) | A1 | how much, change, try on, bus stop, bill |
+| ★ อีเมลและเอกสาร (ทั่วไป) | A2 | subject, forward, invoice, as soon as possible, Kind regards |
 | ว่ายน้ำ | A1–A2 | freestyle, backstroke, breaststroke, butterfly, medley, relay, heat, final |
 | กระโดดน้ำ | A2 | springboard, platform, dive, degree of difficulty, synchronised |
 | โปโลน้ำ | A2 | goalkeeper, period/quarter, exclusion, penalty, timeout |
@@ -110,7 +115,7 @@
 - **ผู้ตรวจ:** เนื้อหาสายกีฬาทางน้ำควรผ่าน 2 คน คือผู้ที่ทำงานด้านนี้ (ตรวจศัพท์และสถานการณ์) และผู้ที่เก่งภาษาอังกฤษ
   (ตรวจความถูกต้องและความเป็นธรรมชาติ)
 
-รวมรอบแรก: ปูพื้น 5 · A1 8 · A2 8 · B1 10 = **31 บท** + คำศัพท์ 10 ชุด — เนื้อหาทั้งหมดเขียนขึ้นใหม่และต้องผ่านการตรวจก่อนเผยแพร่ (คำศัพท์: พจนานุกรม + ระบบ + AI; บทเรียน/แบบทดสอบ: คน)
+รวมรอบแรก: ปูพื้น 5 · A1 8 · A2 8 · B1 10 = **31 บท** + คำศัพท์ 15 ชุด — เนื้อหาทั้งหมดเขียนขึ้นใหม่และต้องผ่านการตรวจก่อนเผยแพร่ (คำศัพท์: พจนานุกรม + ระบบ + AI; บทเรียน/แบบทดสอบ: คน)
 
 ## แผนขยายในอนาคต (เจ้าของ 3 ธันวาคม พ.ศ. 2569: วางเป็นแผนไว้ก่อน ยังไม่เริ่ม)
 **สายกีฬาทางน้ำเป็นเพียงส่วนหนึ่งของระบบ** (เจ้าของ 3 ธันวาคม พ.ศ. 2569) — เป็นกลุ่มผู้เรียนกลุ่มแรกเท่านั้น

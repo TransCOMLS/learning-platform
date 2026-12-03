@@ -8,6 +8,36 @@
       "level": "A1"
     },
     {
+      "path": "vocab/time-dates.json",
+      "type": "vocab",
+      "id": "time-dates",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/phone-chat.json",
+      "type": "vocab",
+      "id": "phone-chat",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/visitors-directions.json",
+      "type": "vocab",
+      "id": "visitors-directions",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/daily-life.json",
+      "type": "vocab",
+      "id": "daily-life",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/email-documents.json",
+      "type": "vocab",
+      "id": "email-documents",
+      "level": "A2"
+    },
+    {
       "path": "vocab/pool-venue.json",
       "type": "vocab",
       "id": "pool-venue",
