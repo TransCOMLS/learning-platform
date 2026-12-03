@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "personal-info",
+  "title": "ข้อมูลส่วนตัวและการแนะนำตัว",
+  "titleEn": "Personal details and introductions",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · ไม่มีใน WordNet 3.0 (วลี/คำประสม ตรวจความหมายจากคำประกอบและการใช้ทั่วไป): date of birth, come from, work as, ID card, mobile number, email address, nice to meet you, contact details"
+  },
+  "words": [
+    {
+      "id": "first-name",
+      "en": "first name",
+      "pos": "noun",
+      "th": "ชื่อ (ชื่อตัว)",
+      "ex": "My first name is Somchai.",
+      "exTh": "ชื่อของผม คือ สมชาย"
+    },
+    {
+      "id": "surname",
+      "en": "surname",
+      "pos": "noun",
+      "th": "นามสกุล",
+      "ex": "Could you spell your surname, please?",
+      "exTh": "ช่วยสะกดนามสกุลของคุณได้ไหม",
+      "usuk": "US นิยมพูดว่า last name"
+    },
+    {
+      "id": "nickname",
+      "en": "nickname",
+      "pos": "noun",
+      "th": "ชื่อเล่น",
+      "ex": "My nickname is Nok.",
+      "exTh": "ชื่อเล่นของดิฉัน คือ นก",
+      "tip": "แนะนำชื่อเล่นได้ว่า “Please call me Nok.”"
+    },
+    {
+      "id": "date-of-birth",
+      "en": "date of birth",
+      "pos": "noun",
+      "th": "วัน เดือน ปีเกิด",
+      "ex": "Please write your date of birth on the form.",
+      "exTh": "กรุณากรอกวัน เดือน ปีเกิดในแบบฟอร์ม",
+      "tip": "แบบฟอร์มมักย่อว่า DOB · ปีเกิดใช้ ค.ศ. เช่น 1990"
+    },
+    {
+      "id": "age",
+      "en": "age",
+      "pos": "noun",
+      "th": "อายุ",
+      "ex": "There is no age limit for this course.",
+      "exTh": "หลักสูตรนี้ไม่จำกัดอายุ",
+      "tip": "ถามอายุพูดว่า How old are you? (เป็นคำถามส่วนตัว ไม่ควรถามคนเพิ่งรู้จัก)"
+    },
+    {
+      "id": "address",
+      "en": "address",
+      "pos": "noun",
+      "th": "ที่อยู่",
+      "ex": "Please write your address in English.",
+      "exTh": "กรุณาเขียนที่อยู่เป็นภาษาอังกฤษ"
+    },
+    {
+      "id": "nationality",
+      "en": "nationality",
+      "pos": "noun",
+      "th": "สัญชาติ",
+      "ex": "What is your nationality?",
+      "exTh": "คุณมีสัญชาติอะไร",
+      "tip": "ตอบด้วยคำคุณศัพท์: I'm Thai. (ไม่ใช่ I'm Thailand)"
+    },
+    {
+      "id": "thai",
+      "en": "Thai",
+      "pos": "adjective",
+      "th": "ไทย (สัญชาติ ภาษา)",
+      "ex": "I'm Thai, and I live in Bangkok.",
+      "exTh": "ดิฉัน/ผมเป็นคนไทย อาศัยอยู่ที่กรุงเทพฯ",
+      "tip": "ขึ้นต้นด้วยตัวพิมพ์ใหญ่เสมอ: Thai, English, Japanese"
+    },
+    {
+      "id": "married",
+      "en": "married",
+      "pos": "adjective",
+      "th": "แต่งงานแล้ว",
+      "ex": "My sister is married with two children.",
+      "exTh": "พี่สาวแต่งงานแล้วและมีลูกสองคน",
+      "tip": "สถานภาพสมรสเป็นเรื่องส่วนตัว ไม่ควรถามคนเพิ่งรู้จัก"
+    },
+    {
+      "id": "single",
+      "en": "single",
+      "pos": "adjective",
+      "th": "โสด",
+      "ex": "Please tick: single or married.",
+      "exTh": "กรุณาทำเครื่องหมาย: โสด หรือ แต่งงานแล้ว"
+    },
+    {
+      "id": "live",
+      "en": "live",
+      "pos": "verb",
+      "th": "อาศัยอยู่",
+      "ex": "I live in Nonthaburi.",
+      "exTh": "ดิฉัน/ผมอาศัยอยู่ที่นนทบุรี",
+      "tip": "live in + เมืองหรือประเทศ (ไม่ใช่ live at Nonthaburi)"
+    },
+    {
+      "id": "come-from",
+      "en": "come from",
+      "pos": "phrase",
+      "th": "มาจาก (ประเทศ เมือง)",
+      "ex": "Where do you come from?",
+      "exTh": "คุณมาจากที่ไหน",
+      "tip": "ถามสั้น ๆ ได้ว่า Where are you from?"
+    },
+    {
+      "id": "work-as",
+      "en": "work as",
+      "pos": "phrase",
+      "th": "ทำงานเป็น (ตำแหน่ง อาชีพ)",
+      "ex": "I work as an accountant.",
+      "exTh": "ดิฉัน/ผมทำงานเป็นนักบัญชี",
+      "tip": "ต้องมี a/an หน้าอาชีพ: I work as a driver. (ไม่ใช่ work as driver)"
+    },
+    {
+      "id": "job",
+      "en": "job",
+      "pos": "noun",
+      "th": "งาน อาชีพ",
+      "ex": "I like my job very much.",
+      "exTh": "ดิฉัน/ผมชอบงานของตัวเองมาก",
+      "tip": "ถามอาชีพอย่างเป็นธรรมชาติ: What do you do?"
+    },
+    {
+      "id": "company",
+      "en": "company",
+      "pos": "noun",
+      "th": "บริษัท",
+      "ex": "I work for a travel company.",
+      "exTh": "ดิฉัน/ผมทำงานที่บริษัทท่องเที่ยว",
+      "tip": "ทำงานที่บริษัทใช้ work for a company"
+    },
+    {
+      "id": "id-card",
+      "en": "ID card",
+      "pos": "noun",
+      "th": "บัตรประจำตัวประชาชน",
+      "ex": "Please bring your ID card.",
+      "exTh": "กรุณานำบัตรประจำตัวประชาชนมาด้วย"
+    },
+    {
+      "id": "mobile-number",
+      "en": "mobile number",
+      "pos": "noun",
+      "th": "หมายเลขโทรศัพท์มือถือ",
+      "ex": "Can I have your mobile number?",
+      "exTh": "ขอเบอร์มือถือของคุณได้ไหม",
+      "usuk": "UK: mobile number · US: cell phone number"
+    },
+    {
+      "id": "email-address",
+      "en": "email address",
+      "pos": "noun",
+      "th": "ที่อยู่อีเมล",
+      "ex": "My email address is nok at abc dot com.",
+      "exTh": "อีเมลของดิฉัน คือ nok@abc.com",
+      "tip": "อ่าน @ ว่า at · . ว่า dot · _ ว่า underscore · - ว่า dash"
+    },
+    {
+      "id": "fill-in",
+      "en": "fill in",
+      "pos": "phrase",
+      "th": "กรอก (แบบฟอร์ม)",
+      "ex": "Please fill in this form.",
+      "exTh": "กรุณากรอกแบบฟอร์มนี้",
+      "usuk": "UK: fill in · US: fill out"
+    },
+    {
+      "id": "capital-letters",
+      "en": "capital letters",
+      "pos": "noun",
+      "th": "ตัวพิมพ์ใหญ่",
+      "ex": "Please write your name in capital letters.",
+      "exTh": "กรุณาเขียนชื่อด้วยตัวพิมพ์ใหญ่",
+      "tip": "แบบฟอร์มมักเขียนว่า BLOCK CAPITALS"
+    },
+    {
+      "id": "title",
+      "en": "title",
+      "pos": "noun",
+      "th": "คำนำหน้าชื่อ",
+      "ex": "Choose your title: Mr, Mrs, Ms or Dr.",
+      "exTh": "เลือกคำนำหน้าชื่อ: Mr (นาย) Mrs (นาง) Ms (นางสาว หรือไม่ระบุสถานภาพ) หรือ Dr (ดร.)",
+      "tip": "Ms ใช้กับผู้หญิงได้ทุกคนโดยไม่ต้องบอกสถานภาพสมรส",
+      "usuk": "UK ไม่มีจุด: Mr, Ms · US มีจุด: Mr., Ms."
+    },
+    {
+      "id": "introduce",
+      "en": "introduce",
+      "pos": "verb",
+      "th": "แนะนำ (ตัว ให้รู้จัก)",
+      "ex": "Let me introduce myself.",
+      "exTh": "ขออนุญาตแนะนำตัว"
+    },
+    {
+      "id": "nice-to-meet-you",
+      "en": "nice to meet you",
+      "pos": "phrase",
+      "th": "ยินดีที่ได้รู้จัก",
+      "ex": "Hi, I'm Nok. Nice to meet you.",
+      "exTh": "สวัสดี ดิฉันชื่อนก ยินดีที่ได้รู้จัก",
+      "tip": "ตอบว่า Nice to meet you too."
+    },
+    {
+      "id": "hometown",
+      "en": "hometown",
+      "pos": "noun",
+      "th": "บ้านเกิด",
+      "ex": "My hometown is Chiang Rai.",
+      "exTh": "บ้านเกิดของดิฉัน/ผม คือ เชียงราย"
+    },
+    {
+      "id": "family",
+      "en": "family",
+      "pos": "noun",
+      "th": "ครอบครัว",
+      "ex": "I live with my family.",
+      "exTh": "ดิฉัน/ผมอาศัยอยู่กับครอบครัว"
+    },
+    {
+      "id": "children",
+      "en": "children",
+      "pos": "noun",
+      "th": "ลูก ๆ เด็ก ๆ",
+      "ex": "Do you have any children?",
+      "exTh": "คุณมีลูกไหม",
+      "tip": "หนึ่งคน = a child · หลายคน = children (ไม่เติม s)"
+    },
+    {
+      "id": "hobby",
+      "en": "hobby",
+      "pos": "noun",
+      "th": "งานอดิเรก",
+      "ex": "My hobby is cooking.",
+      "exTh": "งานอดิเรกของดิฉัน/ผม คือ ทำอาหาร",
+      "tip": "ถามอย่างเป็นธรรมชาติ: What do you do in your free time?"
+    },
+    {
+      "id": "language",
+      "en": "language",
+      "pos": "noun",
+      "th": "ภาษา",
+      "ex": "I speak two languages: Thai and English.",
+      "exTh": "ดิฉัน/ผมพูดได้สองภาษา คือ ไทยและอังกฤษ"
+    },
+    {
+      "id": "speak",
+      "en": "speak",
+      "pos": "verb",
+      "th": "พูด (ภาษา)",
+      "ex": "Do you speak Chinese?",
+      "exTh": "คุณพูดภาษาจีนได้ไหม",
+      "tip": "speak + ภาษา: speak English (ไม่ใช่ talk English)"
+    },
+    {
+      "id": "contact-details",
+      "en": "contact details",
+      "pos": "noun",
+      "th": "ข้อมูลติดต่อ",
+      "ex": "Please leave your contact details.",
+      "exTh": "กรุณาฝากข้อมูลติดต่อไว้"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "small-talk",
+  "title": "ทักทาย พูดคุยทั่วไป และสภาพอากาศ",
+  "titleEn": "Small talk and the weather",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · ไม่มีใน WordNet 3.0 (วลี/คำประสม ตรวจความหมายจากคำประกอบและการใช้ทั่วไป): how are you, how was your weekend, thank you for, you're welcome, excuse me, no problem, see you"
+  },
+  "words": [
+    {
+      "id": "how-are-you",
+      "en": "how are you",
+      "pos": "phrase",
+      "th": "สบายดีไหม",
+      "ex": "Hi, Ben! How are you?",
+      "exTh": "สวัสดี เบน สบายดีไหม",
+      "tip": "ตอบ: Fine, thanks. And you? หรือ Not bad, thanks."
+    },
+    {
+      "id": "how-was-your-weekend",
+      "en": "how was your weekend",
+      "pos": "phrase",
+      "th": "เสาร์อาทิตย์ที่ผ่านมาเป็นอย่างไรบ้าง",
+      "ex": "Good morning! How was your weekend?",
+      "exTh": "สวัสดีตอนเช้า เสาร์อาทิตย์ที่ผ่านมาเป็นอย่างไรบ้าง",
+      "tip": "คำถามชวนคุยยอดนิยมในวันจันทร์ ตอบสั้น ๆ แล้วถามกลับ: It was great, thanks. How about you?"
+    },
+    {
+      "id": "weather",
+      "en": "weather",
+      "pos": "noun",
+      "th": "สภาพอากาศ",
+      "ex": "The weather is lovely today.",
+      "exTh": "วันนี้อากาศดีมาก"
+    },
+    {
+      "id": "weather-forecast",
+      "en": "weather forecast",
+      "pos": "noun",
+      "th": "พยากรณ์อากาศ",
+      "ex": "The weather forecast says it will be cloudy.",
+      "exTh": "พยากรณ์อากาศบอกว่าจะมีเมฆมาก"
+    },
+    {
+      "id": "hot",
+      "en": "hot",
+      "pos": "adjective",
+      "th": "ร้อน",
+      "ex": "It's very hot today.",
+      "exTh": "วันนี้ร้อนมาก"
+    },
+    {
+      "id": "cold",
+      "en": "cold",
+      "pos": "adjective",
+      "th": "หนาว เย็น",
+      "ex": "It's cold in the meeting room.",
+      "exTh": "ในห้องประชุมหนาว"
+    },
+    {
+      "id": "sunny",
+      "en": "sunny",
+      "pos": "adjective",
+      "th": "แดดจัด แดดออก",
+      "ex": "It's sunny, so bring a hat.",
+      "exTh": "แดดจัด เอาหมวกไปด้วย"
+    },
+    {
+      "id": "humid",
+      "en": "humid",
+      "pos": "adjective",
+      "th": "ร้อนชื้น อบอ้าว",
+      "ex": "Bangkok is very humid in May.",
+      "exTh": "กรุงเทพฯ อากาศร้อนชื้นมากในเดือนพฤษภาคม"
+    },
+    {
+      "id": "rain",
+      "en": "rain",
+      "pos": "verb",
+      "th": "ฝนตก",
+      "ex": "It's going to rain this afternoon.",
+      "exTh": "บ่ายนี้ฝนจะตก",
+      "tip": "ใช้ it เป็นประธาน: It's raining. (ไม่ใช่ Rain is falling.)"
+    },
+    {
+      "id": "rainy-season",
+      "en": "rainy season",
+      "pos": "noun",
+      "th": "ฤดูฝน",
+      "ex": "The rainy season starts in May.",
+      "exTh": "ฤดูฝนเริ่มเดือนพฤษภาคม"
+    },
+    {
+      "id": "umbrella",
+      "en": "umbrella",
+      "pos": "noun",
+      "th": "ร่ม",
+      "ex": "Don't forget your umbrella.",
+      "exTh": "อย่าลืมร่มนะ"
+    },
+    {
+      "id": "plan",
+      "en": "plan",
+      "pos": "noun",
+      "th": "แผน (ที่จะทำ)",
+      "ex": "What's your plan for the weekend?",
+      "exTh": "เสาร์อาทิตย์นี้มีแผนจะทำอะไร"
+    },
+    {
+      "id": "free-time",
+      "en": "free time",
+      "pos": "noun",
+      "th": "เวลาว่าง",
+      "ex": "What do you do in your free time?",
+      "exTh": "เวลาว่างคุณทำอะไร"
+    },
+    {
+      "id": "great",
+      "en": "great",
+      "pos": "adjective",
+      "th": "ยอดเยี่ยม ดีมาก",
+      "ex": "Your presentation was great.",
+      "exTh": "การนำเสนอของคุณยอดเยี่ยมมาก"
+    },
+    {
+      "id": "nice",
+      "en": "nice",
+      "pos": "adjective",
+      "th": "ดี น่ารื่นรมย์",
+      "ex": "Have a nice weekend!",
+      "exTh": "ขอให้มีความสุขในวันหยุดสุดสัปดาห์"
+    },
+    {
+      "id": "tired",
+      "en": "tired",
+      "pos": "adjective",
+      "th": "เหนื่อย",
+      "ex": "You look tired. Are you OK?",
+      "exTh": "คุณดูเหนื่อย เป็นอะไรหรือเปล่า"
+    },
+    {
+      "id": "interesting",
+      "en": "interesting",
+      "pos": "adjective",
+      "th": "น่าสนใจ",
+      "ex": "That's an interesting idea.",
+      "exTh": "เป็นความคิดที่น่าสนใจ",
+      "tip": "interesting = สิ่งที่น่าสนใจ · interested = คนที่สนใจ: I'm interested in music."
+    },
+    {
+      "id": "news",
+      "en": "news",
+      "pos": "noun",
+      "th": "ข่าว",
+      "ex": "Did you hear the news about Ann?",
+      "exTh": "ได้ยินข่าวเรื่องแอนหรือยัง",
+      "tip": "นับไม่ได้ ใช้กริยาเอกพจน์: The news is good."
+    },
+    {
+      "id": "enjoy",
+      "en": "enjoy",
+      "pos": "verb",
+      "th": "เพลิดเพลิน มีความสุขกับ",
+      "ex": "Enjoy your meal!",
+      "exTh": "ทานให้อร่อยนะ",
+      "tip": "enjoy ต้องมีกรรม: I enjoyed it. (ไม่ใช่ I enjoyed.)"
+    },
+    {
+      "id": "congratulations",
+      "en": "congratulations",
+      "pos": "phrase",
+      "th": "ขอแสดงความยินดี",
+      "ex": "Congratulations on your new job!",
+      "exTh": "ขอแสดงความยินดีกับงานใหม่",
+      "tip": "มี s เสมอ และใช้ on: congratulations on …"
+    },
+    {
+      "id": "good-luck",
+      "en": "good luck",
+      "pos": "phrase",
+      "th": "ขอให้โชคดี",
+      "ex": "Good luck with your exam!",
+      "exTh": "ขอให้โชคดีในการสอบ"
+    },
+    {
+      "id": "thank-you-for",
+      "en": "thank you for",
+      "pos": "phrase",
+      "th": "ขอบคุณสำหรับ",
+      "ex": "Thank you for your help.",
+      "exTh": "ขอบคุณที่ช่วยเหลือ"
+    },
+    {
+      "id": "youre-welcome",
+      "en": "you're welcome",
+      "pos": "phrase",
+      "th": "ด้วยความยินดี (ตอบคำขอบคุณ)",
+      "ex": "\"Thank you!\" \"You're welcome.\"",
+      "exTh": "“ขอบคุณ” “ด้วยความยินดี”",
+      "tip": "ตอบแบบสบาย ๆ ได้ว่า No problem. หรือ Any time."
+    },
+    {
+      "id": "excuse-me",
+      "en": "excuse me",
+      "pos": "phrase",
+      "th": "ขอโทษนะ (ขอทาง เรียกให้หันมา)",
+      "ex": "Excuse me, is this seat free?",
+      "exTh": "ขอโทษนะ ที่นั่งนี้ว่างไหม",
+      "tip": "ขอทางหรือเรียกความสนใจ = excuse me · ขอโทษที่ทำผิด = sorry"
+    },
+    {
+      "id": "sorry",
+      "en": "sorry",
+      "pos": "adjective",
+      "th": "ขอโทษ (ที่ทำผิด หรือรบกวน)",
+      "ex": "I'm sorry I'm late.",
+      "exTh": "ขอโทษที่มาสาย"
+    },
+    {
+      "id": "no-problem",
+      "en": "no problem",
+      "pos": "phrase",
+      "th": "ไม่เป็นปัญหา ได้เลย",
+      "ex": "\"Can you help me?\" \"No problem.\"",
+      "exTh": "“ช่วยหน่อยได้ไหม” “ได้เลย”"
+    },
+    {
+      "id": "see-you",
+      "en": "see you",
+      "pos": "phrase",
+      "th": "แล้วพบกันใหม่",
+      "ex": "See you tomorrow!",
+      "exTh": "พรุ่งนี้เจอกัน"
+    },
+    {
+      "id": "take-care",
+      "en": "take care",
+      "pos": "phrase",
+      "th": "ดูแลตัวเองด้วย",
+      "ex": "Bye, take care!",
+      "exTh": "ลาก่อน ดูแลตัวเองด้วยนะ"
+    }
+  ]
+}

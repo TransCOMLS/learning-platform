@@ -44,9 +44,33 @@
       "level": "A1"
     },
     {
+      "path": "vocab/personal-info.json",
+      "type": "vocab",
+      "id": "personal-info",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/small-talk.json",
+      "type": "vocab",
+      "id": "small-talk",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/health.json",
+      "type": "vocab",
+      "id": "health",
+      "level": "A1"
+    },
+    {
       "path": "vocab/email-documents.json",
       "type": "vocab",
       "id": "email-documents",
+      "level": "A2"
+    },
+    {
+      "path": "vocab/office-equipment.json",
+      "type": "vocab",
+      "id": "office-equipment",
       "level": "A2"
     },
     {

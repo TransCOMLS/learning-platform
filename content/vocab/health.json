@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "health",
+  "title": "สุขภาพ การไปหาหมอ และร้านขายยา",
+  "titleEn": "Health, the doctor and the pharmacy",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · ไม่มีใน WordNet 3.0 (วลี/คำประสม ตรวจความหมายจากคำประกอบและการใช้ทั่วไป): twice a day, get well soon"
+  },
+  "words": [
+    {
+      "id": "sick",
+      "en": "sick",
+      "pos": "adjective",
+      "th": "ป่วย ไม่สบาย",
+      "ex": "I'm sick, so I can't come to work today.",
+      "exTh": "ดิฉัน/ผมป่วย วันนี้จึงมาทำงานไม่ได้",
+      "usuk": "UK: feel sick มักหมายถึง คลื่นไส้ · ป่วยใช้ ill ได้ด้วย"
+    },
+    {
+      "id": "sick-leave",
+      "en": "sick leave",
+      "pos": "noun",
+      "th": "การลาป่วย",
+      "ex": "I need to take sick leave today.",
+      "exTh": "วันนี้ดิฉัน/ผมขอลาป่วย"
+    },
+    {
+      "id": "headache",
+      "en": "headache",
+      "pos": "noun",
+      "th": "อาการปวดศีรษะ",
+      "ex": "I have a headache.",
+      "exTh": "ดิฉัน/ผมปวดหัว",
+      "tip": "อาการปวดใช้ have: have a headache (ไม่ใช่ I headache)"
+    },
+    {
+      "id": "fever",
+      "en": "fever",
+      "pos": "noun",
+      "th": "ไข้",
+      "ex": "She has a high fever.",
+      "exTh": "เธอมีไข้สูง",
+      "usuk": "UK พูดว่า have a temperature ได้ด้วย"
+    },
+    {
+      "id": "cough",
+      "en": "cough",
+      "pos": "noun",
+      "th": "อาการไอ",
+      "ex": "I have a bad cough.",
+      "exTh": "ดิฉัน/ผมไอมาก"
+    },
+    {
+      "id": "sore-throat",
+      "en": "sore throat",
+      "pos": "noun",
+      "th": "อาการเจ็บคอ",
+      "ex": "I have a sore throat.",
+      "exTh": "ดิฉัน/ผมเจ็บคอ"
+    },
+    {
+      "id": "stomach-ache",
+      "en": "stomach ache",
+      "pos": "noun",
+      "th": "อาการปวดท้อง",
+      "ex": "I have a stomach ache after lunch.",
+      "exTh": "ดิฉัน/ผมปวดท้องหลังมื้อกลางวัน"
+    },
+    {
+      "id": "cold",
+      "en": "cold",
+      "pos": "noun",
+      "th": "ไข้หวัด",
+      "ex": "I've got a cold.",
+      "exTh": "ดิฉัน/ผมเป็นหวัด",
+      "tip": "เป็นหวัด = have a cold / catch a cold"
+    },
+    {
+      "id": "hurt",
+      "en": "hurt",
+      "pos": "verb",
+      "th": "เจ็บ (ส่วนของร่างกาย)",
+      "ex": "Does it hurt here?",
+      "exTh": "เจ็บตรงนี้ไหม",
+      "tip": "ส่วนของร่างกายเป็นประธาน: My back hurts."
+    },
+    {
+      "id": "dizzy",
+      "en": "dizzy",
+      "pos": "adjective",
+      "th": "เวียนศีรษะ",
+      "ex": "I feel dizzy.",
+      "exTh": "ดิฉัน/ผมรู้สึกเวียนหัว"
+    },
+    {
+      "id": "better",
+      "en": "better",
+      "pos": "adjective",
+      "th": "ดีขึ้น (อาการ)",
+      "ex": "I feel much better today.",
+      "exTh": "วันนี้รู้สึกดีขึ้นมาก"
+    },
+    {
+      "id": "rest",
+      "en": "rest",
+      "pos": "verb",
+      "th": "พักผ่อน",
+      "ex": "You should rest for two days.",
+      "exTh": "คุณควรพักผ่อนสองวัน"
+    },
+    {
+      "id": "symptom",
+      "en": "symptom",
+      "pos": "noun",
+      "th": "อาการ (ของโรค)",
+      "ex": "A fever is a common symptom of flu.",
+      "exTh": "ไข้เป็นอาการที่พบบ่อยของไข้หวัดใหญ่"
+    },
+    {
+      "id": "allergy",
+      "en": "allergy",
+      "pos": "noun",
+      "th": "อาการแพ้",
+      "ex": "I have an allergy to seafood.",
+      "exTh": "ดิฉัน/ผมแพ้อาหารทะเล"
+    },
+    {
+      "id": "doctor",
+      "en": "doctor",
+      "pos": "noun",
+      "th": "แพทย์",
+      "ex": "I need to see a doctor.",
+      "exTh": "ดิฉัน/ผมต้องไปพบแพทย์",
+      "tip": "ไปหาหมอ = see a doctor หรือ go to the doctor"
+    },
+    {
+      "id": "nurse",
+      "en": "nurse",
+      "pos": "noun",
+      "th": "พยาบาล",
+      "ex": "Please ask the nurse.",
+      "exTh": "กรุณาสอบถามพยาบาล"
+    },
+    {
+      "id": "clinic",
+      "en": "clinic",
+      "pos": "noun",
+      "th": "คลินิก",
+      "ex": "The clinic opens at 9 a.m.",
+      "exTh": "คลินิกเปิดเวลา 09.00 น."
+    },
+    {
+      "id": "hospital",
+      "en": "hospital",
+      "pos": "noun",
+      "th": "โรงพยาบาล",
+      "ex": "He's in hospital.",
+      "exTh": "เขานอนโรงพยาบาลอยู่",
+      "usuk": "UK: in hospital · US: in the hospital"
+    },
+    {
+      "id": "emergency",
+      "en": "emergency",
+      "pos": "noun",
+      "th": "เหตุฉุกเฉิน",
+      "ex": "In an emergency, call 1669.",
+      "exTh": "กรณีฉุกเฉิน โทร 1669",
+      "tip": "1669 = สายด่วนการแพทย์ฉุกเฉินของไทย"
+    },
+    {
+      "id": "ambulance",
+      "en": "ambulance",
+      "pos": "noun",
+      "th": "รถพยาบาล",
+      "ex": "Please call an ambulance!",
+      "exTh": "กรุณาเรียกรถพยาบาล"
+    },
+    {
+      "id": "temperature",
+      "en": "temperature",
+      "pos": "noun",
+      "th": "อุณหภูมิร่างกาย",
+      "ex": "The nurse will take your temperature.",
+      "exTh": "พยาบาลจะวัดอุณหภูมิร่างกายของคุณ"
+    },
+    {
+      "id": "pharmacy",
+      "en": "pharmacy",
+      "pos": "noun",
+      "th": "ร้านขายยา",
+      "ex": "Is there a pharmacy near here?",
+      "exTh": "แถวนี้มีร้านขายยาไหม",
+      "usuk": "UK พูดว่า chemist's ได้ด้วย · US: drugstore"
+    },
+    {
+      "id": "medicine",
+      "en": "medicine",
+      "pos": "noun",
+      "th": "ยา",
+      "ex": "Take this medicine after meals.",
+      "exTh": "รับประทานยานี้หลังอาหาร",
+      "tip": "กินยา = take medicine (ไม่ใช่ eat medicine)"
+    },
+    {
+      "id": "tablet",
+      "en": "tablet",
+      "pos": "noun",
+      "th": "ยาเม็ด",
+      "ex": "Take one tablet three times a day.",
+      "exTh": "รับประทานครั้งละหนึ่งเม็ด วันละสามครั้ง",
+      "usuk": "US นิยมพูดว่า pill"
+    },
+    {
+      "id": "twice-a-day",
+      "en": "twice a day",
+      "pos": "phrase",
+      "th": "วันละสองครั้ง",
+      "ex": "Use these eye drops twice a day.",
+      "exTh": "หยอดตาวันละสองครั้ง"
+    },
+    {
+      "id": "prescription",
+      "en": "prescription",
+      "pos": "noun",
+      "th": "ใบสั่งยา",
+      "ex": "You need a prescription for this.",
+      "exTh": "ยานี้ต้องมีใบสั่งยาจากแพทย์"
+    },
+    {
+      "id": "side-effect",
+      "en": "side effect",
+      "pos": "noun",
+      "th": "ผลข้างเคียง",
+      "ex": "A common side effect is feeling sleepy.",
+      "exTh": "ผลข้างเคียงที่พบบ่อยคือง่วงนอน"
+    },
+    {
+      "id": "plaster",
+      "en": "plaster",
+      "pos": "noun",
+      "th": "พลาสเตอร์ปิดแผล",
+      "ex": "Do you have a plaster for this cut?",
+      "exTh": "มีพลาสเตอร์ปิดแผลนี้ไหม",
+      "usuk": "UK: plaster · US: Band-Aid (ชื่อยี่ห้อที่ใช้เรียกทั่วไป)"
+    },
+    {
+      "id": "get-well-soon",
+      "en": "get well soon",
+      "pos": "phrase",
+      "th": "ขอให้หายป่วยเร็ว ๆ",
+      "ex": "Get well soon!",
+      "exTh": "ขอให้หายเร็ว ๆ นะ"
+    }
+  ]
+}
