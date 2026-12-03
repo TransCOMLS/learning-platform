@@ -313,6 +313,8 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 .choice-body { display: grid; min-width: 0; }
 .choice-title { font-weight: 700; }
 .choice-text { color: var(--muted); font-size: .9375rem; }
+.nowrap { white-space: nowrap; }
+#interest-edit .set-actions, #interest-ask .btn-lg { margin-top: 14px; }
 
 /* ---------- notices ---------- */
 .notice { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--radius); padding: 12px 14px; }

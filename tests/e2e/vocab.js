@@ -65,10 +65,16 @@ check("start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("unreviewed sets stay hidden from learners; ?drafts=1 shows them with a banner", async () => {
+check("learners see only reviewed sets; ?drafts=1 shows every set with a banner", async () => {
   const { ctx, page } = await newPage();
+  const reviewed = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/index.json"), "utf8")).files
+    .filter(f => f.type === "vocab")
+    .filter(f => JSON.parse(fs.readFileSync(path.join(__dirname, "../../content", f.path), "utf8")).review.status === "reviewed").length;
   await open(page, "vocab", false);
-  assert((await page.textContent("#vocab-root")).includes("ยังไม่มีชุดคำศัพท์ที่ผ่านการตรวจ"));
+  if (reviewed) eq(await page.locator(".set-card").count(), reviewed);
+  else assert((await page.textContent("#vocab-root")).includes("ยังไม่มีชุดคำศัพท์ที่ผ่านการตรวจ"));
+  eq(await page.locator("#vocab-root .notice-warn").count(), 0, "no draft banner for learners");
+  await page.reload();
   await open(page, "vocab", true);
   assert(await page.isVisible("#vocab-root .notice-warn"));
   eq(await page.locator(".set-card").count(), 3);

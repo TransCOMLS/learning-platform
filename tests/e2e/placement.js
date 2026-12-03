@@ -43,9 +43,18 @@ async function layoutOk(page, label) {
     .map(el => el.textContent.trim().slice(0, 24)));
   eq(small, [], label + ": small tap targets");
 }
+/* start button → (first time only) the interests question → the test */
+async function startTest(page, pick = []) {
+  await page.click("#placement-start");
+  if (await page.locator("#interest-next").count()) {
+    for (const v of pick) await page.click(`#interest-ask .choice:has(input[value="${v}"])`);
+    await page.click("#interest-next");
+  }
+  await page.waitForSelector("#placement-root .option");
+}
 /* plan: {S: rightCount, A1: …}; answers right for the first n items of each band, then wrong (or "don't know") */
 async function takeTest(page, plan, opts = {}) {
-  await page.click("#placement-start");
+  await startTest(page);
   let guard = 0;
   while (guard++ < 60) {
     const st = await page.evaluate(() => { const r = Placement._run(); return r.stage === "test"
@@ -151,7 +160,7 @@ check("strong learner reaches B2: beyond-the-app notice, 30 items explained", as
 check("listening items play the sentence; without voices they are skipped", async () => {
   let { ctx, page } = await newPage();
   await open(page);
-  await page.click("#placement-start");
+  await startTest(page);
   for (let i = 0; i < 6; i++) {
     const it = await page.evaluate(() => { const r = Placement._run(); return r.queue[r.i].it; });
     if (it.skill === "listening") {
@@ -165,9 +174,41 @@ check("listening items play the sentence; without voices they are skipped", asyn
   ({ ctx, page } = await newPage({ speech: false }));
   await open(page);
   assert((await page.textContent("#placement-root")).includes("ข้อฟังเสียงจะถูกข้าม"));
-  await page.click("#placement-start");
+  await startTest(page);
   eq(await page.evaluate(() => Placement._run().queue.length), 5);
   eq(await page.evaluate(() => Placement._run().queue.some(q => q.it.skill === "listening")), false);
+  await ctx.close();
+});
+
+check("interests are asked once before the test (max 2, none = all) and not again on a retake", async () => {
+  const { ctx, page } = await newPage();
+  await open(page);
+  eq(await page.evaluate(() => Store.get("tracks", null)), null);
+  await page.click("#placement-start");
+  await page.waitForSelector("#interest-ask");
+  eq(await page.locator("#placement-root .option").count(), 0, "test not started yet");
+  eq(await page.locator("#interest-ask .choice").count(), 3);
+  await page.click('#interest-ask .choice:has(input[value="office"])');
+  await page.click('#interest-ask .choice:has(input[value="daily"])');
+  assert(await page.isDisabled('#interest-ask input[value="aquatics"]'), "third choice disabled");
+  await page.click("#interest-next");
+  await page.waitForSelector("#placement-root .option");
+  eq(await page.evaluate(() => Store.get("tracks")), ["office", "daily"]);
+  await page.evaluate(() => { Store.remove("placement"); });
+  await page.reload();
+  await open(page);
+  await page.click("#placement-start");
+  await page.waitForSelector("#placement-root .option");
+  eq(await page.locator("#interest-ask").count(), 0, "asked only once");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("choosing nothing means all areas and still starts the test", async () => {
+  const { ctx, page } = await newPage();
+  await open(page);
+  await startTest(page);
+  eq(await page.evaluate(() => Store.get("tracks", null)), []);
   await ctx.close();
 });
 
@@ -178,6 +219,10 @@ for (const width of [390, 320, 768, 1366]) {
       await open(page);
       await layoutOk(page, "intro");
       await page.click("#placement-start");
+      await page.waitForSelector("#interest-ask");
+      await layoutOk(page, "interests");
+      await page.screenshot({ path: path.join(SHOTS, `placement-${width}-${scheme}-interests.png`), fullPage: true });
+      await page.click("#interest-next");
       await page.waitForSelector("#placement-root .option");
       await layoutOk(page, "question");
       await page.screenshot({ path: path.join(SHOTS, `placement-${width}-${scheme}-question.png`), fullPage: true });

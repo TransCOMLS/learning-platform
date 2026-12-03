@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261202d"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261203a"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -245,36 +245,76 @@
     });
   }
 
-  /* ---------- settings ---------- */
-  function renderTracks() {
-    var box = $("#track-list");
+  /* ---------- interests (owner 2026-12-03: asked before the placement test; changed later from Settings) ----------
+     Store "tracks": [] = all areas (not sure yet), absent = never asked. */
+  function chosenTracks() {
+    return (Store.get("tracks", []) || []).filter(function (x) { return (CFG.trackChoices || []).indexOf(x) !== -1; });
+  }
+  function interestsAsked() { return Store.get("tracks", null) !== null; }
+  function interestLabel() {
+    var cur = chosenTracks();
+    return cur.length ? cur.map(function (x) { return t("track." + x); }).join(" · ") : t("interest.all");
+  }
+  /* checkbox list, max CFG.maxTracks; returns {el, value()} — nothing is saved until the caller saves */
+  function interestPicker(initial) {
     var max = CFG.maxTracks || 2;
-    var cur = (Store.get("tracks", []) || []).filter(function (x) { return (CFG.trackChoices || []).indexOf(x) !== -1; });
-    box.textContent = "";
+    var box = doc.createElement("div");
+    box.className = "choice-list";
+    function inputs() { return $$("input", box); }
     function sync() {
-      var picked = $$("input", box).filter(function (i) { return i.checked; });
-      $$("input", box).forEach(function (i) { i.disabled = !i.checked && picked.length >= max; });
+      var n = inputs().filter(function (i) { return i.checked; }).length;
+      inputs().forEach(function (i) { i.disabled = !i.checked && n >= max; });
     }
     (CFG.trackChoices || []).forEach(function (id) {
       var label = doc.createElement("label");
       label.className = "choice";
       var input = doc.createElement("input");
-      input.type = "checkbox"; input.name = "tracks"; input.value = id; input.checked = cur.indexOf(id) !== -1;
-      input.addEventListener("change", function () {
-        Store.set("tracks", $$("input", box).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }));
-        sync();
-        doc.dispatchEvent(new CustomEvent("datachange"));
-        toast(t("settings.saved"));
-      });
-      var body = doc.createElement("span");
-      body.className = "choice-body";
+      input.type = "checkbox"; input.name = "tracks"; input.value = id; input.checked = (initial || []).indexOf(id) !== -1;
+      input.addEventListener("change", sync);
+      var body = doc.createElement("span"); body.className = "choice-body";
       var title = doc.createElement("span"); title.className = "choice-title"; title.textContent = t("track." + id);
-      var text = doc.createElement("span"); text.className = "choice-text"; text.textContent = t("track." + id + ".text");
+      var text = doc.createElement("span"); text.className = "choice-text";
+      /* each topic stays on one line, so Thai loanwords (โอเพ่นวอเตอร์) never break in the middle */
+      t("track." + id + ".text").split(" ").forEach(function (w, k) {
+        if (k) text.appendChild(doc.createTextNode(" "));
+        var span = doc.createElement("span"); span.className = "nowrap"; span.textContent = w; text.appendChild(span);
+      });
       body.appendChild(title); body.appendChild(text);
       label.appendChild(input); label.appendChild(body);
       box.appendChild(label);
     });
     sync();
+    return { el: box, value: function () { return inputs().filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); } };
+  }
+  function saveInterests(list) {
+    Store.set("tracks", list);
+    doc.dispatchEvent(new CustomEvent("datachange"));
+  }
+
+  /* ---------- settings ---------- */
+  function renderTracks() {
+    $("#interest-now").textContent = interestLabel();
+    $("#interest-view").hidden = false;
+    var edit = $("#interest-edit");
+    edit.hidden = true; edit.textContent = "";
+  }
+  function editInterests() {
+    var edit = $("#interest-edit");
+    var picker = interestPicker(chosenTracks());
+    edit.textContent = "";
+    var hint = doc.createElement("p"); hint.className = "hint"; hint.textContent = t("interest.editHint");
+    var row = doc.createElement("div"); row.className = "set-actions";
+    var save = doc.createElement("button"); save.type = "button"; save.className = "btn btn-primary"; save.id = "interest-save";
+    save.textContent = t("interest.save");
+    save.addEventListener("click", function () { saveInterests(picker.value()); renderTracks(); toast(t("settings.saved")); $("#interest-change").focus(); });
+    var cancel = doc.createElement("button"); cancel.type = "button"; cancel.className = "btn btn-outline"; cancel.id = "interest-cancel";
+    cancel.textContent = t("interest.cancel");
+    cancel.addEventListener("click", function () { renderTracks(); $("#interest-change").focus(); });
+    row.appendChild(save); row.appendChild(cancel);
+    edit.appendChild(hint); edit.appendChild(picker.el); edit.appendChild(row);
+    $("#interest-view").hidden = true;
+    edit.hidden = false;
+    var first = $("input", edit); if (first) first.focus();
   }
   function seg(sel, value) { $$(sel + " input").forEach(function (r) { r.checked = String(r.value) === String(value); }); }
   function renderVoice() {
@@ -313,6 +353,7 @@
     });
     $("#voice-test").addEventListener("click", function () { if (window.Speech) Speech.speak(t("settings.testText")); });
     if (window.Speech) Speech.onChange(renderVoice);
+    $("#interest-change").addEventListener("click", editInterests);
     renderTracks();
     renderVoice();
     renderNewPerDay();
@@ -432,6 +473,7 @@
     },
     toast: toast,
     confirm: confirmBox,
+    interests: { picker: interestPicker, chosen: chosenTracks, asked: interestsAsked, label: interestLabel, save: saveInterests },
     counts: counts,
     refresh: refreshAll
   };

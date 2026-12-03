@@ -22,6 +22,7 @@ You are reviewing teaching content for a free English-learning web app for Thai 
 - The attached file contains every content file (JSON): vocabulary sets (type "vocab"), lessons (type "lesson") and the placement test (type "placement"). In choice/listen items, "answer" is the 0-based index of the correct option.
 
 ## Teaching principles to judge the content against
+- Main goal (the owner's): learners must be able to use what they learn for real, at work and in daily life. For every lesson, word and exercise ask "when would the learner actually say, write, hear or read this?" Flag anything that is unlikely in real work, textbook-only phrasing, or grammar taught beyond what the situation needs.
 - Overall: real communication at work and in daily life, not memorising for exams. Fix the mistakes Thai learners make most: translating word by word from Thai, collocations and phrasal verbs, the sounds /θ/ /ð/ /v/, /r/ vs /l/, final sounds -s and -ed, and linking sounds. Build the confidence to speak.
 - Thai and English in explanations: at A1–A2, explain in short, simple Thai. At B1, use less Thai and more English.
 - Listening and speaking: successful communication and fluency matter more than perfect grammar. Teach real connected speech and survival strategies: asking someone to repeat, checking understanding, and describing a word you have forgotten. Where possible, listening questions should test the main point or the speaker's attitude, not single words.

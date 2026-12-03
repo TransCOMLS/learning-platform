@@ -150,18 +150,28 @@ check("more menu opens, closes with Escape and outside click, links work", async
   await ctx.close();
 });
 
-check("settings: up to two career tracks, saved", async () => {
+check("settings: shows the chosen interests; 'choose again' edits them (max 2), cancel keeps them", async () => {
   const { ctx, page } = await newPage();
   await go(page, "settings");
-  eq(await page.locator(".choice").count(), 3);
-  await page.click('.choice:has(input[value="aquatics"])');
-  await page.click('.choice:has(input[value="office"])');
-  assert(await page.isDisabled('input[name="tracks"][value="daily"]'), "third choice disabled");
+  eq((await page.textContent("#interest-now")).trim(), "ทุกด้าน (ยังไม่ได้เลือก)");
+  eq(await page.locator("#interest-card .choice").count(), 0, "no checkboxes until asked");
+  await page.click("#interest-change");
+  eq(await page.locator("#interest-card .choice").count(), 3);
+  await page.click('#interest-card .choice:has(input[value="aquatics"])');
+  await page.click('#interest-card .choice:has(input[value="office"])');
+  assert(await page.isDisabled('#interest-card input[value="daily"]'), "third choice disabled");
+  eq(await page.evaluate(() => Store.get("tracks", null)), null, "nothing saved before Save");
+  await page.click("#interest-save");
   eq(await page.evaluate(() => Store.get("tracks")), ["aquatics", "office"]);
+  eq((await page.textContent("#interest-now")).trim(), "ธุรการกีฬาทางน้ำ · ออฟฟิศและเอกสาร");
   await page.reload(); await go(page, "settings");
-  assert(await page.isChecked('input[name="tracks"][value="office"]'));
-  await page.click('.choice:has(input[value="office"])');
-  assert(await page.isEnabled('input[name="tracks"][value="daily"]'));
+  await page.click("#interest-change");
+  assert(await page.isChecked('#interest-card input[value="office"]'));
+  await page.click('#interest-card .choice:has(input[value="office"])');
+  await page.click("#interest-cancel");
+  eq(await page.evaluate(() => Store.get("tracks")), ["aquatics", "office"], "cancel keeps the old choice");
+  assert(await page.isVisible("#interest-change"));
+  eq(page.errors, []);
   await ctx.close();
 });
 
@@ -237,7 +247,9 @@ check("storage blocked: warning shown, app still works for the visit", async () 
   await page.click("#theme-btn");
   eq(await page.getAttribute("html", "data-theme-pref"), "light");
   await go(page, "settings");
-  await page.click('.choice:has(input[value="daily"])');
+  await page.click("#interest-change");
+  await page.click('#interest-card .choice:has(input[value="daily"])');
+  await page.click("#interest-save");
   eq(await page.evaluate(() => Store.get("tracks")), ["daily"]);
   eq(page.errors, []);
   await ctx.close();
