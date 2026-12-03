@@ -46,6 +46,13 @@
   function draftsNote() { return Content.drafts() ? h("p", { class: "notice notice-warn", text: t("vocab.drafts") }) : null; }
 
   /* ---------- list ---------- */
+  function prepLink(l) {
+    var p = h("p", { class: "prep-link" });
+    linkedSets(l).then(function (list) {
+      if (list[0]) p.appendChild(h("a", { class: "text-link", href: "#vocab/set/" + list[0].id, text: t("lessons.vocabPrep", { title: list[0].title }) }));
+    });
+    return p;
+  }
   function list(el) {
     var p = progress();
     var next = nextLesson();
@@ -55,6 +62,7 @@
       h("p", { class: "today-count", text: next.title }),
       en(next.titleEn, "set-title-en"),
       h("a", { class: "btn btn-primary", href: "#lessons/" + next.id, text: t("lessons.start") }),
+      prepLink(next),
       h("p", { class: "hint", text: t("lessons.nextHint") })
     ] : [h("p", { text: t("lessons.allDone") })]));
     LEVELS.forEach(function (lv) {
@@ -162,9 +170,36 @@
     el.appendChild(h("p", { class: "lesson-meta", text: t("lessons.minutes", { n: l.minutes || 15 }) }));
     el.appendChild(h("div", { class: "card goals" }, [h("h3", { text: t("lessons.goals") }),
       h("ul", {}, l.goals.map(function (g) { return h("li", { text: g }); }))]));
+    if ((l.vocab || []).length) el.appendChild(vocabCard(l));
     l.sections.forEach(function (s) { if (render[s.kind]) el.appendChild(render[s.kind](s, l)); });
     var next = nextAfter(l);
     if (next) el.appendChild(h("a", { class: "btn btn-outline btn-block next-lesson", href: "#lessons/" + next.id, text: t("lessons.toNext") + ": " + next.title }));
+  }
+  /* the lesson's vocabulary sets (lesson field "vocab": [set ids]) — learners can switch between the lesson and its words.
+     Filled once Vocab has loaded; sets the learner cannot see (drafts) are left out, an empty card is removed. */
+  function linkedSets(l) {
+    if (!window.Vocab || !(l.vocab || []).length) return Promise.resolve([]);
+    return Vocab.sets().then(function (all) {
+      return l.vocab.map(function (id) { return all.filter(function (s) { return s.id === id; })[0]; }).filter(Boolean);
+    }, function () { return []; });
+  }
+  function vocabCard(l) {
+    var ul = h("ul", { class: "vocab-links" });
+    var card = h("section", { class: "card lesson-vocab", id: "lesson-vocab" }, [h("h3", { text: t("lessons.vocabHead") }),
+      h("p", { class: "hint", text: t("lessons.vocabHint") }), ul]);
+    linkedSets(l).then(function (list) {
+      if (!list.length) { if (card.parentNode) card.parentNode.removeChild(card); return; }
+      list.forEach(function (s) {
+        ul.appendChild(h("li", { class: "vocab-link" }, [
+          h("span", { class: "vocab-link-title", text: s.title }),
+          h("span", { class: "lesson-meta", text: t("vocab.setWords", { n: s.words.length }) }),
+          h("span", { class: "set-actions" }, [
+            h("a", { class: "btn btn-outline btn-sm", href: "#vocab/set/" + s.id, text: t("vocab.browse") }),
+            h("a", { class: "btn btn-outline btn-sm", href: "#vocab/quiz/" + s.id, text: t("vocab.quiz") })])
+        ]));
+      });
+    });
+    return card;
   }
   function nextAfter(l) { var i = lessons.indexOf(l); return lessons[i + 1] || null; }
 
@@ -357,6 +392,9 @@
         run = null; newRun(s, lesson); run.i = 0; redraw(box, s, lesson);
       } })
     ]));
+    if ((lesson.vocab || []).length) box.appendChild(h("p", { class: "sum-vocab" }, [h("a", { class: "text-link", href: "#lesson-vocab",
+      onclick: function (e) { e.preventDefault(); var c = document.getElementById("lesson-vocab"); if (c) c.scrollIntoView({ block: "start" }); },
+      text: t("lessons.vocabAfter") })]));
     box.appendChild(h("p", { class: "sum-h", text: t("quiz.sumHint") }));
     box.appendChild(h("ol", { class: "sum-list" }, run.items.map(function (it, i) {
       var a = run.answers[i] || { ok: false };

@@ -129,6 +129,27 @@ check("lesson page shows goals, phrases with voice, Thai-way vs English, pronunc
   await ctx.close();
 });
 
+check("lessons and their vocabulary sets link both ways (learners switch between them)", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "lessons/a1-04");
+  await page.waitForSelector("#lesson-vocab .vocab-link");
+  const want = require("../../content/lessons/a1-04.json").vocab;
+  eq(await page.locator("#lesson-vocab .vocab-link").count(), want.length);
+  assert((await page.textContent("#lesson-vocab")).includes("ต้อนรับแขกและบอกทาง"), "first set listed by its Thai title");
+  await page.click(`#lesson-vocab a[href="#vocab/set/${want[0]}"]`);
+  await page.waitForSelector("#set-lessons a");
+  assert(await page.isVisible('#set-lessons a[href="#lessons/a1-04"]'), "word list links back to the lesson");
+  await page.click('#set-lessons a[href="#lessons/a1-04"]');
+  await page.waitForSelector("#lesson-vocab");
+  await open(page, "lessons");
+  await page.waitForSelector(".today-card .prep-link a");
+  assert((await page.getAttribute(".today-card .prep-link a", "href")).startsWith("#vocab/set/"), "next-lesson card offers its words first");
+  await open(page, "vocab/set/shopping");
+  eq(await page.locator("#set-lessons a").count(), 0);
+  eq(page.errors, []);
+  await ctx.close();
+});
+
 check("practice: all five types, explanations after each answer, summary with every explanation, lesson marked done", async () => {
   const { ctx, page } = await newPage();
   await open(page, "lessons/a1-01");

@@ -58,8 +58,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   (CSS shows `.speak-btn` / `.play-btn` only on yes). Any element with `data-speak="text"` (+ `data-slow`) reads aloud.
   Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
-  unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
-- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards), `#vocab/set/<id>` word list,
+  (vocab also shows when `checked`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
+- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), `#vocab/set/<id>` word list,
   `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
   `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
   are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
@@ -100,8 +100,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
   added to `VERSIONED` (test checks index.html refs).**
 - `content/index.json` — `{schema:1, files:[{path, type, level, …}]}`; content JSON under `content/` (Phase 2+).
-  Every content file has `review: {status: "draft"|"reviewed", reviewer, date, notes}`; the app shows only
-  `reviewed` (`?drafts=1` shows drafts while developing).
+  Every content file has `review: {status: "draft"|"checked"|"reviewed", reviewer, date, notes}`; the app shows
+  `reviewed`, and vocab also `checked` (`?drafts=1` shows drafts while developing). **Owner 2026-12-03: vocab may go live
+  without a human review** (dictionaries back it): `checked` = meanings/pos checked against dictionaries + unit tests + AI review
+  (`docs/review-prompt.md`) with every finding fixed; reviewer "TransCOM (ระบบ)"; a person may later upgrade it to `reviewed`.
+  Lessons and the placement test still need `reviewed` (unit test refuses `checked` on them). Later the same approach may
+  extend to other content — owner decides.
 - Colours (owner 2026-12-01, to match the Learning Platform crest logo): navy `--accent` #01417b is the main colour;
   crest gold is the accent — `--gold` #c9a040 for decoration only (lines, borders, active markers: 2.4:1 on white),
   `--gold-text` #7a5710 when gold text is needed, `--gold-soft`/`--gold-line` for tinted cards. Hero = navy with a
@@ -136,10 +140,10 @@ interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}}
 ## Content format
 `content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
 date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?}]}` — `ex` must
-contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; ≥ 8 words. Listed in
+contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; **20–30 words** (owner 2026-12-03: a wider topic is split into sub-sets, e.g. shopping / travel / restaurant; the end-of-set quiz stays 10 questions). Listed in
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
-minutes, review, goals[th], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
+minutes, review, goals[th], vocab:[1–4 vocab set ids the lesson uses — owner 2026-12-03: lessons and words link both ways so learners switch between them; lesson page card `#lesson-vocab`, "words first" link on the next-lesson card, word list `#set-lessons`], sections:[{kind:"intro",text} | {kind:"phrases",title,items:[{en,th,note?}]} |
 {kind:"grammar",title,text,compare:[{wrong,right,why}]} | {kind:"pron",title,text,items:[{en, note? (Thai; tone arrows ↗ ↘ go here, never in en — the voice reads en)}]} |
 {kind:"dialogue",title,lines:[{who ("" for email lines),en,th}],note?:{text (Thai), en?}} (note = explanation under the dialogue, not a spoken line) | {kind:"practice",items:[…]} | {kind:"task",title,prompt,model[],checklist[]} |
 {kind:"ai",title,prompt (English)}]}`. Practice items: `{type:"choice"|"listen", q, options:[{text, why (required on every
@@ -163,6 +167,9 @@ grammar the situation needs, tasks that are real work (reply to an email, take a
 **Aquatics is only one part (owner 2026-12-03):** it is the first learner group, not the focus of the platform. The app is for
 Thai working adults in every line of work and daily life, so core, daily and the other tracks grow alongside aquatics. Expansion plan (future,
 not started): `docs/syllabus.md` "แผนขยายในอนาคต".
+Also planned (owner 2026-12-03, future): split each lesson into skill parts (vocab / listening / speaking / reading /
+writing, one at a time), more general (not track-specific) content in each part, and content per level ≈ 50–60 % of
+Cambridge's cumulative guided hours (many small quizzes).
 All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
 focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
 statistics or claims. A1–A2 explained in Thai; B1 uses more English. Lesson template, exercise types and SRS rules:
@@ -204,5 +211,11 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       Human review 2026-12-03 (second round): placement test and the 4 lessons `reviewed` after the owner's fixes (s-03: repeat that,
       Could you tell me when the deadline is?, OK Mr Brown, spell your name for me, Please wait a moment.; a1-01: organizing committee office,
       What is your role? as a note). **All current content is live for learners.**
+      2026-12-03: 5 general vocab sets (time-dates, phone-chat, visitors-directions, daily-life, email-documents; 89 words) live as
+      `checked` (WordNet 3.0 + tests + AI; words missing from WordNet listed in each `review.notes`).
+      2026-12-03 (owner: sets of 20–30 words): daily-life split into shopping / travel / restaurant; the other 7 sets grown to 30;
+      10 sets, 279 words. Then 4 more general sets (owner: general first, sport-specific later): personal-info, small-talk,
+      health, office-equipment → 14 sets, 396 words, all `checked`. work-basics, pool-venue and people-roles went back to `checked` (original words human-reviewed, new
+      ones system-checked — see their notes; set `reviewed` again after a person checks the new words).
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

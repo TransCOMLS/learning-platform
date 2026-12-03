@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "shopping",
+  "title": "ซื้อของ",
+  "titleEn": "Shopping",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] แยกจากชุด daily-life เดิม + เพิ่มคำใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): how much, just looking"
+  },
+  "words": [
+    {
+      "id": "how-much",
+      "en": "how much",
+      "pos": "phrase",
+      "th": "เท่าไร (ถามราคา)",
+      "ex": "How much is this bag?",
+      "exTh": "กระเป๋าใบนี้ราคาเท่าไร",
+      "tip": "ถามราคาหรือสิ่งที่นับไม่ได้ = how much · ถามจำนวนที่นับได้ = how many"
+    },
+    {
+      "id": "price",
+      "en": "price",
+      "pos": "noun",
+      "th": "ราคา",
+      "ex": "The price includes breakfast.",
+      "exTh": "ราคานี้รวมอาหารเช้าแล้ว"
+    },
+    {
+      "id": "cash",
+      "en": "cash",
+      "pos": "noun",
+      "th": "เงินสด",
+      "ex": "Can I pay in cash?",
+      "exTh": "จ่ายเป็นเงินสดได้ไหม"
+    },
+    {
+      "id": "change",
+      "en": "change",
+      "pos": "noun",
+      "th": "เงินทอน",
+      "ex": "Here is your change.",
+      "exTh": "นี่เงินทอนของคุณ",
+      "tip": "change เป็นกริยาแปลว่า เปลี่ยน · “Keep the change.” = ไม่ต้องทอน"
+    },
+    {
+      "id": "pay",
+      "en": "pay",
+      "pos": "verb",
+      "th": "จ่าย ชำระเงิน",
+      "ex": "Can I pay by card?",
+      "exTh": "จ่ายด้วยบัตรได้ไหม",
+      "tip": "pay by card = จ่ายด้วยบัตร · pay in cash = จ่ายเงินสด · pay for something = จ่ายค่าสิ่งใด"
+    },
+    {
+      "id": "discount",
+      "en": "discount",
+      "pos": "noun",
+      "th": "ส่วนลด",
+      "ex": "Is there a discount for students?",
+      "exTh": "มีส่วนลดสำหรับนักเรียนนักศึกษาไหม"
+    },
+    {
+      "id": "expensive",
+      "en": "expensive",
+      "pos": "adjective",
+      "th": "แพง",
+      "ex": "This hotel is too expensive for us.",
+      "exTh": "โรงแรมนี้แพงเกินไปสำหรับเรา"
+    },
+    {
+      "id": "cheap",
+      "en": "cheap",
+      "pos": "adjective",
+      "th": "ถูก (ราคาไม่แพง)",
+      "ex": "The food here is good and cheap.",
+      "exTh": "อาหารที่นี่อร่อยและราคาถูก",
+      "tip": "cheap บางครั้งฟังว่าคุณภาพต่ำ · ถ้าจะชมว่าราคาดี ใช้ “good value” หรือ “reasonable”"
+    },
+    {
+      "id": "try-on",
+      "en": "try on",
+      "pos": "phrase",
+      "th": "ลองสวม (เสื้อผ้า รองเท้า)",
+      "ex": "Can I try on this shirt?",
+      "exTh": "ขอลองเสื้อตัวนี้ได้ไหม",
+      "tip": "พูดว่า “Can I try this shirt on?” ก็ได้"
+    },
+    {
+      "id": "bag",
+      "en": "bag",
+      "pos": "noun",
+      "th": "ถุง กระเป๋า",
+      "ex": "Do you need a bag?",
+      "exTh": "รับถุงไหม"
+    },
+    {
+      "id": "size",
+      "en": "size",
+      "pos": "noun",
+      "th": "ขนาด ไซซ์",
+      "ex": "Do you have this in a bigger size?",
+      "exTh": "ตัวนี้มีไซซ์ใหญ่กว่านี้ไหม"
+    },
+    {
+      "id": "fit",
+      "en": "fit",
+      "pos": "verb",
+      "th": "(ขนาด) พอดี",
+      "ex": "These shoes don't fit me.",
+      "exTh": "รองเท้าคู่นี้ใส่ไม่พอดี"
+    },
+    {
+      "id": "colour",
+      "en": "colour",
+      "pos": "noun",
+      "th": "สี",
+      "ex": "Do you have it in another colour?",
+      "exTh": "มีสีอื่นไหม",
+      "usuk": "UK: colour · US: color"
+    },
+    {
+      "id": "credit-card",
+      "en": "credit card",
+      "pos": "noun",
+      "th": "บัตรเครดิต",
+      "ex": "Do you accept credit cards?",
+      "exTh": "รับบัตรเครดิตไหม"
+    },
+    {
+      "id": "refund",
+      "en": "refund",
+      "pos": "noun",
+      "th": "การคืนเงิน",
+      "ex": "Can I get a refund?",
+      "exTh": "ขอคืนเงินได้ไหม"
+    },
+    {
+      "id": "exchange",
+      "en": "exchange",
+      "pos": "verb",
+      "th": "เปลี่ยน (สินค้า)",
+      "ex": "Can I exchange this for a smaller one?",
+      "exTh": "ขอเปลี่ยนเป็นตัวเล็กกว่านี้ได้ไหม"
+    },
+    {
+      "id": "sale",
+      "en": "sale",
+      "pos": "noun",
+      "th": "ช่วงลดราคา",
+      "ex": "Everything is 20% off in the sale.",
+      "exTh": "สินค้าทุกชิ้นลด 20% ในช่วงลดราคา",
+      "usuk": "UK: in the sale · US: on sale"
+    },
+    {
+      "id": "shop-assistant",
+      "en": "shop assistant",
+      "pos": "noun",
+      "th": "พนักงานขาย",
+      "ex": "Ask the shop assistant for help.",
+      "exTh": "ขอให้พนักงานขายช่วย",
+      "usuk": "US: sales clerk หรือ sales assistant"
+    },
+    {
+      "id": "queue",
+      "en": "queue",
+      "pos": "noun",
+      "th": "แถว (ต่อคิว)",
+      "ex": "Please join the queue.",
+      "exTh": "กรุณาต่อแถว",
+      "usuk": "UK: queue · US: line"
+    },
+    {
+      "id": "checkout",
+      "en": "checkout",
+      "pos": "noun",
+      "th": "แคชเชียร์ จุดจ่ายเงิน",
+      "ex": "Please pay at the checkout.",
+      "exTh": "กรุณาจ่ายเงินที่แคชเชียร์"
+    },
+    {
+      "id": "just-looking",
+      "en": "just looking",
+      "pos": "phrase",
+      "th": "แค่ดูเฉย ๆ",
+      "ex": "No, thanks. I'm just looking.",
+      "exTh": "ไม่เป็นไร แค่ดูเฉย ๆ",
+      "tip": "ใช้ตอบพนักงานที่ถามว่า “Can I help you?”"
+    },
+    {
+      "id": "open",
+      "en": "open",
+      "pos": "adjective",
+      "th": "เปิด (ร้าน)",
+      "ex": "Is the shop open on Sundays?",
+      "exTh": "ร้านเปิดวันอาทิตย์ไหม",
+      "tip": "ร้านเปิดอยู่ = open (ไม่ใช่ opening)"
+    },
+    {
+      "id": "closed",
+      "en": "closed",
+      "pos": "adjective",
+      "th": "ปิด (ร้าน)",
+      "ex": "Sorry, we're closed.",
+      "exTh": "ขออภัย ร้านปิดแล้ว"
+    },
+    {
+      "id": "buy",
+      "en": "buy",
+      "pos": "verb",
+      "th": "ซื้อ",
+      "ex": "I want to buy a gift for my mother.",
+      "exTh": "ดิฉัน/ผมอยากซื้อของขวัญให้แม่"
+    },
+    {
+      "id": "gift",
+      "en": "gift",
+      "pos": "noun",
+      "th": "ของขวัญ",
+      "ex": "Could you wrap it as a gift, please?",
+      "exTh": "ช่วยห่อเป็นของขวัญให้หน่อยได้ไหม"
+    }
+  ]
+}

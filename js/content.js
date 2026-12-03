@@ -1,5 +1,7 @@
 /* content.js — loads lesson/vocabulary JSON listed in content/index.json.
-   Only sets whose review.status is "reviewed" are shown, unless the page address has ?drafts=1
+   Only sets whose review.status is "reviewed" are shown — vocabulary also when "checked" (owner 2026-12-03: words are
+   backed by dictionaries, so they go live after the automatic and AI checks, without waiting for a person) —
+   unless the page address has ?drafts=1
    (for the owner and reviewers; a banner says the content is not reviewed yet). */
 (function () {
   "use strict";
@@ -21,7 +23,11 @@
     if (!files[path]) files[path] = getJSON("content/" + path).catch(function (e) { delete files[path]; throw e; });
     return files[path];
   }
-  function visible(set) { return set && (drafts() || (set.review && set.review.status === "reviewed")); }
+  function live(set) {
+    var s = set.review && set.review.status;
+    return s === "reviewed" || (s === "checked" && set.type === "vocab");
+  }
+  function visible(set) { return set && (drafts() || live(set)); }
 
   window.Content = {
     drafts: drafts,

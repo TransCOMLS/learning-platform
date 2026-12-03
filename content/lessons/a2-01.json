@@ -22,6 +22,12 @@
     "แจ้งไฟล์แนบและปิดท้ายอีเมลได้ถูกต้อง",
     "เลือกน้ำเสียงให้เหมาะกับข้อความแชตและอีเมลงาน"
   ],
+  "vocab": [
+    "email-documents",
+    "phone-chat",
+    "time-dates",
+    "work-basics"
+  ],
   "sections": [
     {
       "kind": "intro",

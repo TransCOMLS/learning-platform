@@ -40,9 +40,9 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
     assert(THAI.test(set.title) && set.titleEn, "titles");
     assert(Array.isArray(set.tracks) && set.tracks.length, "tracks");
     set.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "unknown track " + t));
-    assert(set.review && ["draft", "reviewed"].includes(set.review.status), "review.status");
-    if (set.review.status === "reviewed") assert(set.review.reviewer && set.review.date, "reviewed sets need reviewer + date");
-    assert(set.words.length >= 8, "at least 8 words for a 4-option quiz");
+    assert(set.review && ["draft", "checked", "reviewed"].includes(set.review.status), "review.status");
+    if (set.review.status !== "draft") assert(set.review.reviewer && set.review.date, "checked/reviewed sets need reviewer + date");
+    assert(set.words.length >= 20 && set.words.length <= 30, "20–30 words per set (owner 2026-12-03; wider topics are split into sub-sets), has " + set.words.length);
   });
   check(`${f.id}: every word is complete and consistent`, () => {
     const ids = new Set(), ens = new Set();
@@ -84,6 +84,11 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
     assert(Array.isArray(L.goals) && L.goals.length >= 2 && L.goals.every(g => THAI.test(g)), "goals in Thai");
     L.sections.forEach(s => assert(KINDS.includes(s.kind), "unknown section " + s.kind));
     ["phrases", "grammar", "dialogue", "practice", "task"].forEach(k => assert(L.sections.some(s => s.kind === k), "missing section " + k));
+    /* owner 2026-12-03: every lesson lists the vocabulary sets it uses, so learners can switch between them */
+    const vocabIds = idx.files.filter(x => x.type === "vocab").map(x => x.id);
+    assert(Array.isArray(L.vocab) && L.vocab.length >= 1 && L.vocab.length <= 4, "vocab: 1–4 linked sets");
+    eq(new Set(L.vocab).size, L.vocab.length, "vocab ids unique");
+    L.vocab.forEach(id => assert(vocabIds.includes(id), "vocab set not in index: " + id));
   });
   check(`${f.id}: phrases, grammar, pronunciation, dialogue and task are complete`, () => {
     for (const s of L.sections) {
@@ -179,6 +184,26 @@ check("review sheet tool builds a sheet for a vocab set", () => {
   const html = vocabSheet(set);
   assert(html.includes("TH Sarabun New") && html.includes(set.words[0].en) && html.includes("ผู้ตรวจ"));
   assert(!/<script/i.test(html));
+});
+
+check("gate (js/content.js): reviewed shows; checked shows only for vocab; draft only with ?drafts=1", async () => {
+  const sets = {
+    "v1.json": { type: "vocab", id: "v1", review: { status: "checked" } },
+    "v2.json": { type: "vocab", id: "v2", review: { status: "draft" } },
+    "v3.json": { type: "vocab", id: "v3", review: { status: "reviewed" } },
+    "l1.json": { type: "lesson", id: "l1", review: { status: "checked" } },
+    "l2.json": { type: "lesson", id: "l2", review: { status: "reviewed" } }
+  };
+  const files = Object.keys(sets).map(p => ({ path: p, type: sets[p].type }));
+  async function ids(search, type) {
+    const c = { window: {}, location: { search }, Promise };
+    c.fetch = async url => ({ ok: true, json: async () => url.endsWith("index.json") ? { files } : JSON.parse(JSON.stringify(sets[url.replace("content/", "")])) });
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/content.js"), "utf8"), c);
+    return (await c.window.Content.list(type)).map(x => x.id);
+  }
+  eq(await ids("", "vocab"), ["v1", "v3"]);
+  eq(await ids("", "lesson"), ["l2"]);
+  eq(await ids("?drafts=1", "vocab"), ["v1", "v2", "v3"]);
 });
 
 run("unit/content").then(f => process.exit(f ? 1 : 0));

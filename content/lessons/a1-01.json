@@ -22,6 +22,12 @@
     "ถามชื่อและหน้าที่ของอีกฝ่ายได้",
     "ใช้ I'm และ I work … ได้ถูกต้อง"
   ],
+  "vocab": [
+    "personal-info",
+    "small-talk",
+    "work-basics",
+    "people-roles"
+  ],
   "sections": [
     {
       "kind": "intro",

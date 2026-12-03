@@ -9,10 +9,10 @@
     "aquatics"
   ],
   "review": {
-    "status": "reviewed",
-    "reviewer": "TransCOM",
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[เจ้าของตอบ 2026-12-02] PR-5 พูดว่า “เข้าที่” เขียนว่า “เข้าประจำที่” — ใส่เป็นข้อควรรู้แล้ว\n[เจ้าของตอบ 2026-12-02] PR-2 judge แปลและใส่ข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)"
+    "notes": "[เจ้าของตอบ 2026-12-02] PR-5 พูดว่า “เข้าที่” เขียนว่า “เข้าประจำที่” — ใส่เป็นข้อควรรู้แล้ว\n[เจ้าของตอบ 2026-12-02] PR-2 judge แปลและใส่ข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)\n[เพิ่มคำ 2026-12-03] คำเดิม 18 คำคนตรวจแล้ว · เพิ่ม 12 คำใหม่ (head coach, inspector of turns, stroke judge, team doctor, staff, chaperone, interpreter, driver, security guard, winner, captain, president): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ — เมื่อคนตรวจคำใหม่แล้วเปลี่ยนกลับเป็น reviewed · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): head coach, inspector of turns, stroke judge, team doctor"
   },
   "words": [
     {
@@ -167,6 +167,104 @@
       "th": "ผู้เข้าร่วม",
       "ex": "Each participant gets a bag.",
       "exTh": "ผู้เข้าร่วมทุกคนได้รับกระเป๋าหนึ่งใบ"
+    },
+    {
+      "id": "head-coach",
+      "en": "head coach",
+      "pos": "noun",
+      "th": "หัวหน้าผู้ฝึกสอน",
+      "ex": "The head coach chooses the relay team.",
+      "exTh": "หัวหน้าผู้ฝึกสอนเป็นผู้เลือกทีมผลัด"
+    },
+    {
+      "id": "inspector-of-turns",
+      "en": "inspector of turns",
+      "pos": "noun",
+      "th": "กรรมการตรวจการกลับตัว",
+      "ex": "The inspector of turns watches each swimmer at the wall.",
+      "exTh": "กรรมการตรวจการกลับตัวเฝ้าดูนักกีฬาแต่ละคนที่ผนังสระ"
+    },
+    {
+      "id": "stroke-judge",
+      "en": "stroke judge",
+      "pos": "noun",
+      "th": "กรรมการตรวจท่าว่าย",
+      "ex": "The stroke judge reported a fault in lane 4.",
+      "exTh": "กรรมการตรวจท่าว่ายรายงานการทำผิดกติกาในลู่ 4"
+    },
+    {
+      "id": "team-doctor",
+      "en": "team doctor",
+      "pos": "noun",
+      "th": "แพทย์ประจำทีม",
+      "ex": "The team doctor is in the first aid room.",
+      "exTh": "แพทย์ประจำทีมอยู่ที่ห้องปฐมพยาบาล"
+    },
+    {
+      "id": "staff",
+      "en": "staff",
+      "pos": "noun",
+      "th": "บุคลากร พนักงาน",
+      "ex": "All staff must wear their accreditation card.",
+      "exTh": "บุคลากรทุกคนต้องติดบัตรประจำตัวผู้ร่วมงาน",
+      "tip": "staff เป็นคำนามรวม ไม่เติม s · คนเดียวพูดว่า a staff member"
+    },
+    {
+      "id": "chaperone",
+      "en": "chaperone",
+      "pos": "noun",
+      "th": "ผู้ดูแลนักกีฬา (เช่น พาไปตรวจสารต้องห้าม)",
+      "ex": "A chaperone will take you to doping control.",
+      "exTh": "ผู้ดูแลจะพาคุณไปที่จุดตรวจสารต้องห้าม"
+    },
+    {
+      "id": "interpreter",
+      "en": "interpreter",
+      "pos": "noun",
+      "th": "ล่าม",
+      "ex": "We need an interpreter for the Japanese team.",
+      "exTh": "เราต้องการล่ามสำหรับทีมญี่ปุ่น",
+      "tip": "ล่าม (แปลพูด) = interpreter · ผู้แปลเอกสาร = translator"
+    },
+    {
+      "id": "driver",
+      "en": "driver",
+      "pos": "noun",
+      "th": "คนขับรถ",
+      "ex": "The driver will pick you up at the hotel.",
+      "exTh": "คนขับรถจะไปรับคุณที่โรงแรม"
+    },
+    {
+      "id": "security-guard",
+      "en": "security guard",
+      "pos": "noun",
+      "th": "เจ้าหน้าที่รักษาความปลอดภัย",
+      "ex": "Show your card to the security guard.",
+      "exTh": "แสดงบัตรให้เจ้าหน้าที่รักษาความปลอดภัยดู"
+    },
+    {
+      "id": "winner",
+      "en": "winner",
+      "pos": "noun",
+      "th": "ผู้ชนะ",
+      "ex": "The winner gets a gold medal.",
+      "exTh": "ผู้ชนะได้เหรียญทอง"
+    },
+    {
+      "id": "captain",
+      "en": "captain",
+      "pos": "noun",
+      "th": "กัปตันทีม",
+      "ex": "She is the captain of our water polo team.",
+      "exTh": "เธอเป็นกัปตันทีมโปโลน้ำของเรา"
+    },
+    {
+      "id": "president",
+      "en": "president",
+      "pos": "noun",
+      "th": "นายกสมาคม ประธาน",
+      "ex": "The president of the association will present the medals.",
+      "exTh": "นายกสมาคมจะเป็นผู้มอบเหรียญ"
     }
   ]
 }

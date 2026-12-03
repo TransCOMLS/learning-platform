@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "office-equipment",
+  "title": "อุปกรณ์สำนักงานและการแจ้งปัญหา",
+  "titleEn": "Office equipment and problems",
+  "level": "A2",
+  "tracks": [
+    "core",
+    "office"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-03",
+    "notes": "[ตรวจด้วยระบบ 2026-12-03] ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · ไม่มีใน WordNet 3.0 (วลี/คำประสม ตรวจความหมายจากคำประกอบและการใช้ทั่วไป): not working, Wi-Fi, IT support"
+  },
+  "words": [
+    {
+      "id": "printer",
+      "en": "printer",
+      "pos": "noun",
+      "th": "เครื่องพิมพ์",
+      "ex": "The printer is next to my desk.",
+      "exTh": "เครื่องพิมพ์อยู่ข้างโต๊ะของดิฉัน/ผม"
+    },
+    {
+      "id": "photocopier",
+      "en": "photocopier",
+      "pos": "noun",
+      "th": "เครื่องถ่ายเอกสาร",
+      "ex": "The photocopier is on the second floor.",
+      "exTh": "เครื่องถ่ายเอกสารอยู่ชั้นสอง",
+      "usuk": "US นิยม copier หรือ copy machine"
+    },
+    {
+      "id": "laptop",
+      "en": "laptop",
+      "pos": "noun",
+      "th": "คอมพิวเตอร์โน้ตบุ๊ก",
+      "ex": "Can I borrow a laptop for the meeting?",
+      "exTh": "ขอยืมโน้ตบุ๊กไปใช้ประชุมได้ไหม",
+      "tip": "คนไทยเรียกโน้ตบุ๊ก แต่ภาษาอังกฤษนิยมพูด laptop"
+    },
+    {
+      "id": "projector",
+      "en": "projector",
+      "pos": "noun",
+      "th": "เครื่องฉายภาพ (โปรเจกเตอร์)",
+      "ex": "We need a projector for the presentation.",
+      "exTh": "เราต้องใช้โปรเจกเตอร์ในการนำเสนอ"
+    },
+    {
+      "id": "not-working",
+      "en": "not working",
+      "pos": "phrase",
+      "th": "ใช้งานไม่ได้",
+      "ex": "The air conditioner is not working.",
+      "exTh": "เครื่องปรับอากาศใช้งานไม่ได้",
+      "tip": "พูดเร็ว ๆ ว่า isn't working · คำว่า เสีย ไม่ต้องแปลตรงตัว"
+    },
+    {
+      "id": "broken",
+      "en": "broken",
+      "pos": "adjective",
+      "th": "ชำรุด พัง",
+      "ex": "This chair is broken.",
+      "exTh": "เก้าอี้ตัวนี้ชำรุด"
+    },
+    {
+      "id": "fix",
+      "en": "fix",
+      "pos": "verb",
+      "th": "ซ่อม แก้ไข",
+      "ex": "Can you fix my computer?",
+      "exTh": "ช่วยซ่อมคอมพิวเตอร์ให้หน่อยได้ไหม",
+      "tip": "ภาษาทางการใช้ repair"
+    },
+    {
+      "id": "turn-on",
+      "en": "turn on",
+      "pos": "phrase",
+      "th": "เปิด (เครื่อง ไฟ)",
+      "ex": "Please turn on the lights.",
+      "exTh": "กรุณาเปิดไฟ",
+      "tip": "เปิดประตู = open the door (ไม่ใช่ turn on)"
+    },
+    {
+      "id": "turn-off",
+      "en": "turn off",
+      "pos": "phrase",
+      "th": "ปิด (เครื่อง ไฟ)",
+      "ex": "Please turn off the computer before you leave.",
+      "exTh": "กรุณาปิดคอมพิวเตอร์ก่อนกลับ"
+    },
+    {
+      "id": "restart",
+      "en": "restart",
+      "pos": "verb",
+      "th": "เริ่มระบบใหม่",
+      "ex": "Please restart your computer and try again.",
+      "exTh": "กรุณารีสตาร์ตคอมพิวเตอร์แล้วลองใหม่"
+    },
+    {
+      "id": "log-in",
+      "en": "log in",
+      "pos": "phrase",
+      "th": "เข้าสู่ระบบ",
+      "ex": "I can't log in to my email.",
+      "exTh": "ดิฉัน/ผมเข้าสู่ระบบอีเมลไม่ได้",
+      "tip": "ออกจากระบบ = log out"
+    },
+    {
+      "id": "wi-fi",
+      "en": "Wi-Fi",
+      "pos": "noun",
+      "th": "ไวไฟ",
+      "ex": "What's the Wi-Fi password?",
+      "exTh": "รหัสไวไฟคืออะไร"
+    },
+    {
+      "id": "internet",
+      "en": "internet",
+      "pos": "noun",
+      "th": "อินเทอร์เน็ต",
+      "ex": "Is there internet in the meeting room?",
+      "exTh": "ในห้องประชุมมีอินเทอร์เน็ตไหม"
+    },
+    {
+      "id": "slow",
+      "en": "slow",
+      "pos": "adjective",
+      "th": "ช้า",
+      "ex": "My computer is very slow today.",
+      "exTh": "วันนี้คอมพิวเตอร์ของดิฉัน/ผมช้ามาก"
+    },
+    {
+      "id": "it-support",
+      "en": "IT support",
+      "pos": "noun",
+      "th": "ฝ่ายสนับสนุนด้านไอที",
+      "ex": "Please contact IT support.",
+      "exTh": "กรุณาติดต่อฝ่ายไอที"
+    },
+    {
+      "id": "software",
+      "en": "software",
+      "pos": "noun",
+      "th": "ซอฟต์แวร์ โปรแกรม",
+      "ex": "We use new accounting software.",
+      "exTh": "เราใช้ซอฟต์แวร์บัญชีตัวใหม่",
+      "tip": "นับไม่ได้ ไม่เติม s · โปรแกรมหนึ่งตัว = a program หรือ an app"
+    },
+    {
+      "id": "install",
+      "en": "install",
+      "pos": "verb",
+      "th": "ติดตั้ง",
+      "ex": "IT will install the new program tomorrow.",
+      "exTh": "ฝ่ายไอทีจะติดตั้งโปรแกรมใหม่พรุ่งนี้"
+    },
+    {
+      "id": "charge",
+      "en": "charge",
+      "pos": "verb",
+      "th": "ชาร์จ (แบตเตอรี่)",
+      "ex": "I need to charge my laptop.",
+      "exTh": "ดิฉัน/ผมต้องชาร์จแบตโน้ตบุ๊ก"
+    },
+    {
+      "id": "plug-in",
+      "en": "plug in",
+      "pos": "phrase",
+      "th": "เสียบปลั๊ก",
+      "ex": "Plug in the laptop here.",
+      "exTh": "เสียบปลั๊กโน้ตบุ๊กตรงนี้"
+    },
+    {
+      "id": "cable",
+      "en": "cable",
+      "pos": "noun",
+      "th": "สายเคเบิล สายต่อ",
+      "ex": "Do you have a cable for the projector?",
+      "exTh": "มีสายต่อเครื่องฉายภาพไหม"
+    },
+    {
+      "id": "paper",
+      "en": "paper",
+      "pos": "noun",
+      "th": "กระดาษ",
+      "ex": "Please put more paper in the printer.",
+      "exTh": "กรุณาเติมกระดาษในเครื่องพิมพ์"
+    },
+    {
+      "id": "out-of",
+      "en": "out of",
+      "pos": "phrase",
+      "th": "หมด (ของ)",
+      "ex": "We're out of paper.",
+      "exTh": "กระดาษหมดแล้ว",
+      "tip": "หมดแล้ว = We've run out of … ก็ได้"
+    },
+    {
+      "id": "ink",
+      "en": "ink",
+      "pos": "noun",
+      "th": "หมึก",
+      "ex": "The printer needs new ink.",
+      "exTh": "เครื่องพิมพ์ต้องเปลี่ยนหมึก"
+    },
+    {
+      "id": "stuck",
+      "en": "stuck",
+      "pos": "adjective",
+      "th": "ติด ค้าง",
+      "ex": "The paper is stuck in the photocopier.",
+      "exTh": "กระดาษติดในเครื่องถ่ายเอกสาร",
+      "tip": "กระดาษติด = a paper jam"
+    },
+    {
+      "id": "stapler",
+      "en": "stapler",
+      "pos": "noun",
+      "th": "เครื่องเย็บกระดาษ",
+      "ex": "Can I borrow your stapler?",
+      "exTh": "ขอยืมเครื่องเย็บกระดาษหน่อยได้ไหม"
+    },
+    {
+      "id": "key",
+      "en": "key",
+      "pos": "noun",
+      "th": "กุญแจ",
+      "ex": "Who has the key to the storeroom?",
+      "exTh": "ใครถือกุญแจห้องเก็บของ"
+    },
+    {
+      "id": "air-conditioner",
+      "en": "air conditioner",
+      "pos": "noun",
+      "th": "เครื่องปรับอากาศ",
+      "ex": "The air conditioner is too cold.",
+      "exTh": "เครื่องปรับอากาศเย็นเกินไป",
+      "tip": "พูดสั้น ๆ ว่า air con (UK) หรือ AC (US) · คำว่า แอร์ ไม่ใช้ในภาษาอังกฤษ"
+    },
+    {
+      "id": "light",
+      "en": "light",
+      "pos": "noun",
+      "th": "ไฟ (แสงสว่าง)",
+      "ex": "The light in the toilet doesn't work.",
+      "exTh": "ไฟในห้องน้ำไม่ติด"
+    },
+    {
+      "id": "problem",
+      "en": "problem",
+      "pos": "noun",
+      "th": "ปัญหา",
+      "ex": "There's a problem with the projector.",
+      "exTh": "เครื่องฉายภาพมีปัญหา"
+    },
+    {
+      "id": "report",
+      "en": "report",
+      "pos": "verb",
+      "th": "แจ้ง (ปัญหา)",
+      "ex": "Please report the problem to the office manager.",
+      "exTh": "กรุณาแจ้งปัญหาต่อผู้จัดการสำนักงาน"
+    }
+  ]
+}

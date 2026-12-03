@@ -20,6 +20,12 @@
     "ส่งมอบบัตรประจำตัวและแจ้งข้อปฏิบัติสั้น ๆ ได้",
     "บอกตำแหน่งของสถานที่สำคัญในสนามแข่งได้"
   ],
+  "vocab": [
+    "visitors-directions",
+    "personal-info",
+    "pool-venue",
+    "people-roles"
+  ],
   "sections": [
     {
       "kind": "intro",

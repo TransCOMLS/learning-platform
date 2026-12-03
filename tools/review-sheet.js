@@ -35,6 +35,7 @@ function lessonSheet(L) {
   const add = (part, en, th) => rows.push({ part, en: en || "", th: th || "" });
   add("ชื่อบท", L.titleEn, L.title);
   L.goals.forEach(g => add("เป้าหมาย", "", g));
+  if (L.vocab) add("ชุดคำศัพท์ที่ใช้ในบท", L.vocab.join("\n"), "");
   for (const s of L.sections) {
     if (s.kind === "intro") add("เกริ่นนำ", "", s.text);
     if (s.kind === "phrases") s.items.forEach(i => add("ประโยคสำเร็จรูป", i.en, i.th + (i.note ? " — " + i.note : "")));
@@ -116,7 +117,7 @@ function page(set, body, count) {
 </style></head>
 <body>
   <h1>รายการตรวจเนื้อหา: ${esc(set.title)} <span lang="en">(${esc(set.titleEn)})</span></h1>
-  <p class="meta">รหัส ${esc(set.id)} · ระดับ ${esc(set.level === "S" ? "ปูพื้น" : set.level)} · ${esc(count)} · สถานะปัจจุบัน: ${set.review && set.review.status === "reviewed" ? "ตรวจแล้ว" : "ฉบับร่าง"}</p>
+  <p class="meta">รหัส ${esc(set.id)} · ระดับ ${esc(set.level === "S" ? "ปูพื้น" : set.level)} · ${esc(count)} · สถานะปัจจุบัน: ${({ reviewed: "ตรวจแล้ว", checked: "เปิดใช้แล้ว (ตรวจด้วยระบบและพจนานุกรม รอคนตรวจ)" })[set.review && set.review.status] || "ฉบับร่าง"}</p>
   <div class="howto">
     <p>โปรดตรวจ: (1) ภาษาอังกฤษถูกต้องและเป็นธรรมชาติ (2) คำแปลไทยถูกต้อง กระชับ (3) ประโยคตัวอย่างใช้ได้จริงในงาน
     (4) หมายเหตุ US/UK ข้อควรระวัง และคำอธิบายเฉลย (ทำไมถูก/ทำไมผิด) ถูกต้องและเข้าใจง่าย (5) ศัพท์เฉพาะตรงกับที่ใช้จริงในวงการ

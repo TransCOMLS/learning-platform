@@ -57,24 +57,50 @@
       h("p", { class: "hint", text: t("vocab.todayHint") })
     ]));
     el.appendChild(h("h2", { class: "section-title", text: t("vocab.sets") }));
+    /* owner 2026-12-03: sets start folded so the page stays short; tapping one opens it and folds the one open before */
     var grid = h("div", { class: "set-grid" });
     sets.forEach(function (s) {
       var rem = s.words.filter(function (w) { return SRS.remembered(srs[w.gid]); }).length;
       var pct = Math.round(rem / s.words.length * 100);
-      grid.appendChild(h("div", { class: "card set-card" }, [
-        h("div", { class: "chips" }, [h("span", { class: "chip chip-level", text: s.level })].concat((s.tracks || []).filter(function (x) { return x !== "core"; })
-          .map(function (x) { return h("span", { class: "chip", text: t("track." + x) }); }))),
-        h("h3", { class: "set-title", text: s.title }),
+      var isOpen = openSet === s.id;
+      var bodyId = "set-body-" + s.id;
+      var card = h("div", { class: "card set-card" + (isOpen ? " is-open" : ""), "data-set": s.id });
+      var body = h("div", { class: "set-body", id: bodyId }, [
+        h("div", { class: "chips" }, (s.tracks || []).filter(function (x) { return x !== "core"; })
+          .map(function (x) { return h("span", { class: "chip", text: t("track." + x) }); })),
         en(s.titleEn, "set-title-en"),
-        h("p", { class: "set-meta", text: t("vocab.setWords", { n: s.words.length }) + " · " + t("vocab.setRemembered", { a: rem, b: s.words.length }) }),
+        h("p", { class: "set-meta", text: t("vocab.setRemembered", { a: rem, b: s.words.length }) }),
         h("div", { class: "bar", role: "presentation" }, [h("span", { style: "width:" + pct + "%" })]),
         h("div", { class: "set-actions" }, [
           h("a", { class: "btn btn-outline btn-sm", href: "#vocab/set/" + s.id, text: t("vocab.browse") }),
           h("a", { class: "btn btn-outline btn-sm", href: "#vocab/quiz/" + s.id, text: t("vocab.quiz") })
         ])
-      ]));
+      ]);
+      body.hidden = !isOpen;
+      var head = h("button", { type: "button", class: "set-head", "aria-expanded": isOpen ? "true" : "false", "aria-controls": bodyId,
+        onclick: function () { toggleSet(grid, s.id); } }, [
+        h("span", { class: "chip chip-level", text: s.level }),
+        h("span", { class: "set-head-text" }, [
+          h("span", { class: "set-title", text: s.title }),
+          h("span", { class: "set-head-meta", text: t("vocab.setWords", { n: s.words.length }) + (rem ? " · " + t("vocab.setRemembered", { a: rem, b: s.words.length }) : "") })
+        ]),
+        h("span", { class: "set-chev", "aria-hidden": "true" })
+      ]);
+      card.appendChild(head);
+      card.appendChild(body);
+      grid.appendChild(card);
     });
     el.appendChild(grid);
+  }
+  var openSet = null;   /* the set card shown in full on the overview (only one at a time) */
+  function toggleSet(grid, id) {
+    openSet = openSet === id ? null : id;
+    Array.prototype.forEach.call(grid.querySelectorAll(".set-card"), function (c) {
+      var on = c.getAttribute("data-set") === openSet;
+      c.classList.toggle("is-open", on);
+      c.querySelector(".set-head").setAttribute("aria-expanded", on ? "true" : "false");
+      c.querySelector(".set-body").hidden = !on;
+    });
   }
 
   function backLink() { return h("a", { class: "text-link back-link", href: "#vocab", text: "‹ " + t("vocab.back") }); }
@@ -95,11 +121,26 @@
     ]);
   }
 
+  /* lessons that use this set (their "vocab" field), so learners can switch between words and lessons */
+  function lessonsBox(s) {
+    var box = h("div", { class: "set-lessons", id: "set-lessons" });
+    if (!window.Lessons) return box;
+    Lessons.all().then(function (list) {
+      var uses = list.filter(function (l) { return (l.vocab || []).indexOf(s.id) !== -1; });
+      if (!uses.length) return;
+      box.appendChild(h("p", { class: "set-lessons-h", text: t("vocab.lessonsHead") }));
+      box.appendChild(h("ul", { class: "set-lessons-list" }, uses.map(function (l) {
+        return h("li", {}, [h("a", { class: "text-link", href: "#lessons/" + l.id, text: l.title })]);
+      })));
+    }, function () {});
+    return box;
+  }
   function browse(el, s) {
     el.appendChild(backLink());
     el.appendChild(h("h2", { class: "set-h", text: s.title }));
     el.appendChild(en(s.titleEn, "set-title-en"));
     el.appendChild(h("div", { class: "set-actions" }, [h("a", { class: "btn btn-primary", href: "#vocab/quiz/" + s.id, text: t("vocab.quiz") })]));
+    el.appendChild(lessonsBox(s));
     var ul = h("ul", { class: "word-list" });
     s.words.forEach(function (w) { ul.appendChild(wordCard(w)); });
     el.appendChild(ul);

@@ -415,12 +415,23 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 .chip-level { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold-line); }
 .chip-new { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold-line); }
 .set-grid { display: grid; gap: 12px; }
-.set-card { margin: 0; display: flex; flex-direction: column; }
-.set-title { font-size: 1.1875rem; margin: 0; }
+.set-card { margin: 0; padding: 0; overflow: hidden; }
+.set-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); padding: 12px 16px; border: 0;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.set-head:hover .set-title { color: var(--accent); }
+.set-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.set-head-meta { color: var(--muted); font-size: .875rem; }
+.set-chev { width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); margin: -4px 4px 0; flex: none; transition: transform .2s; }
+.set-card.is-open .set-chev { transform: rotate(-135deg); margin-top: 4px; }
+.set-card.is-open { border-left: 5px solid var(--gold); }
+.set-body { padding: 0 16px 16px; }
+.set-body .chips:empty { display: none; }
+.set-title { font-size: 1.125rem; font-weight: 700; margin: 0; }
 .set-title-en { display: block; color: var(--muted); font-size: .9375rem; margin-bottom: 6px; }
 .set-meta { color: var(--text-soft); font-size: .9375rem; margin: 4px 0 8px; }
 .set-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.set-card .set-actions { margin-top: auto; padding-top: 12px; }
+.set-card .set-actions { padding-top: 4px; }
 .set-h { margin: 8px 0 0; }
 .bar { height: 8px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; margin: 6px 0 12px; }
 .bar span { display: block; height: 100%; background: var(--accent-bright); border-radius: 999px; }
@@ -636,7 +647,6 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
   .dialog-actions { flex-direction: row; justify-content: flex-end; }
   .dialog-actions .btn { width: auto; }
   .choice-list { grid-template-columns: 1fr 1fr; }
-  .set-grid { grid-template-columns: 1fr 1fr; }
   .options { grid-template-columns: 1fr 1fr; }
   .match-row { grid-template-columns: 1fr 1fr; align-items: center; }
 }
@@ -670,3 +680,18 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* lesson ↔ vocabulary links (lesson "vocab" field) */
+.lesson-vocab { border-left: 5px solid var(--gold); }
+.vocab-links { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.vocab-link { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.vocab-link:first-child { border-top: 0; padding-top: 0; }
+.vocab-link-title { font-weight: 600; }
+.vocab-link .set-actions { margin: 0 0 0 auto; }
+@media (max-width: 639px) { .vocab-link .set-actions { margin-left: 0; width: 100%; } }
+.prep-link:empty, .set-lessons:empty { display: none; }
+.prep-link { margin: 10px 0 0; }
+.set-lessons { margin: 14px 0 4px; }
+.set-lessons-h { font-weight: 600; margin: 0 0 4px; }
+.set-lessons-list { margin: 0; padding-left: 1.2em; }
+.sum-vocab { margin: 12px 0; }
