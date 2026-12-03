@@ -163,6 +163,9 @@ grammar the situation needs, tasks that are real work (reply to an email, take a
 **Aquatics is only one part (owner 2026-12-03):** it is the first learner group, not the focus of the platform. The app is for
 Thai working adults in every line of work and daily life, so core, daily and the other tracks grow alongside aquatics. Expansion plan (future,
 not started): `docs/syllabus.md` "แผนขยายในอนาคต".
+Also planned (owner 2026-12-03, future): split each lesson into skill parts (vocab / listening / speaking / reading /
+writing, one at a time), more general (not track-specific) content in each part, and content per level ≈ 50–60 % of
+Cambridge's cumulative guided hours (many small quizzes).
 All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
 focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
 statistics or claims. A1–A2 explained in Thai; B1 uses more English. Lesson template, exercise types and SRS rules:
