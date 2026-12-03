@@ -153,6 +153,10 @@ test, every answer and explanation listed) for the reviewers.
 Change a shape → bump `SCHEMA` in store.js and add a migration.
 
 ## Content rules
+**Main goal (owner 2026-12-03): learners can use it for real, as much as possible.** Every lesson, word and exercise must
+answer "when will the learner use this at work or in daily life?"; frequent situations first, ready-to-use sentences, only the
+grammar the situation needs, tasks that are real work (reply to an email, take a call, welcome a team). Expansion plan (future,
+not started): `docs/syllabus.md` "แผนขยายในอนาคต".
 All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
 focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
 statistics or claims. A1–A2 explained in Thai; B1 uses more English. Lesson template, exercise types and SRS rules:
