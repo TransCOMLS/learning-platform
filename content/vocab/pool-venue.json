@@ -9,10 +9,10 @@
     "aquatics"
   ],
   "review": {
-    "status": "draft",
-    "reviewer": "",
-    "date": "",
-    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว"
+    "status": "reviewed",
+    "reviewer": "TransCOM",
+    "date": "2026-12-03",
+    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)"
   },
   "words": [
     {
