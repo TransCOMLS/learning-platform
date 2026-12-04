@@ -74,25 +74,9 @@
       })),
       run && run.voice === false || !(window.Speech && Speech.supported()) ? h("p", { class: "hint", text: t("placement.noVoice") }) : null,
       h("button", { type: "button", class: "btn btn-primary btn-lg", id: "placement-start", text: t(last ? "placement.retake" : "placement.begin"),
-        onclick: function () {
-          if (App.interests && !App.interests.asked()) { run = { stage: "interests" }; draw(); focusTop(); return; }
-          start(); draw();
-        } })
+        onclick: function () { start(); draw(); } })
     ]));
   }
-  /* owner 2026-12-03: ask what the learner wants English for before the test (once; Settings changes it later) */
-  function interestsView(el) {
-    var picker = App.interests.picker(App.interests.chosen());
-    el.appendChild(h("div", { class: "card", id: "interest-ask" }, [
-      h("h2", { text: t("interest.ask") }),
-      h("p", { text: t("interest.askLead") }),
-      h("p", { class: "hint", text: t("interest.hint") }),
-      picker.el,
-      h("button", { type: "button", class: "btn btn-primary btn-lg", id: "interest-next", text: t("interest.next"),
-        onclick: function () { App.interests.save(picker.value()); start(); draw(); focusTop(); } })
-    ]));
-  }
-  function focusTop() { var el = root(); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); }
   function testView(el) {
     var cur = run.queue[run.i], it = cur.it;
     var bandName = test.bands[run.band];
@@ -198,7 +182,6 @@
     if (Content.drafts()) el.appendChild(h("p", { class: "notice notice-warn", text: t("vocab.drafts") }));
     if (!test) { el.appendChild(h("div", { class: "card" }, [h("p", { text: t("placement.none") })])); return; }
     if (!run || run.stage === "intro") return intro(el);
-    if (run.stage === "interests") return interestsView(el);
     if (run.stage === "test") { testView(el); return; }
     if (run.stage === "self") return selfView(el);
     resultView(el);

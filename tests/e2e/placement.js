@@ -43,13 +43,9 @@ async function layoutOk(page, label) {
     .map(el => el.textContent.trim().slice(0, 24)));
   eq(small, [], label + ": small tap targets");
 }
-/* start button → (first time only) the interests question → the test */
-async function startTest(page, pick = []) {
+/* start button → straight into the test (owner 2026-12-04: interests are chosen in Settings, never asked here) */
+async function startTest(page) {
   await page.click("#placement-start");
-  if (await page.locator("#interest-next").count()) {
-    for (const v of pick) await page.click(`#interest-ask .choice:has(input[value="${v}"])`);
-    await page.click("#interest-next");
-  }
   await page.waitForSelector("#placement-root .option");
 }
 /* plan: {S: rightCount, A1: …}; answers right for the first n items of each band, then wrong (or "don't know") */
@@ -183,35 +179,15 @@ check("listening items play the sentence; without voices they are skipped", asyn
   await ctx.close();
 });
 
-check("interests are asked once before the test (max 2, none = all) and not again on a retake", async () => {
+check("the test starts at once: no interests question, tracks stay unset (= all areas)", async () => {
   const { ctx, page } = await newPage();
   await open(page);
   eq(await page.evaluate(() => Store.get("tracks", null)), null);
   await page.click("#placement-start");
-  await page.waitForSelector("#interest-ask");
-  eq(await page.locator("#placement-root .option").count(), 0, "test not started yet");
-  eq(await page.locator("#interest-ask .choice").count(), 3);
-  await page.click('#interest-ask .choice:has(input[value="office"])');
-  await page.click('#interest-ask .choice:has(input[value="daily"])');
-  assert(await page.isDisabled('#interest-ask input[value="aquatics"]'), "third choice disabled");
-  await page.click("#interest-next");
   await page.waitForSelector("#placement-root .option");
-  eq(await page.evaluate(() => Store.get("tracks")), ["office", "daily"]);
-  await page.evaluate(() => { Store.remove("placement"); });
-  await page.reload();
-  await open(page);
-  await page.click("#placement-start");
-  await page.waitForSelector("#placement-root .option");
-  eq(await page.locator("#interest-ask").count(), 0, "asked only once");
+  eq(await page.locator("#interest-ask").count(), 0);
+  eq(await page.evaluate(() => Store.get("tracks", null)), null);
   eq(page.errors, []);
-  await ctx.close();
-});
-
-check("choosing nothing means all areas and still starts the test", async () => {
-  const { ctx, page } = await newPage();
-  await open(page);
-  await startTest(page);
-  eq(await page.evaluate(() => Store.get("tracks", null)), []);
   await ctx.close();
 });
 
@@ -222,10 +198,6 @@ for (const width of [390, 320, 768, 1366]) {
       await open(page);
       await layoutOk(page, "intro");
       await page.click("#placement-start");
-      await page.waitForSelector("#interest-ask");
-      await layoutOk(page, "interests");
-      await page.screenshot({ path: path.join(SHOTS, `placement-${width}-${scheme}-interests.png`), fullPage: true });
-      await page.click("#interest-next");
       await page.waitForSelector("#placement-root .option");
       await layoutOk(page, "question");
       await page.screenshot({ path: path.join(SHOTS, `placement-${width}-${scheme}-question.png`), fullPage: true });

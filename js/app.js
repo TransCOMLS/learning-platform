@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261203h"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261204a"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -245,8 +245,8 @@
     });
   }
 
-  /* ---------- interests (owner 2026-12-03: asked before the placement test; changed later from Settings) ----------
-     Store "tracks": [] = all areas (not sure yet), absent = never asked. */
+  /* ---------- interests (owner 2026-12-04: chosen only in Settings — never asked before the placement test) ----------
+     Store "tracks": [] = all areas (not sure yet), absent = never chosen (also all areas). */
   function chosenTracks() {
     return (Store.get("tracks", []) || []).filter(function (x) { return (CFG.trackChoices || []).indexOf(x) !== -1; });
   }
