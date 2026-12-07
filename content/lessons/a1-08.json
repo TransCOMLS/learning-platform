@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-08",
+  "title": "ไปหาหมอและร้านขายยา",
+  "titleEn": "Seeing a doctor",
+  "level": "A1",
+  "tracks": [
+    "daily"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกอาการเจ็บป่วยกับหมอหรือเภสัชกรได้",
+    "ถามและเข้าใจวิธีใช้ยา",
+    "ขอใบรับรองแพทย์และลาป่วยเป็นภาษาอังกฤษได้"
+  ],
+  "vocab": [
+    "health"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "เวลาไม่สบายในต่างประเทศ หรือต้องพาแขกต่างชาติไปหาหมอ ประโยคสั้น ๆ ไม่กี่ประโยคช่วยได้มาก บทนี้ฝึกบอกอาการ ถามวิธีกินยา และขอใบรับรองแพทย์ เรื่องสำคัญคือ คนไทยมักพูดว่า “I'm headache” ซึ่งผิด"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I don't feel well.",
+          "th": "ฉัน/ผมรู้สึกไม่สบาย"
+        },
+        {
+          "en": "I have a headache and a sore throat.",
+          "th": "ฉัน/ผมปวดหัวและเจ็บคอ"
+        },
+        {
+          "en": "I have a fever. It started yesterday.",
+          "th": "ฉัน/ผมมีไข้ เริ่มเป็นเมื่อวาน"
+        },
+        {
+          "en": "My stomach hurts.",
+          "th": "ฉัน/ผมปวดท้อง"
+        },
+        {
+          "en": "I'm allergic to penicillin.",
+          "th": "ฉัน/ผมแพ้ยาเพนิซิลลิน"
+        },
+        {
+          "en": "How often should I take this?",
+          "th": "ยานี้ต้องกินบ่อยแค่ไหน"
+        },
+        {
+          "en": "Take one tablet twice a day after meals.",
+          "th": "กินครั้งละหนึ่งเม็ด วันละสองครั้งหลังอาหาร"
+        },
+        {
+          "en": "Can I have a medical certificate, please?",
+          "th": "ขอใบรับรองแพทย์ได้ไหมคะ/ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "บอกอาการด้วย I have … / … hurts",
+      "text": "ภาษาไทยพูดว่า “ฉันปวดหัว” แต่ภาษาอังกฤษไม่ใช้ I'm กับชื่ออาการ ใช้ I have a/an + อาการ (I have a headache, I have a cold) หรือ ส่วนของร่างกาย + hurts (My back hurts.) ส่วน I'm ใช้กับคำคุณศัพท์ เช่น I'm sick, I'm tired, I'm dizzy",
+      "compare": [
+        {
+          "wrong": "I'm headache.",
+          "right": "I have a headache.",
+          "why": "headache เป็นคำนาม ใช้ I have a … ไม่ใช่ I'm"
+        },
+        {
+          "wrong": "I'm fever.",
+          "right": "I have a fever.",
+          "why": "fever เป็นคำนาม ใช้ I have a fever. (UK พูด I have a temperature. ก็ได้)"
+        },
+        {
+          "wrong": "My stomach is pain.",
+          "right": "My stomach hurts.",
+          "why": "hurts เป็นกริยา (เจ็บ/ปวด) ส่วน pain เป็นคำนาม จึงใช้ is pain ไม่ได้"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: อาการที่พบบ่อย",
+      "text": "คำว่า ache อ่านว่า “เอค” (ไม่ใช่ “อาเช่”) และ stomach อ่านว่า “สตัม-มัก”",
+      "items": [
+        {
+          "en": "headache",
+          "note": "“เฮด-เอค”"
+        },
+        {
+          "en": "stomach ache",
+          "note": "“สตัม-มัก-เอค”"
+        },
+        {
+          "en": "sore throat",
+          "note": "throat ลงท้ายเสียง t ลิ้นแตะฟันบนตอนต้นคำ th"
+        },
+        {
+          "en": "twice a day",
+          "note": "เชื่อมเสียง twice_a เป็น “ทไว-ซะ”"
+        },
+        {
+          "en": "Can I have a medical certificate, please?"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ที่คลินิก",
+      "lines": [
+        {
+          "who": "Doctor",
+          "en": "Hello. What's the problem?",
+          "th": "สวัสดีครับ เป็นอะไรมาครับ"
+        },
+        {
+          "who": "Mali",
+          "en": "I don't feel well. I have a fever and a sore throat.",
+          "th": "รู้สึกไม่สบายค่ะ มีไข้และเจ็บคอ"
+        },
+        {
+          "who": "Doctor",
+          "en": "When did it start?",
+          "th": "เริ่มเป็นตั้งแต่เมื่อไรครับ"
+        },
+        {
+          "who": "Mali",
+          "en": "It started yesterday evening.",
+          "th": "เริ่มเป็นเมื่อวานตอนเย็นค่ะ"
+        },
+        {
+          "who": "Doctor",
+          "en": "Are you allergic to any medicine?",
+          "th": "แพ้ยาอะไรไหมครับ"
+        },
+        {
+          "who": "Mali",
+          "en": "Yes, I'm allergic to penicillin.",
+          "th": "แพ้ค่ะ แพ้เพนิซิลลิน"
+        },
+        {
+          "who": "Doctor",
+          "en": "OK. Take this medicine. One tablet three times a day, after meals.",
+          "th": "ครับ กินยานี้นะครับ ครั้งละหนึ่งเม็ด วันละสามครั้งหลังอาหาร"
+        },
+        {
+          "who": "Mali",
+          "en": "Can I have a medical certificate, please? I need it for work.",
+          "th": "ขอใบรับรองแพทย์ได้ไหมคะ ต้องใช้ที่ทำงานค่ะ"
+        },
+        {
+          "who": "Doctor",
+          "en": "Of course. Rest for two days and drink lots of water.",
+          "th": "ได้ครับ พักสองวันและดื่มน้ำมาก ๆ นะครับ"
+        },
+        {
+          "who": "Mali",
+          "en": "Thank you, doctor.",
+          "th": "ขอบคุณค่ะคุณหมอ"
+        }
+      ],
+      "note": {
+        "text": "บอกอาการแพ้ยาทุกครั้งที่พบหมอใหม่ แม้หมอจะไม่ได้ถาม เป็นเรื่องความปลอดภัย"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "อยากบอกหมอว่าปวดหัว ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "I'm headache.",
+              "why": "headache เป็นคำนาม ใช้กับ I'm ไม่ได้"
+            },
+            {
+              "text": "I have a headache."
+            },
+            {
+              "text": "My head is ache.",
+              "why": "ache ใช้แบบนี้ไม่ได้ ถ้าใช้กริยาพูดว่า My head hurts."
+            }
+          ],
+          "answer": 1,
+          "explain": "I have a + อาการ เช่น I have a headache / a cold / a cough"
+        },
+        {
+          "type": "choice",
+          "q": "ฉลากยาเขียนว่า Take one tablet twice a day. หมายถึงอะไร",
+          "options": [
+            {
+              "text": "กินครั้งละ 1 เม็ด วันละ 2 ครั้ง"
+            },
+            {
+              "text": "กินครั้งละ 2 เม็ด วันละ 1 ครั้ง",
+              "why": "twice a day คือวันละสองครั้ง ส่วน one tablet คือครั้งละหนึ่งเม็ด"
+            },
+            {
+              "text": "กิน 1 เม็ด ทุก 2 วัน",
+              "why": "ถ้าทุกสองวันจะเขียนว่า every two days"
+            }
+          ],
+          "answer": 0,
+          "explain": "once a day = วันละครั้ง · twice a day = วันละสองครั้ง · three times a day = วันละสามครั้ง"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันแพ้เพนิซิลลิน",
+          "sentence": "I'm allergic ___ penicillin.",
+          "answers": [
+            "to"
+          ],
+          "explain": "allergic to + สิ่งที่แพ้ ใช้ได้ทั้งยาและอาหาร เช่น allergic to seafood"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันปวดท้อง",
+          "sentence": "My stomach ___.",
+          "answers": [
+            "hurts"
+          ],
+          "explain": "ส่วนของร่างกาย + hurts = เจ็บ/ปวดที่ส่วนนั้น หรือพูดว่า I have a stomach ache."
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ยานี้ต้องกินบ่อยแค่ไหน”",
+          "answer": "How often should I take this",
+          "explain": "How often = บ่อยแค่ไหน · กินยาใช้ take ไม่ใช่ eat"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่อาการกับความหมาย",
+          "pairs": [
+            [
+              "fever",
+              "มีไข้"
+            ],
+            [
+              "cough",
+              "ไอ"
+            ],
+            [
+              "sore throat",
+              "เจ็บคอ"
+            ],
+            [
+              "dizzy",
+              "เวียนหัว"
+            ],
+            [
+              "stomach ache",
+              "ปวดท้อง"
+            ]
+          ],
+          "explain": "อาการเหล่านี้อยู่ในชุดคำศัพท์ “สุขภาพ การไปหาหมอ และร้านขายยา” ทวนต่อได้ที่หน้าคำศัพท์"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "Take it after meals.",
+          "options": [
+            {
+              "text": "Take it after meals."
+            },
+            {
+              "text": "Take it before meals.",
+              "why": "before = ก่อนอาหาร ความหมายตรงข้าม"
+            },
+            {
+              "text": "Take it with meals.",
+              "why": "with meals = พร้อมอาหาร"
+            }
+          ],
+          "answer": 0,
+          "explain": "after meals = หลังอาหาร ฟังคำนี้ให้ดีเพราะมีผลต่อการใช้ยา"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ลาป่วยทางข้อความ",
+      "prompt": "เขียนข้อความสั้นถึงหัวหน้า (4–5 ประโยค) บอกว่าไม่สบาย มีอาการอะไร ไปหาหมอแล้ว และจะส่งใบรับรองแพทย์",
+      "model": [
+        "Hi Khun Dan, I'm sorry, but I can't come to work today.",
+        "I have a fever and a bad cough.",
+        "I saw a doctor this morning, and he told me to rest for two days.",
+        "I'll send you my medical certificate.",
+        "Thank you."
+      ],
+      "checklist": [
+        "ใช้ I have a … กับอาการ ไม่ใช้ I'm …",
+        "บอกว่าจะลากี่วันหรือจะกลับมาเมื่อไร",
+        "แจ้งเรื่องใบรับรองแพทย์ (medical certificate)"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Role-play: you are a doctor at a clinic and I am a Thai patient (CEFR A1). Ask me about my symptoms, when they started and any allergies, then explain how to take my medicine in simple English. After 8 turns, tell me in Thai which sentences I said wrongly (for example I'm headache) and how to fix them. Remind me this is only practice, not medical advice."
+    }
+  ]
+}

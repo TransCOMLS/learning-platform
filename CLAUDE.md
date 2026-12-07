@@ -13,14 +13,19 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - Plain HTML + CSS + vanilla JS. No frameworks, no build step, no npm deps in the site (tests use Node + the
   pre-installed Playwright only).
 - GitHub Pages (`main`, root) at https://learn.prathaitranslation.com (`CNAME`; Cloudflare DNS only). `.nojekyll`.
-- Font (owner 2026-12-01): **Ekkamai Vibe Free 1.001** (SIL OFL 1.1, Reserved Font Name "Ekkamai Vibe",
+- Main font (owner 2026-12-07, "easier for learners to read"): **TH Sarabun New** (the owner's file; GPL v2+ with font
+  exception, credits + licence in `css/fonts/THSarabunNew-LICENSE.txt`). `th-sarabun-new-400/700.woff2`, made losslessly with
+  fontTools (glyph order + cmap checked equal; never subset). Its x-height is small (0.34 em), so `@font-face` has
+  `size-adjust: 147%` + `ascent-override 72.7% / descent-override 15.8% / line-gap-override 0%` (measured in Chromium: same width
+  and line height as Sarabun, so layouts did not move). Regular = 400–500, Bold = 600–900. Regular is preloaded; `--font` starts with it.
+- Display font (`--font-display`, only `.brand-top`, `.brand-sub`, hero h1, `.footer-app(-sub)`): **Ekkamai Vibe Free 1.001** (SIL OFL 1.1, Reserved Font Name "Ekkamai Vibe",
   `css/fonts/EkkamaiVibe-OFL.txt`; source https://stratophic.gumroad.com/l/ekkamai). The woff2 files are made
   losslessly from the TTFs with fontTools (only the DSIG signature table drops; glyphs, cmap, names unchanged) — **never
   subset or edit them** (that is a Modified Version under the OFL and would have to drop the name). Its U+0080–00FF slots
   hold old Thai-encoding shapes, so the `@font-face` unicode-range covers only Basic Latin, Thai and general punctuation;
   other characters fall back to **Sarabun** (self-hosted, OFL `Sarabun-OFL.txt`, same files/ranges as the main site).
   The design is light: CSS 400 = Regular, 500–600 = the Bold file (labels, nav, chips), 700–900 = the Heavy file (headings,
-  buttons — about as dark as Sarabun Bold). `ekkamai-vibe-400/700/900.woff2`. Regular is preloaded. (Ekkamai New, the owner's first choice, was not used: its
+  buttons — about as dark as Sarabun Bold). `ekkamai-vibe-400/700/900.woff2` (it was the main font 2026-12-01 → 12-07). (Ekkamai New, the owner's first choice, was not used: its
   3-weight version is sold/granted individually, not licensed for public web hosting.) No Google Fonts, no third-party hosts.
 - Voice: Web Speech API of the device (Phase 2); hide sound buttons when unsupported; prefer `localService` voices.
 
@@ -54,13 +59,17 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `reg.update()` on return after 30 min; `controllerchange` → update bar (or "ready offline" toast on first install).
 - `js/srs.js` — spaced repetition, pure (`window.SRS`, Node module): `grade(state, 0|1|2, now)`, `preview`, `buildQueue(ids,
   srs, now, newLimit)`, `newLeft(log, day, perDay)`, `remembered` (interval ≥ 21). Good: 1·3·7·16·37 days; again: 1 min.
-- `js/speech.js` — `window.Speech` {supported, speak(text,{slow}), accentMissing, onChange}; sets `<html data-speech="yes|no">`
+- `js/speech.js` — `window.Speech` {supported, speak(text,{slow, onend}), stop(), accentMissing, onChange} (`onend` fires once, on end or error); sets `<html data-speech="yes|no">`
   (CSS shows `.speak-btn` / `.play-btn` only on yes). Any element with `data-speak="text"` (+ `data-slow`) reads aloud.
   Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
-  (vocab also shows when `checked`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
+  (vocab and lessons also show when `checked`; the placement test only when `reviewed`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
 - `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), `#vocab/set/<id>` word list,
-  `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
+  `#vocab/review` session = multiple choice (owner 2026-12-07; no self-grading): a new word is shown in full once (`.review-learn`,
+  `#review-try`), then asked (first time: meaning; later rotating meaning / word / listen — listen only with voices), 4 options
+  (`.option[data-key]`, keys 1–4 on PC, Enter/Space goes on), why right/wrong at once (`#review-feedback`) + example; the SRS grade
+  comes from the answer: wrong = again (back 4 words later), right after a miss = hard, right = good; streak badge, done card with
+  right/wrong, best streak and stars. `Vocab._session().q` = current question,
   `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
   are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
   (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
@@ -74,6 +83,15 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   listen skipped without voices; every
   answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
   `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
+  Interactive parts (owner 2026-12-07: "more interactive and fun"): phrases "guess first" switch (`.guess-toggle` hides every Thai
+  meaning, `.reveal-btn` per phrase); grammar = spot the mistake (right sentence hidden until `.fix-btn`); dialogue = chat bubbles
+  (first speaker left, others right, email lines full width), "ฟังทั้งบท" `.play-all` (`.needs-speech`, reads lines in turn via
+  `Speech.speak` `onend` + a fallback timer; stops on leaving the page) and role-play `.role-btn` (the chosen speaker's English is
+  hidden behind "ถึงตาคุณพูด" + Thai cue; play-all pauses ~1.5 s + 0.6 s a word for the learner to speak, then shows and reads it);
+  match = tap-to-pair (`#match-l-<i>` then `#match-r-<j>`, number badges, tap a pair to undo; answer shape unchanged); streak badge
+  from 2 right in a row; stars (1 per finished practice, 2 at ≥ 50 %, 3 at ≥ 80 %; computed from `best/n`, not stored) on the
+  summary (+ a small confetti burst at 3) and on done lesson cards; task checklist all ticked → "ภารกิจสำเร็จ". Animations are off
+  under reduced motion.
 - `js/levels.js` — placement scoring, pure (`window.Levels`, Node): bands S → A1 → A2 → B1 → B2, a band passes with
   ≈ ⅔ right (`passed`), the test stops at the first failed band; `result(answers, self, selfAnswers)` → level (highest band
   passed in a row, S if none), start (next band, capped at B1), gap (understands more than they can say/write → start at
@@ -101,11 +119,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   added to `VERSIONED` (test checks index.html refs).**
 - `content/index.json` — `{schema:1, files:[{path, type, level, …}]}`; content JSON under `content/` (Phase 2+).
   Every content file has `review: {status: "draft"|"checked"|"reviewed", reviewer, date, notes}`; the app shows
-  `reviewed`, and vocab also `checked` (`?drafts=1` shows drafts while developing). **Owner 2026-12-03: vocab may go live
+  `reviewed`, and vocab and lessons also `checked` (`?drafts=1` shows drafts while developing). **Owner 2026-12-03: vocab may go live
   without a human review** (dictionaries back it): `checked` = meanings/pos checked against dictionaries + unit tests + AI review
   (`docs/review-prompt.md`) with every finding fixed; reviewer "TransCOM (ระบบ)"; a person may later upgrade it to `reviewed`.
-  Lessons and the placement test still need `reviewed` (unit test refuses `checked` on them). Later the same approach may
-  extend to other content — owner decides.
+  **Owner 2026-12-07: lessons too may go live as `checked`** (unit tests + AI review of correctness, naturalness and every
+  explanation, all findings fixed; reviewer "TransCOM (ระบบ)"). The placement test still needs `reviewed`.
 - Colours (owner 2026-12-01, to match the Learning Platform crest logo): navy `--accent` #01417b is the main colour;
   crest gold is the accent — `--gold` #c9a040 for decoration only (lines, borders, active markers: 2.4:1 on white),
   `--gold-text` #7a5710 when gold text is needed, `--gold-soft`/`--gold-line` for tinted cards. Hero = navy with a
@@ -217,8 +235,10 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       10 sets, 279 words. Then 4 more general sets (owner: general first, sport-specific later): personal-info, small-talk,
       health, office-equipment → 14 sets, 396 words, all `checked`. work-basics, pool-venue and people-roles went back to `checked` (original words human-reviewed, new
       ones system-checked — see their notes; set `reviewed` again after a person checks the new words).
+      2026-12-07 (owner: "more lessons, more variety, graded by level" + "more interactive and fun" + "TH Sarabun New as the main
+      font"): 12 new lessons live as `checked` — S: s-01, s-02, s-04, s-05 · A1: a1-02, a1-06, a1-07, a1-08, a1-09 (shopping),
+      a1-10 (restaurant) · A2: a2-07 (travel), a2-09 (IT problems) → 16 lessons; interactive lesson parts (see `js/lesson.js`);
+      TH Sarabun New main font. Aquatics lessons a1-03, a1-05, a2-02… still to write.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
-- [ ] Noted, not started (owner 2026-12-03): vocab review as multiple choice (hear/see the word → pick the meaning, or the reverse),
-      right/wrong shown with why, and the SRS grade set from the answer instead of self-grading after the answer is shown
-      (self-grading lets learners press "remembered" after seeing it). See `docs/syllabus.md` "แผนขยายในอนาคต".
+- [x] Vocab review as multiple choice (noted by the owner 2026-12-03, built 2026-12-07): see `js/vocab.js`; grade set from the answer.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

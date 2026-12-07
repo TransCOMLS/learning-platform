@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a2-09",
+  "title": "แจ้งปัญหาอุปกรณ์สำนักงานกับฝ่ายไอที",
+  "titleEn": "Reporting a problem to IT",
+  "level": "A2",
+  "tracks": [
+    "office"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกว่าอุปกรณ์ใดมีปัญหาและมีอาการอย่างไร",
+    "บอกว่าลองแก้อะไรไปแล้ว และขอให้ช่วยดู",
+    "เขียนอีเมลหรือข้อความแจ้งปัญหาที่ฝ่ายไอทีอ่านแล้วเข้าใจทันที"
+  ],
+  "vocab": [
+    "office-equipment",
+    "email-documents",
+    "work-basics"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ปริ้นเตอร์กระดาษติด เข้าระบบไม่ได้ หรือโปรเจกเตอร์ไม่ขึ้นภาพก่อนประชุม เป็นเรื่องที่เกิดทุกสัปดาห์ ถ้าบอกอาการให้ชัดตั้งแต่แรก ปัญหาจะได้รับการแก้เร็วขึ้น บทนี้ฝึกบอกว่าอะไรเสีย เป็นอย่างไร และลองแก้อะไรไปแล้ว"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "The printer isn't working.",
+          "th": "ปริ้นเตอร์ใช้งานไม่ได้"
+        },
+        {
+          "en": "There's a paper jam in the photocopier.",
+          "th": "กระดาษติดในเครื่องถ่ายเอกสาร"
+        },
+        {
+          "en": "I can't log in to my email.",
+          "th": "ฉัน/ผมเข้าอีเมลไม่ได้"
+        },
+        {
+          "en": "My laptop is very slow today.",
+          "th": "แล็ปท็อปของฉัน/ผมช้ามากวันนี้"
+        },
+        {
+          "en": "The projector in Meeting Room 2 doesn't turn on.",
+          "th": "โปรเจกเตอร์ในห้องประชุม 2 เปิดไม่ติด"
+        },
+        {
+          "en": "I restarted it, but it still doesn't work.",
+          "th": "รีสตาร์ตแล้ว แต่ยังใช้ไม่ได้"
+        },
+        {
+          "en": "Could you have a look at it, please?",
+          "th": "ช่วยมาดูให้หน่อยได้ไหม"
+        },
+        {
+          "en": "It's urgent. We have a meeting at two.",
+          "th": "เรื่องด่วน เรามีประชุมบ่ายสองโมง"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "บอกอาการเสีย: isn't working / can't / still",
+      "text": "อุปกรณ์ที่ใช้ไม่ได้ตอนนี้ใช้ isn't working หรือ doesn't work · ทำสิ่งใดไม่ได้ใช้ I can't + กริยา · บอกว่าลองแก้แล้วยังไม่หายใช้ I + กริยาช่อง 2, but it still doesn't work. · log in (สองคำ) เป็นกริยา ส่วน login (คำเดียว) เป็นคำนาม",
+      "compare": [
+        {
+          "wrong": "The printer is not work.",
+          "right": "The printer isn't working.",
+          "why": "หลัง is ต้องเป็นกริยาเติม -ing (working) หรือพูดว่า The printer doesn't work."
+        },
+        {
+          "wrong": "I cannot login.",
+          "right": "I can't log in.",
+          "why": "กริยาเขียนแยกเป็น log in ส่วน login ใช้เป็นคำนาม เช่น my login details"
+        },
+        {
+          "wrong": "The paper is jam.",
+          "right": "There's a paper jam.",
+          "why": "jam ในที่นี้เป็นคำนาม ใช้ There's a paper jam. หรือ The paper is stuck."
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: ประโยคแจ้งปัญหา",
+      "text": "เน้นเสียงที่คำสำคัญ คือชื่ออุปกรณ์และอาการ ส่วนคำเล็ก ๆ พูดเบาและเร็ว",
+      "items": [
+        {
+          "en": "The printer isn't working.",
+          "note": "เน้นเสียงที่ printer และ working พูดคำอื่นเบาและเร็ว"
+        },
+        {
+          "en": "I can't log in.",
+          "note": "can't ออกเสียง t ท้ายเบา ๆ (UK “คานท์” · US “แคนท์”)"
+        },
+        {
+          "en": "I restarted it, but it still doesn't work.",
+          "note": "restarted ออกเสียง -ed เป็น “อิด”"
+        },
+        {
+          "en": "Could you have a look at it, please?"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: โทรหาฝ่ายไอที",
+      "lines": [
+        {
+          "who": "Joe",
+          "en": "IT support, Joe speaking.",
+          "th": "ฝ่ายไอที โจพูดครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Hi Joe, this is Ploy from Finance. The projector in Meeting Room 2 doesn't turn on.",
+          "th": "สวัสดีค่ะโจ พลอยจากฝ่ายการเงินค่ะ โปรเจกเตอร์ในห้องประชุม 2 เปิดไม่ติดค่ะ"
+        },
+        {
+          "who": "Joe",
+          "en": "Is it plugged in?",
+          "th": "เสียบปลั๊กหรือยังครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Yes. I checked the cable and I restarted it, but it still doesn't work.",
+          "th": "เสียบแล้วค่ะ ตรวจสายแล้วและรีสตาร์ตแล้ว แต่ยังใช้ไม่ได้ค่ะ"
+        },
+        {
+          "who": "Joe",
+          "en": "Does the light on the projector come on?",
+          "th": "ไฟที่ตัวโปรเจกเตอร์ติดไหมครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "No, nothing happens.",
+          "th": "ไม่ติดค่ะ ไม่มีอะไรเกิดขึ้นเลย"
+        },
+        {
+          "who": "Ploy",
+          "en": "It's urgent. We have a meeting at two. Could you have a look at it, please?",
+          "th": "เรื่องด่วนค่ะ มีประชุมบ่ายสองโมง ช่วยมาดูให้หน่อยได้ไหมคะ"
+        },
+        {
+          "who": "Joe",
+          "en": "Sure. I'll be there in ten minutes.",
+          "th": "ได้ครับ อีกสิบนาทีผมไปถึงครับ"
+        }
+      ],
+      "note": {
+        "text": "บอกให้ครบ 3 เรื่อง: อุปกรณ์อะไร อยู่ที่ไหน และลองแก้อะไรไปแล้ว ฝ่ายไอทีจะไม่ต้องถามซ้ำ"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ประโยคใดบอกว่าปริ้นเตอร์ใช้งานไม่ได้ได้ถูกต้อง",
+          "options": [
+            {
+              "text": "The printer is not work.",
+              "why": "หลัง is ต้องเป็น working"
+            },
+            {
+              "text": "The printer isn't working."
+            },
+            {
+              "text": "The printer no working.",
+              "why": "ขาด is และใช้ no แทน not ไม่ได้"
+            }
+          ],
+          "answer": 1,
+          "explain": "isn't working = ใช้งานไม่ได้ (ตอนนี้) ใช้ได้กับอุปกรณ์ทุกชนิด"
+        },
+        {
+          "type": "choice",
+          "q": "คุณรีสตาร์ตคอมพิวเตอร์แล้วแต่ยังเข้าระบบไม่ได้ ควรเขียนว่าอะไร",
+          "options": [
+            {
+              "text": "I restarted it, but I still can't log in."
+            },
+            {
+              "text": "I restart already but cannot login.",
+              "why": "ใช้ already แบบภาษาไทย และ login ที่เป็นกริยาต้องเขียนแยกเป็น log in"
+            },
+            {
+              "text": "I was restart, not log in.",
+              "why": "ไวยากรณ์ผิดและความหมายไม่ชัด"
+            }
+          ],
+          "answer": 0,
+          "explain": "I + กริยาช่อง 2 (restarted) บอกสิ่งที่ลองทำแล้ว · still = ยัง (ปัญหายังอยู่)"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: กระดาษติดในเครื่องถ่ายเอกสาร",
+          "sentence": "There's a paper ___ in the photocopier.",
+          "answers": [
+            "jam"
+          ],
+          "explain": "paper jam = กระดาษติด เป็นข้อความที่เครื่องถ่ายเอกสารและปริ้นเตอร์แสดงบ่อย"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: แต่ยังใช้ไม่ได้",
+          "sentence": "I restarted it, but it ___ doesn't work.",
+          "answers": [
+            "still"
+          ],
+          "explain": "still วางหน้ากริยา doesn't work บอกว่าปัญหายังไม่หาย"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ช่วยมาดูให้หน่อยได้ไหม”",
+          "answer": "Could you have a look at it please",
+          "explain": "have a look at = ดู/ตรวจดู ใช้ขอให้ช่าง/ฝ่ายไอทีมาช่วย",
+          "also": [
+            "Could you please have a look at it"
+          ]
+        },
+        {
+          "type": "match",
+          "q": "จับคู่ปัญหากับความหมาย",
+          "pairs": [
+            [
+              "paper jam",
+              "กระดาษติด"
+            ],
+            [
+              "out of ink",
+              "หมึกหมด"
+            ],
+            [
+              "no signal",
+              "ไม่มีสัญญาณ"
+            ],
+            [
+              "frozen screen",
+              "หน้าจอค้าง"
+            ],
+            [
+              "forgot my password",
+              "ลืมรหัสผ่าน"
+            ]
+          ],
+          "explain": "ข้อความเหล่านี้มักขึ้นบนหน้าจอเครื่อง อ่านแล้วบอกฝ่ายไอทีได้ทันที"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "It doesn't turn on.",
+          "options": [
+            {
+              "text": "It doesn't turn on."
+            },
+            {
+              "text": "It doesn't turn off.",
+              "why": "off = ปิด ความหมายตรงข้าม"
+            },
+            {
+              "text": "It's turned on.",
+              "why": "เป็นประโยคบอกเล่า แปลว่าเปิดอยู่แล้ว"
+            }
+          ],
+          "answer": 0,
+          "explain": "doesn't turn on = เปิดไม่ติด ฟังคำท้าย on / off ให้ดี"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: อีเมลแจ้งปัญหา",
+      "prompt": "เขียนอีเมลสั้นถึงฝ่ายไอที (4–6 ประโยค) แจ้งปัญหาอุปกรณ์ในที่ทำงานของคุณ: อุปกรณ์อะไร อยู่ที่ไหน มีอาการอย่างไร ลองแก้อะไรแล้ว และด่วนแค่ไหน",
+      "model": [
+        "Subject: Printer on the 3rd floor not working",
+        "Hi IT team,",
+        "The printer on the 3rd floor isn't working. The screen says \"paper jam\", but there is no paper inside.",
+        "I turned it off and on again, but it still doesn't work.",
+        "Could you have a look at it today, please? We need to print documents for a meeting tomorrow.",
+        "Thanks, Somchai (ext. 314)"
+      ],
+      "checklist": [
+        "หัวเรื่อง (subject) บอกอุปกรณ์และปัญหาสั้น ๆ",
+        "บอกสิ่งที่ลองแก้แล้วด้วยกริยาช่อง 2",
+        "บอกว่าด่วนแค่ไหน และให้เบอร์ติดต่อ"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Role-play: you work at the IT help desk and I am a Thai office worker (CEFR A2). I will call you about a problem (printer, Wi-Fi, laptop, projector). Ask me useful questions to find the problem. After 8 turns, tell me in Thai what information I forgot to give, and fix my grammar (isn't working, can't log in, still)."
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-02",
+  "title": "ชื่อและที่อยู่ไทยในแบบฟอร์มภาษาอังกฤษ",
+  "titleEn": "Thai names and addresses on English forms",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "office"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "กรอกชื่อ นามสกุล และคำนำหน้าในแบบฟอร์มภาษาอังกฤษได้ถูกช่อง",
+    "เขียนที่อยู่ไทยตามลำดับแบบภาษาอังกฤษได้",
+    "เขียนวันที่ให้ไม่สับสนระหว่างแบบ UK และ US และใช้ปี ค.ศ."
+  ],
+  "vocab": [
+    "personal-info",
+    "email-documents"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "แบบฟอร์มภาษาอังกฤษ เช่น ใบสมัคร แบบฟอร์มโรงแรม หรือเอกสารวีซ่า มีจุดที่คนไทยกรอกผิดบ่อย: สลับชื่อกับนามสกุล ใช้ปี พ.ศ. และเขียนวันที่ที่อ่านได้สองแบบ บทนี้สอนวิธีกรอกให้ถูกในครั้งแรก"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Please fill in this form in capital letters.",
+          "th": "กรุณากรอกแบบฟอร์มนี้ด้วยตัวพิมพ์ใหญ่"
+        },
+        {
+          "en": "First name: KANYA",
+          "th": "ชื่อ: กันยา",
+          "note": "first name / given name = ชื่อตัว"
+        },
+        {
+          "en": "Surname: BOONMA",
+          "th": "นามสกุล: บุญมา",
+          "note": "surname / last name / family name = นามสกุล"
+        },
+        {
+          "en": "Title: Ms",
+          "th": "คำนำหน้า: นางสาว/นาง",
+          "note": "Ms ใช้กับผู้หญิงได้ทุกคน ไม่บอกสถานะสมรส"
+        },
+        {
+          "en": "Date of birth: 5 May 1990",
+          "th": "วันเกิด: 5 พฤษภาคม ค.ศ. 1990 (พ.ศ. 2533)"
+        },
+        {
+          "en": "Address: 99/9 Moo 4, Bang Phut, Pak Kret, Nonthaburi 11120",
+          "th": "ที่อยู่: 99/9 หมู่ 4 ต.บางพูด อ.ปากเกร็ด จ.นนทบุรี 11120",
+          "note": "ที่อยู่สมมติ"
+        },
+        {
+          "en": "Please sign here.",
+          "th": "กรุณาลงชื่อตรงนี้"
+        },
+        {
+          "en": "Should I write the year in the Western calendar?",
+          "th": "ต้องเขียนปีเป็น ค.ศ. ไหมคะ/ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ลำดับชื่อ ที่อยู่ และวันที่",
+      "text": "ชื่อ: แยกช่อง first name (ชื่อ) กับ surname (นามสกุล) ให้ถูก · ที่อยู่: เรียงจากเล็กไปใหญ่เหมือนภาษาไทย คือ บ้านเลขที่ → ซอย/ถนน → ตำบล → อำเภอ → จังหวัด → รหัสไปรษณีย์ · วันที่: 05/12 แปลว่า 5 ธันวาคม แบบ UK แต่เป็น 12 พฤษภาคม แบบ US จึงควรเขียนชื่อเดือน เช่น 5 December 2026 และใช้ปี ค.ศ. (พ.ศ. − 543)",
+      "compare": [
+        {
+          "wrong": "Surname: Kanya / First name: Boonma",
+          "right": "First name: Kanya / Surname: Boonma",
+          "why": "surname คือนามสกุล ไม่ใช่ชื่อ คนไทยสลับสองช่องนี้บ่อยที่สุด"
+        },
+        {
+          "wrong": "Date of birth: 05/05/2533",
+          "right": "Date of birth: 5 May 1990",
+          "why": "แบบฟอร์มภาษาอังกฤษใช้ปี ค.ศ. (2533 − 543 = 1990) และเขียนชื่อเดือนกันสับสน"
+        },
+        {
+          "wrong": "Title: Miss (for every woman at work)",
+          "right": "Title: Ms",
+          "why": "Ms ใช้ได้กับผู้หญิงทุกคนโดยไม่บอกสถานะสมรส ปลอดภัยที่สุดในงาน"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: คำในแบบฟอร์ม",
+      "text": "ฝึกอ่านหัวข้อในแบบฟอร์มที่มักถูกถามด้วยปาก",
+      "items": [
+        {
+          "en": "surname",
+          "note": "“เซอร์-เนม” เน้นพยางค์แรก"
+        },
+        {
+          "en": "date of birth",
+          "note": "birth ลงท้ายด้วยเสียง th ให้ลิ้นแตะฟันบนเบา ๆ"
+        },
+        {
+          "en": "capital letters",
+          "note": "“แคป-พิ-เทิล เล็ท-เทอร์ส”"
+        },
+        {
+          "en": "Ms",
+          "note": "อ่านว่า “มิซ”"
+        },
+        {
+          "en": "Please fill in this form in capital letters."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: กรอกแบบฟอร์มที่แผนกต้อนรับโรงแรม",
+      "lines": [
+        {
+          "who": "Clerk",
+          "en": "Could you fill in this form, please? Capital letters, please.",
+          "th": "ช่วยกรอกแบบฟอร์มนี้ด้วยค่ะ ใช้ตัวพิมพ์ใหญ่นะคะ"
+        },
+        {
+          "who": "Kanya",
+          "en": "Sure. Is the surname my family name?",
+          "th": "ได้ค่ะ surname คือนามสกุลใช่ไหมคะ"
+        },
+        {
+          "who": "Clerk",
+          "en": "Yes, that's right. Your first name goes in the first box.",
+          "th": "ใช่ค่ะ ชื่อตัวใส่ในช่องแรก"
+        },
+        {
+          "who": "Kanya",
+          "en": "Should I write the year in the Western calendar?",
+          "th": "ต้องเขียนปีเป็น ค.ศ. ไหมคะ"
+        },
+        {
+          "who": "Clerk",
+          "en": "Yes, please. For example, 1990.",
+          "th": "ใช่ค่ะ เช่น 1990"
+        },
+        {
+          "who": "Kanya",
+          "en": "OK. And here is my address.",
+          "th": "ได้ค่ะ นี่ที่อยู่ของฉันค่ะ"
+        },
+        {
+          "who": "Clerk",
+          "en": "Thank you. Please sign here.",
+          "th": "ขอบคุณค่ะ กรุณาลงชื่อตรงนี้"
+        },
+        {
+          "who": "Kanya",
+          "en": "Here you are.",
+          "th": "นี่ค่ะ"
+        }
+      ],
+      "note": {
+        "text": "ถ้าไม่แน่ใจว่าช่องไหนคือชื่อหรือนามสกุล ถามก่อนกรอกเสมอ แก้ทีหลังยากกว่า"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ช่อง surname ต้องกรอกอะไร",
+          "options": [
+            {
+              "text": "ชื่อตัว",
+              "why": "ชื่อตัวคือ first name หรือ given name"
+            },
+            {
+              "text": "นามสกุล"
+            },
+            {
+              "text": "ชื่อเล่น",
+              "why": "ชื่อเล่นคือ nickname"
+            }
+          ],
+          "answer": 1,
+          "explain": "surname = last name = family name = นามสกุล"
+        },
+        {
+          "type": "choice",
+          "q": "เกิด 5 พฤษภาคม พ.ศ. 2533 ควรเขียนในแบบฟอร์มภาษาอังกฤษว่าอะไร",
+          "options": [
+            {
+              "text": "5 May 1990"
+            },
+            {
+              "text": "05/05/2533",
+              "why": "ใช้ปี พ.ศ. ซึ่งชาวต่างชาติจะเข้าใจผิด ต้องลบ 543 เป็น 1990"
+            },
+            {
+              "text": "5 May 2533",
+              "why": "แบบฟอร์มภาษาอังกฤษใช้ปี ค.ศ. ไม่ใช่ พ.ศ."
+            }
+          ],
+          "answer": 0,
+          "explain": "แปลงปีด้วยการลบ 543 (2533 − 543 = 1990) และเขียนชื่อเดือนเพื่อไม่ให้สับสนระหว่างแบบ UK กับ US"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: กรุณากรอกด้วยตัวพิมพ์ใหญ่",
+          "sentence": "Please fill in this form in ___ letters.",
+          "answers": [
+            "capital",
+            "block"
+          ],
+          "explain": "capital letters หรือ block letters = ตัวพิมพ์ใหญ่ เช่น KANYA"
+        },
+        {
+          "type": "choice",
+          "q": "วันที่ 03/04/2026 ในเอกสารจากสหรัฐอเมริกาหมายถึงวันใด",
+          "options": [
+            {
+              "text": "4 มีนาคม 2026"
+            },
+            {
+              "text": "3 เมษายน 2026",
+              "why": "เป็นการอ่านแบบ UK (วัน/เดือน) แต่เอกสาร US เขียน เดือน/วัน"
+            },
+            {
+              "text": "3 มีนาคม 2026",
+              "why": "ตัวเลข 04 ไม่ใช่เดือนมีนาคมในทั้งสองแบบ"
+            }
+          ],
+          "answer": 0,
+          "explain": "แบบ US เขียน เดือน/วัน/ปี ส่วนแบบ UK และไทยเขียน วัน/เดือน/ปี เวลาเขียนเองให้ใช้ชื่อเดือนจะไม่มีปัญหา"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “กรุณาลงชื่อตรงนี้”",
+          "answer": "Please sign here",
+          "explain": "sign = ลงชื่อ · signature = ลายมือชื่อ"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่หัวข้อในแบบฟอร์มกับความหมาย",
+          "pairs": [
+            [
+              "first name",
+              "ชื่อตัว"
+            ],
+            [
+              "surname",
+              "นามสกุล"
+            ],
+            [
+              "date of birth",
+              "วันเกิด"
+            ],
+            [
+              "nationality",
+              "สัญชาติ"
+            ],
+            [
+              "signature",
+              "ลายมือชื่อ"
+            ]
+          ],
+          "explain": "หัวข้อเหล่านี้พบในแทบทุกแบบฟอร์ม ทวนต่อได้ในชุดคำศัพท์ “ข้อมูลส่วนตัว”"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: คำนำหน้าผู้หญิงที่ใช้ได้ทุกคน",
+          "sentence": "Title: ___",
+          "answers": [
+            "Ms",
+            "Ms."
+          ],
+          "explain": "Ms (อ่านว่า มิซ) ใช้ได้กับผู้หญิงทุกคน ส่วน Mrs ใช้กับคนที่แต่งงานแล้ว และ Miss ใช้กับคนที่ยังไม่แต่งงาน · UK เขียน Ms ไม่มีจุด US เขียน Ms."
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: กรอกข้อมูลของคุณ",
+      "prompt": "เขียนข้อมูลของคุณ (หรือข้อมูลสมมติ) ตามหัวข้อในแบบฟอร์มภาษาอังกฤษ: Title, First name, Surname, Date of birth (ปี ค.ศ. และชื่อเดือน), Address (เรียงตามแบบภาษาอังกฤษ)",
+      "model": [
+        "Title: Mr",
+        "First name: SOMCHAI",
+        "Surname: JAIDEE",
+        "Date of birth: 12 March 1988",
+        "Address: 45 Soi Suksan, Pracha Uthit Road, Thung Khru, Bangkok 10140"
+      ],
+      "checklist": [
+        "ชื่ออยู่ช่อง first name นามสกุลอยู่ช่อง surname",
+        "ปีเป็น ค.ศ. และเขียนชื่อเดือน",
+        "ใช้ตัวพิมพ์ใหญ่เมื่อแบบฟอร์มขอ capital letters"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai learner (CEFR A1). Ask me the questions on a simple hotel registration form, one at a time: title, first name, surname, date of birth, nationality and address. I will answer with made-up information. Check that I put my first name and surname in the right order, use the Western calendar year and write the date clearly. Explain my mistakes in Thai."
+    }
+  ]
+}

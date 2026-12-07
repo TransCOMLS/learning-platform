@@ -146,11 +146,24 @@
     el.appendChild(ul);
   }
 
-  /* ---------- review session ---------- */
+  /* ---------- review session (owner 2026-12-07: answer, don't self-grade) ----------
+     Each word is a question: see the word → pick the meaning, see the meaning → pick the word, or hear it → pick the
+     meaning (only with voices). A new word is shown once in full first ("learn"), then asked. Right/wrong is shown at
+     once with why; the spaced-repetition grade comes from the answer: wrong = again (back in this session, 4 words
+     later), right after a miss = hard, right = good. Streak badge for 2+ right in a row. */
   function startReview() {
     var q = today();
-    session = { queue: q.due.concat(q.fresh), fresh: {}, i: 0, shown: false, counts: [0, 0, 0], done: 0 };
+    session = { queue: q.due.concat(q.fresh), fresh: {}, i: 0, phase: null, q: null, right: 0, wrong: 0, done: 0,
+      missed: {}, learned: {}, streak: 0, bestStreak: 0, k: 0 };
     q.fresh.forEach(function (id) { session.fresh[id] = true; });
+  }
+  function reviewQuestion(w, isNew) {
+    var types = ["meaning", "word"];
+    if (window.Speech && Speech.supported()) types.push("listen");
+    var type = isNew ? "meaning" : types[session.k++ % types.length];
+    var opts = pickDistractors(w, w.set.words, 3, true);
+    if (opts.length < 3) opts = opts.concat(pickDistractors(w, allWords().filter(function (x) { return opts.indexOf(x) === -1; }), 3 - opts.length, true));
+    return { type: type, w: w, options: shuffle([w].concat(opts)), chosen: null };
   }
   function reviewView(el) {
     if (!session || session.i >= session.queue.length && session.done === 0) startReview();
@@ -165,61 +178,109 @@
     var w = map[gid];
     if (!w) { session.i++; return reviewView(el); }
     var srs = Store.get("srs", {}) || {};
+    var isNew = session.fresh[gid] && !srs[gid];
+    if (!session.phase) session.phase = isNew && !session.learned[gid] ? "learn" : "ask";
+    if (session.phase === "ask" && (!session.q || session.q.w !== w)) session.q = reviewQuestion(w, isNew);
     el.appendChild(backLink());
     el.appendChild(h("div", { class: "session-top" }, [
       h("span", { text: t("review.count", { i: session.i + 1, n: session.queue.length }) }),
-      session.fresh[gid] && !srs[gid] ? h("span", { class: "chip chip-new", text: t("review.new") }) : null
+      session.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: session.streak }) }) : null,
+      isNew ? h("span", { class: "chip chip-new", text: t("review.new") }) : null
     ]));
     el.appendChild(h("div", { class: "bar", role: "presentation" }, [h("span", { style: "width:" + Math.round(session.i / session.queue.length * 100) + "%" })]));
-    var card = h("div", { class: "card flash" + (session.shown ? " is-shown" : "") }, [
-      h("div", { class: "flash-front" }, [en(w.en, "flash-word"), h("div", { class: "flash-speak" }, [speakBtn(w.en), speakBtn(w.en, true)]),
-        h("span", { class: "word-pos", text: t("pos." + w.pos) })])
-    ]);
-    if (!session.shown) {
-      card.appendChild(h("button", { type: "button", class: "btn btn-primary btn-block", id: "flash-show", text: t("review.show"),
-        onclick: function () { session.shown = true; draw(); } }));
-      el.appendChild(card);
+
+    if (session.phase === "learn") {
+      /* a new word: everything about it once, then the question */
+      el.appendChild(h("div", { class: "card flash is-shown review-learn" }, [
+        h("p", { class: "hint", text: t("review.learnHint") }),
+        h("div", { class: "flash-front" }, [en(w.en, "flash-word"), h("div", { class: "flash-speak" }, [speakBtn(w.en), speakBtn(w.en, true)]),
+          h("span", { class: "word-pos", text: t("pos." + w.pos) })]),
+        wordBack(w),
+        h("button", { type: "button", class: "btn btn-primary btn-block", id: "review-try", text: t("review.try"),
+          onclick: function () { session.learned[gid] = true; session.phase = "ask"; draw(); } })
+      ]));
       return;
     }
-    card.appendChild(h("div", { class: "flash-back" }, [
+
+    var q = session.q, answered = session.phase === "answered";
+    var card = h("div", { class: "card quiz-card review-card" }, [prompt(q)]);
+    var list = h("div", { class: "options", role: "group", "aria-label": t("review.pick") });
+    q.options.forEach(function (o, k) {
+      var state = !answered ? "" : o === q.w ? " is-right" : o === q.chosen ? " is-wrong" : " is-dim";
+      list.appendChild(h("button", { type: "button", class: "option" + state, disabled: answered, "data-key": String(k + 1),
+        lang: q.type === "meaning" || q.type === "listen" ? null : "en", onclick: function () { reviewAnswer(gid, o); } },
+        [h("span", { class: "opt-key", "aria-hidden": "true", text: String(k + 1) }), optionText(reviewOpt(q), o)]));
+    });
+    card.appendChild(list);
+    if (answered) {
+      var ok = q.chosen === q.w;
+      var when = q.next.minutes ? t("review.min", { n: q.next.minutes }) : t("review.day", { n: q.next.days });
+      card.appendChild(h("div", { class: "feedback " + (ok ? "is-right" : "is-wrong") + (q.fresh ? " is-fresh" : ""), role: "status", tabindex: "-1", id: "review-feedback" }, [
+        h("p", { class: "feedback-title" }, [(ok ? "✓ " : "✗ ") + t(ok ? "quiz.right" : "quiz.wrong"),
+          ok && session.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: session.streak }) }) : null]),
+        ok ? null : h("p", { class: "feedback-answer", text: t("quiz.answerWas", { answer: optionText(reviewOpt(q), q.w) }) }),
+        h("ul", { class: "why" }, explain(reviewOpt(q), q.chosen).map(function (line) { return h("li", { text: line }); })),
+        h("div", { class: "review-word" }, [h("p", {}, [en(w.ex), " ", speakBtn(w.ex)]), h("p", { class: "muted", text: w.exTh })]),
+        h("p", { class: "review-next-in", text: ok ? t("review.nextIn", { when: when }) : t("review.again") })
+      ]));
+      q.fresh = false;
+      card.appendChild(h("button", { type: "button", class: "btn btn-primary btn-block", id: "review-next", text: t("quiz.next"),
+        onclick: nextWord }));
+    }
+    el.appendChild(card);
+    if (q.type === "listen" && !answered && !q.played) { q.played = true; setTimeout(function () { Speech.speak(q.w.en); }, 250); }
+  }
+  /* the listening question asks for the meaning, so its options show Thai */
+  function reviewOpt(q) { return q.type === "listen" ? { type: "meaning", w: q.w } : q; }
+  function wordBack(w) {
+    return h("div", { class: "flash-back" }, [
       h("p", { class: "flash-th", text: w.th }),
       h("p", {}, [en(w.ex), " ", speakBtn(w.ex)]),
       h("p", { class: "muted", text: w.exTh }),
       w.usuk ? h("p", { class: "word-note" }, [h("strong", { text: t("vocab.usuk") + ": " }), w.usuk]) : null,
       w.tip ? h("p", { class: "word-note word-tip" }, [h("strong", { text: t("vocab.tip") + ": " }), w.tip]) : null
-    ]));
-    el.appendChild(card);
-    var pv = SRS.preview(srs[gid], Date.now());
-    var bar = h("div", { class: "grade-bar" }, [h("p", { class: "grade-ask", text: t("review.ask") })]);
-    var row = h("div", { class: "grade-row" });
-    [0, 1, 2].forEach(function (g) {
-      var when = pv[g].minutes ? t("review.min", { n: pv[g].minutes }) : t("review.day", { n: pv[g].days });
-      row.appendChild(h("button", { type: "button", class: "btn grade grade-" + g, "data-grade": g,
-        "aria-label": t("review.g" + g) + " — " + t("review.nextIn", { when: when }), onclick: function () { gradeCard(gid, g); } },
-        [h("span", { class: "grade-label", text: t("review.g" + g) }), h("span", { class: "grade-when", text: when })]));
-    });
-    bar.appendChild(row);
-    el.appendChild(bar);
+    ]);
   }
-  function gradeCard(gid, g) {
+  function reviewAnswer(gid, o) {
+    var q = session.q;
+    if (session.phase !== "ask") return;
+    var ok = o === q.w;
+    var g = !ok ? 0 : session.missed[gid] ? 1 : 2;
     var now = Date.now();
     var isNew = !(Store.get("srs", {}) || {})[gid];
+    q.next = SRS.preview((Store.get("srs", {}) || {})[gid], now)[g];
     Store.update("srs", function (m) { m[gid] = SRS.grade(m[gid], g, now); return m; }, {});
     if (isNew) Store.update("srsNew", function (log) {
       var day = Stats.today();
       return { day: day, count: (log && log.day === day ? log.count : 0) + 1 };
     }, null);
     Stats.markStudied(Store);
-    session.counts[g]++; session.done++;
-    if (g === 0) session.queue.splice(Math.min(session.i + 4, session.queue.length), 0, gid); /* see it again soon */
-    session.i++; session.shown = false;
+    q.chosen = o; q.fresh = true; q.grade = g;
+    if (ok) { session.right++; session.streak++; session.bestStreak = Math.max(session.bestStreak, session.streak); }
+    else {
+      session.wrong++; session.streak = 0; session.missed[gid] = true;
+      session.queue.splice(Math.min(session.i + 5, session.queue.length), 0, gid); /* see it again soon */
+    }
+    session.done++;
+    session.phase = "answered";
     draw();
+    var fb = document.getElementById("review-feedback");
+    if (fb) fb.focus({ preventScroll: false });
   }
+  function nextWord() { session.i++; session.phase = null; session.q = null; draw(); }
   function reviewDone(el) {
-    el.appendChild(h("div", { class: "card done-card" }, [
+    var words = session.queue.filter(function (g, i, a) { return a.indexOf(g) === i; }).length;
+    var n = session.right + session.wrong;
+    var k = !n ? 1 : session.right / n >= 0.8 ? 3 : session.right / n >= 0.5 ? 2 : 1;
+    el.appendChild(h("div", { class: "card done-card summary-card stars-" + k }, [
       h("h2", { text: t("review.doneTitle") }),
-      h("p", { text: t("review.doneText", { n: session.done }) }),
-      h("p", { class: "muted", text: t("review.doneG", { g0: session.counts[0], g1: session.counts[1], g2: session.counts[2] }) }),
+      h("span", { class: "stars stars-lg", role: "img", "aria-label": t("lessons.stars", { n: k }) },
+        [1, 2, 3].map(function (i) { return h("span", { class: "star" + (i <= k ? " is-on" : ""), "aria-hidden": "true", text: "★" }); })),
+      k === 3 ? h("span", { class: "burst", "aria-hidden": "true" }, [1, 2, 3, 4, 5, 6, 7, 8].map(function () { return h("i"); })) : null,
+      h("p", { text: t("review.doneText", { n: words }) }),
+      h("p", { class: "muted", text: t("review.doneScore", { right: session.right, wrong: session.wrong }) }),
+      session.bestStreak >= 2 ? h("p", { class: "sum-streak", text: t("lessons.bestStreak", { n: session.bestStreak }) }) : null,
+      session.wrong ? h("p", { class: "hint", text: t("review.doneWrong") }) : null,
       h("a", { class: "btn btn-primary", href: "#vocab", text: t("vocab.back"), onclick: function () { session = null; } })
     ]));
   }
@@ -394,11 +455,15 @@
     load().then(draw, function () { clear(el); el.appendChild(errorBox(function () { open(param); })); });
   }
 
-  /* keyboard on PC: Space/Enter shows the answer, 1–3 grade */
+  /* keyboard on PC: 1–4 pick an option; Space/Enter goes on (learn card → question, feedback → next word) */
   document.addEventListener("keydown", function (e) {
     if (!session || param !== "review" || e.target.closest("input, textarea, select")) return;
-    if (!session.shown && (e.key === " ") && document.getElementById("flash-show")) { e.preventDefault(); session.shown = true; draw(); }
-    else if (session.shown && /^[123]$/.test(e.key)) { var b = document.querySelector('[data-grade="' + (+e.key - 1) + '"]'); if (b) b.click(); }
+    if (session.phase === "ask" && /^[1-4]$/.test(e.key)) {
+      var b = document.querySelector('.review-card .option[data-key="' + e.key + '"]'); if (b) { e.preventDefault(); b.click(); }
+    } else if ((e.key === " " || e.key === "Enter") && !e.target.closest("button, a")) {
+      var go = document.getElementById(session.phase === "learn" ? "review-try" : "review-next");
+      if (go) { e.preventDefault(); go.click(); }
+    }
   });
   document.addEventListener("datachange", function () { sets = sets ? order(sets) : null; session = null; quiz = null; });
 

@@ -150,30 +150,63 @@ check("no voices on the device: sound buttons hidden, settings explain why, no l
   await ctx.close();
 });
 
-check("review: 10 new words, show answer, grade, 'again' comes back, done screen, data saved", async () => {
+/* index (1-based key) of the right option in the current review question */
+const rightKey = page => page.evaluate(() => { const q = Vocab._session().q; return String(q.options.indexOf(q.w) + 1); });
+
+check("review: new word card, pick the answer, why shown, wrong comes back, grade set by the answer, done, data saved", async () => {
   const { ctx, page } = await newPage();
   await open(page, "vocab");
   await page.click('#vocab-root a[href="#vocab/review"]');
-  await page.waitForSelector("#flash-show");
+  await page.waitForSelector("#review-try");                /* a new word is shown in full first */
   assert((await page.textContent(".session-top")).includes("คำที่ 1 จาก 10"));
-  await page.click("#flash-show");
-  await page.waitForSelector(".grade-row");
-  eq(await page.locator(".grade").count(), 3);
-  assert((await page.textContent(".grade-0")).includes("1 นาที"));
-  await page.click(".grade-0");                         /* again → queue grows to 11 */
+  const th = await page.evaluate(async () => { const s = Vocab._session(), all = await Vocab.sets(); return all.flatMap(x => x.words).find(w => w.gid === s.queue[0]).th; });
+  assert((await page.textContent(".review-learn")).includes(th), "the learn card shows the meaning");
+  eq(await page.locator(".grade, #flash-show").count(), 0, "no self-grading");
+  await page.click("#review-try");
+  await page.waitForSelector(".review-card .option");
+  eq(await page.locator(".review-card .option").count(), 4);
+  eq(await page.evaluate(() => Vocab._session().q.type), "meaning", "a new word is first asked for its meaning");
+  const firstGid = await page.evaluate(() => Vocab._session().queue[0]);
+  /* pick a wrong option → red, right one shown green, why, comes back later in this session */
+  const wrongKey = await page.evaluate(() => { const q = Vocab._session().q; return q.options.findIndex(o => o !== q.w) + 1; });
+  await page.click(`.review-card .option[data-key="${wrongKey}"]`);
+  await page.waitForSelector("#review-feedback.is-wrong");
+  eq(await page.locator(".option.is-wrong").count(), 1);
+  eq(await page.locator(".option.is-right").count(), 1);
+  assert(await page.locator("#review-feedback .why li").count() >= 2, "why right + why the choice is wrong");
+  assert((await page.textContent("#review-feedback")).includes("คำตอบที่ถูก"));
+  assert((await page.textContent("#review-feedback")).includes("ถามคำนี้อีกครั้ง"));
   assert((await page.textContent(".session-top")).includes("จาก 11"));
-  for (let i = 0; i < 10; i++) {
-    await page.keyboard.press(" ");                     /* keyboard path on PC */
-    await page.waitForSelector(".grade-row");
-    await page.keyboard.press("3");
+  eq(await page.evaluate(gid => Store.get("srs")[gid].interval, firstGid), 0, "wrong = again");
+  await page.click("#review-next");
+  /* the rest by keyboard: Enter on a new word's card, number key for the answer, Enter for next */
+  let streakSeen = false, gotBack = false;
+  for (let i = 1; i < 11; i++) {
+    await page.waitForSelector("#review-try, .review-card .option:not([disabled])");
+    if (await page.locator("#review-try").count()) {
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".review-card .option:not([disabled])");
+    }
+    if (await page.evaluate(() => { const s = Vocab._session(); return s.queue[s.i]; }) === firstGid) gotBack = true;
+    await page.keyboard.press(await rightKey(page));
+    await page.waitForSelector("#review-feedback.is-right");
+    assert((await page.textContent("#review-feedback")).includes("ทวนอีกครั้งใน"));
+    if (await page.locator("#review-feedback .streak").count()) streakSeen = true;
+    await page.keyboard.press("Enter");
   }
+  assert(gotBack, "the missed word came back in the same session");
+  assert(streakSeen, "streak badge after 2 right in a row");
   await page.waitForSelector(".done-card");
-  assert((await page.textContent(".done-card")).includes("11 คำ"));
+  const done = await page.textContent(".done-card");
+  assert(done.includes("10 คำ"), done);
+  assert(done.includes("ตอบถูก 10 ครั้ง") && done.includes("ตอบผิด 1 ครั้ง"), done);
+  assert(done.includes("ถูกติดกันมากที่สุด"), done);
   const data = await page.evaluate(() => ({ srs: Store.get("srs"), log: Store.get("srsNew"), days: Store.get("days") }));
   eq(Object.keys(data.srs).length, 10);
   eq(data.log.count, 10);
   eq(data.days.length, 1);
-  assert(Object.values(data.srs).every(s => s.interval === 1));
+  assert(Object.entries(data.srs).every(([g, s]) => g === firstGid || (s.interval === 1 && s.reps === 1)), "right = good");
+  eq([data.srs[firstGid].lapses, data.srs[firstGid].interval], [1, 1], "missed then right = hard, back tomorrow");
   await open(page, "vocab");
   assert((await page.textContent("#vocab-root .today-count")).includes("ทวนครบแล้ว"));
   await page.goto(srv.url + "?drafts=1#home");
@@ -241,7 +274,7 @@ check("quiz: every answer explains why it is right or wrong, then a summary with
   /* wrong word goes to review */
   const wrongGid = await page.evaluate(() => Vocab._quiz().qs.find(q => q.chosen !== q.w).w.gid);
   await page.click("#quiz-to-review");
-  await page.waitForSelector("#flash-show");
+  await page.waitForSelector(".review-card .option");      /* already seen in the quiz → asked straight away */
   eq(await page.evaluate(() => Vocab._session().queue[0]), wrongGid);
   /* again */
   await open(page, "vocab/quiz/work-basics");
@@ -294,7 +327,11 @@ for (const width of [390, 320, 768, 1366]) {
       const pages = [["vocab", "overview"], ["vocab/set/people-roles", "set"], ["vocab/review", "review"]];
       for (const [hash, name] of pages) {
         await open(page, hash);
-        if (name === "review") { await page.click("#flash-show"); await page.waitForSelector(".grade-row"); }
+        if (name === "review") {
+          await page.click("#review-try");
+          await page.click(`.review-card .option[data-key="${await rightKey(page)}"]`);
+          await page.waitForSelector("#review-feedback");
+        }
         await layoutOk(page, `${width} ${scheme} ${name}`);
         await page.screenshot({ path: path.join(SHOTS, `vocab-${width}-${scheme}-${name}.png`), fullPage: true });
       }

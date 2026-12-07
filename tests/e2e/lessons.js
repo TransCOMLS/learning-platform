@@ -16,13 +16,13 @@ function fakeSpeech() {
   window.SpeechSynthesisUtterance = function (text) { this.text = text; };
   Object.defineProperty(window, "speechSynthesis", { value: {
     getVoices: () => [{ lang: "en-US", name: "Test", localService: true }], cancel() {}, addEventListener() {},
-    speak(u) { window.__spoken.push(u.text); } } });
+    speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 0); } } });
 }
 function noSpeech() { Object.defineProperty(window, "speechSynthesis", { value: undefined }); }
 
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: opts.width || 390, height: 860 }, colorScheme: opts.scheme || "light",
-    serviceWorkers: "block", reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
+    serviceWorkers: "block", reducedMotion: opts.reduced === false ? "no-preference" : "reduce", permissions: ["clipboard-read", "clipboard-write"] });
   await ctx.route(/^https?:\/\/(?!localhost:8766)/, r => r.abort());
   await ctx.addInitScript(opts.speech === false ? noSpeech : fakeSpeech);
   if (opts.init) await ctx.addInitScript(opts.init);
@@ -39,7 +39,7 @@ async function open(page, hash, drafts = true) {
 async function layoutOk(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, label + ": horizontal overflow " + over);
-  const small = await page.evaluate(() => [...document.querySelectorAll("#lessons-root a, #lessons-root button, #lessons-root select, #lessons-root summary, #lessons-root .check")]
+  const small = await page.evaluate(() => [...document.querySelectorAll("#lessons-root a, #lessons-root button, #lessons-root summary, #lessons-root .check")]
     .filter(el => { const b = el.getBoundingClientRect(); if (!b.width && !b.height) return false; return b.height < 44 || b.width < 44; })
     .map(el => el.textContent.trim().slice(0, 24)));
   eq(small, [], label + ": small tap targets");
@@ -61,9 +61,11 @@ async function answer(page, right, opts = {}) {
     for (const w of seq) await page.locator("#practice .order-bank .token").filter({ hasText: new RegExp("^" + esc(w) + "$") }).first().click();
     await page.click("#ex-check");
   } else if (it.type === "match") {
+    /* tap an English word, then its meaning */
     for (let i = 0; i < it.pairs.length; i++) {
       const v = right ? i : (i + 1) % it.pairs.length;
-      await page.selectOption("#match-" + i, String(v));
+      await page.click("#match-l-" + i);
+      await page.click("#match-r-" + v);
     }
     await page.click("#ex-check");
   }
@@ -77,35 +79,44 @@ check("start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("learners see only reviewed lessons; ?drafts=1 lists lessons by level with the next one first", async () => {
+check("learners see reviewed and checked lessons (not drafts); lessons listed by level with the next one first", async () => {
   const { ctx, page } = await newPage();
-  const reviewed = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/index.json"), "utf8")).files
-    .filter(f => f.type === "lesson")
-    .filter(f => JSON.parse(fs.readFileSync(path.join(__dirname, "../../content", f.path), "utf8")).review.status === "reviewed").length;
+  const all = JSON.parse(fs.readFileSync(path.join(__dirname, "../../content/index.json"), "utf8")).files.filter(f => f.type === "lesson");
+  const reviewed = all
+    .filter(f => ["reviewed", "checked"].includes(JSON.parse(fs.readFileSync(path.join(__dirname, "../../content", f.path), "utf8")).review.status)).length;
   await open(page, "lessons", false);
   if (reviewed) eq(await page.locator(".lesson-card").count(), reviewed);
   else assert((await page.textContent("#lessons-root")).includes("ยังไม่มีบทเรียนที่ผ่านการตรวจ"));
   await page.reload();
   await open(page, "lessons");
-  eq(await page.locator(".lesson-card").count(), 4);
+  eq(await page.locator(".lesson-card").count(), all.length);
+  assert(all.length >= 16, "16 or more lessons");
   const heads = await page.locator("#lessons-root .section-title").allTextContents();
   eq(heads, ["ระดับ ปูพื้น", "ระดับ A1", "ระดับ A2"]);
-  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-03");
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-01");
   eq(page.errors, []);
   await ctx.close();
 });
 
-check("next lesson: lower levels first, the learner's tracks next, placement level respected", async () => {
+check("next lesson: lower levels first, the learner's tracks next, placement level respected; done lessons show stars", async () => {
   const { ctx, page } = await newPage({ init: () => {
-    localStorage.setItem("tl.lessons", JSON.stringify({ "s-03": { done: true, best: 7, n: 7 }, "a1-01": { done: true, best: 7, n: 7 } }));
+    const done = {};
+    ["s-01", "s-02", "s-03", "s-04", "s-05", "a1-01", "a1-02", "a1-06", "a1-07", "a1-08"].forEach(id => { done[id] = { done: true, best: 7, n: 7 }; });
+    done["s-02"].best = 4; /* 4/7 = 57 % → 2 stars */
+    localStorage.setItem("tl.lessons", JSON.stringify(done));
+    localStorage.setItem("tl.tracks", JSON.stringify(["daily"]));
   } });
   await open(page, "lessons");
-  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/a1-04");
+  /* left in A1: a1-04 (aquatics), a1-09 and a1-10 (daily) → the learner's track first */
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/a1-09");
   assert(await page.isVisible(".lesson-card.is-done"));
+  eq(await page.locator('.lesson-card[href="#lessons/s-01"] .star.is-on').count(), 3);
+  eq(await page.locator('.lesson-card[href="#lessons/s-02"] .star.is-on').count(), 2);
+  eq(await page.getAttribute('.lesson-card[href="#lessons/s-02"] .stars', "aria-label"), "ได้ 2 จาก 3 ดาว");
   await page.evaluate(() => Store.set("placement", { level: "A2" }));
   await page.reload();
   await page.waitForFunction(() => document.querySelector("#lessons-root .today-card"));
-  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/a2-01");
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/a2-07");
   await ctx.close();
 });
 
@@ -145,8 +156,118 @@ check("lessons and their vocabulary sets link both ways (learners switch between
   await page.waitForSelector(".today-card .prep-link a");
   assert((await page.getAttribute(".today-card .prep-link a", "href")).startsWith("#vocab/set/"), "next-lesson card offers its words first");
   await open(page, "vocab/set/shopping");
-  eq(await page.locator("#set-lessons a").count(), 0);
+  await page.waitForSelector("#set-lessons a");
+  assert(await page.isVisible('#set-lessons a[href="#lessons/a1-09"]'), "shopping words link to the shopping lesson");
   eq(page.errors, []);
+  await ctx.close();
+});
+
+check("interactive parts: guess-the-Thai mode, spot the mistake, chat dialogue with play-all and role-play, task done", async () => {
+  const { ctx, page } = await newPage({ reduced: false });
+  await open(page, "lessons/a1-04");
+  const L = require("../../content/lessons/a1-04.json");
+  /* phrases: guess mode hides every Thai meaning; one button shows one */
+  const first = page.locator(".phrase-list .phrase").first();
+  assert(await first.locator(".phrase-th").isVisible());
+  await page.click(".guess-toggle");
+  eq(await page.getAttribute(".guess-toggle", "aria-pressed"), "true");
+  assert(await first.locator(".phrase-th").isHidden(), "Thai hidden in guess mode");
+  await first.locator(".reveal-btn").click();
+  assert(await first.locator(".phrase-th").isVisible(), "one meaning shown");
+  eq(await first.locator(".reveal-btn").getAttribute("aria-expanded"), "true");
+  assert(await page.locator(".phrase-list .phrase").nth(1).locator(".phrase-th").isHidden(), "others stay hidden");
+  /* grammar: the right sentence waits until the learner taps */
+  const cmp = page.locator(".compare").first();
+  assert(await cmp.locator(".cmp-answer").isHidden());
+  await cmp.locator(".fix-btn").click();
+  assert(await cmp.locator(".cmp-answer").isVisible());
+  const g = L.sections.find(x => x.kind === "grammar").compare[0];
+  assert((await cmp.locator(".cmp-right").textContent()).includes(g.right));
+  /* dialogue: chat bubbles on two sides */
+  const d = L.sections.find(x => x.kind === "dialogue");
+  const who = [...new Set(d.lines.map(l => l.who).filter(Boolean))];
+  eq(await page.locator(".dialogue .line.side-a").count(), d.lines.filter(l => l.who === who[0]).length);
+  assert(await page.locator(".dialogue .line.side-b").count() > 0);
+  /* play all reads every line in order */
+  await page.evaluate(() => { window.__spoken = []; });
+  await page.click(".play-all");
+  await page.waitForFunction(n => window.__spoken.length >= n, d.lines.length, { timeout: 20000 });
+  eq(await page.evaluate(() => window.__spoken), d.lines.map(l => l.en.replace(/\n/g, " ")));
+  await page.waitForFunction(() => document.querySelector(".play-all").getAttribute("aria-pressed") === "false");
+  /* role-play: the learner's lines are hidden until shown */
+  await page.click(`.role-btn[data-role="${who[1]}"]`);
+  assert(await page.isVisible(".role-hint"));
+  const mine = page.locator(".dialogue .line.is-mine").first();
+  assert(await mine.locator(".line-en").isHidden(), "own line hidden");
+  assert(await mine.locator(".line-th").isVisible(), "Thai cue shown");
+  assert(await page.locator(".dialogue .line:not(.is-mine) .line-en").first().isVisible(), "the other speaker's lines shown");
+  await mine.locator(".line-reveal").click();
+  assert(await mine.locator(".line-en").isVisible());
+  await page.click(`.role-btn[data-role="${who[1]}"]`);
+  eq(await page.locator(".dialogue .line.is-mine").count(), 0);
+  /* task: ticking every checklist item says the task is done */
+  const boxes = page.locator(".checklist input");
+  const nBox = await boxes.count();
+  for (let i = 0; i < nBox; i++) await boxes.nth(i).check();
+  assert((await page.textContent(".task-done")).includes("ภารกิจสำเร็จ"));
+  await boxes.first().uncheck();
+  eq((await page.textContent(".task-done")).trim(), "");
+  await layoutOk(page, "interactive parts");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("no voices: the play-all button is hidden; role-play still works", async () => {
+  const { ctx, page } = await newPage({ speech: false });
+  await open(page, "lessons/a1-04");
+  assert(await page.isHidden(".play-all"));
+  assert(await page.locator(".role-btn").first().isVisible());
+  await ctx.close();
+});
+
+check("match: tap a word then its meaning; numbers show the pairs; tapping a pair takes it apart", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "lessons/a1-01");
+  await page.click("#practice-start");
+  for (;;) {
+    const tp = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i].type; });
+    if (tp === "match") break;
+    await answer(page, true); await page.click("#ex-next");
+  }
+  const it = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i]; });
+  assert(await page.isDisabled("#ex-check"));
+  await page.click("#match-l-0");
+  eq(await page.getAttribute("#match-l-0", "aria-pressed"), "true");
+  await page.click("#match-r-0");
+  assert((await page.getAttribute("#match-l-0", "class")).includes("is-paired"));
+  eq((await page.textContent("#match-r-0 .pair-num")).trim(), "1");
+  await page.click("#match-r-0");
+  assert(!(await page.getAttribute("#match-l-0", "class")).includes("is-paired"), "tapping the meaning undoes the pair");
+  for (let i = 0; i < it.pairs.length; i++) { await page.click("#match-l-" + i); await page.click("#match-r-" + i); }
+  assert(!(await page.isDisabled("#ex-check")));
+  await page.click("#ex-check");
+  assert((await page.textContent("#ex-feedback")).includes("ถูกต้อง"));
+  eq(await page.locator(".pair.is-right").count(), it.pairs.length);
+  await ctx.close();
+});
+
+check("streak badge after two right answers in a row; summary shows stars and the best streak", async () => {
+  const { ctx, page } = await newPage();
+  await open(page, "lessons/a1-01");
+  await page.click("#practice-start");
+  const n = await page.evaluate(() => Lessons._run().items.length);
+  for (let i = 0; i < n; i++) {
+    await answer(page, true);
+    const fb = await page.textContent("#ex-feedback");
+    if (i === 0) assert(!fb.includes("ถูกติดกัน"), "no badge after one");
+    if (i >= 1) assert(fb.includes("ถูกติดกัน " + (i + 1) + " ข้อ"), "streak " + (i + 1));
+    await page.click("#ex-next");
+  }
+  await page.waitForSelector("#practice .summary-card");
+  eq(await page.locator("#practice .stars-lg .star.is-on").count(), 3);
+  assert(await page.locator("#practice .burst").count() === 1);
+  eq(await page.locator("#practice .burst").evaluate(e => getComputedStyle(e).display), "none", "confetti off under reduced motion");
+  assert((await page.textContent("#practice .sum-streak")).includes("ถูกติดกันมากที่สุด " + n + " ข้อ"));
   await ctx.close();
 });
 

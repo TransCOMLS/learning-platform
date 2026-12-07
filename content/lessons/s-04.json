@@ -1,0 +1,291 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-04",
+  "title": "บอกข้อมูลติดต่อ: อีเมลและเบอร์โทร",
+  "titleEn": "Email addresses and phone numbers",
+  "level": "S",
+  "tracks": [
+    "core",
+    "office"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกอีเมลของตัวเองได้ โดยอ่าน @ . _ - ได้ถูก",
+    "บอกเบอร์โทรศัพท์ทีละตัวเลขได้ชัดเจน",
+    "จดและทวนข้อมูลติดต่อของอีกฝ่ายได้"
+  ],
+  "vocab": [
+    "personal-info",
+    "phone-chat"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "การบอกอีเมลหรือเบอร์โทรผิดแค่ตัวเดียวทำให้ติดต่อกันไม่ได้ บทนี้ฝึกอ่านสัญลักษณ์ในอีเมล อ่านเบอร์โทรทีละตัวเลข และทวนข้อมูลก่อนวางสาย"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "What's your email address?",
+          "th": "อีเมลของคุณคืออะไร"
+        },
+        {
+          "en": "It's nok dot s at example dot com.",
+          "th": "อีเมลของฉันคือ nok.s@example.com",
+          "note": "@ อ่านว่า at · . อ่านว่า dot"
+        },
+        {
+          "en": "That's nok, underscore, s.",
+          "th": "สะกดว่า nok_s",
+          "note": "_ อ่านว่า underscore"
+        },
+        {
+          "en": "It's all lower case.",
+          "th": "เป็นตัวพิมพ์เล็กทั้งหมด"
+        },
+        {
+          "en": "What's your mobile number?",
+          "th": "เบอร์มือถือของคุณคืออะไร"
+        },
+        {
+          "en": "It's zero eight one, two three four, five six seven eight.",
+          "th": "เบอร์ 081-234-5678",
+          "note": "UK มักอ่าน 0 ว่า oh"
+        },
+        {
+          "en": "Can I read it back to you?",
+          "th": "ขอทวนให้ฟังได้ไหม"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "อ่านสัญลักษณ์และตัวเลข",
+      "text": "อีเมลอ่านทีละส่วน: @ = at · . = dot · _ = underscore · - = hyphen (หรือ dash) เบอร์โทรอ่านทีละตัวเลข ไม่อ่านเป็นจำนวน และเว้นจังหวะเป็นกลุ่ม เช่น 081 / 234 / 5678",
+      "compare": [
+        {
+          "wrong": "example point com",
+          "right": "example dot com",
+          "why": "จุดในอีเมลและเว็บไซต์อ่านว่า dot ส่วน point ใช้กับทศนิยม เช่น 2.5 = two point five"
+        },
+        {
+          "wrong": "eighty-one, two hundred thirty-four…",
+          "right": "zero eight one, two three four…",
+          "why": "เบอร์โทรอ่านทีละตัวเลข อ่านเป็นจำนวนแล้วอีกฝ่ายจดไม่ทัน"
+        },
+        {
+          "wrong": "nok line s",
+          "right": "nok underscore s",
+          "why": "_ อ่านว่า underscore ถ้าพูดว่า line อีกฝ่ายจะไม่รู้ว่าเป็นสัญลักษณ์ใด"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: อ่านอีเมลและเบอร์โทร",
+      "text": "เว้นจังหวะสั้น ๆ ระหว่างแต่ละส่วน และออกเสียงท้ายคำ dot (มีเสียง t ท้าย) ให้ชัด",
+      "items": [
+        {
+          "en": "nok dot s at example dot com",
+          "note": "อย่าลืมเสียง t ท้าย dot"
+        },
+        {
+          "en": "zero eight one, two three four, five six seven eight",
+          "note": "เว้นจังหวะ 3–3–4"
+        },
+        {
+          "en": "double five",
+          "note": "55 อ่านว่า double five ก็ได้"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ขอข้อมูลติดต่อ",
+      "lines": [
+        {
+          "who": "Lisa",
+          "en": "Could I have your email address, please?",
+          "th": "ขออีเมลของคุณได้ไหมคะ"
+        },
+        {
+          "who": "Nok",
+          "en": "Sure. It's nok underscore s at example dot com.",
+          "th": "ได้ค่ะ nok_s@example.com"
+        },
+        {
+          "who": "Lisa",
+          "en": "Is that all lower case?",
+          "th": "เป็นตัวพิมพ์เล็กทั้งหมดใช่ไหมคะ"
+        },
+        {
+          "who": "Nok",
+          "en": "Yes, all lower case.",
+          "th": "ใช่ค่ะ ตัวพิมพ์เล็กทั้งหมด"
+        },
+        {
+          "who": "Lisa",
+          "en": "And your mobile number?",
+          "th": "แล้วเบอร์มือถือล่ะคะ"
+        },
+        {
+          "who": "Nok",
+          "en": "Zero eight nine, five five five, one two three four.",
+          "th": "089-555-1234 ค่ะ"
+        },
+        {
+          "who": "Lisa",
+          "en": "Let me read it back: zero eight nine, five five five, one two three four.",
+          "th": "ขอทวนนะคะ 089-555-1234"
+        },
+        {
+          "who": "Nok",
+          "en": "That's right.",
+          "th": "ถูกต้องค่ะ"
+        }
+      ],
+      "note": {
+        "text": "อีเมลและเบอร์โทรในบทนี้เป็นข้อมูลสมมติ ทวนข้อมูลก่อนจบทุกครั้ง"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ควรอ่าน @ ในอีเมลว่าอะไร",
+          "options": [
+            {
+              "text": "at"
+            },
+            {
+              "text": "dot",
+              "why": "dot คือจุด (.)"
+            },
+            {
+              "text": "and",
+              "why": "and คือเครื่องหมาย & ไม่ใช่ @"
+            }
+          ],
+          "answer": 0,
+          "explain": "@ อ่านว่า at เช่น nok@example.com อ่านว่า nok at example dot com"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: อ่าน example.com",
+          "sentence": "example ___ com",
+          "answers": [
+            "dot"
+          ],
+          "explain": "จุดในอีเมลและเว็บไซต์อ่านว่า dot"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกอีเมลที่ได้ยิน",
+          "say": "som underscore k at example dot com",
+          "options": [
+            {
+              "text": "som_k@example.com"
+            },
+            {
+              "text": "som.k@example.com",
+              "why": "ระหว่าง som กับ k ที่ได้ยินคือ underscore (_) ไม่ใช่ dot (.)"
+            },
+            {
+              "text": "somk@example.com",
+              "why": "ที่ได้ยินมีสัญลักษณ์ระหว่าง som กับ k"
+            }
+          ],
+          "answer": 0,
+          "explain": "underscore คือเครื่องหมาย _ ส่วน dot คือ . ฟังสองคำนี้ให้แยกกันได้"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ขอทวนให้ฟังได้ไหม”",
+          "answer": "Can I read it back to you",
+          "explain": "read it back = อ่านทวนกลับ ใช้ยืนยันข้อมูลที่จดไว้"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่สัญลักษณ์กับคำอ่าน",
+          "pairs": [
+            [
+              "@",
+              "at"
+            ],
+            [
+              ".",
+              "dot"
+            ],
+            [
+              "_",
+              "underscore"
+            ],
+            [
+              "-",
+              "hyphen"
+            ]
+          ],
+          "explain": "สัญลักษณ์ 4 ตัวนี้พบในอีเมลบ่อยที่สุด อ่านให้ถูกแล้วอีกฝ่ายจดได้ทันที"
+        },
+        {
+          "type": "choice",
+          "q": "บอกเบอร์ 081-234-5678 ควรพูดแบบใด",
+          "options": [
+            {
+              "text": "zero eight one, two three four, five six seven eight"
+            },
+            {
+              "text": "eighty-one, two hundred thirty-four, five thousand…",
+              "why": "เบอร์โทรไม่อ่านเป็นจำนวน อีกฝ่ายจดไม่ทัน"
+            },
+            {
+              "text": "eight one two three four five six seven eight",
+              "why": "ขาดเลขศูนย์ตัวแรก และไม่เว้นจังหวะ"
+            }
+          ],
+          "answer": 0,
+          "explain": "อ่านเบอร์โทรทีละตัวเลขและเว้นจังหวะเป็นกลุ่ม 3–3–4 ฟังง่ายและจดง่าย"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ตัวพิมพ์เล็กทั้งหมด",
+          "sentence": "It's all lower ___.",
+          "answers": [
+            "case"
+          ],
+          "explain": "lower case = ตัวพิมพ์เล็ก · capital letters หรือ upper case = ตัวพิมพ์ใหญ่"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: บอกข้อมูลติดต่อ",
+      "prompt": "เขียนวิธีอ่านอีเมลที่ทำงานและเบอร์โทรที่ทำงานของคุณ (หรือข้อมูลสมมติ) เป็นคำอ่านภาษาอังกฤษ แล้วเขียนประโยคขอทวนข้อมูลของอีกฝ่าย",
+      "model": [
+        "My email address is kanya dot b at example dot com.",
+        "My office number is zero two, five five five, six seven eight nine.",
+        "Can I read it back to you?"
+      ],
+      "checklist": [
+        "อ่าน @ ว่า at และ . ว่า dot",
+        "อ่านเบอร์โทรทีละตัวเลข เว้นจังหวะเป็นกลุ่ม",
+        "ไม่ใส่ข้อมูลส่วนตัวจริงเมื่อฝึกกับคนอื่นหรือ AI"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner (CEFR pre-A1). Read me 5 made-up email addresses and 5 made-up phone numbers, one at a time. I will type what I hear. Check each answer and tell me in Thai which symbols or numbers I got wrong. Use only made-up information."
+    }
+  ]
+}

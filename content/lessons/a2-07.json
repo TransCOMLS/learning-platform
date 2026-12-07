@@ -1,0 +1,329 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a2-07",
+  "title": "เดินทางต่างประเทศ: สนามบินและโรงแรม",
+  "titleEn": "Travelling abroad: airport and hotel",
+  "level": "A2",
+  "tracks": [
+    "daily"
+  ],
+  "minutes": 25,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เช็กอินที่สนามบินและตอบคำถามเจ้าหน้าที่ได้",
+    "ตอบคำถามตรวจคนเข้าเมืองเรื่องจุดประสงค์และระยะเวลาเดินทางได้",
+    "ถามเรื่องการเดินทางและเช็กอินโรงแรมได้"
+  ],
+  "vocab": [
+    "travel",
+    "time-dates"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "การเดินทางไปต่างประเทศ ทั้งไปประชุม ไปแข่งขัน หรือไปเที่ยว มีขั้นตอนที่ต้องพูดภาษาอังกฤษแน่ ๆ: เช็กอิน ตรวจคนเข้าเมือง เดินทางเข้าเมือง และเช็กอินโรงแรม คำถามในแต่ละขั้นแทบจะเหมือนเดิมทุกครั้ง ถ้าเตรียมคำตอบไว้ก็ไม่ต้องกังวล"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I'd like to check in, please.",
+          "th": "ขอเช็กอินค่ะ/ครับ"
+        },
+        {
+          "en": "Could I have a window seat, please?",
+          "th": "ขอที่นั่งริมหน้าต่างได้ไหม",
+          "note": "aisle seat = ที่นั่งริมทางเดิน"
+        },
+        {
+          "en": "I'm here for a conference.",
+          "th": "ฉัน/ผมมาประชุม",
+          "note": "หรือ I'm here on business. / I'm here on holiday."
+        },
+        {
+          "en": "I'm staying for five days.",
+          "th": "ฉัน/ผมจะอยู่ห้าวัน"
+        },
+        {
+          "en": "I'm staying at the Riverside Hotel.",
+          "th": "ฉัน/ผมพักที่โรงแรมริเวอร์ไซด์",
+          "note": "ชื่อโรงแรมสมมติ"
+        },
+        {
+          "en": "Is there a shuttle bus to the city centre?",
+          "th": "มีรถรับส่งเข้าตัวเมืองไหม",
+          "note": "US สะกด center"
+        },
+        {
+          "en": "How long does it take to get there?",
+          "th": "ไปที่นั่นใช้เวลานานเท่าไร"
+        },
+        {
+          "en": "I have a reservation under the name Boonma.",
+          "th": "ฉัน/ผมจองห้องไว้ในชื่อบุญมา"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "Is there …? และ How long …?",
+      "text": "ถามว่ามีสิ่งใดไหมใช้ Is there a …? / Are there any …? · ถามระยะเวลาเดินทางใช้ How long does it take (to …)? · ตอบว่าจะอยู่นานเท่าไรใช้ I'm staying for + ระยะเวลา (แผนที่ตกลงไว้แล้ว ใช้รูป -ing)",
+      "compare": [
+        {
+          "wrong": "Have shuttle bus?",
+          "right": "Is there a shuttle bus?",
+          "why": "ถามว่ามีสิ่งนั้นไหมใช้ Is there …? ไม่ใช้ Have … ตามภาษาไทย “มี…ไหม”"
+        },
+        {
+          "wrong": "I stay five days.",
+          "right": "I'm staying for five days.",
+          "why": "แผนที่ตกลงแล้วใช้ I'm staying และระยะเวลาใช้ for"
+        },
+        {
+          "wrong": "How long time?",
+          "right": "How long does it take?",
+          "why": "How long time ไม่ใช่ภาษาอังกฤษ ใช้ How long does it take?"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: คำถามที่สนามบิน",
+      "text": "คำถามที่ขึ้นต้นด้วย Wh- (What, How) น้ำเสียงลงท้ายประโยค ส่วนคำถาม Yes/No (Is there …?) น้ำเสียงขึ้นท้ายประโยค",
+      "items": [
+        {
+          "en": "Is there a shuttle bus to the city centre?",
+          "note": "น้ำเสียงขึ้นท้ายประโยค ↗"
+        },
+        {
+          "en": "How long does it take to get there?",
+          "note": "น้ำเสียงลงท้ายประโยค ↘"
+        },
+        {
+          "en": "aisle seat",
+          "note": "aisle อ่านว่า “ไอล์” ตัว s ไม่ออกเสียง"
+        },
+        {
+          "en": "I'm here for a conference."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ตรวจคนเข้าเมืองและโรงแรม",
+      "lines": [
+        {
+          "who": "Officer",
+          "en": "Good afternoon. Passport, please.",
+          "th": "สวัสดีครับ ขอหนังสือเดินทางครับ"
+        },
+        {
+          "who": "Kanya",
+          "en": "Here you are.",
+          "th": "นี่ค่ะ"
+        },
+        {
+          "who": "Officer",
+          "en": "What's the purpose of your visit?",
+          "th": "มาเพื่อจุดประสงค์อะไรครับ"
+        },
+        {
+          "who": "Kanya",
+          "en": "I'm here for a conference.",
+          "th": "มาประชุมค่ะ"
+        },
+        {
+          "who": "Officer",
+          "en": "How long are you staying?",
+          "th": "จะอยู่นานเท่าไรครับ"
+        },
+        {
+          "who": "Kanya",
+          "en": "Five days. I'm staying at the Riverside Hotel.",
+          "th": "ห้าวันค่ะ พักที่โรงแรมริเวอร์ไซด์ค่ะ"
+        },
+        {
+          "who": "Officer",
+          "en": "Thank you. Enjoy your stay.",
+          "th": "ขอบคุณครับ ขอให้เดินทางอย่างมีความสุขครับ"
+        },
+        {
+          "who": "Kanya",
+          "en": "Excuse me, is there a shuttle bus to the city centre?",
+          "th": "ขอโทษค่ะ มีรถรับส่งเข้าตัวเมืองไหมคะ"
+        },
+        {
+          "who": "Staff",
+          "en": "Yes, from Exit 4. It leaves every thirty minutes.",
+          "th": "มีครับ ขึ้นที่ทางออก 4 ออกทุกสามสิบนาทีครับ"
+        },
+        {
+          "who": "Kanya",
+          "en": "How long does it take?",
+          "th": "ใช้เวลานานเท่าไรคะ"
+        },
+        {
+          "who": "Staff",
+          "en": "About forty minutes.",
+          "th": "ประมาณสี่สิบนาทีครับ"
+        },
+        {
+          "who": "Clerk",
+          "en": "Welcome to the Riverside Hotel. How can I help?",
+          "th": "ยินดีต้อนรับสู่โรงแรมริเวอร์ไซด์ค่ะ มีอะไรให้ช่วยคะ"
+        },
+        {
+          "who": "Kanya",
+          "en": "Hi. I have a reservation under the name Boonma.",
+          "th": "สวัสดีค่ะ จองห้องไว้ในชื่อบุญมาค่ะ"
+        }
+      ],
+      "note": {
+        "text": "คำตอบที่เจ้าหน้าที่ตรวจคนเข้าเมืองต้องการคือสั้น ตรง และตรงกับเอกสาร ไม่ต้องเล่ายาว"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "เจ้าหน้าที่ถาม What's the purpose of your visit? ควรตอบว่าอะไร",
+          "options": [
+            {
+              "text": "I'm here for a conference."
+            },
+            {
+              "text": "For five days.",
+              "why": "ตอบคำถาม How long ไม่ใช่จุดประสงค์"
+            },
+            {
+              "text": "Riverside Hotel.",
+              "why": "ตอบว่าพักที่ไหน ไม่ใช่จุดประสงค์"
+            }
+          ],
+          "answer": 0,
+          "explain": "purpose of your visit = จุดประสงค์ของการเดินทาง ตอบด้วย I'm here for … / on business / on holiday"
+        },
+        {
+          "type": "choice",
+          "q": "อยากถามว่ามีรถรับส่งเข้าเมืองไหม ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "Have shuttle bus to city?",
+              "why": "แปลตรงจาก “มี…ไหม” ไม่เป็นประโยคภาษาอังกฤษ"
+            },
+            {
+              "text": "Is there a shuttle bus to the city centre?"
+            },
+            {
+              "text": "There is shuttle bus?",
+              "why": "ประโยคคำถามต้องสลับเป็น Is there …?"
+            }
+          ],
+          "answer": 1,
+          "explain": "Is there a …? = มี … ไหม ใช้ถามสิ่งอำนวยความสะดวก เช่น Is there Wi-Fi? Is there a pharmacy near here?"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันจะอยู่ห้าวัน",
+          "sentence": "I'm staying ___ five days.",
+          "answers": [
+            "for"
+          ],
+          "explain": "for + ระยะเวลา (for five days, for two weeks)"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ใช้เวลาเดินทางนานเท่าไร",
+          "sentence": "How long does it ___ to get there?",
+          "answers": [
+            "take"
+          ],
+          "explain": "How long does it take …? ใช้ถามระยะเวลาเดินทางหรือทำสิ่งใด"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ฉันจองห้องไว้ในชื่อบุญมา”",
+          "answer": "I have a reservation under the name Boonma",
+          "explain": "reservation under the name … = จองไว้ในชื่อ … (UK พูด booking ก็ได้)"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่คำกับความหมาย",
+          "pairs": [
+            [
+              "boarding pass",
+              "บัตรขึ้นเครื่อง"
+            ],
+            [
+              "aisle seat",
+              "ที่นั่งริมทางเดิน"
+            ],
+            [
+              "baggage claim",
+              "จุดรับกระเป๋า"
+            ],
+            [
+              "departure gate",
+              "ประตูขึ้นเครื่อง"
+            ],
+            [
+              "customs",
+              "ศุลกากร"
+            ]
+          ],
+          "explain": "ป้ายเหล่านี้อยู่ในสนามบินทุกแห่ง อ่านเข้าใจแล้วเดินทางได้เองโดยไม่ต้องถาม"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกคำถามที่ได้ยิน",
+          "say": "How long are you staying?",
+          "options": [
+            {
+              "text": "How long are you staying?"
+            },
+            {
+              "text": "How long does it take?",
+              "why": "ถามระยะเวลาเดินทาง ไม่ใช่ระยะเวลาที่จะอยู่"
+            },
+            {
+              "text": "Where are you staying?",
+              "why": "ถามที่พัก ไม่ใช่ระยะเวลา"
+            }
+          ],
+          "answer": 0,
+          "explain": "How long are you staying? = จะอยู่นานเท่าไร ตอบว่า Five days. หรือ I'm staying for five days."
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เตรียมคำตอบก่อนเดินทาง",
+      "prompt": "สมมติว่าคุณกำลังจะเดินทางไปต่างประเทศ เขียนคำตอบสั้น ๆ ของคุณ 5 ข้อ: จุดประสงค์ของการเดินทาง จะอยู่นานเท่าไร พักที่ไหน ขอที่นั่งที่ต้องการตอนเช็กอิน และคำถามเรื่องการเดินทางจากสนามบินเข้าเมือง",
+      "model": [
+        "I'm here on business. I have meetings with a partner company.",
+        "I'm staying for one week.",
+        "I'm staying at the Harbour View Hotel.",
+        "Could I have an aisle seat, please?",
+        "Is there a train to the city centre? How long does it take?"
+      ],
+      "checklist": [
+        "ตอบสั้นและตรงคำถาม",
+        "ใช้ I'm staying for + ระยะเวลา",
+        "ถามด้วย Is there …? และ How long does it take?"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Role-play three short scenes with me: airline check-in, immigration, and hotel check-in. You are the staff; I am a Thai traveller (CEFR A2). Ask the usual questions one at a time. After each scene, tell me in Thai which answers were clear and polite, and fix my grammar (Is there …?, How long does it take?, I'm staying for …)."
+    }
+  ]
+}

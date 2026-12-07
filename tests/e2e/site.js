@@ -136,7 +136,7 @@ check("progress page: calendar, words by set, finished lessons, placement histor
   eq(await page.locator(".cal-day.is-today").count(), 1);
   assert((await page.textContent("#progress-detail")).includes("จำได้แล้ว 3 · กำลังจำ 6"));
   assert((await page.textContent("#progress-detail")).includes("แบบทดสอบดีที่สุด 9/10"));
-  assert((await page.textContent("#progress-detail")).includes("เรียนจบ 2 จาก 4 บท"));
+  assert((await page.textContent("#progress-detail")).includes("เรียนจบ 2 จาก 16 บท"));
   eq(await page.locator("#progress-detail .level-badge").textContent(), "A1");
   assert((await page.textContent("#backup-last")).startsWith("สำรองล่าสุด:"));
   eq(page.errors, []);
@@ -175,22 +175,28 @@ check("offline after the first visit: lessons, word lists and the placement test
   await ctx.close();
 });
 
-check("site font is Ekkamai Vibe (Thai + Latin); characters it does not cover fall back to Sarabun", async () => {
+check("main font is TH Sarabun New (owner 2026-12-07); Ekkamai Vibe only for display text; Sarabun covers the rest", async () => {
   const { ctx, page } = await newPage({ seed: false });
   await page.goto(srv.url + "#home");
   await page.waitForFunction(() => document.fonts.status === "loaded");
   const r = await page.evaluate(async () => {
-    await document.fonts.load('400 16px "Ekkamai Vibe"', "ภาษาอังกฤษ English");
-    await document.fonts.load('700 16px "Ekkamai Vibe"', "ภาษา");
+    await document.fonts.load('400 16px "TH Sarabun New"', "ภาษาอังกฤษ English");
+    await document.fonts.load('700 16px "TH Sarabun New"', "ภาษา");
+    const fam = f => f.family.replace(/"/g, "");
     return {
       family: getComputedStyle(document.body).fontFamily,
-      thai: document.fonts.check('16px "Ekkamai Vibe"', "ภาษาไทย"),
-      bold: [...document.fonts].some(f => f.family.replace(/"/g, "") === "Ekkamai Vibe" && f.weight === "700 900" && f.status === "loaded"),
-      dotCovered: [...document.fonts].filter(f => f.family.replace(/"/g, "") === "Ekkamai Vibe").every(f => !/00B7|0080-00FF/i.test(f.unicodeRange))
+      button: getComputedStyle(document.querySelector(".btn")).fontFamily,
+      brand: getComputedStyle(document.querySelector(".brand-top")).fontFamily,
+      thai: document.fonts.check('16px "TH Sarabun New"', "ภาษาไทย"),
+      bold: [...document.fonts].some(f => fam(f) === "TH Sarabun New" && f.weight === "600 900" && f.status === "loaded"),
+      sized: [...document.fonts].filter(f => fam(f) === "TH Sarabun New").every(f => f.sizeAdjust === "147%"),
+      dotCovered: [...document.fonts].filter(f => fam(f) === "Ekkamai Vibe").every(f => !/00B7|0080-00FF/i.test(f.unicodeRange))
     };
   });
-  assert(r.family.startsWith('"Ekkamai Vibe"'), r.family);
-  assert(r.thai && r.bold, JSON.stringify(r));
+  assert(r.family.startsWith('"TH Sarabun New"'), r.family);
+  assert(r.button.startsWith('"TH Sarabun New"'), "buttons: " + r.button);
+  assert(r.brand.startsWith('"Ekkamai Vibe"'), "brand: " + r.brand);
+  assert(r.thai && r.bold && r.sized, JSON.stringify(r));
   assert(r.dotCovered, "U+00B7 must not be in Ekkamai Vibe's range");
   await ctx.close();
 });

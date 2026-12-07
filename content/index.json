@@ -86,9 +86,39 @@
       "level": "A1"
     },
     {
+      "path": "placement/test.json",
+      "type": "placement",
+      "id": "placement",
+      "level": "B2"
+    },
+    {
+      "path": "lessons/s-01.json",
+      "type": "lesson",
+      "id": "s-01",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-02.json",
+      "type": "lesson",
+      "id": "s-02",
+      "level": "S"
+    },
+    {
       "path": "lessons/s-03.json",
       "type": "lesson",
       "id": "s-03",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-04.json",
+      "type": "lesson",
+      "id": "s-04",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-05.json",
+      "type": "lesson",
+      "id": "s-05",
       "level": "S"
     },
     {
@@ -98,9 +128,45 @@
       "level": "A1"
     },
     {
+      "path": "lessons/a1-02.json",
+      "type": "lesson",
+      "id": "a1-02",
+      "level": "A1"
+    },
+    {
       "path": "lessons/a1-04.json",
       "type": "lesson",
       "id": "a1-04",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-06.json",
+      "type": "lesson",
+      "id": "a1-06",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-07.json",
+      "type": "lesson",
+      "id": "a1-07",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-08.json",
+      "type": "lesson",
+      "id": "a1-08",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-09.json",
+      "type": "lesson",
+      "id": "a1-09",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-10.json",
+      "type": "lesson",
+      "id": "a1-10",
       "level": "A1"
     },
     {
@@ -110,10 +176,16 @@
       "level": "A2"
     },
     {
-      "path": "placement/test.json",
-      "type": "placement",
-      "id": "placement",
-      "level": "B2"
+      "path": "lessons/a2-07.json",
+      "type": "lesson",
+      "id": "a2-07",
+      "level": "A2"
+    },
+    {
+      "path": "lessons/a2-09.json",
+      "type": "lesson",
+      "id": "a2-09",
+      "level": "A2"
     }
   ]
 }

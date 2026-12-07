@@ -4,7 +4,7 @@
    - A new sw.js (VERSION changed) installs at once, deletes old caches, and the page shows "reload".
    VERSION must equal ?v= in index.html and VERSION in js/app.js (tools/bump-version.js changes all three). */
 "use strict";
-var VERSION = "20261204a";
+var VERSION = "20261207b";
 var CACHE = "tl-" + VERSION;
 var VERSIONED = ["css/style.css", "js/config.js", "js/strings.js", "js/store.js", "js/stats.js", "js/srs.js", "js/speech.js",
   "js/content.js", "js/check.js", "js/levels.js", "js/app.js", "js/ui.js", "js/vocab.js", "js/lesson.js", "js/placement.js",
@@ -13,6 +13,7 @@ var STATIC = [
   "./", "index.html", "manifest.webmanifest", "content/index.json",
   "img/crest-160.png", "img/crest-480.png", "img/favicon-32.png", "img/icon-192.png", "img/icon-512.png",
   "img/icon-maskable-512.png", "img/apple-touch-icon.png",
+  "css/fonts/th-sarabun-new-400.woff2", "css/fonts/th-sarabun-new-700.woff2",
   "css/fonts/ekkamai-vibe-400.woff2", "css/fonts/ekkamai-vibe-700.woff2", "css/fonts/ekkamai-vibe-900.woff2",
   "css/fonts/sarabun-400-thai.woff2", "css/fonts/sarabun-400-latin.woff2", "css/fonts/sarabun-400-latin-ext.woff2",
   "css/fonts/sarabun-600-thai.woff2", "css/fonts/sarabun-600-latin.woff2", "css/fonts/sarabun-600-latin-ext.woff2",

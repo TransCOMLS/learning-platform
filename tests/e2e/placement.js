@@ -101,7 +101,7 @@ check("beginner: fails the first band → test ends early, starter level, starte
   await page.waitForSelector(".result-card");
   eq(await page.textContent(".level-big"), "ปูพื้น");
   await page.waitForFunction(() => document.querySelector("#go-lesson").getAttribute("href") !== "#lessons");
-  eq(await page.getAttribute("#go-lesson", "href"), "#lessons/s-03");
+  eq(await page.getAttribute("#go-lesson", "href"), "#lessons/s-01");
   /* explanations for every item, "don't know" shown as the learner's answer */
   eq(await page.locator(".sum-item").count(), 6);
   eq(await page.locator(".sum-item .why").count(), 6);

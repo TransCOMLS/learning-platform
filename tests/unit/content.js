@@ -78,8 +78,9 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
     assert(CFG.levels.includes(L.level));
     assert(THAI.test(L.title) && L.titleEn && !THAI.test(L.titleEn), "titles");
     L.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "track " + t));
-    assert(L.review && ["draft", "reviewed"].includes(L.review.status));
-    if (L.review.status === "reviewed") assert(L.review.reviewer && L.review.date);
+    /* owner 2026-12-07: lessons may go live as "checked" (system tests + AI check) */
+    assert(L.review && ["draft", "checked", "reviewed"].includes(L.review.status));
+    if (L.review.status !== "draft") assert(L.review.reviewer && L.review.date, "checked/reviewed lessons need reviewer + date");
     assert(Number.isInteger(L.minutes) && L.minutes >= 5 && L.minutes <= 30, "minutes");
     assert(Array.isArray(L.goals) && L.goals.length >= 2 && L.goals.every(g => THAI.test(g)), "goals in Thai");
     L.sections.forEach(s => assert(KINDS.includes(s.kind), "unknown section " + s.kind));
@@ -186,13 +187,15 @@ check("review sheet tool builds a sheet for a vocab set", () => {
   assert(!/<script/i.test(html));
 });
 
-check("gate (js/content.js): reviewed shows; checked shows only for vocab; draft only with ?drafts=1", async () => {
+check("gate (js/content.js): reviewed shows; checked shows for vocab and lessons (not placement); draft only with ?drafts=1", async () => {
   const sets = {
     "v1.json": { type: "vocab", id: "v1", review: { status: "checked" } },
     "v2.json": { type: "vocab", id: "v2", review: { status: "draft" } },
     "v3.json": { type: "vocab", id: "v3", review: { status: "reviewed" } },
     "l1.json": { type: "lesson", id: "l1", review: { status: "checked" } },
-    "l2.json": { type: "lesson", id: "l2", review: { status: "reviewed" } }
+    "l2.json": { type: "lesson", id: "l2", review: { status: "reviewed" } },
+    "l3.json": { type: "lesson", id: "l3", review: { status: "draft" } },
+    "p1.json": { type: "placement", id: "p1", review: { status: "checked" } }
   };
   const files = Object.keys(sets).map(p => ({ path: p, type: sets[p].type }));
   async function ids(search, type) {
@@ -202,7 +205,8 @@ check("gate (js/content.js): reviewed shows; checked shows only for vocab; draft
     return (await c.window.Content.list(type)).map(x => x.id);
   }
   eq(await ids("", "vocab"), ["v1", "v3"]);
-  eq(await ids("", "lesson"), ["l2"]);
+  eq(await ids("", "lesson"), ["l1", "l2"]);
+  eq(await ids("", "placement"), []);
   eq(await ids("?drafts=1", "vocab"), ["v1", "v2", "v3"]);
 });
 
