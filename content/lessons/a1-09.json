@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-09",
+  "title": "ซื้อของ ถามราคา และขอเปลี่ยนคืน",
+  "titleEn": "Shopping",
+  "level": "A1",
+  "tracks": [
+    "daily"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "ถามราคา ขนาด และสีของสินค้าได้",
+    "ขอลองสินค้าและจ่ายเงินได้",
+    "ขอเปลี่ยนหรือคืนสินค้าได้อย่างสุภาพ"
+  ],
+  "vocab": [
+    "shopping"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ซื้อของในต่างประเทศ หรือช่วยแขกต่างชาติซื้อของ ใช้ประโยคเดิม ๆ ไม่กี่แบบ: ถามราคา ขอลอง ขอไซซ์อื่น จ่ายเงิน และขอเปลี่ยนคืน บทนี้ฝึกครบทุกขั้น"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I'm just looking, thanks.",
+          "th": "แค่ดูเฉย ๆ ค่ะ/ครับ ขอบคุณ",
+          "note": "ตอบพนักงานที่ถามว่า Can I help you?"
+        },
+        {
+          "en": "How much is this?",
+          "th": "อันนี้ราคาเท่าไร"
+        },
+        {
+          "en": "How much are these?",
+          "th": "พวกนี้ราคาเท่าไร"
+        },
+        {
+          "en": "Can I try it on?",
+          "th": "ขอลองได้ไหม (เสื้อผ้า รองเท้า)"
+        },
+        {
+          "en": "Do you have this in a smaller size?",
+          "th": "มีไซซ์เล็กกว่านี้ไหม"
+        },
+        {
+          "en": "Do you have it in blue?",
+          "th": "มีสีน้ำเงินไหม"
+        },
+        {
+          "en": "Can I pay by card?",
+          "th": "จ่ายด้วยบัตรได้ไหม"
+        },
+        {
+          "en": "I'd like to return this. Here's the receipt.",
+          "th": "ขอคืนสินค้าชิ้นนี้ นี่ใบเสร็จค่ะ/ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "How much is / are และ this / these",
+      "text": "ของชิ้นเดียว: How much is this / it? · หลายชิ้นหรือของที่เป็นคู่ (shoes, trousers): How much are these / they? · ขอลองเสื้อผ้าต้องมี it on: Can I try it on?",
+      "compare": [
+        {
+          "wrong": "How much this?",
+          "right": "How much is this?",
+          "why": "ประโยคคำถามต้องมี is"
+        },
+        {
+          "wrong": "How much is these shoes?",
+          "right": "How much are these shoes?",
+          "why": "shoes เป็นพหูพจน์ ใช้ are และ these"
+        },
+        {
+          "wrong": "Can I try?",
+          "right": "Can I try it on?",
+          "why": "try on = ลองสวม ต้องบอกว่าลองอะไร (it / them) ถ้ามีแค่ try จะฟังเหมือนขอชิม"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: เชื่อมเสียงในประโยคซื้อของ",
+      "text": "คำสั้นที่ติดกันพูดต่อเนื่องกัน เช่น try_it_on อ่านว่า “ไทร-อิ-ทอน”",
+      "items": [
+        {
+          "en": "Can I try it on?",
+          "note": "try_it_on เชื่อมเป็นเสียงเดียว"
+        },
+        {
+          "en": "How much is it?",
+          "note": "much_is → “มัช-ชิซ”"
+        },
+        {
+          "en": "Do you have this in a smaller size?",
+          "note": "smaller ออกเสียง “สมอล-เลอร์”"
+        },
+        {
+          "en": "I'm just looking, thanks."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ร้านเสื้อผ้า",
+      "lines": [
+        {
+          "who": "Assistant",
+          "en": "Hi. Can I help you?",
+          "th": "สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ"
+        },
+        {
+          "who": "Nok",
+          "en": "Yes, please. How much is this shirt?",
+          "th": "ค่ะ เสื้อตัวนี้ราคาเท่าไรคะ"
+        },
+        {
+          "who": "Assistant",
+          "en": "It's twenty-five dollars.",
+          "th": "ยี่สิบห้าดอลลาร์ค่ะ"
+        },
+        {
+          "who": "Nok",
+          "en": "Can I try it on?",
+          "th": "ขอลองได้ไหมคะ"
+        },
+        {
+          "who": "Assistant",
+          "en": "Sure. The fitting room is over there.",
+          "th": "ได้ค่ะ ห้องลองอยู่ทางนั้นค่ะ"
+        },
+        {
+          "who": "Nok",
+          "en": "It's too big. Do you have this in a smaller size?",
+          "th": "ตัวใหญ่ไปค่ะ มีไซซ์เล็กกว่านี้ไหมคะ"
+        },
+        {
+          "who": "Assistant",
+          "en": "Yes. Here's a small.",
+          "th": "มีค่ะ นี่ไซซ์ S ค่ะ"
+        },
+        {
+          "who": "Nok",
+          "en": "This one fits. I'll take it. Can I pay by card?",
+          "th": "ตัวนี้พอดีค่ะ เอาตัวนี้ จ่ายด้วยบัตรได้ไหมคะ"
+        },
+        {
+          "who": "Assistant",
+          "en": "Of course.",
+          "th": "ได้ค่ะ"
+        }
+      ],
+      "note": {
+        "text": "I'll take it. = เอาอันนี้ ใช้ตอนตัดสินใจซื้อ · UK เรียกห้องลองว่า changing room ส่วน US เรียก fitting room"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "พนักงานถาม Can I help you? แต่คุณแค่อยากดูก่อน ควรตอบว่าอะไร",
+          "options": [
+            {
+              "text": "I'm just looking, thanks."
+            },
+            {
+              "text": "No help.",
+              "why": "ห้วนเกินไป ฟังไม่สุภาพ"
+            },
+            {
+              "text": "I'm look only.",
+              "why": "ไวยากรณ์ผิด ควรเป็น I'm just looking."
+            }
+          ],
+          "answer": 0,
+          "explain": "I'm just looking, thanks. สุภาพและเป็นประโยคที่พนักงานคุ้นเคย"
+        },
+        {
+          "type": "choice",
+          "q": "ถามราคารองเท้าคู่หนึ่ง ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "How much is these shoes?",
+              "why": "shoes เป็นพหูพจน์ ต้องใช้ are"
+            },
+            {
+              "text": "How much are these shoes?"
+            },
+            {
+              "text": "How much these shoes?",
+              "why": "ขาดกริยา are"
+            }
+          ],
+          "answer": 1,
+          "explain": "ของที่เป็นคู่หรือหลายชิ้นใช้ How much are …?"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ขอลองเสื้อตัวนี้",
+          "sentence": "Can I try it ___?",
+          "answers": [
+            "on"
+          ],
+          "explain": "try on = ลองสวม (เสื้อผ้า รองเท้า หมวก)"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: จ่ายด้วยบัตร",
+          "sentence": "Can I pay ___ card?",
+          "answers": [
+            "by"
+          ],
+          "explain": "pay by card = จ่ายด้วยบัตร · pay in cash หรือ pay by cash = จ่ายเงินสด"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “มีไซซ์เล็กกว่านี้ไหม”",
+          "answer": "Do you have this in a smaller size",
+          "explain": "Do you have this in + ไซซ์/สี? ใช้ขอสินค้าแบบอื่น"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่คำกับความหมาย",
+          "pairs": [
+            [
+              "receipt",
+              "ใบเสร็จ"
+            ],
+            [
+              "refund",
+              "เงินคืน"
+            ],
+            [
+              "exchange",
+              "เปลี่ยนสินค้า"
+            ],
+            [
+              "discount",
+              "ส่วนลด"
+            ],
+            [
+              "fitting room",
+              "ห้องลองเสื้อ"
+            ]
+          ],
+          "explain": "คำเหล่านี้ใช้ตอนจ่ายเงินและเปลี่ยนคืน ทวนต่อได้ในชุดคำศัพท์ “ซื้อของ”"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "Do you have it in blue?",
+          "options": [
+            {
+              "text": "Do you have it in blue?"
+            },
+            {
+              "text": "Do you have it in black?",
+              "why": "black (ดำ) ลงท้ายเสียง k ส่วนที่ได้ยินคือ blue (น้ำเงิน)"
+            },
+            {
+              "text": "Do you have a blue one?",
+              "why": "ความหมายใกล้กัน แต่ไม่ใช่ประโยคที่ได้ยิน"
+            }
+          ],
+          "answer": 0,
+          "explain": "Do you have it in + สี? ใช้ถามว่ามีสินค้าแบบเดียวกันในสีอื่นไหม"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ขอเปลี่ยนสินค้า",
+      "prompt": "คุณซื้อเสื้อมาแล้วตัวเล็กเกินไป เขียนสิ่งที่จะพูดกับพนักงาน 4 ประโยค: บอกปัญหา ขอเปลี่ยนไซซ์ ยื่นใบเสร็จ และถามว่าถ้าไม่มีไซซ์ ขอคืนเงินได้ไหม",
+      "model": [
+        "Hi. I bought this shirt yesterday, but it's too small.",
+        "Can I exchange it for a bigger size?",
+        "Here's the receipt.",
+        "If you don't have a bigger size, can I have a refund?"
+      ],
+      "checklist": [
+        "บอกปัญหาให้ชัด (too small / too big)",
+        "ใช้ Can I … ? เมื่อขอเปลี่ยนหรือขอคืนเงิน",
+        "ยื่นใบเสร็จด้วย Here's the receipt."
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Role-play: you are a shop assistant in a clothes shop and I am a Thai customer (CEFR A1). I want to buy a shirt, try it on, ask for another size and pay by card. Keep your English simple. After 8 turns, tell me in Thai which sentences were correct and fix my mistakes, especially How much is/are and try it on."
+    }
+  ]
+}

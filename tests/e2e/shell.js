@@ -264,8 +264,8 @@ check("works offline after the first visit (service worker)", async () => {
   await page.goto(srv.url + "#about");
   await page.waitForSelector('[data-route="about"]:not([hidden])');
   assert((await page.textContent("h1:visible")).includes("TransCOM"));
-  const font = await page.evaluate(() => document.fonts.load('16px "Ekkamai Vibe"', "ก").then(() => document.fonts.check('16px "Ekkamai Vibe"', "ก")));
-  assert(font, "Ekkamai Vibe loaded offline");
+  const font = await page.evaluate(() => document.fonts.load('16px "TH Sarabun New"', "ก").then(() => document.fonts.check('16px "TH Sarabun New"', "ก")));
+  assert(font, "TH Sarabun New loaded offline");
   await ctx.setOffline(false);
   await ctx.close();
 });

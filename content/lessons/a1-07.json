@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-07",
+  "title": "งานของฉันและกิจวัตรประจำวัน",
+  "titleEn": "My job and my day",
+  "level": "A1",
+  "tracks": [
+    "core"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกตำแหน่งงานและหน้าที่หลักของตัวเองได้",
+    "เล่ากิจวัตรในวันทำงานตามลำดับเวลาได้",
+    "ใช้ present simple เติม -s กับ he / she ได้ถูก"
+  ],
+  "vocab": [
+    "work-basics",
+    "time-dates",
+    "personal-info"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "“What do you do?” (ทำงานอะไร) เป็นคำถามที่ได้ยินบ่อยมากเวลาพบคนใหม่ บทนี้ฝึกตอบให้ชัด บอกหน้าที่ และเล่าวันทำงานของตัวเองแบบสั้น ๆ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "What do you do?",
+          "th": "คุณทำงานอะไร",
+          "note": "ไม่ได้ถามว่ากำลังทำอะไรอยู่"
+        },
+        {
+          "en": "I work as an accountant.",
+          "th": "ฉัน/ผมทำงานเป็นนักบัญชี"
+        },
+        {
+          "en": "I work at a small company in Bangkok.",
+          "th": "ฉัน/ผมทำงานที่บริษัทเล็ก ๆ ในกรุงเทพฯ"
+        },
+        {
+          "en": "I'm responsible for customer emails.",
+          "th": "ฉัน/ผมรับผิดชอบอีเมลของลูกค้า"
+        },
+        {
+          "en": "I start work at half past eight.",
+          "th": "ฉัน/ผมเริ่มงานแปดโมงครึ่ง"
+        },
+        {
+          "en": "First, I check my emails.",
+          "th": "อย่างแรก ฉัน/ผมเช็กอีเมล"
+        },
+        {
+          "en": "I usually have lunch at twelve.",
+          "th": "ปกติฉัน/ผมกินข้าวกลางวันเที่ยง"
+        },
+        {
+          "en": "I finish work at five thirty.",
+          "th": "ฉัน/ผมเลิกงานห้าโมงครึ่ง"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "present simple: เรื่องที่ทำเป็นประจำ",
+      "text": "เล่าสิ่งที่ทำเป็นประจำใช้กริยาช่อง 1 · ถ้าประธานเป็น He / She / It หรือชื่อคนคนเดียว ต้องเติม -s (works, starts, checks) · คำบอกความถี่ เช่น usually, always, often วางหน้ากริยาหลัก",
+      "compare": [
+        {
+          "wrong": "I'm work at a bank.",
+          "right": "I work at a bank.",
+          "why": "ไม่ต้องมี am หน้ากริยา work"
+        },
+        {
+          "wrong": "She start work at nine.",
+          "right": "She starts work at nine.",
+          "why": "She + กริยาเติม -s"
+        },
+        {
+          "wrong": "I check usually my emails.",
+          "right": "I usually check my emails.",
+          "why": "usually วางหน้ากริยาหลัก (check)"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: -s ท้ายกริยา",
+      "text": "-s ท้ายกริยามี 3 เสียง: s (works, starts) · z (plans, calls) · iz (finishes, uses) ออกเสียงให้ได้ยินทุกครั้ง",
+      "items": [
+        {
+          "en": "She works at a bank.",
+          "note": "เสียง s"
+        },
+        {
+          "en": "He calls customers.",
+          "note": "เสียง z"
+        },
+        {
+          "en": "She finishes at five.",
+          "note": "เสียง iz เพิ่มอีกพยางค์"
+        },
+        {
+          "en": "What do you do?"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: แนะนำงานของตัวเองกับเพื่อนใหม่",
+      "lines": [
+        {
+          "who": "Sarah",
+          "en": "So, what do you do, Somchai?",
+          "th": "แล้วคุณทำงานอะไรคะ สมชาย"
+        },
+        {
+          "who": "Somchai",
+          "en": "I work as an office administrator at a sports club.",
+          "th": "ผมทำงานเป็นเจ้าหน้าที่ธุรการที่สโมสรกีฬาครับ"
+        },
+        {
+          "who": "Sarah",
+          "en": "What are you responsible for?",
+          "th": "คุณรับผิดชอบอะไรบ้างคะ"
+        },
+        {
+          "who": "Somchai",
+          "en": "I'm responsible for members and documents. I also answer emails.",
+          "th": "ผมดูแลสมาชิกและเอกสารครับ และตอบอีเมลด้วย"
+        },
+        {
+          "who": "Sarah",
+          "en": "What time do you start work?",
+          "th": "คุณเริ่มงานกี่โมงคะ"
+        },
+        {
+          "who": "Somchai",
+          "en": "At half past eight. First, I check my emails. Then I have a short meeting with my team.",
+          "th": "แปดโมงครึ่งครับ อย่างแรกผมเช็กอีเมล แล้วประชุมสั้น ๆ กับทีม"
+        },
+        {
+          "who": "Sarah",
+          "en": "And your manager?",
+          "th": "แล้วหัวหน้าของคุณล่ะคะ"
+        },
+        {
+          "who": "Somchai",
+          "en": "She works from nine to six. She usually visits clients in the afternoon.",
+          "th": "เธอทำงานเก้าโมงถึงหกโมงครับ ปกติช่วงบ่ายเธอไปพบลูกค้า"
+        }
+      ],
+      "note": {
+        "text": "สโมสรกีฬาในบทนี้เป็นตัวอย่างหนึ่ง เปลี่ยนเป็นที่ทำงานของคุณเองได้"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "มีคนถามว่า What do you do? ควรตอบว่าอะไร",
+          "options": [
+            {
+              "text": "I work as a sales assistant."
+            },
+            {
+              "text": "I'm doing my homework.",
+              "why": "What do you do? ถามถึงอาชีพ ไม่ได้ถามว่ากำลังทำอะไร"
+            },
+            {
+              "text": "I do very well.",
+              "why": "เป็นคำตอบของ How are you doing?"
+            }
+          ],
+          "answer": 0,
+          "explain": "What do you do? = ทำงานอะไร ตอบด้วย I work as … / I'm a … / I work at …"
+        },
+        {
+          "type": "choice",
+          "q": "ประโยคใดถูกต้อง",
+          "options": [
+            {
+              "text": "My manager start work at nine.",
+              "why": "ประธานเป็นคนคนเดียว ต้องเติม -s"
+            },
+            {
+              "text": "My manager starts work at nine."
+            },
+            {
+              "text": "My manager is start work at nine.",
+              "why": "ไม่ต้องมี is หน้ากริยา"
+            }
+          ],
+          "answer": 1,
+          "explain": "ประธานเอกพจน์ (my manager, he, she) + กริยาเติม -s"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันรับผิดชอบอีเมลลูกค้า",
+          "sentence": "I'm responsible ___ customer emails.",
+          "answers": [
+            "for"
+          ],
+          "explain": "responsible for + สิ่งที่รับผิดชอบ เป็นวลีที่ใช้บอกหน้าที่งานบ่อยที่สุด"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: เธอเลิกงานห้าโมง",
+          "sentence": "She ___ work at five. (finish)",
+          "answers": [
+            "finishes"
+          ],
+          "explain": "กริยาที่ลงท้ายด้วย -sh, -ch, -ss, -x เติม -es และออกเสียง “อิซ”"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ปกติฉันกินข้าวกลางวันเที่ยง”",
+          "answer": "I usually have lunch at twelve",
+          "explain": "usually วางหน้ากริยาหลัก · กินข้าวกลางวันใช้ have lunch",
+          "also": [
+            "Usually I have lunch at twelve"
+          ]
+        },
+        {
+          "type": "match",
+          "q": "จับคู่ตำแหน่งงานกับความหมาย",
+          "pairs": [
+            [
+              "accountant",
+              "นักบัญชี"
+            ],
+            [
+              "receptionist",
+              "พนักงานต้อนรับ"
+            ],
+            [
+              "sales assistant",
+              "พนักงานขาย"
+            ],
+            [
+              "office administrator",
+              "เจ้าหน้าที่ธุรการ"
+            ],
+            [
+              "manager",
+              "ผู้จัดการ"
+            ]
+          ],
+          "explain": "ตอบอาชีพด้วย I work as a / an + ตำแหน่ง (an ใช้กับคำที่ขึ้นต้นด้วยเสียงสระ เช่น an accountant)"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "She finishes at five.",
+          "options": [
+            {
+              "text": "She finishes at five."
+            },
+            {
+              "text": "She finish at five.",
+              "why": "ที่ได้ยินมีเสียง “อิซ” ท้าย finish"
+            },
+            {
+              "text": "She finished at five.",
+              "why": "ที่ได้ยินไม่มีเสียง t ท้ายคำ และพูดถึงกิจวัตร"
+            }
+          ],
+          "answer": 0,
+          "explain": "finishes ออกเสียง “ฟิน-นิช-ชิซ” เสียง iz บอกว่าประธานเป็นเธอ/เขาคนเดียว"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เล่างานและวันทำงานของคุณ",
+      "prompt": "เขียน 5–6 ประโยค: ตำแหน่งงาน ที่ทำงาน หน้าที่หลัก เวลาเริ่มงาน สิ่งที่ทำเป็นอย่างแรก และเวลาเลิกงาน",
+      "model": [
+        "I work as a receptionist at a hotel in Chiang Mai.",
+        "I'm responsible for check-in and guest questions.",
+        "I start work at seven.",
+        "First, I check the bookings for the day.",
+        "I usually have lunch at eleven thirty.",
+        "I finish work at four."
+      ],
+      "checklist": [
+        "ใช้ I work as … / I'm responsible for …",
+        "ใช้กริยาช่อง 1 กับเรื่องที่ทำเป็นประจำ",
+        "ถ้าเล่าถึงคนอื่น (he / she) เติม -s ที่กริยา"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai learner (CEFR A1). Ask me 6 simple questions about my job and my working day, one at a time (What do you do? What are you responsible for? What time do you start?). After each answer, correct my grammar, especially present simple and -s for he/she. Give a short summary in Thai at the end."
+    }
+  ]
+}

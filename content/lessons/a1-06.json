@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-06",
+  "title": "ป้ายและคำสั่งสั้น ๆ ในที่ทำงาน",
+  "titleEn": "Signs and instructions at work",
+  "level": "A1",
+  "tracks": [
+    "office",
+    "daily"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เข้าใจป้ายที่พบบ่อยในอาคารและที่ทำงาน",
+    "บอกให้ผู้อื่นทำหรือไม่ทำอะไรอย่างสุภาพได้",
+    "ใช้ turn on / turn off กับไฟและเครื่องใช้ได้ถูก"
+  ],
+  "vocab": [
+    "office-equipment",
+    "visitors-directions"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ป้ายภาษาอังกฤษในอาคารมักสั้นมาก เช่น Staff only หรือ Out of order และเวลาเราต้องบอกแขกให้ทำตาม ก็ต้องพูดให้สุภาพแต่ชัดเจน บทนี้ฝึกทั้งอ่านป้ายและพูดคำสั่งสั้น ๆ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Staff only.",
+          "th": "เฉพาะเจ้าหน้าที่"
+        },
+        {
+          "en": "Out of order.",
+          "th": "เสีย/ใช้การไม่ได้"
+        },
+        {
+          "en": "Caution: wet floor.",
+          "th": "ระวังพื้นเปียก"
+        },
+        {
+          "en": "Please wait here.",
+          "th": "กรุณารอตรงนี้"
+        },
+        {
+          "en": "Please don't park here.",
+          "th": "กรุณาอย่าจอดรถตรงนี้"
+        },
+        {
+          "en": "Please turn off the lights when you leave.",
+          "th": "กรุณาปิดไฟเมื่อออกจากห้อง"
+        },
+        {
+          "en": "You must wear your staff card.",
+          "th": "ต้องสวมบัตรพนักงาน"
+        },
+        {
+          "en": "Sorry, you can't go in there.",
+          "th": "ขอโทษค่ะ/ครับ เข้าไปตรงนั้นไม่ได้"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ประโยคคำสั่งและ turn on / turn off",
+      "text": "ประโยคคำสั่งขึ้นต้นด้วยกริยาเลย (Wait here.) ใส่ Please ให้สุภาพ · ห้ามทำใช้ Please don't + กริยา · เปิด-ปิดไฟและเครื่องใช้ไฟฟ้าใช้ turn on / turn off ไม่ใช้ open / close ซึ่งใช้กับประตู หน้าต่าง หรือกล่อง",
+      "compare": [
+        {
+          "wrong": "Open the light, please.",
+          "right": "Turn on the light, please.",
+          "why": "ไฟและเครื่องใช้ไฟฟ้าใช้ turn on (เปิด) / turn off (ปิด)"
+        },
+        {
+          "wrong": "Don't to park here.",
+          "right": "Please don't park here.",
+          "why": "หลัง don't ใช้กริยาช่อง 1 ตรง ๆ ไม่มี to"
+        },
+        {
+          "wrong": "You can't went in there.",
+          "right": "You can't go in there.",
+          "why": "หลัง can / can't ใช้กริยาช่อง 1 เสมอ"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: ป้ายและคำสั่ง",
+      "text": "ประโยคคำสั่งพูดเสียงลงท้ายประโยค แต่เมื่อมี please ให้น้ำเสียงนุ่มลง",
+      "items": [
+        {
+          "en": "Staff only.",
+          "note": "only อ่าน “โอน-ลี่”"
+        },
+        {
+          "en": "Out of order.",
+          "note": "เชื่อมเสียง out_of เป็น “เอา-ทัฟ”"
+        },
+        {
+          "en": "Caution: wet floor.",
+          "note": "caution อ่าน “คอ-ชั่น”"
+        },
+        {
+          "en": "Please turn off the lights when you leave."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: พาแขกเดินในอาคาร",
+      "lines": [
+        {
+          "who": "Ploy",
+          "en": "This way, please. Please wait here for a moment.",
+          "th": "ทางนี้ค่ะ กรุณารอตรงนี้สักครู่นะคะ"
+        },
+        {
+          "who": "Visitor",
+          "en": "Sure. Can I go in that room?",
+          "th": "ได้ครับ เข้าห้องนั้นได้ไหมครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Sorry, you can't go in there. It's staff only.",
+          "th": "ขอโทษค่ะ เข้าไปไม่ได้ค่ะ เฉพาะเจ้าหน้าที่"
+        },
+        {
+          "who": "Visitor",
+          "en": "I see. Can I use the lift?",
+          "th": "เข้าใจแล้วครับ ใช้ลิฟต์ได้ไหมครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "I'm sorry, it's out of order today. Please use the stairs.",
+          "th": "ขอโทษค่ะ ลิฟต์เสียวันนี้ กรุณาใช้บันไดค่ะ"
+        },
+        {
+          "who": "Visitor",
+          "en": "No problem.",
+          "th": "ไม่เป็นไรครับ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Be careful, the floor is wet.",
+          "th": "ระวังนะคะ พื้นเปียก"
+        }
+      ],
+      "note": {
+        "text": "US เรียกลิฟต์ว่า elevator ส่วน UK เรียก lift"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ป้าย Out of order หมายถึงอะไร",
+          "options": [
+            {
+              "text": "เสีย ใช้การไม่ได้"
+            },
+            {
+              "text": "ออกทางนี้",
+              "why": "ทางออกคือ Exit"
+            },
+            {
+              "text": "กรุณาเข้าแถว",
+              "why": "เข้าแถวคือ Please queue here หรือ Please wait in line"
+            }
+          ],
+          "answer": 0,
+          "explain": "Out of order ติดไว้ที่ลิฟต์ เครื่องถ่ายเอกสาร หรือห้องน้ำที่ใช้ไม่ได้ชั่วคราว"
+        },
+        {
+          "type": "choice",
+          "q": "อยากให้แขกเปิดไฟ ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "Open the light, please.",
+              "why": "ไฟใช้ turn on ไม่ใช่ open"
+            },
+            {
+              "text": "Turn on the light, please."
+            },
+            {
+              "text": "Light open, please.",
+              "why": "เรียงคำผิด และ open ใช้กับไฟไม่ได้"
+            }
+          ],
+          "answer": 1,
+          "explain": "turn on / turn off ใช้กับไฟ แอร์ คอมพิวเตอร์ และเครื่องใช้ไฟฟ้าทุกชนิด"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: กรุณาอย่าจอดรถตรงนี้",
+          "sentence": "Please ___ park here.",
+          "answers": [
+            "don't",
+            "do not"
+          ],
+          "explain": "ห้ามทำอย่างสุภาพ: Please don't + กริยาช่อง 1"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: กรุณาปิดไฟเมื่อออกจากห้อง",
+          "sentence": "Please turn ___ the lights when you leave.",
+          "answers": [
+            "off"
+          ],
+          "explain": "turn off = ปิด (ไฟ เครื่องใช้ไฟฟ้า) · turn on = เปิด"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “กรุณารอตรงนี้”",
+          "answer": "Please wait here",
+          "explain": "Please + กริยา + สถานที่ เป็นคำขอที่สุภาพและสั้น"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่ป้ายกับความหมาย",
+          "pairs": [
+            [
+              "Staff only",
+              "เฉพาะเจ้าหน้าที่"
+            ],
+            [
+              "No entry",
+              "ห้ามเข้า"
+            ],
+            [
+              "Exit",
+              "ทางออก"
+            ],
+            [
+              "Push",
+              "ผลัก"
+            ],
+            [
+              "Pull",
+              "ดึง"
+            ],
+            [
+              "Wet floor",
+              "พื้นเปียก"
+            ]
+          ],
+          "explain": "ป้ายเหล่านี้สั้นมากและไม่มีประธาน อ่านแล้วต้องเข้าใจทันที"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "You must wear your staff card.",
+          "options": [
+            {
+              "text": "You must wear your staff card."
+            },
+            {
+              "text": "You mustn't wear your staff card.",
+              "why": "mustn't แปลว่าห้าม ความหมายตรงข้าม"
+            },
+            {
+              "text": "You may wear your staff card.",
+              "why": "may แปลว่าอนุญาตให้ ไม่ได้บังคับ"
+            }
+          ],
+          "answer": 0,
+          "explain": "must = ต้อง (บังคับ) ใช้ในกฎของที่ทำงาน เช่น You must wear your staff card."
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เขียนป้ายและคำขอ",
+      "prompt": "เขียนป้ายหรือข้อความสั้น ๆ 4 ข้อ สำหรับที่ทำงานของคุณ เช่น ห้องที่เข้าไม่ได้ เครื่องที่เสีย การปิดไฟ และจุดที่ให้แขกรอ",
+      "model": [
+        "Staff only.",
+        "Printer out of order. Please use the printer on the second floor.",
+        "Please turn off the air conditioner when you leave.",
+        "Visitors, please wait here."
+      ],
+      "checklist": [
+        "ขึ้นต้นด้วยกริยาหรือ Please + กริยา",
+        "เครื่องใช้ไฟฟ้าใช้ turn on / turn off",
+        "สั้น อ่านเข้าใจได้ในไม่กี่วินาที"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai office worker learning English (CEFR A1). Describe 6 situations at work, one at a time (for example, a broken printer or a visitor walking into a staff room). I will write a short sign or say a polite instruction. Correct me and explain in Thai, especially turn on/turn off and please don't."
+    }
+  ]
+}

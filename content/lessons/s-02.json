@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-02",
+  "title": "ตัวเลข วัน เดือน และเวลา",
+  "titleEn": "Numbers, days and times",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "ฟังและพูดตัวเลข โดยแยก 13 กับ 30, 15 กับ 50 ได้",
+    "บอกวัน เดือน วันที่ และเวลานัดหมายได้",
+    "ใช้ at / on / in กับเวลาและวันได้ถูก"
+  ],
+  "vocab": [
+    "time-dates",
+    "work-basics"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ตัวเลขและเวลาใช้ทุกวัน ทั้งนัดประชุม บอกราคา และจองคิว ความผิดพลาดที่พบบ่อยที่สุดคือฟัง 13 กับ 30 หรือ 15 กับ 50 สลับกัน บทนี้ฝึกฟังให้ต่าง และพูดวันเวลาให้อีกฝ่ายเข้าใจทันที"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "What time is it?",
+          "th": "ตอนนี้กี่โมง"
+        },
+        {
+          "en": "It's half past two.",
+          "th": "ตอนนี้บ่ายสองครึ่ง (2:30)",
+          "note": "จะพูดว่า It's two thirty. ก็ได้"
+        },
+        {
+          "en": "The meeting is on Monday at nine o'clock.",
+          "th": "ประชุมวันจันทร์ เวลา 9 นาฬิกา"
+        },
+        {
+          "en": "What's the date today?",
+          "th": "วันนี้วันที่เท่าไร"
+        },
+        {
+          "en": "It's the fifth of May.",
+          "th": "วันนี้วันที่ 5 พฤษภาคม",
+          "note": "US นิยมพูดว่า May fifth"
+        },
+        {
+          "en": "Did you say thirteen or thirty?",
+          "th": "พูดว่าสิบสามหรือสามสิบคะ/ครับ"
+        },
+        {
+          "en": "One-three.",
+          "th": "หนึ่ง-สาม (ใช้ยืนยันว่าเป็น 13)"
+        },
+        {
+          "en": "See you on Friday.",
+          "th": "แล้วพบกันวันศุกร์"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "at / on / in กับเวลา",
+      "text": "บอกเวลาที่แน่นอนใช้ at (at 9 o'clock, at noon) · วันและวันที่ใช้ on (on Monday, on the fifth of May) · เดือนและปีใช้ in (in May, in 2026) ภาษาไทยใช้ “วัน” “เวลา” นำหน้า แต่ภาษาอังกฤษต้องใช้คำบุพบทให้ถูก",
+      "compare": [
+        {
+          "wrong": "The meeting is in Monday.",
+          "right": "The meeting is on Monday.",
+          "why": "วันในสัปดาห์ใช้ on"
+        },
+        {
+          "wrong": "See you at December.",
+          "right": "See you in December.",
+          "why": "เดือนใช้ in"
+        },
+        {
+          "wrong": "It's two and half.",
+          "right": "It's half past two.",
+          "why": "ครึ่งชั่วโมงพูดว่า half past + ชั่วโมง หรือพูดตัวเลขตรง ๆ ว่า two thirty"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: 13 กับ 30",
+      "text": "ตัวเลขที่ลงท้าย -teen ลงเสียงหนักที่ท้ายคำ (thir-TEEN) และมีเสียง n ท้ายคำ ส่วนตัวเลขที่ลงท้าย -ty ลงเสียงหนักที่ต้นคำ (THIR-ty) ไม่มีเสียง n",
+      "items": [
+        {
+          "en": "thirteen, thirty",
+          "note": "13 เน้นท้าย “เธอ-ทีน” · 30 เน้นต้น “เธอ-ตี้”"
+        },
+        {
+          "en": "fifteen, fifty",
+          "note": "15 “ฟิฟ-ทีน” · 50 “ฟิฟ-ตี้”"
+        },
+        {
+          "en": "eighteen, eighty",
+          "note": "18 “เอ-ทีน” · 80 “เอ-ตี้”"
+        },
+        {
+          "en": "The meeting is at half past nine."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: นัดเวลาประชุม",
+      "lines": [
+        {
+          "who": "Mark",
+          "en": "Hi Nok. Are you free on Thursday?",
+          "th": "สวัสดีนก วันพฤหัสบดีว่างไหม"
+        },
+        {
+          "who": "Nok",
+          "en": "Yes, I'm free in the afternoon.",
+          "th": "ว่างค่ะ ช่วงบ่าย"
+        },
+        {
+          "who": "Mark",
+          "en": "Great. Let's meet at three fifteen.",
+          "th": "ดีเลย เจอกันบ่ายสามโมงสิบห้านาทีนะ"
+        },
+        {
+          "who": "Nok",
+          "en": "Sorry, did you say fifteen or fifty?",
+          "th": "ขอโทษค่ะ สิบห้าหรือห้าสิบคะ"
+        },
+        {
+          "who": "Mark",
+          "en": "Fifteen. One-five. A quarter past three.",
+          "th": "สิบห้า หนึ่ง-ห้า สามโมงสิบห้านาที"
+        },
+        {
+          "who": "Nok",
+          "en": "OK. Thursday at three fifteen.",
+          "th": "ได้ค่ะ วันพฤหัสบดี เวลา 15:15 น."
+        },
+        {
+          "who": "Mark",
+          "en": "That's right. See you on Thursday.",
+          "th": "ถูกต้อง แล้วเจอกันวันพฤหัสบดีนะ"
+        }
+      ],
+      "note": {
+        "text": "ถ้าไม่แน่ใจตัวเลข ให้ถามแบบ … or …? แล้วอีกฝ่ายมักตอบเป็นเลขทีละตัว เช่น one-five เพื่อยืนยัน"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกตัวเลขที่ได้ยิน",
+          "say": "fifty",
+          "options": [
+            {
+              "text": "50"
+            },
+            {
+              "text": "15",
+              "why": "15 คือ fifteen เน้นท้ายคำและมีเสียง n ท้ายคำ"
+            },
+            {
+              "text": "5",
+              "why": "5 คือ five สั้นกว่ามาก"
+            }
+          ],
+          "answer": 0,
+          "explain": "fifty (50) ลงเสียงหนักที่ต้นคำ “ฟิฟ-ตี้” และไม่มีเสียง n ท้ายคำ"
+        },
+        {
+          "type": "choice",
+          "q": "ประชุมวันจันทร์ ควรเขียนว่าอะไร",
+          "options": [
+            {
+              "text": "The meeting is in Monday.",
+              "why": "วันในสัปดาห์ไม่ใช้ in"
+            },
+            {
+              "text": "The meeting is on Monday."
+            },
+            {
+              "text": "The meeting is at Monday.",
+              "why": "at ใช้กับเวลาที่แน่นอน เช่น at 9 o'clock"
+            }
+          ],
+          "answer": 1,
+          "explain": "วันในสัปดาห์และวันที่ใช้ on เช่น on Monday, on the fifth of May"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ประชุมเวลา 9 นาฬิกา",
+          "sentence": "The meeting is ___ nine o'clock.",
+          "answers": [
+            "at"
+          ],
+          "explain": "เวลาที่แน่นอนใช้ at เช่น at nine o'clock, at noon, at 3:15"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: บอกเวลา 2:30",
+          "sentence": "It's half ___ two.",
+          "answers": [
+            "past"
+          ],
+          "explain": "half past two = สองนาฬิกาครึ่ง (past = เลยมาแล้ว) หรือพูดว่า two thirty ก็ได้"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “แล้วพบกันวันศุกร์”",
+          "answer": "See you on Friday",
+          "explain": "See you + on + วัน ใช้ลาเมื่อนัดกันไว้แล้ว"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่เวลากับความหมาย",
+          "pairs": [
+            [
+              "half past six",
+              "6 โมงครึ่ง"
+            ],
+            [
+              "a quarter past six",
+              "6 โมง 15 นาที"
+            ],
+            [
+              "a quarter to six",
+              "5 โมง 45 นาที"
+            ],
+            [
+              "noon",
+              "เที่ยงวัน"
+            ],
+            [
+              "midnight",
+              "เที่ยงคืน"
+            ]
+          ],
+          "explain": "quarter = 15 นาที · past = เลยชั่วโมงนั้นมา · to = อีก … นาทีจะถึงชั่วโมงนั้น"
+        },
+        {
+          "type": "choice",
+          "q": "ไม่แน่ใจว่าอีกฝ่ายพูด 13 หรือ 30 ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "Did you say thirteen or thirty?"
+            },
+            {
+              "text": "Again number.",
+              "why": "ไม่เป็นประโยค และฟังห้วน"
+            },
+            {
+              "text": "Thirteen thirty?",
+              "why": "อีกฝ่ายอาจคิดว่าหมายถึงเวลา 13:30"
+            }
+          ],
+          "answer": 0,
+          "explain": "Did you say … or …? ใช้ถามย้ำตัวเลขที่ได้ยินไม่ชัด อีกฝ่ายมักตอบเป็นเลขทีละตัว เช่น one-three"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: นัดประชุม",
+      "prompt": "เขียนข้อความสั้น ๆ นัดเพื่อนร่วมงานประชุม 3–4 ประโยค บอกวัน วันที่ และเวลา (ใช้ on / at ให้ถูก) และถามว่าเขาว่างไหม",
+      "model": [
+        "Are you free on Tuesday?",
+        "Let's meet on Tuesday at ten thirty.",
+        "The meeting is in Room 2.",
+        "See you on Tuesday."
+      ],
+      "checklist": [
+        "วันและวันที่ใช้ on",
+        "เวลาใช้ at",
+        "เขียนตัวเลขเวลาให้ชัด (10:30 หรือ ten thirty)"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner learning numbers and times in English (CEFR pre-A1). Say 8 numbers or times, one at a time, including pairs like 13/30, 15/50, 18/80. I will write what I hear. Check each answer. Then help me make an appointment with you using on (days) and at (times). Explain my mistakes in Thai."
+    }
+  ]
+}

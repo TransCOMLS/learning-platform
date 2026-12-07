@@ -2,7 +2,12 @@
    (#lessons/<id>): goals, phrases, grammar (Thai way ✗ / English ✓), pronunciation, dialogue, practice,
    task with a model answer and self-check, and an AI practice prompt to copy.
    Practice runs one item at a time; every answer is explained (why right / why wrong), then a summary.
-   Learner data: Store "lessons" {id: {done, score, n, best, day}}. */
+   Interactive parts (owner 2026-12-07: lessons should feel interactive and fun): phrases can hide the Thai to guess
+   first; grammar is "spot the mistake" (the right sentence opens on tap); dialogues are chat bubbles with "play all"
+   and role-play (the learner's lines are hidden, the app pauses for them to speak, then shows the line); practice
+   counts right answers in a row and gives 1–3 stars (from the score; best stars on the lesson list); matching is
+   tap-to-pair; the task says when every self-check box is ticked.
+   Learner data: Store "lessons" {id: {done, score, n, best, day}} — stars are worked out from best / n, never stored. */
 (function () {
   "use strict";
   var App = window.App, Store = window.Store, Stats = window.Stats, Check = window.Check, UI = window.UI;
@@ -42,6 +47,12 @@
     return h("div", { class: "chips" }, [h("span", { class: "chip chip-level", text: levelName(l.level) })]
       .concat((l.tracks || []).filter(function (x) { return x !== "core"; }).map(function (x) { return h("span", { class: "chip", text: t("track." + x) }); })));
   }
+  /* stars for a practice score: every finished practice earns one; ≥ 50 % two; ≥ 80 % three */
+  function starsFor(score, n) { var r = n ? score / n : 0; return r >= 0.8 ? 3 : r >= 0.5 ? 2 : 1; }
+  function starRow(k, cls) {
+    return h("span", { class: "stars " + (cls || ""), role: "img", "aria-label": t("lessons.stars", { n: k }) },
+      [1, 2, 3].map(function (i) { return h("span", { class: "star" + (i <= k ? " is-on" : ""), "aria-hidden": "true", text: "★" }); }));
+  }
   function backLink() { return h("a", { class: "text-link back-link", href: "#lessons", text: "‹ " + t("lessons.back") }); }
   function draftsNote() { return Content.drafts() ? h("p", { class: "notice notice-warn", text: t("vocab.drafts") }) : null; }
 
@@ -76,8 +87,9 @@
           chips(l),
           h("span", { class: "lesson-title", text: l.title }),
           en(l.titleEn, "set-title-en"),
-          h("span", { class: "lesson-meta", text: t("lessons.minutes", { n: l.minutes || 15 }) +
-            (st && st.done ? " · ✓ " + t("lessons.done") + " · " + t("lessons.best", { score: st.best, n: st.n }) : "") })
+          h("span", { class: "lesson-meta" }, [t("lessons.minutes", { n: l.minutes || 15 }) +
+            (st && st.done ? " · ✓ " + t("lessons.done") + " · " + t("lessons.best", { score: st.best, n: st.n }) : ""),
+            st && st.done && st.n ? starRow(starsFor(st.best || 0, st.n), "stars-sm") : null])
         ])]));
       });
       el.appendChild(ul);
@@ -87,23 +99,53 @@
   /* ---------- one lesson ---------- */
   var render = {
     intro: function (s) { return h("p", { class: "lead lesson-intro", text: s.text }); },
+    /* "guess first" switch: hides the Thai; each phrase then has its own button to show it */
     phrases: function (s) {
-      return h("section", { class: "card" }, [h("h3", { text: s.title }), h("ul", { class: "phrase-list" }, s.items.map(function (it) {
-        return h("li", { class: "phrase" }, [
+      var card = h("section", { class: "card phrases-card" });
+      var toggle = h("button", { type: "button", class: "chip-btn guess-toggle", "aria-pressed": "false", text: t("lessons.guessMode"), onclick: function () {
+        var on = toggle.getAttribute("aria-pressed") !== "true";
+        toggle.setAttribute("aria-pressed", on ? "true" : "false");
+        card.classList.toggle("is-guess", on);
+        [].forEach.call(card.querySelectorAll(".phrase"), function (li) { setShown(li, !on); });
+      } });
+      function setShown(li, shown) {
+        li.classList.toggle("is-shown", shown);
+        var b = li.querySelector(".reveal-btn");
+        b.setAttribute("aria-expanded", shown ? "true" : "false");
+        b.textContent = t(shown ? "lessons.hideTh" : "lessons.showTh");
+      }
+      card.appendChild(h("div", { class: "card-head" }, [h("h3", { text: s.title }), toggle]));
+      card.appendChild(h("p", { class: "hint guess-hint", text: t("lessons.guessHint") }));
+      card.appendChild(h("ul", { class: "phrase-list" }, s.items.map(function (it, i) {
+        var li = h("li", { class: "phrase is-shown" }, [
           h("div", { class: "phrase-en" }, [en(it.en), h("span", { class: "speak-group" }, [speakBtn(it.en), speakBtn(it.en, true)])]),
-          h("p", { class: "phrase-th", text: it.th }),
-          it.note ? h("p", { class: "word-note", text: it.note }) : null
+          h("button", { type: "button", class: "btn-link reveal-btn", "aria-expanded": "true", "aria-controls": "ph-th-" + i, text: t("lessons.hideTh"),
+            onclick: function () { setShown(li, !li.classList.contains("is-shown")); } }),
+          h("div", { class: "phrase-hidden", id: "ph-th-" + i }, [
+            h("p", { class: "phrase-th", text: it.th }),
+            it.note ? h("p", { class: "word-note", text: it.note }) : null])
         ]);
-      }))]);
+        return li;
+      })));
+      return card;
     },
     grammar: function (s) {
+      /* spot the mistake: the learner fixes the Thai-style sentence in their head, then opens the right one */
       return h("section", { class: "card" }, [h("h3", { text: s.title }), h("p", { text: s.text }),
-        h("ul", { class: "compare-list" }, s.compare.map(function (c) {
-          return h("li", { class: "compare" }, [
-            h("p", { class: "cmp-wrong" }, [h("span", { class: "cmp-label", text: "✗ " + t("lessons.wrong") }), en(c.wrong, "cmp-text")]),
+        h("p", { class: "hint fix-hint", text: t("lessons.fixHint") }),
+        h("ul", { class: "compare-list" }, s.compare.map(function (c, i) {
+          var ans = h("div", { class: "cmp-answer", id: "cmp-" + i, hidden: true }, [
             h("p", { class: "cmp-right" }, [h("span", { class: "cmp-label", text: "✓ " + t("lessons.right") }), en(c.right, "cmp-text"), speakBtn(c.right)]),
-            h("p", { class: "cmp-why", text: c.why })
-          ]);
+            h("p", { class: "cmp-why", text: c.why })]);
+          var btn = h("button", { type: "button", class: "btn btn-outline btn-sm fix-btn", "aria-expanded": "false", "aria-controls": "cmp-" + i,
+            text: t("lessons.showRight"), onclick: function () {
+              ans.hidden = false; btn.hidden = true; li.classList.add("is-open");
+              var r = ans.querySelector(".cmp-right"); if (r) { r.setAttribute("tabindex", "-1"); r.focus({ preventScroll: true }); }
+            } });
+          var li = h("li", { class: "compare" }, [
+            h("p", { class: "cmp-wrong" }, [h("span", { class: "cmp-label", text: "✗ " + t("lessons.wrong") }), en(c.wrong, "cmp-text")]),
+            btn, ans]);
+          return li;
         }))]);
     },
     pron: function (s) {
@@ -114,22 +156,7 @@
             it.note ? h("p", { class: "phrase-th pron-note", text: it.note }) : null]);
         }))]);
     },
-    dialogue: function (s) {
-      return h("section", { class: "card" }, [h("h3", { text: s.title }), h("ol", { class: "dialogue" }, s.lines.map(function (ln) {
-        return h("li", { class: "line" }, [
-          ln.who ? h("span", { class: "who", text: ln.who }) : null,
-          h("div", { class: "line-body" }, [
-            h("p", { class: "line-en" }, [en(ln.en), speakBtn(ln.en.replace(/\n/g, " "))]),
-            h("p", { class: "muted line-th", text: ln.th })
-          ])
-        ]);
-      })),
-      /* explanation under the dialogue (not a line anyone says): Thai text, optional English example with voice */
-      s.note ? h("div", { class: "dialogue-note" }, [
-        h("p", { text: s.note.text }),
-        s.note.en ? h("p", { class: "line-en" }, [en(s.note.en), speakBtn(s.note.en)]) : null
-      ]) : null]);
-    },
+    dialogue: function (s) { return dialogueCard(s); },
     practice: function (s, lesson) {
       var box = h("section", { class: "card practice", id: "practice" });
       drawPractice(box, s, lesson);
@@ -145,9 +172,18 @@
           h("div", { class: "model-body" }, s.model.map(function (line) { return h("p", {}, [en(line)]); }))]),
         h("p", { class: "field-label", text: t("lessons.checklist") }),
         h("ul", { class: "checklist" }, s.checklist.map(function (c, i) {
-          return h("li", {}, [h("label", { class: "check" }, [h("input", { type: "checkbox" }), h("span", { text: c })])]);
-        }))
+          return h("li", {}, [h("label", { class: "check" }, [h("input", { type: "checkbox", onchange: taskTick }), h("span", { text: c })])]);
+        })),
+        h("p", { class: "task-done", role: "status" })
       ]);
+      function taskTick(e) {
+        var card = e.target.closest(".card");
+        var boxes = card.querySelectorAll(".checklist input");
+        var all = [].every.call(boxes, function (b) { return b.checked; });
+        var msg = card.querySelector(".task-done");
+        msg.textContent = all ? "✓ " + t("lessons.taskDone") : "";
+        card.classList.toggle("is-complete", all);
+      }
     },
     ai: function (s) {
       var pre = h("pre", { class: "ai-prompt", lang: "en", text: s.prompt });
@@ -161,6 +197,98 @@
       ]);
     }
   };
+
+  /* ---------- dialogue: chat bubbles, play all, role-play ---------- */
+  var playing = null; /* {stop()} of the dialogue being played */
+  function stopPlaying() { if (playing) playing.stop(); }
+  function dialogueCard(s) {
+    var who = [];
+    s.lines.forEach(function (ln) { if (ln.who && who.indexOf(ln.who) === -1) who.push(ln.who); });
+    var role = ""; /* the speaker the learner plays ("" = none) */
+    var card = h("section", { class: "card dialogue-card" });
+    var items = s.lines.map(function (ln, i) {
+      var side = !ln.who ? "side-none" : who.indexOf(ln.who) === 0 ? "side-a" : "side-b";
+      var reveal = h("button", { type: "button", class: "btn-link line-reveal", text: t("lessons.showLine"), onclick: function () { showLine(li); } });
+      var li = h("li", { class: "line " + side, "data-who": ln.who || "" }, [
+        ln.who ? h("span", { class: "who", "aria-hidden": "true", text: ln.who.charAt(0) }) : null,
+        h("div", { class: "bubble" }, [
+          ln.who ? h("span", { class: "who-name", text: ln.who }) : null,
+          h("p", { class: "turn-label", text: t("lessons.yourTurn") }),
+          h("p", { class: "line-en" }, [en(ln.en), speakBtn(ln.en.replace(/\n/g, " "))]),
+          h("p", { class: "muted line-th", text: ln.th }),
+          reveal
+        ])
+      ]);
+      return li;
+    });
+    function showLine(li) { li.classList.add("is-revealed"); }
+    function setRole(r) {
+      stopPlaying();
+      role = r;
+      card.classList.toggle("is-role", !!r);
+      items.forEach(function (li) {
+        li.classList.toggle("is-mine", !!r && li.getAttribute("data-who") === r);
+        li.classList.remove("is-revealed");
+      });
+      [].forEach.call(card.querySelectorAll(".role-btn"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-role") === r ? "true" : "false"); });
+      roleHint.textContent = r ? t("lessons.roleHint", { who: r }) : "";
+      roleHint.hidden = !r;
+    }
+    var playBtn = h("button", { type: "button", class: "btn btn-outline btn-sm play-all needs-speech", "aria-pressed": "false" },
+      [UI.icon("sound"), h("span", { text: t("lessons.playAll") })]);
+    playBtn.addEventListener("click", function () { if (playing && playing.btn === playBtn) stopPlaying(); else playAll(); });
+    function setPlayLabel(on) {
+      playBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      playBtn.lastChild.textContent = t(on ? "lessons.stop" : "lessons.playAll");
+    }
+    /* reads the lines one after another; the learner's own lines get a pause to speak, then are shown */
+    function playAll() {
+      stopPlaying();
+      var i = 0, timer = null, stopped = false;
+      var me = { btn: playBtn, stop: function () {
+        stopped = true; clearTimeout(timer); if (window.Speech && Speech.stop) Speech.stop();
+        items.forEach(function (li) { li.classList.remove("is-playing"); });
+        setPlayLabel(false); if (playing === me) playing = null;
+      } };
+      playing = me; setPlayLabel(true);
+      function step() {
+        if (stopped) return;
+        items.forEach(function (li) { li.classList.remove("is-playing"); });
+        if (i >= items.length) { me.stop(); return; }
+        var li = items[i], ln = s.lines[i]; i++;
+        li.classList.add("is-playing");
+        li.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+        var text = ln.en.replace(/\n/g, " ");
+        var words = text.split(/\s+/).length;
+        if (role && ln.who === role && !li.classList.contains("is-revealed")) {
+          /* the learner's turn: time to say it (about 0.6 s a word + 1.5 s), then show the line and read it */
+          timer = setTimeout(function () { if (stopped) return; showLine(li); say(); }, 1500 + words * 600);
+        } else say();
+        function say() {
+          var next = function () { clearTimeout(timer); timer = setTimeout(step, 350); };
+          /* fallback in case the device never reports the end of a line */
+          timer = setTimeout(next, 2500 + words * 500);
+          Speech.speak(text, { onend: next });
+        }
+      }
+      step();
+    }
+    var controls = h("div", { class: "dialogue-controls" }, [playBtn].concat(who.length > 1 ? who.map(function (w) {
+      return h("button", { type: "button", class: "chip-btn role-btn", "data-role": w, "aria-pressed": "false", text: t("lessons.roleAs", { who: w }),
+        onclick: function () { setRole(role === w ? "" : w); } });
+    }) : []));
+    var roleHint = h("p", { class: "hint role-hint", role: "status", hidden: true });
+    card.appendChild(h("h3", { text: s.title }));
+    card.appendChild(controls);
+    card.appendChild(roleHint);
+    card.appendChild(h("ol", { class: "dialogue" }, items));
+    /* explanation under the dialogue (not a line anyone says): Thai text, optional English example with voice */
+    if (s.note) card.appendChild(h("div", { class: "dialogue-note" }, [
+      h("p", { text: s.note.text }),
+      s.note.en ? h("p", { class: "line-en" }, [en(s.note.en), speakBtn(s.note.en)]) : null]));
+    return card;
+  }
+  function reduced() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
 
   function lessonView(el, l) {
     el.appendChild(backLink());
@@ -207,7 +335,7 @@
   function newRun(s, lesson) {
     var voice = window.Speech && Speech.supported();
     var items = s.items.filter(function (it) { return it.type !== "listen" || voice; });
-    run = { lesson: lesson, items: items, skipped: s.items.length - items.length, i: -1, answers: [], state: null };
+    run = { lesson: lesson, items: items, skipped: s.items.length - items.length, i: -1, answers: [], state: null, streak: 0, bestStreak: 0 };
   }
   function drawPractice(box, s, lesson) {
     clear(box);
@@ -228,12 +356,17 @@
     var answered = run.answers.length > run.i;
     exercise[it.type](box, it, answered ? run.answers[run.i] : null, function (ans) {
       run.answers[run.i] = ans;
+      run.streak = ans.ok ? run.streak + 1 : 0;
+      run.bestStreak = Math.max(run.bestStreak, run.streak);
+      ans.streak = run.streak;
+      ans.fresh = true;
       redraw(box, s, lesson);
       var fb = document.getElementById("ex-feedback"); if (fb) fb.focus();
     });
     if (answered) {
       var a = run.answers[run.i];
       box.appendChild(feedback(it, a, "ex-feedback"));
+      a.fresh = false;
       var last = run.i === run.items.length - 1;
       box.appendChild(h("button", { type: "button", class: "btn btn-primary btn-block", id: "ex-next", text: t(last ? "quiz.finish" : "quiz.next"),
         onclick: function () {
@@ -270,8 +403,9 @@
     return lines;
   }
   function feedback(it, a, id) {
-    return h("div", { class: "feedback " + (a.ok ? "is-right" : "is-wrong"), role: "status", tabindex: "-1", id: id }, [
-      h("p", { class: "feedback-title", text: (a.ok ? "✓ " : "✗ ") + t(a.ok ? "quiz.right" : "quiz.wrong") }),
+    return h("div", { class: "feedback " + (a.ok ? "is-right" : "is-wrong") + (a.fresh ? " is-fresh" : ""), role: "status", tabindex: "-1", id: id }, [
+      h("p", { class: "feedback-title" }, [(a.ok ? "✓ " : "✗ ") + t(a.ok ? "quiz.right" : "quiz.wrong"),
+        a.ok && a.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: a.streak }) }) : null]),
       a.ok ? null : h("p", { class: "feedback-answer" }, [t("quiz.answerWas", { answer: "" }), en(correctText(it))]),
       h("ul", { class: "why" }, why(it, a).map(function (line) { return h("li", { text: line }); }))
     ]);
@@ -340,30 +474,49 @@
         ]));
       }
     },
+    /* tap-to-pair: tap an English word, then its meaning; numbers show which pairs go together (no colour needed).
+       Tapping a paired item takes the pair apart. Answer shape: picks {leftIndex: index of the chosen meaning}. */
     match: function (box, it, a, done) {
-      if (!run.state) run.state = { order: shuffle(it.pairs.map(function (p, i) { return i; })), picks: {} };
+      if (!run.state) run.state = { order: shuffle(it.pairs.map(function (p, i) { return i; })), picks: {}, sel: null };
       var st = run.state;
-      var rows = it.pairs.map(function (p, i) {
-        var sel = h("select", { class: "match-select", id: "match-" + i, disabled: !!a, "aria-label": p[0] + " — " + t("lessons.matchPick") },
-          [h("option", { value: "", text: t("lessons.matchPick") })].concat(st.order.map(function (j) {
-            return h("option", { value: String(j), text: it.pairs[j][1] });
-          })));
-        var cur = a ? a.picks[i] : st.picks[i];
-        if (cur !== undefined) sel.value = String(cur);
-        sel.addEventListener("change", function () { if (sel.value === "") delete st.picks[i]; else st.picks[i] = +sel.value; checkReady(); });
-        var cls = !a ? "" : a.picks[i] === i ? " is-right" : " is-wrong";
-        return h("div", { class: "match-row" + cls }, [h("label", { class: "match-left", for: "match-" + i, lang: "en", text: p[0] }), sel]);
+      var picks = a ? a.picks : st.picks;
+      function leftOf(j) { var k = Object.keys(picks).filter(function (x) { return picks[x] === j; })[0]; return k === undefined ? -1 : +k; }
+      function draw() { redraw(box, sectionOf(run.lesson), run.lesson); }
+      function focusId(id) { setTimeout(function () { var el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0); }
+      var left = it.pairs.map(function (p, i) {
+        var paired = picks[i] !== undefined;
+        var res = !a ? "" : picks[i] === i ? " is-right" : " is-wrong";
+        return h("button", { type: "button", id: "match-l-" + i, class: "pair pair-left" + (paired ? " is-paired" : "") + (st.sel === i && !a ? " is-selected" : "") + res,
+          lang: "en", disabled: !!a, "aria-pressed": !a && st.sel === i ? "true" : "false",
+          onclick: function () {
+            if (paired) { delete st.picks[i]; st.sel = i; } else st.sel = st.sel === i ? null : i;
+            draw(); focusId("match-l-" + i);
+          } }, [h("span", { class: "pair-num", "aria-hidden": "true", text: String(i + 1) }), h("span", { class: "pair-text", text: p[0] })]);
       });
-      box.appendChild(h("div", { class: "match" }, rows));
-      var btn = null;
-      function checkReady() { if (btn) btn.disabled = Object.keys(st.picks).length < it.pairs.length; }
+      var right = st.order.map(function (j) {
+        var l = leftOf(j);
+        return h("button", { type: "button", id: "match-r-" + j, class: "pair pair-right" + (l !== -1 ? " is-paired" : ""), disabled: !!a,
+          "aria-label": it.pairs[j][1] + (l !== -1 ? " — " + t("lessons.matchWith", { left: it.pairs[l][0] }) : ""),
+          onclick: function () {
+            if (l !== -1) { delete st.picks[l]; draw(); focusId("match-r-" + j); return; }
+            if (st.sel === null) { var free = it.pairs.map(function (p, i) { return i; }).filter(function (i) { return st.picks[i] === undefined; })[0];
+              if (free === undefined) return; st.sel = free; }
+            st.picks[st.sel] = j;
+            var nextFree = it.pairs.map(function (p, i) { return i; }).filter(function (i) { return st.picks[i] === undefined; })[0];
+            st.sel = null; draw();
+            focusId(nextFree !== undefined ? "match-l-" + nextFree : "ex-check");
+          } }, [h("span", { class: "pair-num", "aria-hidden": "true", text: l !== -1 ? String(l + 1) : "" }), h("span", { class: "pair-text", text: it.pairs[j][1] })]);
+      });
+      if (!a) box.appendChild(h("p", { class: "hint", text: t("lessons.matchHint") }));
+      box.appendChild(h("div", { class: "match-board" }, [
+        h("div", { class: "match-col", role: "group", "aria-label": t("lessons.matchLeft") }, left),
+        h("div", { class: "match-col", role: "group", "aria-label": t("lessons.matchRight") }, right)]));
       if (!a) {
-        btn = h("button", { type: "button", class: "btn btn-outline", id: "ex-check", text: t("lessons.check"), onclick: function () {
-          var picks = {}; Object.keys(st.picks).forEach(function (k) { picks[k] = st.picks[k]; });
-          done({ picks: picks, ok: Check.match(picks, it.pairs.length) });
-        } });
-        box.appendChild(btn);
-        checkReady();
+        box.appendChild(h("button", { type: "button", class: "btn btn-outline", id: "ex-check", disabled: Object.keys(st.picks).length < it.pairs.length,
+          text: t("lessons.check"), onclick: function () {
+            var p = {}; Object.keys(st.picks).forEach(function (k) { p[k] = st.picks[k]; });
+            done({ picks: p, ok: Check.match(p, it.pairs.length) });
+          } }));
       }
     }
   };
@@ -384,9 +537,13 @@
     var n = run.items.length;
     var score = run.answers.filter(function (a) { return a && a.ok; }).length;
     var band = score / n >= 0.8 ? "high" : score / n >= 0.5 ? "mid" : "low";
-    box.appendChild(h("div", { class: "summary-card" }, [
+    var k = starsFor(score, n);
+    box.appendChild(h("div", { class: "summary-card stars-" + k }, [
       h("h4", { class: "sum-title", text: t("lessons.finishTitle") }),
+      starRow(k, "stars-lg"),
+      k === 3 ? h("span", { class: "burst", "aria-hidden": "true" }, [1, 2, 3, 4, 5, 6, 7, 8].map(function () { return h("i"); })) : null,
       h("p", { class: "score", text: t("quiz.score", { score: score, n: n }) }),
+      run.bestStreak >= 2 ? h("p", { class: "sum-streak", text: t("lessons.bestStreak", { n: run.bestStreak }) }) : null,
       h("p", { text: t("lessons.band." + band) }),
       h("button", { type: "button", class: "btn btn-outline", id: "practice-again", text: t("lessons.again"), onclick: function () {
         run = null; newRun(s, lesson); run.i = 0; redraw(box, s, lesson);
@@ -420,6 +577,7 @@
     lessonView(el, l);
   }
   function open(p) {
+    stopPlaying();
     if ((p || "") !== param) run = null;
     param = p || "";
     var el = root();
@@ -431,6 +589,7 @@
   }
 
   document.addEventListener("datachange", function () { run = null; });
+  document.addEventListener("routechange", function () { if (App.route && App.route().name !== "lessons") stopPlaying(); });
   window.Lessons = { _run: function () { return run; }, reload: function () { lessons = null; },
     /* the recommended next lesson (used by the placement result) */
     next: function () { return load().then(function () { return lessons.length ? nextLesson() : null; }); },

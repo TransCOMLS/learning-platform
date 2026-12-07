@@ -1,6 +1,7 @@
 /* content.js — loads lesson/vocabulary JSON listed in content/index.json.
    Only sets whose review.status is "reviewed" are shown — vocabulary also when "checked" (owner 2026-12-03: words are
-   backed by dictionaries, so they go live after the automatic and AI checks, without waiting for a person) —
+   backed by dictionaries, so they go live after the automatic and AI checks, without waiting for a person), and lessons
+   too (owner 2026-12-07); the placement test still needs "reviewed" —
    unless the page address has ?drafts=1
    (for the owner and reviewers; a banner says the content is not reviewed yet). */
 (function () {
@@ -25,7 +26,7 @@
   }
   function live(set) {
     var s = set.review && set.review.status;
-    return s === "reviewed" || (s === "checked" && set.type === "vocab");
+    return s === "reviewed" || (s === "checked" && (set.type === "vocab" || set.type === "lesson"));
   }
   function visible(set) { return set && (drafts() || live(set)); }
 

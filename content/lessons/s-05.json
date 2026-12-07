@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-05",
+  "title": "เสียงท้ายคำ",
+  "titleEn": "Final sounds",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "ออกเสียงท้ายคำ -s -t -d -k ให้ได้ยินชัด",
+    "เข้าใจว่าเสียงท้ายคำเปลี่ยนความหมาย (works / work, finished / finish)",
+    "พูดประโยคสั้นที่ใช้ในงานโดยไม่ตัดเสียงท้าย"
+  ],
+  "vocab": [
+    "work-basics",
+    "small-talk"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ภาษาไทยไม่มีเสียงท้ายคำแบบ -s หรือ -st คนไทยจึงมักตัดเสียงท้ายทิ้ง แต่ในภาษาอังกฤษ เสียงท้ายบอกความหมาย เช่น works (เขาทำงาน) finished (ทำเสร็จแล้ว) two books (หนังสือสองเล่ม) ถ้าตัดทิ้ง อีกฝ่ายอาจเข้าใจผิด"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "She works in the office.",
+          "th": "เธอทำงานในสำนักงาน",
+          "note": "ออกเสียง s ท้าย works"
+        },
+        {
+          "en": "I finished the report.",
+          "th": "ฉัน/ผมทำรายงานเสร็จแล้ว",
+          "note": "-ed ตรงนี้ออกเสียง t"
+        },
+        {
+          "en": "Please check the list.",
+          "th": "กรุณาตรวจรายชื่อ",
+          "note": "ออกเสียง k ท้าย check และ st ท้าย list"
+        },
+        {
+          "en": "We need two desks.",
+          "th": "เราต้องการโต๊ะสองตัว"
+        },
+        {
+          "en": "Thanks a lot.",
+          "th": "ขอบคุณมาก"
+        },
+        {
+          "en": "I called him yesterday.",
+          "th": "ฉัน/ผมโทรหาเขาเมื่อวาน",
+          "note": "-ed ตรงนี้ออกเสียง d"
+        },
+        {
+          "en": "It's next week.",
+          "th": "เป็นสัปดาห์หน้า"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "เสียงท้ายคำที่มีความหมาย",
+      "text": "-s ท้ายกริยาบอกว่าเป็นเขา/เธอ (He works) · -s ท้ายคำนามบอกว่ามีหลายชิ้น (two desks) · -ed บอกว่าเกิดขึ้นแล้ว (I finished) ต้องออกเสียงให้ได้ยิน ไม่ใช่แค่เขียน",
+      "compare": [
+        {
+          "wrong": "He work here.",
+          "right": "He works here.",
+          "why": "He / She / It + กริยาเติม -s และต้องออกเสียง s"
+        },
+        {
+          "wrong": "I finish the report yesterday.",
+          "right": "I finished the report yesterday.",
+          "why": "เรื่องที่ผ่านไปแล้วใช้ -ed และออกเสียง t ท้ายคำ"
+        },
+        {
+          "wrong": "two desk",
+          "right": "two desks",
+          "why": "มากกว่าหนึ่งชิ้นเติม -s และออกเสียง s"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: อย่าตัดเสียงท้าย",
+      "text": "พูดช้า ๆ ให้ได้ยินเสียงท้ายทุกคำ แล้วค่อยเร่งความเร็ว -ed มี 3 เสียง: t (finished) · d (called) · id (needed)",
+      "items": [
+        {
+          "en": "works, desks, lists",
+          "note": "ลากเสียง s ท้ายคำให้ได้ยิน"
+        },
+        {
+          "en": "finished, checked, asked",
+          "note": "-ed ออกเสียง t"
+        },
+        {
+          "en": "called, planned, arrived",
+          "note": "-ed ออกเสียง d"
+        },
+        {
+          "en": "needed, started, waited",
+          "note": "-ed ออกเสียง id (อิด) เพิ่มอีกพยางค์"
+        },
+        {
+          "en": "She works in the office."
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ถามความคืบหน้างาน",
+      "lines": [
+        {
+          "who": "Ben",
+          "en": "Hi Mali. Did you finish the report?",
+          "th": "สวัสดีมะลิ ทำรายงานเสร็จหรือยัง"
+        },
+        {
+          "who": "Mali",
+          "en": "Yes, I finished it this morning.",
+          "th": "เสร็จแล้วค่ะ เสร็จเมื่อเช้านี้"
+        },
+        {
+          "who": "Ben",
+          "en": "Great. Did you check the list?",
+          "th": "เยี่ยม ตรวจรายชื่อแล้วหรือยัง"
+        },
+        {
+          "who": "Mali",
+          "en": "Yes. I checked it twice.",
+          "th": "ตรวจแล้วค่ะ ตรวจสองรอบ"
+        },
+        {
+          "who": "Ben",
+          "en": "Thanks a lot. Where's Tom?",
+          "th": "ขอบคุณมาก ทอมอยู่ไหน"
+        },
+        {
+          "who": "Mali",
+          "en": "He works from home on Fridays.",
+          "th": "เขาทำงานที่บ้านทุกวันศุกร์ค่ะ"
+        }
+      ],
+      "note": {
+        "text": "สังเกตเสียงท้าย finished, checked (ออกเสียง t) และ works (ออกเสียง s) ในบทสนทนา"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "I finished the report.",
+          "options": [
+            {
+              "text": "I finish the report.",
+              "why": "ไม่มีเสียง t ท้าย finish แปลว่าเป็นปัจจุบัน"
+            },
+            {
+              "text": "I finished the report."
+            },
+            {
+              "text": "I'm finishing the report.",
+              "why": "มีเสียง -ing แปลว่ากำลังทำอยู่"
+            }
+          ],
+          "answer": 1,
+          "explain": "finished มีเสียง t สั้น ๆ ท้ายคำ บอกว่าทำเสร็จแล้ว"
+        },
+        {
+          "type": "choice",
+          "q": "ประโยคใดถูกต้อง",
+          "options": [
+            {
+              "text": "He work in the office.",
+              "why": "He ต้องใช้กริยาเติม -s"
+            },
+            {
+              "text": "He works in the office."
+            },
+            {
+              "text": "He working in the office.",
+              "why": "ขาด is: He is working …"
+            }
+          ],
+          "answer": 1,
+          "explain": "He / She / It + กริยาเติม -s เช่น He works, She lives, It opens"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: เมื่อวานฉันโทรหาเขา",
+          "sentence": "I ___ him yesterday. (call)",
+          "answers": [
+            "called"
+          ],
+          "explain": "yesterday บอกว่าเป็นอดีต กริยาเติม -ed และออกเสียง d ท้ายคำ"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: โต๊ะสองตัว",
+          "sentence": "We need two ___. (desk)",
+          "answers": [
+            "desks"
+          ],
+          "explain": "มากกว่าหนึ่งชิ้นเติม -s และต้องออกเสียง s ให้ได้ยิน"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “กรุณาตรวจรายชื่อ”",
+          "answer": "Please check the list",
+          "explain": "Please + กริยา ใช้ขอให้ทำ ออกเสียง k ท้าย check และ st ท้าย list"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่คำกับเสียงท้าย -ed",
+          "pairs": [
+            [
+              "finished",
+              "เสียง t"
+            ],
+            [
+              "called",
+              "เสียง d"
+            ],
+            [
+              "needed",
+              "เสียง id"
+            ]
+          ],
+          "explain": "-ed ออกเสียง id เมื่อคำลงท้ายด้วย t หรือ d (need, start) ออกเสียง t หลังเสียงไม่ก้อง (finish, check) และออกเสียง d หลังเสียงก้อง (call, plan)"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: รายงานงานที่ทำแล้ว",
+      "prompt": "เขียน 4 ประโยคบอกหัวหน้าว่าเมื่อวานคุณทำอะไรเสร็จแล้วบ้าง ใช้กริยาเติม -ed แล้วอ่านออกเสียงโดยไม่ตัดเสียงท้าย",
+      "model": [
+        "I finished the report yesterday.",
+        "I checked the list.",
+        "I called the hotel.",
+        "I emailed the team."
+      ],
+      "checklist": [
+        "กริยาทุกตัวเติม -ed",
+        "อ่านออกเสียงท้าย t / d / id ให้ได้ยิน",
+        "ไม่ลืม s ท้ายคำนามที่มีหลายชิ้น"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai learner (CEFR pre-A1/A1) and I often drop final sounds like -s, -t, -d and -k. Give me 8 short work sentences, one at a time, to read aloud and type. Point out in Thai any word where the ending changes the meaning (works/work, finished/finish, desks/desk)."
+    }
+  ]
+}

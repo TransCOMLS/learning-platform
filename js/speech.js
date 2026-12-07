@@ -49,10 +49,13 @@
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = accentCode();
         var slow = opts.slow || (window.Store && Store.get("rate", "normal") === "slow");
         u.rate = slow ? 0.7 : 0.95;
+        /* opts.onend: called once when the line has been read (or reading failed / was stopped) */
+        if (opts.onend) { var fired = false; u.onend = u.onerror = function () { if (!fired) { fired = true; opts.onend(); } }; }
         synth.speak(u);
         return true;
       } catch (e) { return false; }
     },
+    stop: function () { try { if (synth) synth.cancel(); } catch (e) { /* ignore */ } },
     onChange: function (fn) { listeners.push(fn); },
     refresh: load
   };

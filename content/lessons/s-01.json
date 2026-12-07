@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-01",
+  "title": "ตัวอักษรและการสะกด",
+  "titleEn": "Letters and spelling",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "อ่านชื่อตัวอักษรภาษาอังกฤษได้ถูก โดยเฉพาะตัวที่คนไทยมักสับสน",
+    "สะกดชื่อและนามสกุลของตัวเองได้",
+    "ขอให้อีกฝ่ายสะกดคำ และทวนตัวสะกดได้"
+  ],
+  "vocab": [
+    "personal-info",
+    "phone-chat"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "เวลาบอกชื่อ อีเมล หรือรหัสการจอง เรามักต้องสะกดทีละตัวอักษร ชื่อไทยเขียนเป็นภาษาอังกฤษได้หลายแบบ จึงต้องสะกดให้อีกฝ่ายฟังเสมอ บทนี้ฝึกชื่อตัวอักษรที่คนไทยมักสับสน และประโยคที่ใช้ขอและบอกตัวสะกด"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "How do you spell that?",
+          "th": "สะกดอย่างไรคะ/ครับ"
+        },
+        {
+          "en": "Could you spell your surname, please?",
+          "th": "ช่วยสะกดนามสกุลให้หน่อยได้ไหมคะ/ครับ"
+        },
+        {
+          "en": "My name is Somchai. S-O-M-C-H-A-I.",
+          "th": "ฉัน/ผมชื่อสมชาย สะกดว่า เอส-โอ-เอ็ม-ซี-เอช-เอ-ไอ"
+        },
+        {
+          "en": "Double L.",
+          "th": "แอลสองตัว",
+          "note": "ตัวอักษรเดียวกันติดกันสองตัว พูดว่า double + ตัวอักษร"
+        },
+        {
+          "en": "Was that M or N?",
+          "th": "เมื่อกี้คือ M หรือ N คะ/ครับ"
+        },
+        {
+          "en": "Capital K.",
+          "th": "K ตัวพิมพ์ใหญ่"
+        },
+        {
+          "en": "Let me read it back to you.",
+          "th": "ขอทวนให้ฟังนะคะ/ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ขอและบอกตัวสะกด",
+      "text": "คนไทยมักพูดว่า “How to spell?” ซึ่งไม่ใช่ประโยคคำถาม ประโยคที่ถูกคือ How do you spell that? (สะกดอย่างไร) และเมื่อมีตัวอักษรเดียวกันติดกัน ให้พูดว่า double เช่น double L, double O",
+      "compare": [
+        {
+          "wrong": "How to spell?",
+          "right": "How do you spell that?",
+          "why": "คำถามต้องมี do you และกริยา spell ส่วน How to spell? เป็นแค่วลี ไม่ใช่ประโยคคำถาม"
+        },
+        {
+          "wrong": "Two L.",
+          "right": "Double L.",
+          "why": "ตัวอักษรซ้ำกันติดกันใช้ double + ตัวอักษร ฟังชัดกว่าและเป็นแบบที่คนทั่วไปใช้"
+        },
+        {
+          "wrong": "Spell again.",
+          "right": "Could you spell that again, please?",
+          "why": "Spell again. ฟังเหมือนสั่ง ใส่ Could you … please? ให้สุภาพ"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: ตัวอักษรที่มักสับสน",
+      "text": "ชื่อตัวอักษรบางตัวคนไทยอ่านสลับกันบ่อย ฟังแล้วพูดตาม สังเกตเสียงท้ายให้ชัด",
+      "items": [
+        {
+          "en": "E, I",
+          "note": "E อ่านว่า “อี” · I อ่านว่า “ไอ” — คนไทยมักสลับกัน"
+        },
+        {
+          "en": "G, J",
+          "note": "G อ่านว่า “จี” · J อ่านว่า “เจ”"
+        },
+        {
+          "en": "B, V",
+          "note": "B ปิดปากแล้วเปิด · V ให้ฟันบนแตะริมฝีปากล่าง"
+        },
+        {
+          "en": "R, L",
+          "note": "R ไม่ต้องลิ้นแตะเพดาน (UK “อา” · US “อาร์”) · L อ่านว่า “แอล”"
+        },
+        {
+          "en": "How do you spell that?"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: จองห้องประชุมทางโทรศัพท์",
+      "lines": [
+        {
+          "who": "Anna",
+          "en": "Good morning. Can I have your name, please?",
+          "th": "สวัสดีค่ะ ขอทราบชื่อด้วยค่ะ"
+        },
+        {
+          "who": "Wanchai",
+          "en": "Yes. Wanchai Srisuk.",
+          "th": "ครับ วันชัย ศรีสุข"
+        },
+        {
+          "who": "Anna",
+          "en": "How do you spell your first name?",
+          "th": "ชื่อสะกดอย่างไรคะ"
+        },
+        {
+          "who": "Wanchai",
+          "en": "W-A-N-C-H-A-I.",
+          "th": "ดับเบิลยู-เอ-เอ็น-ซี-เอช-เอ-ไอครับ"
+        },
+        {
+          "who": "Anna",
+          "en": "And your surname?",
+          "th": "แล้วนามสกุลล่ะคะ"
+        },
+        {
+          "who": "Wanchai",
+          "en": "S-R-I-S-U-K.",
+          "th": "เอส-อาร์-ไอ-เอส-ยู-เคครับ"
+        },
+        {
+          "who": "Anna",
+          "en": "Sorry, was that S-R-I or S-L-I?",
+          "th": "ขอโทษค่ะ ตรงนั้น เอส-อาร์-ไอ หรือ เอส-แอล-ไอ คะ"
+        },
+        {
+          "who": "Wanchai",
+          "en": "S-R-I. R as in red.",
+          "th": "เอส-อาร์-ไอครับ R แบบในคำว่า red ครับ"
+        },
+        {
+          "who": "Anna",
+          "en": "Thank you. Let me read it back to you: Wanchai Srisuk.",
+          "th": "ขอบคุณค่ะ ขอทวนนะคะ วันชัย ศรีสุข"
+        },
+        {
+          "who": "Wanchai",
+          "en": "That's right.",
+          "th": "ถูกต้องครับ"
+        }
+      ],
+      "note": {
+        "text": "เมื่อไม่แน่ใจ ถามย้ำได้เสมอ เช่น Was that R or L? แล้วทวนตัวสะกดทั้งหมดอีกครั้งก่อนจบ · R as in red = R แบบในคำว่า red ช่วยให้อีกฝ่ายไม่สับสนตัวที่เสียงคล้ายกัน"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "อยากรู้ว่าชื่อของลูกค้าสะกดอย่างไร ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "How to spell?",
+              "why": "ไม่ใช่ประโยคคำถาม ขาด do you"
+            },
+            {
+              "text": "How do you spell that?"
+            },
+            {
+              "text": "What spell?",
+              "why": "เรียงคำผิดและไม่มีความหมายในภาษาอังกฤษ"
+            }
+          ],
+          "answer": 1,
+          "explain": "How do you spell that? เป็นประโยคมาตรฐานที่ใช้ขอให้สะกดคำ ใช้ได้ทั้งชื่อ อีเมล และชื่อสถานที่"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: นามสกุลมีตัว L ติดกันสองตัว",
+          "sentence": "It's ___ L.",
+          "answers": [
+            "double"
+          ],
+          "explain": "ตัวอักษรเดียวกันติดกันสองตัวพูดว่า double + ตัวอักษร เช่น double L, double E"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “ช่วยสะกดนามสกุลให้หน่อยได้ไหม”",
+          "answer": "Could you spell your surname please",
+          "explain": "Could you + กริยา + … please? ใช้ขอร้องอย่างสุภาพ please วางท้ายประโยคได้",
+          "also": [
+            "Could you please spell your surname"
+          ]
+        },
+        {
+          "type": "match",
+          "q": "จับคู่ตัวอักษรกับคำอ่าน",
+          "pairs": [
+            [
+              "E",
+              "อี"
+            ],
+            [
+              "I",
+              "ไอ"
+            ],
+            [
+              "G",
+              "จี"
+            ],
+            [
+              "J",
+              "เจ"
+            ],
+            [
+              "Y",
+              "วาย"
+            ],
+            [
+              "W",
+              "ดับเบิลยู"
+            ]
+          ],
+          "explain": "E กับ I และ G กับ J เป็นคู่ที่คนไทยสลับกันบ่อยที่สุด ถ้าจำ 4 ตัวนี้ได้ การสะกดจะผิดน้อยลงมาก"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกตัวอักษรที่ได้ยิน",
+          "say": "J",
+          "options": [
+            {
+              "text": "J"
+            },
+            {
+              "text": "G",
+              "why": "G อ่านว่า “จี” ส่วนที่ได้ยินคือ “เจ”"
+            },
+            {
+              "text": "A",
+              "why": "A อ่านว่า “เอ” ไม่มีเสียง จ"
+            }
+          ],
+          "answer": 0,
+          "explain": "J อ่านว่า “เจ” ส่วน G อ่านว่า “จี” จำง่าย ๆ ว่า G เสียงเหมือน “จี๊ด”"
+        },
+        {
+          "type": "choice",
+          "q": "ได้ยินไม่ชัดว่าเป็น M หรือ N ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "Sorry, was that M or N?"
+            },
+            {
+              "text": "M N?",
+              "why": "สั้นเกินไป อีกฝ่ายอาจไม่เข้าใจว่าถามอะไร"
+            },
+            {
+              "text": "You say M?",
+              "why": "ขาดคำช่วย Did และฟังห้วน ควรเป็น Did you say M?"
+            }
+          ],
+          "answer": 0,
+          "explain": "Was that … or …? ใช้ถามย้ำเมื่อได้ยินไม่ชัด สุภาพและชัดเจน"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: “ขอทวนให้ฟังนะ”",
+          "sentence": "Let me read it ___ to you.",
+          "answers": [
+            "back"
+          ],
+          "explain": "read it back = อ่านทวนกลับให้ฟัง ใช้หลังจดชื่อ เบอร์โทร หรืออีเมล เพื่อยืนยันว่าถูกต้อง"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: สะกดชื่อของคุณ",
+      "prompt": "เขียนประโยคแนะนำชื่อและนามสกุลของคุณตามที่เขียนในหนังสือเดินทางหรือบัตรพนักงาน แล้วสะกดทีละตัวอักษร (ถ้ามีตัวซ้ำติดกันใช้ double) จากนั้นเขียนประโยคขอให้อีกฝ่ายสะกดชื่อของเขา",
+      "model": [
+        "My name is Kanya Boonma.",
+        "My first name is K-A-N-Y-A.",
+        "My surname is B-O-O-N-M-A. That's double O.",
+        "How do you spell your name, please?"
+      ],
+      "checklist": [
+        "สะกดตรงกับเอกสารจริง (หนังสือเดินทางหรือบัตร)",
+        "ใช้ double เมื่อมีตัวอักษรซ้ำติดกัน",
+        "ถามด้วย How do you spell …? ไม่ใช่ How to spell?"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Help me practise spelling names in English. I am a Thai beginner (CEFR pre-A1). Say a short English name, and I will spell it back letter by letter. Then ask me to spell my own name and check it. After 6 turns, tell me in Thai which letters I confused (for example E and I, G and J)."
+    }
+  ]
+}

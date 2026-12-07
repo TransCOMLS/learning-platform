@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-10",
+  "title": "ที่ร้านอาหาร",
+  "titleEn": "At a restaurant",
+  "level": "A1",
+  "tracks": [
+    "daily"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-07",
+    "notes": "[ตรวจโดยระบบ 2026-12-07] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "จองโต๊ะ ขอเมนู และสั่งอาหารได้อย่างสุภาพ",
+    "บอกเรื่องแพ้อาหารและระดับความเผ็ดได้",
+    "ขอเช็กบิลและสั่งกลับบ้านได้"
+  ],
+  "vocab": [
+    "restaurant"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ประโยคในร้านอาหารใช้ได้ทั้งตอนเป็นลูกค้าในต่างประเทศ และตอนพาแขกต่างชาติไปกินข้าว คนไทยมักพูดว่า “I want …” ซึ่งฟังห้วน บทนี้ฝึกใช้ I'd like … และ Can I have … ให้สุภาพ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "A table for two, please.",
+          "th": "ขอโต๊ะสำหรับสองคน"
+        },
+        {
+          "en": "Can I see the menu, please?",
+          "th": "ขอดูเมนูหน่อย"
+        },
+        {
+          "en": "What do you recommend?",
+          "th": "มีอะไรแนะนำบ้าง"
+        },
+        {
+          "en": "I'd like the green curry, please.",
+          "th": "ขอแกงเขียวหวาน"
+        },
+        {
+          "en": "Not too spicy, please.",
+          "th": "ไม่เผ็ดมากนะ"
+        },
+        {
+          "en": "I'm allergic to peanuts.",
+          "th": "ฉัน/ผมแพ้ถั่วลิสง"
+        },
+        {
+          "en": "Can we have the bill, please?",
+          "th": "ขอเช็กบิลด้วย",
+          "note": "US นิยมพูดว่า the check"
+        },
+        {
+          "en": "Can I have this to take away?",
+          "th": "ขอห่อกลับบ้าน",
+          "note": "US นิยมพูดว่า to go"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "สั่งอย่างสุภาพด้วย I'd like … / Can I have …",
+      "text": "I want … ใช้ได้ แต่ฟังเหมือนเรียกร้อง โดยเฉพาะกับพนักงาน · I'd like … (= I would like) และ Can I have …? + please สุภาพกว่า · อาหารหรือเครื่องดื่มที่นับไม่ได้ใช้ some เช่น some water, some rice",
+      "compare": [
+        {
+          "wrong": "I want rice.",
+          "right": "I'd like some rice, please.",
+          "why": "I'd like + please ฟังสุภาพกว่า I want"
+        },
+        {
+          "wrong": "Check bill.",
+          "right": "Can we have the bill, please?",
+          "why": "Check bill เป็นภาษาอังกฤษแบบไทย ชาวต่างชาติอาจไม่เข้าใจ"
+        },
+        {
+          "wrong": "Give me water.",
+          "right": "Can I have some water, please?",
+          "why": "Give me … เป็นคำสั่ง ฟังไม่สุภาพ"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: I'd like",
+      "text": "I'd like ต้องมีเสียง d เบา ๆ ระหว่าง I กับ like (“ไอด์-ไลค์”) ถ้าหายไปจะกลายเป็น I like (ฉันชอบ) ความหมายเปลี่ยน",
+      "items": [
+        {
+          "en": "I'd like the green curry, please.",
+          "note": "ได้ยินเสียง d ใน I'd"
+        },
+        {
+          "en": "I like green curry.",
+          "note": "ประโยคนี้แปลว่า “ฉันชอบแกงเขียวหวาน” ไม่ใช่การสั่ง"
+        },
+        {
+          "en": "Can we have the bill, please?",
+          "note": "bill ลงท้ายเสียง l ยกลิ้นแตะเพดาน"
+        },
+        {
+          "en": "What do you recommend?"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: พาแขกไปกินข้าว",
+      "lines": [
+        {
+          "who": "Waiter",
+          "en": "Good evening. How many people?",
+          "th": "สวัสดีครับ กี่ท่านครับ"
+        },
+        {
+          "who": "Mali",
+          "en": "A table for two, please.",
+          "th": "โต๊ะสำหรับสองคนค่ะ"
+        },
+        {
+          "who": "Waiter",
+          "en": "This way, please. Here's the menu.",
+          "th": "ทางนี้ครับ นี่เมนูครับ"
+        },
+        {
+          "who": "David",
+          "en": "What do you recommend?",
+          "th": "มีอะไรแนะนำบ้างครับ"
+        },
+        {
+          "who": "Waiter",
+          "en": "The green curry is very popular.",
+          "th": "แกงเขียวหวานเป็นเมนูยอดนิยมครับ"
+        },
+        {
+          "who": "David",
+          "en": "Is it spicy?",
+          "th": "เผ็ดไหมครับ"
+        },
+        {
+          "who": "Waiter",
+          "en": "A little. We can make it mild.",
+          "th": "เผ็ดนิดหน่อยครับ ทำแบบไม่เผ็ดได้ครับ"
+        },
+        {
+          "who": "David",
+          "en": "Great. I'd like the green curry, not too spicy, please. And some rice.",
+          "th": "ดีเลย ขอแกงเขียวหวาน ไม่เผ็ดมาก และข้าวด้วยครับ"
+        },
+        {
+          "who": "Mali",
+          "en": "I'd like the fried fish, please. Oh, and I'm allergic to peanuts.",
+          "th": "ขอปลาทอดค่ะ อ้อ ฉันแพ้ถั่วลิสงค่ะ"
+        },
+        {
+          "who": "Waiter",
+          "en": "No problem. There are no peanuts in that dish.",
+          "th": "ไม่มีปัญหาครับ จานนั้นไม่มีถั่วลิสงครับ"
+        }
+      ],
+      "note": {
+        "text": "mild = ไม่เผ็ด/เผ็ดน้อย · บอกเรื่องแพ้อาหารตอนสั่งเสมอ"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "อยากสั่งแกงเขียวหวานอย่างสุภาพ ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "I want green curry.",
+              "why": "ใช้ได้ แต่ฟังห้วน ไม่สุภาพเท่า I'd like"
+            },
+            {
+              "text": "I'd like the green curry, please."
+            },
+            {
+              "text": "Green curry give me.",
+              "why": "เรียงคำผิดและฟังเหมือนสั่ง"
+            }
+          ],
+          "answer": 1,
+          "explain": "I'd like … please เป็นวิธีสั่งอาหารที่สุภาพและใช้ทั่วไป"
+        },
+        {
+          "type": "choice",
+          "q": "อยากเช็กบิล ควรพูดว่าอะไร",
+          "options": [
+            {
+              "text": "Can we have the bill, please?"
+            },
+            {
+              "text": "Check bill.",
+              "why": "เป็นภาษาอังกฤษแบบไทย ชาวต่างชาติอาจไม่เข้าใจ"
+            },
+            {
+              "text": "Pay money now.",
+              "why": "ไม่เป็นประโยคที่ใช้ในร้านอาหาร"
+            }
+          ],
+          "answer": 0,
+          "explain": "Can we have the bill, please? (US: the check) หรือทำท่าเซ็นชื่อในอากาศก็เข้าใจกันทั่วไป"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันแพ้ถั่วลิสง",
+          "sentence": "I'm allergic ___ peanuts.",
+          "answers": [
+            "to"
+          ],
+          "explain": "allergic to + สิ่งที่แพ้ เช่น allergic to seafood, allergic to milk"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ขอน้ำหน่อย",
+          "sentence": "Can I have ___ water, please?",
+          "answers": [
+            "some"
+          ],
+          "explain": "น้ำเป็นคำนามนับไม่ได้ ใช้ some water (ถ้าเป็นขวดใช้ a bottle of water)"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: “มีอะไรแนะนำบ้าง”",
+          "answer": "What do you recommend",
+          "explain": "What do you recommend? ใช้ถามพนักงานว่าเมนูไหนดี"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่คำกับความหมาย",
+          "pairs": [
+            [
+              "spicy",
+              "เผ็ด"
+            ],
+            [
+              "mild",
+              "ไม่เผ็ด/เผ็ดน้อย"
+            ],
+            [
+              "vegetarian",
+              "มังสวิรัติ"
+            ],
+            [
+              "takeaway",
+              "สั่งกลับบ้าน"
+            ],
+            [
+              "dessert",
+              "ของหวาน"
+            ]
+          ],
+          "explain": "คำเหล่านี้ใช้บ่อยในร้านอาหาร ทวนต่อได้ในชุดคำศัพท์ “ร้านอาหาร”"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกประโยคที่ได้ยิน",
+          "say": "I'd like the fried rice.",
+          "options": [
+            {
+              "text": "I'd like the fried rice."
+            },
+            {
+              "text": "I like the fried rice.",
+              "why": "ไม่มีเสียง d หลัง I แปลว่า “ฉันชอบ” ไม่ใช่การสั่ง"
+            },
+            {
+              "text": "I'd like the fried fish.",
+              "why": "fish ลงท้ายเสียง ช ส่วนที่ได้ยินคือ rice"
+            }
+          ],
+          "answer": 0,
+          "explain": "I'd like มีเสียง d เบา ๆ และแปลว่า “ขอ…” ใช้ตอนสั่ง"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: สั่งอาหารให้แขก",
+      "prompt": "คุณพาแขกต่างชาติที่กินมังสวิรัติและไม่กินเผ็ดไปร้านอาหาร เขียน 4–5 ประโยคที่จะพูดกับพนักงาน: ขอโต๊ะ ขอเมนู ถามเมนูมังสวิรัติ สั่งอาหารไม่เผ็ด และขอเช็กบิล",
+      "model": [
+        "A table for three, please.",
+        "Can we see the menu, please?",
+        "Do you have any vegetarian dishes?",
+        "We'd like the vegetable curry, not spicy, please.",
+        "Can we have the bill, please?"
+      ],
+      "checklist": [
+        "ใช้ I'd like / We'd like / Can I have … please",
+        "บอกระดับความเผ็ดและข้อจำกัดเรื่องอาหาร",
+        "ใช้ the bill (UK) หรือ the check (US)"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "Role-play: you are a waiter in a restaurant and I am a Thai customer with a foreign guest (CEFR A1). Take our order, ask about spicy food and allergies, and bring the bill. After 8 turns, tell me in Thai which of my sentences were polite and correct, and fix any I want / check bill mistakes."
+    }
+  ]
+}
