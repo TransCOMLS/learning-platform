@@ -65,7 +65,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
   (vocab and lessons also show when `checked`; the placement test only when `reviewed`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
 - `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), `#vocab/set/<id>` word list,
-  `#vocab/review` session (grade bar sticky above the bottom tabs; Space / 1–3 keys on PC; "again" re-queues 4 later),
+  `#vocab/review` session = multiple choice (owner 2026-12-07; no self-grading): a new word is shown in full once (`.review-learn`,
+  `#review-try`), then asked (first time: meaning; later rotating meaning / word / listen — listen only with voices), 4 options
+  (`.option[data-key]`, keys 1–4 on PC, Enter/Space goes on), why right/wrong at once (`#review-feedback`) + example; the SRS grade
+  comes from the answer: wrong = again (back 4 words later), right after a miss = hard, right = good; streak badge, done card with
+  right/wrong, best streak and stars. `Vocab._session().q` = current question,
   `#vocab/quiz/<id>` 10 questions (types meaning / word / blank / listen — listen only with voices; blank distractors
   are other parts of speech so only one fits) with **why right / why wrong after every answer and a full summary**
   (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
@@ -236,7 +240,5 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       a1-10 (restaurant) · A2: a2-07 (travel), a2-09 (IT problems) → 16 lessons; interactive lesson parts (see `js/lesson.js`);
       TH Sarabun New main font. Aquatics lessons a1-03, a1-05, a2-02… still to write.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
-- [ ] Noted, not started (owner 2026-12-03): vocab review as multiple choice (hear/see the word → pick the meaning, or the reverse),
-      right/wrong shown with why, and the SRS grade set from the answer instead of self-grading after the answer is shown
-      (self-grading lets learners press "remembered" after seeing it). See `docs/syllabus.md` "แผนขยายในอนาคต".
+- [x] Vocab review as multiple choice (noted by the owner 2026-12-03, built 2026-12-07): see `js/vocab.js`; grade set from the answer.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

@@ -460,16 +460,18 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 .flash-speak { display: flex; gap: 8px; }
 .flash-back { text-align: left; border-top: 1px solid var(--border); padding-top: 16px; }
 .flash-th { font-size: 1.25rem; font-weight: 700; text-align: center; }
-.grade-bar { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); z-index: 5;
-  background: var(--header-bg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 10px; border-top: 1px solid var(--border); }
-.grade-ask { text-align: center; font-weight: 600; margin: 4px 0 6px; }
-.grade-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.grade { flex-direction: column; gap: 0; padding: 6px 4px; min-height: 60px; border: 2px solid; font-size: .9375rem; }
-.grade-when { font-weight: 600; font-size: .8125rem; opacity: .9; }
-.grade-0 { background: var(--error-soft); border-color: var(--error-line); color: var(--error); }
-.grade-1 { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-text); }
-.grade-2 { background: var(--success-soft); border-color: var(--success-line); color: var(--success); }
+/* daily review (owner 2026-12-07: pick the answer; the app sets the next review) */
+.review-learn .hint { margin: 0 0 12px; color: var(--gold-text); font-weight: 600; }
+.review-learn #review-try { margin-top: 16px; }
+.option { display: flex; align-items: center; gap: 12px; }
+.opt-key { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--border-strong); font-size: .875rem; font-weight: 700; color: var(--muted); }
+.option.is-right .opt-key { border-color: var(--success); color: var(--success); }
+.option.is-wrong .opt-key { border-color: var(--error); color: var(--error); }
+.review-word { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
+.review-word p { margin: 0 0 4px; }
+.review-next-in { font-weight: 600; margin: 8px 0 0; }
+.review-card #review-next { margin-top: 16px; }
 .btn-block { width: 100%; }
 .quiz-card { padding: 20px; }
 .q-prompt { font-size: 1.1875rem; font-weight: 700; margin: 0 0 14px; }
@@ -762,7 +764,6 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
   .hero h1 { font-size: 2.5rem; max-width: 22ch; }
   .hero .lead { max-width: 60ch; font-size: 1.25rem; }
   .toast { bottom: 24px; }
-  .grade-bar { bottom: 0; }
   .update-bar { left: auto; right: 24px; bottom: 24px; max-width: 420px; }
 }
 
