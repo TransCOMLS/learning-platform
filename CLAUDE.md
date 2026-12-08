@@ -113,6 +113,16 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - Backup reminder (owner 2026-12-01: option ก — backup file + reminder now; a sync code via Apps Script only if many people
   use the app): home `#backup-remind` after 2 study days with no backup or 7 since the last; "later" = 3 more study days.
   Progress shows `#backup-last` and how to move to a new device.
+- Exam system (owner 2026-12-08; spec `docs/superpowers/specs/2026-12-08-exam-system-design.md`, plan
+  `docs/superpowers/plans/2026-12-08-exam-system.md`; first use: artistic-swimming judges' course, pre-test 11 Dec, post-test 15 Dec):
+  `apps-script/exam/Code.gs` = Apps Script Web App bound to the owner's Sheet "TransCOM – ระบบสอบ" (sheets in `SHEETS`; actions in
+  `ACTIONS`, `staff:true` ones need a staff token, `roles` limits to admin; errors `{ok:false,error}`, unknown errors get an ErrorLog
+  ref). Owner guide + proctor day sheet: `apps-script/exam/README.md` (Thai). `js/config.js` `examApi` = the Web App `/exec` URL
+  ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
+  code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
+  `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
+  grants; `Staff.addTab` for later tabs). Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
+  `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
@@ -252,4 +262,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       aquatics), a2-10 (lost property), all `checked` → 20 lessons, 18 sets, 516 words. Aquatics lessons a1-05, a2-02… still to write.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [x] Vocab review as multiple choice (noted by the owner 2026-12-03, built 2026-12-07): see `js/vocab.js`; grade set from the answer.
+- [~] Exam system (owner 2026-12-08): release A (tasks 1–10: backend, examinee page, staff editor, candidates + codes, owner
+      guide) done; next: grading (11), reports + CSV (12, release B), release C (13–17). Live once the owner deploys Code.gs and
+      `examApi` is filled in.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
