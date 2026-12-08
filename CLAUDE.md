@@ -128,7 +128,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; header = the English column codes,
   Thai help in header comments + a "วิธีกรอก" sheet, type dropdown) and the CSV; the editor's `#import-file` reads .xlsx/.csv with XlsxRead,
   pads rows to the header width and turns them into paste text with `XlsxRead.tsv` (rows keep `.row`, so error row numbers match the file);
-  the editor appends the rows and Save stores them), `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
+  the editor appends the rows and Save stores them), `js/staff.js` (`#staff`: sign-in with email + password (owner 2026-12-08, saves the mail quota: action `login`, generic `login_invalid`, 5 misses/15 min → `password_locked`; hidden sheet `_passwords` v1$rounds$salt$hex iterated HMAC with CODE_PEPPER) or an emailed 6-digit code (first time / forgot → `#staff/password`; a code session is fresh 15 min so `setPassword` needs no current password; setting ends other sessions), courses, exam editor, settings + open/close, people tab = candidates, invite codes,
   grants; `Staff.addTab` for later tabs). Shared code (plan ก.): settings `sharedOn` shows a code once (hash only in Exams `sharedCode`);
   `enter` with it → `shared` → name/email form → `enterShared` (candidate `source:"shared"`, `confirmed:false`, personal code shown on the list; a listed email gets a new row too — never
   says the email exists; staff see the chip `staff.cand.sameEmail` and merge preselects that person);

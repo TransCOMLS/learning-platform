@@ -25,10 +25,11 @@ var SHEETS = {
   Staff: ['email', 'role', 'courses', 'name', 'addedBy', 'addedAt'],
   Log: ['at', 'email', 'action', 'target', 'detail'],
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
-  _sessions: ['tokenHash', 'email', 'expiresAt']
+  _sessions: ['tokenHash', 'email', 'expiresAt'],
+  _passwords: ['email', 'hash', 'setAt']
 };
 /** The column that identifies a row (for update/remove). */
-var KEYS_ = { Staff: 'email', _sessions: 'tokenHash' };
+var KEYS_ = { Staff: 'email', _sessions: 'tokenHash', _passwords: 'email' };
 
 /**
  * Every action: name → {staff: bool, roles?: [...], fn(payload, ctx)}.
@@ -478,11 +479,77 @@ ACTIONS.verifyCode = { staff: false, fn: function (p) {
   CacheService.getScriptCache().remove(key);
   var me = staffOf_(email);
   if (!me) fail_('signin');
+  var token = newSession_(email);
+  cachePut_('fresh:' + hash_(token), 1, FRESH_SEC_); // may set a new password without the old one (forgot password)
+  return { token: token, me: withPw_(me) };
+} };
+
+/* ---------- passwords (owner 2026-12-08: save the mail quota) ----------
+   A person signs in once with an emailed code and sets a password; after that email + password, with no mail.
+   Forgot password = sign in with a code again (that session is "fresh" for 15 min) and set a new one.
+   Stored in the hidden sheet _passwords as v1$rounds$salt$hex: iterated HMAC-SHA256 keyed with CODE_PEPPER. */
+var FRESH_SEC_ = 15 * 60;
+var PW_ROUNDS_ = 1000;
+var PW_MISSES_ = 5;
+
+function newSession_(email) {
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   var sessions = table_('_sessions');
   sessions.rows().forEach(function (r) { if (Number(r.expiresAt) < now_()) sessions.remove(r.tokenHash); });
   sessions.insert({ tokenHash: hash_(token), email: email, expiresAt: now_() + SESSION_MS_ });
-  return { token: token, me: me };
+  return token;
+}
+function hasPw_(email) { var r = table_('_passwords').get(normEmail_(email)); return !!(r && String(r.hash || '')); }
+function withPw_(me) { return Object.assign({}, me, { hasPassword: hasPw_(me.email) }); }
+function pwHash_(pw, salt, rounds) {
+  var pep = pepper_(), h = String(pw);
+  for (var i = 0; i < rounds; i++) h = hex_(Utilities.computeHmacSha256Signature(salt + '|' + h, pep, Utilities.Charset.UTF_8));
+  return h;
+}
+function pwMake_(pw) {
+  var salt = Utilities.getUuid().replace(/-/g, '');
+  return 'v1$' + PW_ROUNDS_ + '$' + salt + '$' + pwHash_(pw, salt, PW_ROUNDS_);
+}
+function pwCheck_(email, pw) {
+  var r = table_('_passwords').get(normEmail_(email));
+  var parts = String(r && r.hash || '').split('$');
+  if (parts.length !== 4 || parts[0] !== 'v1') return false;
+  var want = parts[3], got = pwHash_(String(pw), parts[2], Number(parts[1]) || PW_ROUNDS_), diff = want.length ^ got.length;
+  for (var i = 0; i < want.length && i < got.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+function pwMissKey_(email) { return 'pwMiss:' + hash_(normEmail_(email)); }
+function pwMisses_(email) { return (cacheJson_(pwMissKey_(email)) || []).filter(function (t) { return t > now_() - FRESH_SEC_ * 1000; }); }
+function pwMiss_(email) {
+  var l = pwMisses_(email);
+  l.push(now_());
+  cachePut_(pwMissKey_(email), l, FRESH_SEC_);
+  return l.length;
+}
+
+ACTIONS.login = { staff: false, fn: function (p) {
+  var email = normEmail_(p.email), pw = String(p.password || '');
+  if (!isEmail_(email) || !pw || pw.length > 200) fail_('login_invalid');
+  if (pwMisses_(email).length >= PW_MISSES_) fail_('password_locked');
+  var me = staffOf_(email);
+  if (!me || !pwCheck_(email, pw)) fail_(pwMiss_(email) >= PW_MISSES_ ? 'password_locked' : 'login_invalid');
+  CacheService.getScriptCache().remove(pwMissKey_(email));
+  return { token: newSession_(email), me: withPw_(me) };
+} };
+
+ACTIONS.setPassword = { staff: true, fn: function (p, ctx, req) {
+  var pw = String(p.password || '');
+  if (pw.length < 8 || pw.length > 200 || !pw.trim()) fail_('weak_password');
+  if (hasPw_(ctx.email) && !CacheService.getScriptCache().get('fresh:' + hash_(req.token))) {
+    if (pwMisses_(ctx.email).length >= PW_MISSES_) fail_('password_locked');
+    if (!pwCheck_(ctx.email, String(p.current || ''))) { pwMiss_(ctx.email); fail_('current_wrong'); }
+  }
+  var t = table_('_passwords'), row = { email: ctx.email, hash: pwMake_(pw), setAt: now_() };
+  if (t.get(ctx.email)) t.update(ctx.email, row); else t.insert(row);
+  var mine = hash_(req.token), s = table_('_sessions');
+  s.rows().forEach(function (r) { if (normEmail_(r.email) === ctx.email && r.tokenHash !== mine) s.remove(r.tokenHash); });
+  log_(ctx.email, 'setPassword', ctx.email);
+  return { hasPassword: true };
 } };
 
 ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
@@ -491,7 +558,7 @@ ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
 } };
 
 ACTIONS.me = { staff: true, fn: function (p, ctx) {
-  var out = Object.assign({}, ctx);
+  var out = withPw_(ctx);
   if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
   return out;
 } };
@@ -500,10 +567,10 @@ ACTIONS.staffList = { staff: true, roles: ['admin'], fn: function () {
   var boot = bootAdmins_();
   var l = table_('Staff').rows().filter(function (r) { return r.role === 'admin' || r.role === 'proctor'; }).map(function (r) {
     var e = normEmail_(r.email);
-    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1 };
+    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1, hasPassword: hasPw_(e) };
   });
   boot.forEach(function (e) {
-    if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], name: '', fixed: true });
+    if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], name: '', fixed: true, hasPassword: hasPw_(e) });
   });
   return l;
 } };
@@ -517,6 +584,7 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
   if (role === 'none') {
     t.remove(email);
     dropSessions_(email);
+    if (table_('_passwords').get(email)) table_('_passwords').remove(email);
   } else {
     var courses = (Array.isArray(p.courses) ? p.courses : []).map(String).filter(function (x) { return /^[A-Za-z0-9_-]{1,40}$/.test(x); });
     var row = { email: email, role: role, courses: courses, name: String(p.name || '').slice(0, 100) };

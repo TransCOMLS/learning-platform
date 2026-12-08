@@ -117,4 +117,85 @@ check("saveStaff role none removes; bad input refused", () => {
   eq(s.call("saveStaff", { email: "q@example.com", role: "boss" }, admin).error, "bad_role");
 });
 
+/* ---------- passwords (owner 2026-12-08: save the mail quota — code once, then email + password) ---------- */
+check("me says hasPassword false at first; setPassword after a code sign-in needs no current password", () => {
+  const s = boot();
+  const t = signIn(s, "owner@example.com");
+  eq(s.call("me", {}, t).data.hasPassword, false);
+  eq(s.call("setPassword", { password: "short" }, t).error, "weak_password");
+  eq(s.call("setPassword", { password: "correct horse 1" }, t).ok, true);
+  eq(s.call("me", {}, t).data.hasPassword, true);
+  const stored = JSON.stringify(s.g.sheet("_passwords").data);
+  assert(!stored.includes("correct horse 1"), "password stored only hashed");
+  assert(/v1\$\d+\$/.test(stored), "versioned hash");
+});
+
+check("login with email + password sends no mail; wrong password / unknown email → one generic login_invalid", () => {
+  const s = boot();
+  const t = signIn(s, "owner@example.com");
+  s.call("setPassword", { password: "correct horse 1" }, t);
+  const before = s.g.mails.length;
+  const r = s.call("login", { email: " Owner@Example.com", password: "correct horse 1" });
+  assert(r.ok && r.data.token.length >= 32, JSON.stringify(r));
+  eq(r.data.me.role, "admin"); eq(r.data.me.hasPassword, true);
+  eq(s.call("me", {}, r.data.token).data.email, "owner@example.com");
+  eq(s.g.mails.length, before, "no mail");
+  eq(s.call("login", { email: "owner@example.com", password: "wrong one 123" }).error, "login_invalid");
+  eq(s.call("login", { email: "nobody@example.com", password: "correct horse 1" }).error, "login_invalid");
+  eq(s.call("login", { email: "", password: "" }).error, "login_invalid");
+});
+
+check("5 wrong passwords in 15 min → password_locked (even the right one); unlocks after 15 min", () => {
+  const s = boot();
+  const t = signIn(s, "owner@example.com");
+  s.call("setPassword", { password: "correct horse 1" }, t);
+  for (let i = 0; i < 4; i++) eq(s.call("login", { email: "owner@example.com", password: "nope nope " + i }).error, "login_invalid");
+  eq(s.call("login", { email: "owner@example.com", password: "nope nope 5" }).error, "password_locked");
+  eq(s.call("login", { email: "owner@example.com", password: "correct horse 1" }).error, "password_locked");
+  s.g.tick(15 * 60 * 1000 + 1000);
+  eq(s.call("login", { email: "owner@example.com", password: "correct horse 1" }).ok, true);
+});
+
+check("changing a password later needs the current one, unless signed in with a code in the last 15 min (forgot password)", () => {
+  const s = boot();
+  const t = signIn(s, "owner@example.com");
+  s.call("setPassword", { password: "correct horse 1" }, t);
+  const p = s.call("login", { email: "owner@example.com", password: "correct horse 1" }).data.token;
+  eq(s.call("setPassword", { password: "battery staple 2" }, p).error, "current_wrong");
+  eq(s.call("setPassword", { password: "battery staple 2", current: "bad guess 99" }, p).error, "current_wrong");
+  eq(s.call("setPassword", { password: "battery staple 2", current: "correct horse 1" }, p).ok, true);
+  eq(s.call("login", { email: "owner@example.com", password: "battery staple 2" }).ok, true);
+  // forgot: sign in with an emailed code, then set a new one without the old
+  const c = signIn(s, "owner@example.com");
+  eq(s.call("setPassword", { password: "new start 333" }, c).ok, true);
+  eq(s.call("login", { email: "owner@example.com", password: "new start 333" }).ok, true);
+  // the code session is "fresh" for 15 minutes only
+  const c2 = signIn(s, "owner@example.com");
+  s.g.tick(15 * 60 * 1000 + 1000);
+  eq(s.call("setPassword", { password: "too late 4444" }, c2).error, "current_wrong");
+});
+
+check("setting a password ends the person's other sessions", () => {
+  const s = boot();
+  const a = signIn(s, "owner@example.com");
+  const b = signIn(s, "owner@example.com");
+  eq(s.call("setPassword", { password: "correct horse 1" }, b).ok, true);
+  eq(s.call("me", {}, a).error, "signin");
+  eq(s.call("me", {}, b).ok, true);
+});
+
+check("removed staff cannot log in with their password; staffList shows who has one", () => {
+  const s = boot();
+  const admin = signIn(s, "owner@example.com");
+  s.call("saveStaff", { email: "p1@example.com", role: "proctor", courses: [] }, admin);
+  const pt = signIn(s, "p1@example.com");
+  eq(s.call("setPassword", { password: "proctor pass 1" }, pt).ok, true);
+  const list = s.call("staffList", {}, admin).data;
+  eq(list.find(x => x.email === "p1@example.com").hasPassword, true);
+  eq(list.find(x => x.email === "owner@example.com").hasPassword, false);
+  eq(s.call("saveStaff", { email: "p1@example.com", role: "none" }, admin).ok, true);
+  eq(s.call("login", { email: "p1@example.com", password: "proctor pass 1" }).error, "login_invalid");
+  eq(s.g.sheet("_passwords").data.length, 1, "only the header row left");
+});
+
 run("exam-auth").then(f => process.exit(f ? 1 : 0));
