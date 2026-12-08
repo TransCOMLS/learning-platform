@@ -6,8 +6,13 @@ const { world } = require("../lib/exam-fixtures");
 const codeIn = m => /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(m.body)[1];
 
 /* 6 candidates; the first 5 submit the given answers ([n1, n2, n3]); the 6th never starts. */
-function setup(answers) {
+function setup(answers, kind) {
   const s = world();
+  if (kind) { // re-save the sample exam with another kind while it is still a draft
+    const r = s.call("saveExam", { exam: Object.assign({}, s.exam.exam, { kind }), sections: s.exam.sections, questions: s.exam.questions }, s.admin);
+    if (!r.ok) throw new Error("re-save: " + r.error);
+    s.exam = r.data;
+  }
   const rows = [];
   for (let i = 0; i < 6; i++) rows.push({ name: "คนที่ " + i, email: "p" + i + "@example.com", org: "หน่วย " + i });
   s.call("addCandidates", { courseId: s.courseId, rows }, s.admin);
@@ -73,6 +78,65 @@ check("report needs the course: proctor of another course → forbidden; unknown
   eq(s.call("report", { examId: s.examId }, s.signIn("pro@example.com")).error, "forbidden");
   eq(s.call("report", { examId: "nope" }, s.admin).error, "not_found");
   eq(s.call("report", { examId: s.examId }).error, "signin");
+});
+
+/* Course with the pre exam (max 8) and a post exam (max 10: n1 worth 4). */
+function prePost(withPre) {
+  const s = setup([], withPre ? "" : "other");
+  const { sampleExam } = require("../lib/exam-fixtures");
+  const ex = sampleExam("post");
+  ex.exam.courseId = s.courseId; ex.exam.titleTh = "ทดสอบหลังอบรม"; ex.exam.titleEn = "Post-test";
+  ex.questions[0].points = 4;
+  const post = s.call("saveExam", ex, s.admin);
+  eq(post.ok, true, JSON.stringify(post));
+  s.postId = post.data.exam.id;
+  s.call("setExamState", { id: s.postId, state: "open" }, s.admin);
+  const pq = post.data.questions.map(q => q.id);
+  s.takeOn = (examId, ids, i, ans) => {
+    const code = s.code(i);
+    const st = s.call("start", { code, examId });
+    if (!st.ok) throw new Error("start: " + st.error);
+    const map = {};
+    ids.forEach((q, k) => { if (ans[k] !== undefined) map[q] = ans[k]; });
+    s.call("save", { code, attemptId: st.data.attempt.id, answers: map });
+    s.call("submit", { code, attemptId: st.data.attempt.id });
+  };
+  const preIds = [s.Q.n1, s.Q.n2, s.Q.n3];
+  if (withPre) {
+    s.takeOn(s.examId, preIds, 0, ["a", "Barracuda"]); // 3/8 = 37.5
+    s.takeOn(s.examId, preIds, 1, ["b", "Barracuda"]); // 1/8 = 12.5
+    s.takeOn(s.examId, preIds, 2, ["a", "x"]);         // 2/8 = 25, no post
+  }
+  s.takeOn(s.postId, pq, 0, ["a", "Barracuda"]); // 5/10 = 50
+  s.takeOn(s.postId, pq, 1, ["a", "x"]);         // 4/10 = 40
+  s.takeOn(s.postId, pq, 3, ["b", "Barracuda"]); // 1/10 = 10, no pre
+  return s;
+}
+
+check("courseReport: gain in percent with different max scores", () => {
+  const s = prePost(true);
+  const r = s.call("courseReport", { courseId: s.courseId }, s.admin);
+  eq(r.ok, true, JSON.stringify(r));
+  const d = r.data;
+  eq([d.pre.examId, d.post.examId], [s.examId, s.postId]);
+  const by = n => d.people.find(p => p.name === "คนที่ " + n);
+  eq([by(0).prePct, by(0).postPct, by(0).gainPct, by(0).postResult], [37.5, 50, 12.5, "fail"]);
+  eq([by(1).prePct, by(1).postPct, by(1).gainPct], [12.5, 40, 27.5]);
+  eq([by(2).prePct, by(2).postPct, by(2).gainPct], [25, null, null]);
+  eq([by(3).prePct, by(3).postPct, by(3).gainPct], [null, 10, null]);
+  eq([d.both, d.meanGainPct], [2, 20]);
+  s.call("saveStaff", { email: "pro@example.com", role: "proctor", courses: [] }, s.admin);
+  eq(s.call("courseReport", { courseId: s.courseId }, s.signIn("pro@example.com")).error, "forbidden");
+});
+
+check("courseReport: only post → pre null, no gains", () => {
+  const s = prePost(false);
+  const d = s.call("courseReport", { courseId: s.courseId }, s.admin).data;
+  eq(d.pre, null);
+  eq(d.post.examId, s.postId);
+  eq([d.both, d.meanGainPct], [0, null]);
+  eq(d.people.find(p => p.name === "คนที่ 0").postPct, 50);
+  eq(d.people.every(p => p.gainPct === null && p.prePct === null), true);
 });
 
 run("exam-report").then(f => process.exit(f ? 1 : 0));

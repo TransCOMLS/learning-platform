@@ -227,6 +227,7 @@
       c.exams.forEach(function (e) { listBox.appendChild(examCard(e, msg)); });
       body.appendChild(listBox);
       body.appendChild(newExamForm(c.id));
+      (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); body.appendChild(box); fn(box, c); });
       done("course", id);
     }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
   }

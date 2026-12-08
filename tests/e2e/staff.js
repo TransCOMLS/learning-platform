@@ -540,6 +540,20 @@ check("print view hides the app chrome and shows one person's answers", async ()
   await t.ctx.close();
 });
 
+check("course page: pre/post comparison appears once there is a post-test", async () => {
+  let c, pre, post;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); pre = exam(t, c.id, { open: true }); post = exam(t, c.id, { open: true, kind: "post" });
+    submitted(t, c, post, "สมหญิง ตั้งใจ", "b@example.com"); } });
+  await t.page.goto(srv.url + "#staff/course/" + c.id);
+  await t.page.waitForSelector("#prepost-summary");
+  eq((await t.page.textContent("#prepost-summary")).trim(), "ยังไม่มีผู้ที่ทำทั้งแบบทดสอบก่อนและหลังอบรม");
+  const heads = (await t.page.locator("#prepost th").allTextContents()).map(x => x.trim());
+  eq(heads, ["ชื่อ–สกุล", "หน่วยงาน", "ก่อนอบรม", "หลังอบรม", "เปลี่ยนแปลง (จุดร้อยละ)", "ผลหลังอบรม"]);
+  assert(/สมหญิง ตั้งใจ/.test(await t.page.textContent("#prepost")), "person listed");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
@@ -574,6 +588,7 @@ for (const width of [1366, 390, 320]) {
       await layout(page, "courses"); await shot("courses");
       await page.goto(srv.url + "#staff/course/" + c.id);
       await viewIs(page, "course");
+      await page.waitForSelector("#prepost-summary");
       await layout(page, "course"); await shot("course");
       await page.goto(srv.url + "#staff/exam/" + draft.exam.id);
       await viewIs(page, "exam");

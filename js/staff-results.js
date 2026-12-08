@@ -3,6 +3,7 @@
    "ผู้สอบ n" (names only when ticked), points + note per answer; short answers show the automatic score and can be
    overridden or put back. Report tab (#staff/exam/<id>/report): counts, stats, sections, items (lowest correct rate
    first), people, CSV made here in the browser (UTF-8 + BOM, CRLF, every cell quoted) and a printable result per person.
+   Course page part (window.StaffCourseParts): pre/post comparison in percent, gain only for people who took both.
    Texts are Thai only (staff.*). */
 (function () {
   "use strict";
@@ -256,6 +257,37 @@
     }
   }
 
+
+  /* Course page: pre/post comparison (shown once the course has a post-test). */
+  function prePostPart(box, course) {
+    if (!course.exams.some(function (e) { return e.kind === "post"; })) return;
+    var Api = window.ExamApi, S = window.Staff.h, h = UI.h, t = App.t;
+    var msg = S.slot(), body = h("div", { id: "prepost", "aria-busy": "true" }, [h("p", { class: "hint", text: t("exam.loading") })]);
+    box.appendChild(h("h3", { text: t("staff.pp.title") }));
+    box.appendChild(msg); box.appendChild(body);
+    Api.call("courseReport", { courseId: course.id }).then(function (r) {
+      body.removeAttribute("aria-busy"); S.clear(body);
+      var pct = function (v) { return v === null ? "—" : v + "%"; };
+      body.appendChild(h("p", { id: "prepost-summary", class: "exam-meta", text: !r.pre ? t("staff.pp.noPre")
+        : r.both ? t("staff.pp.summary", { n: r.both, gain: (r.meanGainPct > 0 ? "+" : "") + r.meanGainPct }) : t("staff.pp.none") }));
+      var cols = [t("staff.rep.name"), t("staff.rep.org")];
+      if (r.pre) cols.push(t("staff.pp.pre"));
+      cols.push(t("staff.pp.post"));
+      if (r.pre) cols.push(t("staff.pp.gain"));
+      cols.push(t("staff.pp.result"));
+      body.appendChild(h("div", { class: "report-people" }, [S.table(cols, r.people.map(function (p) {
+        var row = [p.name, p.org];
+        if (r.pre) row.push(pct(p.prePct));
+        row.push(pct(p.postPct));
+        if (r.pre) row.push(p.gainPct === null ? "—" : (p.gainPct > 0 ? "+" : "") + p.gainPct);
+        row.push(p.postResult === "pass" || p.postResult === "fail" ? t("exam.res." + p.postResult) : "—");
+        return row;
+      }))]));
+      body.appendChild(h("p", { class: "hint", text: t("staff.pp.hint") }));
+    }, function (e) { body.removeAttribute("aria-busy"); S.clear(body); S.fail(msg, e); });
+  }
+
+  (window.StaffCourseParts = window.StaffCourseParts || []).push(prePostPart);
   (window.StaffTabs = window.StaffTabs || []).push({ id: "grade", label: "staff.tab.grade", render: gradeTab });
   window.StaffTabs.push({ id: "report", label: "staff.tab.report", render: reportTab });
 })();

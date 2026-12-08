@@ -1145,6 +1145,39 @@ ACTIONS.report = { staff: true, fn: function (p, ctx) {
   };
 } };
 
+/** Percent of one candidate's latest attempt on an exam; null when none, not submitted or still waiting for marking. */
+function pctOf_(full, mine) {
+  if (!mine.length) return null;
+  var a = settle_(mine.sort(function (x, y) { return Number(x.n) - Number(y.n); })[mine.length - 1]);
+  if (a.state !== 'submitted') return null;
+  var sc = scoreAttempt_(full.questions, a);
+  if (sc.pendingCount > 0 || !(sc.max > 0)) return null;
+  return { pct: round1_(sc.total * 100 / sc.max), result: str_(a.result) || passOf_(full.exam.passRule, sc, full.questions) };
+}
+
+/** Pre/post comparison for a course: percent on each (max scores may differ), gain only for people with both. */
+ACTIONS.courseReport = { staff: true, fn: function (p, ctx) {
+  var courseId = String(p.courseId || '');
+  if (!okId_(courseId) || !table_('Courses').get(courseId)) fail_('not_found');
+  need_(ctx, courseId);
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === courseId; });
+  var pick = function (kind) { var e = exams.filter(function (x) { return x.kind === kind; })[0]; return e ? examFull_(e.id) : null; };
+  var pre = pick('pre'), post = pick('post');
+  var atts = table_('Attempts').rows();
+  var gains = [];
+  var people = table_('Candidates').rows().filter(function (c) { return c.courseId === courseId; }).map(function (c) {
+    var of = function (full) { return full ? pctOf_(full, atts.filter(function (a) { return a.examId === full.exam.id && a.candidateId === c.id; })) : null; };
+    var a = of(pre), b = of(post);
+    var o = { candidateId: c.id, name: str_(c.name), org: str_(c.org), prePct: a ? a.pct : null, postPct: b ? b.pct : null,
+      gainPct: a && b ? round1_(b.pct - a.pct) : null, postResult: b ? b.result : '' };
+    if (o.gainPct !== null) gains.push(o.gainPct);
+    return o;
+  });
+  var info = function (full) { return full ? { examId: full.exam.id, titleTh: full.exam.titleTh, titleEn: full.exam.titleEn } : null; };
+  return { pre: info(pre), post: info(post), people: people, both: gains.length,
+    meanGainPct: gains.length ? round1_(gains.reduce(function (x, y) { return x + y; }, 0) / gains.length) : null };
+} };
+
 /* =================================================================== take */
 
 var GRACE_MS_ = 30000;
