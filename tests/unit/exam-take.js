@@ -195,4 +195,74 @@ check("result: hidden / score / answers; pending while written ungraded", () => 
   eq(r.review[2].key, null); eq(r.review[2].correct, null, "written waits");
 });
 
+/* Shared code (plan ก.): staff turn it on, the code comes back once. */
+function shared(s) {
+  const r = s.call("examSettings", { id: s.examId, sharedOn: true }, s.admin);
+  assert(r.ok, JSON.stringify(r));
+  return r.data.sharedCode;
+}
+
+check("self-register and start", () => {
+  const s = ready(1);
+  const code = shared(s);
+  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), "pretty code " + code);
+  eq(s.call("examSettings", { id: s.examId, minutes: 30 }, s.admin).data.sharedCode, undefined, "shown once");
+  eq(s.call("examSettings", { id: s.examId, sharedOn: true }, s.admin).data.sharedCode, undefined, "already on: not shown again");
+  eq(s.call("enterShared", { code: "ZZZZ-ZZZZ", name: "ก ข", email: "new@example.com" }).error, "bad_code");
+  eq(s.call("enterShared", { code, name: "", email: "new@example.com" }).error, "bad_name");
+  eq(s.call("enterShared", { code, name: "ผู้สอบ ใหม่", email: "nope" }).error, "bad_email");
+  const r = s.call("enterShared", { code, name: "  ผู้สอบ   ใหม่ ", email: "New@Example.com", org: "สโมสร" });
+  assert(r.ok, JSON.stringify(r));
+  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(r.data.code), "personal code");
+  assert(r.data.code !== code);
+  const me = s.call("candidates", { courseId: s.courseId }, s.admin).data.find(p => p.email === "new@example.com");
+  eq(me.name, "ผู้สอบ ใหม่"); eq(me.source, "shared"); eq(me.confirmed, false); eq(me.org, "สโมสร");
+  const e = s.call("enter", { code: r.data.code }).data;
+  eq(e.candidate.name, "ผู้สอบ ใหม่");
+  assert(s.call("start", { code: r.data.code, examId: s.examId }).ok, "starts at once");
+  s.call("examSettings", { id: s.examId, sharedOn: false }, s.admin);
+  eq(s.call("enterShared", { code, name: "อีก คน", email: "x@example.com" }).error, "bad_code", "off → refused");
+  const again = s.call("examSettings", { id: s.examId, sharedOn: true }, s.admin).data.sharedCode;
+  assert(again && again !== code, "turning on again gives a new code");
+  eq(s.call("enterShared", { code, name: "อีก คน", email: "x@example.com" }).error, "bad_code", "old code dead");
+  eq(s.call("enter", { code }).error, "bad_code", "a dead shared code is just wrong");
+  eq(s.call("enter", { code: again }).error, "shared", "enter with a live shared code asks for name and email");
+});
+
+check("same email refused", () => {
+  const s = ready(1);
+  const code = shared(s);
+  eq(s.call("enterShared", { code, name: "ซ้ำ รายชื่อ", email: "P0@example.com" }).error, "exists", "already on the list");
+  const r = s.call("enterShared", { code, name: "คน ใหม่", email: "n@example.com" });
+  s.call("start", { code: r.data.code, examId: s.examId });
+  eq(s.call("enterShared", { code, name: "คน ใหม่", email: "n@example.com" }).error, "exists");
+  eq(s.g.ctx.table_("Candidates").rows().length, 2);
+  eq(s.g.ctx.table_("Attempts").rows().length, 1, "no new attempt");
+  s.call("setExamState", { id: s.examId, state: "closed" }, s.admin);
+  eq(s.call("enterShared", { code, name: "ปิด แล้ว", email: "c@example.com" }).error, "bad_code", "closed exam");
+});
+
+check("merge moves attempts", () => {
+  const s = ready(2);
+  const code = shared(s);
+  const r = s.call("enterShared", { code, name: "คน 0 (มือถือ)", email: "other@example.com" });
+  const newId = s.call("candidates", { courseId: s.courseId }, s.admin).data.find(p => p.source === "shared").id;
+  const aid = s.call("start", { code: r.data.code, examId: s.examId }).data.attempt.id;
+  eq(s.call("confirmCandidate", { id: newId, mergeInto: s.people[0].id }, s.admin).error, "in_progress", "not while sitting");
+  s.call("submit", { code: r.data.code, attemptId: aid });
+  eq(s.call("confirmCandidate", { id: newId }, s.admin).ok, true);
+  eq(s.g.ctx.table_("Candidates").get(newId).confirmed, true, "confirmed in place");
+  eq(s.call("confirmCandidate", { id: newId, mergeInto: newId }, s.admin).error, "bad_merge");
+  // person 1 already sat the exam → cannot take a second attempt for the same exam
+  const a1 = s.call("start", { code: s.codes[1], examId: s.examId }).data.attempt.id;
+  s.call("submit", { code: s.codes[1], attemptId: a1 });
+  eq(s.call("confirmCandidate", { id: newId, mergeInto: s.people[1].id }, s.admin).error, "conflict");
+  const m = s.call("confirmCandidate", { id: newId, mergeInto: s.people[0].id }, s.admin);
+  assert(m.ok, JSON.stringify(m));
+  eq(s.g.ctx.table_("Candidates").get(newId), null, "shared row removed");
+  eq(s.g.ctx.table_("Attempts").get(aid).candidateId, s.people[0].id, "attempt moved");
+  eq(s.call("enter", { code: s.codes[0] }).data.exams[0].attempt.state, "submitted", "listed person sees it");
+  eq(s.call("enter", { code: r.data.code }).error, "bad_code", "shared person's code gone");
+});
+
 run("exam-take").then(f => process.exit(f ? 1 : 0));

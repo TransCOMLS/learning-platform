@@ -813,6 +813,11 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .exam-textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
 .exam-code-form .btn { margin-top: 8px; }
 .exam-error { margin: 12px 0; }
+.exam-field { margin: 0 0 14px; }
+.exam-field .hint { margin: 4px 0 0; }
+.exam-mycode { margin: 0 0 16px; }
+.exam-mycode p { margin: 0; }
+.exam-mycode .exam-mycode-code { margin: 6px 0; font-size: 1.6rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); font-variant-numeric: tabular-nums; }
 .exam-error p { margin: 0; }
 .exam-course { color: var(--muted); margin: 0 0 16px; }
 .exam-card-title { margin: 0 0 8px; }

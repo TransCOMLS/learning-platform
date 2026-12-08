@@ -122,7 +122,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
   `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; template `apps-script/exam/questions-template.csv`; the
   editor appends the rows and Save stores them), `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
-  grants; `Staff.addTab` for later tabs). Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
+  grants; `Staff.addTab` for later tabs). Shared code (plan ก.): settings `sharedOn` shows a code once (hash only in Exams `sharedCode`);
+  `enter` with it → `shared` → name/email form → `enterShared` (candidate `source:"shared"`, `confirmed:false`, personal code shown on the list);
+  staff `confirmCandidate {id, mergeInto?}` (merge moves attempts + grants, refused while in progress or when both sat the same exam). Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);

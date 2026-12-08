@@ -761,11 +761,25 @@ ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
     var openPost = table_('Exams').rows().some(function (e) { return e.courseId === r.courseId && e.kind === 'post' && (e.state || 'draft') !== 'closed'; });
     if (openPost) fail_('answers_locked');
   }
+  var sharedCode;
+  if (p.sharedOn !== undefined) {
+    patch.sharedOn = !!p.sharedOn;
+    // Turning it on (or asking for a new one) makes a fresh code; only its hash is kept, so it is shown this once.
+    if (patch.sharedOn && (!bool_(r.sharedOn) || p.newShared)) {
+      var c = newCode_();
+      sharedCode = prettyCode_(c);
+      patch.sharedCode = codeHash_(c);
+    }
+  }
   patch.updatedAt = now_();
   table_('Exams').update(p.id, patch);
   var n = rescoreExam_(p.id);
-  log_(ctx.email, 'examSettings', p.id, patch);
-  return { exam: examObj_(examRow_(p.id)), rescored: n };
+  var logged = Object.assign({}, patch);
+  if (logged.sharedCode) logged.sharedCode = 'new';
+  log_(ctx.email, 'examSettings', p.id, logged);
+  var out = { exam: examObj_(examRow_(p.id)), rescored: n };
+  if (sharedCode) out.sharedCode = sharedCode;
+  return out;
 } };
 
 var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -894,7 +908,7 @@ ACTIONS.addCandidates = { staff: true, fn: function (p, ctx) {
 function newCode_() {
   for (var i = 0; i < 20; i++) {
     var c = randomCode_(8);
-    if (!findByCode_(c)) return c;
+    if (!findByCode_(c) && !findShared_(c, true)) return c;
   }
   fail_('server_busy');
 }
@@ -954,6 +968,34 @@ ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
   table_('Candidates').remove(r.id);
   log_(ctx.email, 'removeCandidate', r.id, { course: r.courseId });
   return {};
+} };
+
+/** A self-registered person is confirmed as is, or merged into someone already on the list (attempts and grants move). */
+ACTIONS.confirmCandidate = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  var C = table_('Candidates');
+  if (!p.mergeInto) {
+    C.update(r.id, { confirmed: true });
+    log_(ctx.email, 'confirmCandidate', r.id, {});
+    return {};
+  }
+  var into = C.get(String(p.mergeInto));
+  if (!into || into.id === r.id || into.courseId !== r.courseId) fail_('bad_merge');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var A = table_('Attempts'), mine = A.rows().filter(function (a) { return a.candidateId === r.id; }).map(settle_);
+    if (mine.some(function (a) { return a.state === 'in_progress'; })) fail_('in_progress');
+    var theirs = A.rows().filter(function (a) { return a.candidateId === into.id; });
+    if (mine.some(function (a) { return theirs.some(function (b) { return b.examId === a.examId; }); })) fail_('conflict');
+    mine.forEach(function (a) { A.update(a.id, { candidateId: into.id }); });
+    var G = table_('Grants');
+    G.rows().forEach(function (g) { if (g.candidateId === r.id) G.update(g.id, { candidateId: into.id }); });
+    C.remove(r.id);
+  } finally { lock.releaseLock(); }
+  log_(ctx.email, 'mergeCandidate', r.id, { into: into.id, attempts: mine.length });
+  return { moved: mine.length };
 } };
 
 ACTIONS.grant = { staff: true, fn: function (p, ctx) {
@@ -1183,12 +1225,23 @@ ACTIONS.courseReport = { staff: true, fn: function (p, ctx) {
 var GRACE_MS_ = 30000;
 var CAP_ = { written: 3000, short: 200 };
 
+/** The exam whose shared code this is (any: even when off or closed), or null. */
+function findShared_(code, any) {
+  var n = normCode_(code);
+  if (n.length !== 8) return null;
+  var h = codeHash_(n), t = now_();
+  return table_('Exams').find(function (e) {
+    return e.sharedCode === h && (any || (bool_(e.sharedOn) && e.state === 'open' && !(e.closeAt && t >= Number(e.closeAt))));
+  });
+}
+
 /** The candidate for a code, or fail_ bad_code / busy (≥ 300 wrong codes this hour overall). */
-function byCode_(code) {
+function byCode_(code, finder) {
   var c = CacheService.getScriptCache(), k = 'bad:' + Math.floor(now_() / 3600000);
   var bad = Number(c.get(k)) || 0;
   if (bad >= 300) fail_('busy');
-  var who = findByCode_(code);
+  var who = (finder || findByCode_)(code);
+  if (!who && !finder && findShared_(code)) fail_('shared'); // an open exam's shared code: the page asks for name and email
   if (!who) {
     c.put(k, String(bad + 1), 3700);
     Utilities.sleep(300);
@@ -1240,6 +1293,27 @@ ACTIONS.enter = { fn: function (p) {
     .map(examObj_).sort(function (a, b) { return a.kind === b.kind ? 0 : a.kind === 'pre' ? -1 : 1; });
   return { candidate: { name: str_(cand.name) }, course: { nameTh: str_(course.nameTh), nameEn: str_(course.nameEn) },
     exams: exams.map(function (e) { return examPublic_(e, cand); }), serverNow: now_() };
+} };
+
+/** Plan ก.: someone with an exam's shared code signs themselves up and gets a personal code for the course. */
+ACTIONS.enterShared = { fn: function (p) {
+  var e = byCode_(p.code, function (c) { return findShared_(c); }), t = now_();
+  var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), email = normEmail_(p.email);
+  if (!name) fail_('bad_name');
+  if (!isEmail_(email)) fail_('bad_email');
+  var cache = CacheService.getScriptCache(), rk = 'reg:' + Math.floor(t / 3600000), regs = Number(cache.get(rk)) || 0;
+  if (regs >= 300) fail_('busy');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var C = table_('Candidates');
+    if (C.find(function (r) { return r.courseId === e.courseId && normEmail_(r.email) === email; })) fail_('exists');
+    var code = newCode_();
+    C.insert({ id: id_('P'), courseId: e.courseId, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
+      codeLast4: code.slice(-4), sentAt: '', source: 'shared', confirmed: false, createdAt: t });
+    cache.put(rk, String(regs + 1), 3700);
+  } finally { lock.releaseLock(); }
+  return { code: prettyCode_(code), examId: e.id };
 } };
 
 function shuffled_(list) {

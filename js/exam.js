@@ -114,7 +114,52 @@
         if (u.searchParams.get("code") !== code) { u.searchParams.set("code", code); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
       } catch (e) { /* ignore */ }
       listView();
-    }, function (e) { S.error = e; S.info = null; codeView(); var f = document.getElementById("exam-code"); if (f) f.focus(); });
+    }, function (e) {
+      S.info = null;
+      if (e && e.code === "shared") { S.error = null; S.shared = code; return sharedView(); }
+      S.error = e; codeView(); var f = document.getElementById("exam-code"); if (f) f.focus();
+    });
+  }
+
+  /* ---------- shared code (plan ก.): name + email → a personal code for coming back ---------- */
+  function sharedView() {
+    S.view = "shared"; stopTimer();
+    var field = function (id, key, attrs, hint) {
+      var inp = h("input", Object.assign({ id: id, class: "exam-input", type: "text" }, attrs));
+      return { input: inp, el: h("div", { class: "exam-field" }, [h("label", { for: id, class: "field-label" }, [bi(key)]), inp,
+        hint ? h("p", { class: "hint", id: id + "-hint" }, [bi(hint)]) : null]) };
+    };
+    var nm = field("shared-name", "exam.shared.name", { autocomplete: "name", maxlength: "100", required: true });
+    var em = field("shared-email", "exam.shared.email", { type: "email", autocomplete: "email", inputmode: "email", maxlength: "200", required: true });
+    var org = field("shared-org", "exam.shared.org", { autocomplete: "organization", maxlength: "150" }, "exam.shared.orgHint");
+    var go = h("button", { type: "submit", id: "shared-go", class: "btn btn-primary" }, [bi("exam.shared.go")]);
+    var form = h("form", { class: "card exam-code-form", novalidate: true }, [
+      h("p", {}, [bi("exam.shared.intro")]),
+      nm.el, em.el, org.el,
+      h("p", { class: "hint" }, [bi("exam.shared.privacy")]),
+      S.error ? errorBox(S.error) : null,
+      go
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!nm.input.value.trim()) { S.error = { code: "bad_name" }; return sharedView(); }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.input.value.trim())) { S.error = { code: "bad_email" }; S.draft = { name: nm.input.value, org: org.input.value, email: em.input.value }; return sharedView(); }
+      go.disabled = true;
+      Api.call("enterShared", { code: S.shared, name: nm.input.value, email: em.input.value, org: org.input.value }).then(function (r) {
+        S.myCode = r.code; S.shared = null; S.draft = null;
+        enter(r.code);
+      }, function (e) {
+        S.error = e; S.draft = { name: nm.input.value, org: org.input.value, email: em.input.value };
+        if (e && (e.code === "bad_code" || e.code === "busy")) { S.shared = null; return codeView(); }
+        sharedView();
+      });
+    });
+    var d = S.draft || {};
+    nm.input.value = d.name || ""; em.input.value = d.email || ""; org.input.value = d.org || "";
+    paint([bi("exam.shared.title", null, "h2", "bi-block"), form,
+      h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.shared = null; S.error = null; S.draft = null; codeView(); } }, [bi("exam.otherCode")])])]);
+    var f = S.error && S.error.code === "bad_email" ? em.input : nm.input;
+    if (S.error || !d.name) f.focus();
   }
 
   /* ---------- my exams ---------- */
@@ -129,6 +174,8 @@
     var info = S.info, kids = [];
     kids.push(bi("exam.hello", { name: info.candidate.name }, "h2", "bi-block"));
     kids.push(pair(info.course.nameTh, info.course.nameEn, "p", "exam-course"));
+    if (S.myCode && S.myCode === S.code) kids.push(h("div", { id: "exam-mycode", class: "notice exam-mycode", role: "status" }, [
+      bi("exam.shared.keep", null, "p", "bi-block"), h("p", { class: "exam-mycode-code", text: S.myCode }), bi("exam.shared.keepHint", null, "p", "hint bi-block")]));
     if (S.error) kids.push(errorBox(S.error));
     if (!info.exams.length) kids.push(h("p", { class: "notice" }, [bi("exam.noExams")]));
     info.exams.forEach(function (e) {

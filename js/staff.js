@@ -768,6 +768,45 @@
     });
     box.appendChild(h("div", { class: "card staff-form" }, [h("h3", { text: t("staff.stateTitle") }),
       h("p", { text: t("staff.stateIs", { state: stateText(e.state) }) }), h("p", { class: "hint", text: t("staff.state.hint." + e.state) }), smsg, stateBtn]));
+    box.appendChild(sharedCard(box, ed));
+  }
+  /* plan ก.: one shared code for this exam; the code is shown only right after it is made */
+  function sharedCard(box, ed) {
+    var e = ed.model.exam, on = !!e.sharedOn, msg = slot();
+    var card = h("div", { id: "shared-card", class: "card staff-form" }, [h("h3", { text: t("staff.shared.title") }),
+      h("p", { class: "hint", text: t("staff.shared.hint") }),
+      h("p", { id: "shared-state", text: on ? t("staff.shared.isOn") : t("staff.shared.isOff") })]);
+    if (ed.newShared) card.appendChild(h("div", { class: "notice staff-shared-code", role: "status" }, [
+      h("p", { text: t("staff.shared.code") }), h("p", { id: "shared-code", class: "exam-mycode-code", text: ed.newShared }),
+      h("p", { class: "hint", text: t("staff.shared.once") })]));
+    var call = function (b, p, text) {
+      clear(msg);
+      var go = function () {
+        busy(b, true);
+        Api.call("examSettings", Object.assign({ id: ed.id }, p)).then(function (r) {
+          ed.full.exam = r.exam; e.sharedOn = r.exam.sharedOn; e.hasShared = r.exam.hasShared;
+          ed.newShared = r.sharedCode || null;
+          var parent = box.parentNode; renderExam(parent, ed.id, "settings");
+          var c = document.getElementById("shared-card"); if (c) c.scrollIntoView({ block: "nearest" });
+        }, function (err) { busy(b, false); fail(msg, err); });
+      };
+      if (!text) return go();
+      App.confirm({ title: b.textContent, text: text, ok: b.textContent }).then(function (ok) { if (ok) go(); });
+    };
+    var row = h("div", { class: "staff-row-end" });
+    if (!on) {
+      var onB = btn(t("staff.shared.turnOn"), { id: "shared-on" }, "btn-outline");
+      onB.addEventListener("click", function () { call(onB, { sharedOn: true }, e.hasShared ? t("staff.shared.newText") : ""); });
+      row.appendChild(onB);
+    } else {
+      var newB = btn(t("staff.shared.renew"), { id: "shared-new" }, "btn-outline");
+      newB.addEventListener("click", function () { call(newB, { sharedOn: true, newShared: true }, t("staff.shared.newText")); });
+      var offB = btn(t("staff.shared.turnOff"), { id: "shared-off" }, "btn-outline btn-danger");
+      offB.addEventListener("click", function () { ed.newShared = null; call(offB, { sharedOn: false }, t("staff.shared.offText")); });
+      row.appendChild(newB); row.appendChild(offB);
+    }
+    card.appendChild(msg); card.appendChild(row);
+    return card;
   }
 
   /* ---------- people (admins) ---------- */
@@ -888,7 +927,8 @@
       var rows = people.map(function (p) {
         var cells = [
           h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
-          h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null]),
+          h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
+            p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending")]),
           h("span", { class: "staff-cand-email", text: p.email }),
           h("span", { class: "staff-code", text: p.codeLast4 ? "••••-" + p.codeLast4 : t("staff.cand.noCode") }),
           fmtTime(p.sentAt) || "—"
@@ -898,12 +938,22 @@
         var acts = h("div", { class: "staff-row-end" }, [
           btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm")
         ]);
+        if (!p.confirmed) {
+          acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
+          if (people.some(function (o) { return o.id !== p.id; })) acts.appendChild(btn(t("staff.cand.merge"), { "data-act": "merge", "aria-label": t("staff.cand.mergeOne", { name: p.name }) }, "btn-outline btn-sm"));
+        }
         var hasAtt = p.exams && Object.keys(p.exams).length;
         if (!hasAtt) acts.appendChild(btn(t("staff.remove"), { "data-act": "remove", "aria-label": t("staff.cand.removeOne", { name: p.name }) }, "btn-outline btn-sm btn-danger"));
         acts.addEventListener("click", function (ev) {
           var b = ev.target.closest("button");
           if (!b) return;
           if (b.getAttribute("data-act") === "grant") return openGrant(p);
+          if (b.getAttribute("data-act") === "merge") return openMerge(p);
+          if (b.getAttribute("data-act") === "confirm") {
+            busy(b, true);
+            return Api.call("confirmCandidate", { id: p.id }).then(fresh(function () { App.toast(t("staff.cand.confirmed", { name: p.name })); load(); }),
+              function (e) { busy(b, false); fail(msg, e); });
+          }
           App.confirm({ title: t("staff.cand.removeOne", { name: p.name }), text: t("staff.cand.removeText"), ok: t("staff.remove"), danger: true }).then(function (ok) {
             if (!ok) return;
             Api.call("removeCandidate", { id: p.id }).then(fresh(function () { App.toast(t("staff.cand.removed")); load(); }), function (e) { fail(msg, e); });
@@ -949,6 +999,34 @@
     all.addEventListener("change", function () {
       [].forEach.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]"), function (c) { c.checked = all.checked; });
     });
+
+    /* merge: a self-registered person is someone already on the list → their attempts move there */
+    var mergeBox = h("section", { id: "merge-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
+    function openMerge(p) {
+      clear(mergeBox);
+      mergeBox.hidden = false;
+      var others = people.filter(function (o) { return o.id !== p.id; });
+      var into = h("select", { id: "merge-into", class: "exam-input" }, others.map(function (o) { return h("option", { value: o.id, text: o.name + " · " + o.email }); }));
+      var mmsg = slot();
+      var save = btn(t("staff.cand.mergeGo"), { id: "merge-save" });
+      var cancel = btn(t("staff.cancel"), { id: "merge-cancel" }, "btn-outline");
+      cancel.addEventListener("click", function () { mergeBox.hidden = true; });
+      save.addEventListener("click", function () {
+        clear(mmsg);
+        var target = others.filter(function (o) { return o.id === into.value; })[0];
+        App.confirm({ title: t("staff.cand.mergeOne", { name: p.name }), text: t("staff.cand.mergeText", { name: p.name, into: target ? target.name : "" }), ok: t("staff.cand.mergeGo") }).then(function (ok) {
+          if (!ok) return;
+          busy(save, true);
+          Api.call("confirmCandidate", { id: p.id, mergeInto: into.value }).then(fresh(function () {
+            mergeBox.hidden = true; App.toast(t("staff.cand.merged")); load();
+          }), function (e) { busy(save, false); fail(mmsg, e); });
+        });
+      });
+      [h("h3", { text: t("staff.cand.mergeOne", { name: p.name }) }), h("p", { class: "hint", text: t("staff.cand.mergeHint", { email: p.email }) }),
+        field(t("staff.cand.mergeInto"), into), mmsg, h("div", { class: "staff-row-end" }, [save, cancel])].forEach(function (x) { mergeBox.appendChild(x); });
+      into.focus();
+      mergeBox.scrollIntoView({ block: "nearest" });
+    }
 
     /* grant: retake or extra time for this exam, with a reason */
     var grantBox = h("section", { id: "grant-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
@@ -1041,6 +1119,7 @@
       msg, listBox
     ]));
     box.appendChild(grantBox);
+    box.appendChild(mergeBox);
     box.appendChild(h("section", { class: "card staff-form" }, [
       h("h3", { text: t("staff.cand.addTitle") }),
       field(t("staff.cand.paste"), paste, t("staff.cand.pasteHint")),

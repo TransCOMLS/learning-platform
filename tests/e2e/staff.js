@@ -436,6 +436,48 @@ function submitted(t, c, e, name, email) {
   return a.id;
 }
 
+check("shared code: turn on shows the code once; walk-in shows as pending; confirm one, merge the other", async () => {
+  let c, e, listed;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }] }, t.admin);
+    listed = t.s.call("candidates", { courseId: c.id }, t.admin).data[0].id;
+  } });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/settings");
+  await t.page.waitForSelector("#shared-on");
+  await t.page.click("#shared-on");
+  await t.page.waitForSelector("#shared-code");
+  const code = (await t.page.textContent("#shared-code")).trim();
+  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), code);
+  assert(/เปิดใช้โค้ดกลางอยู่/.test(await t.page.textContent("#shared-state")));
+  const r1 = t.s.call("enterShared", { code, name: "คนใหม่ หน้างาน", email: "new@example.com" });
+  const r2 = t.s.call("enterShared", { code, name: "สมชาย (มือถือ)", email: "somchai.phone@example.com" });
+  assert(r1.ok && r2.ok, JSON.stringify([r1, r2]));
+  const a = t.s.call("start", { code: r2.data.code, examId: e.exam.id }).data.attempt.id;
+  t.s.call("submit", { code: r2.data.code, attemptId: a });
+  await t.page.reload();
+  await t.page.waitForSelector("#shared-off");
+  eq(await t.page.locator("#shared-code").count(), 0, "code not shown again");
+  await peopleTab(t, e.exam.id);
+  const people = t.s.call("candidates", { courseId: c.id }, t.admin).data;
+  const fresh = people.find(p => p.email === "new@example.com").id, dup = people.find(p => p.email === "somchai.phone@example.com").id;
+  await t.page.waitForSelector(`[data-cand="${fresh}"] .staff-pending`);
+  eq(await t.page.locator(".staff-pending").count(), 2);
+  await t.page.click(`[data-cand="${fresh}"] [data-act=confirm]`);
+  await t.page.waitForFunction(id => !document.querySelector(`[data-cand="${id}"] .staff-pending`), fresh);
+  await t.page.click(`[data-cand="${dup}"] [data-act=merge]`);
+  await t.page.waitForSelector("#merge-into");
+  await t.page.selectOption("#merge-into", listed);
+  await t.page.click("#merge-save");
+  await t.page.waitForSelector("#confirm-dialog[open]");
+  await t.page.click("#confirm-ok");
+  await t.page.waitForFunction(id => !document.querySelector(`[data-cand="${id}"]`), dup);
+  eq(t.s.g.ctx.table_("Attempts").get(a).candidateId, listed, "attempt moved to the listed person");
+  assert(/ส่งแล้ว/.test(await t.page.textContent(`[data-cand="${listed}"]`)), "listed row shows the attempt");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("grade a written answer and see the result in candidates tab", async () => {
   let c, e, att;
   const t = await newPage({ as: OWNER, seed: t => {
@@ -643,7 +685,9 @@ for (const width of [1366, 390, 320]) {
       let c, draft, open;
       const t = await newPage({ width, scheme, seed: t => { c = course(t); draft = exam(t, c.id); open = exam(t, c.id, { open: true, kind: "post" });
         submitted(t, c, open, "สมหญิง ตั้งใจเรียนมากมาย", "graded.long.address@example.com");
-        t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดีมากมายหลายคำ", email: "somchai.long.address@example.com", org: "สมาคมกีฬาทางน้ำสมมุติแห่งประเทศไทย" }] }, t.admin); } });
+        t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดีมากมายหลายคำ", email: "somchai.long.address@example.com", org: "สมาคมกีฬาทางน้ำสมมุติแห่งประเทศไทย" }] }, t.admin);
+        const sc = t.s.call("examSettings", { id: open.exam.id, sharedOn: true }, t.admin).data.sharedCode;
+        t.s.call("enterShared", { code: sc, name: "ผู้สอบลงทะเบียนเองหน้างาน", email: "walk.in.long.address@example.com" }); } });
       const { page } = t;
       const shot = name => page.screenshot({ path: path.join(SHOTS, `staff-${width}-${scheme}-${name}.png`), fullPage: true });
       await page.goto(srv.url + "#staff");
@@ -670,10 +714,12 @@ for (const width of [1366, 390, 320]) {
       await page.waitForSelector("#keys-save");
       await layout(page, "keys"); await shot("keys");
       await page.goto(srv.url + "#staff/exam/" + draft.exam.id + "/settings");
-      await page.waitForSelector("#set-minutes");
+      await page.waitForSelector("#shared-on");
+      await page.click("#shared-on");
+      await page.waitForSelector("#shared-code");
       await layout(page, "settings"); await shot("settings");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
-      await page.waitForSelector(".staff-cand");
+      await page.waitForSelector(".staff-pending");
       await layout(page, "people"); await shot("people");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/grade");
       await page.waitForSelector(".grade-item");

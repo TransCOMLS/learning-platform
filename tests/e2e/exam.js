@@ -295,6 +295,45 @@ check("retake after grant", async () => {
   await t.ctx.close();
 });
 
+check("shared code: name + email → personal code shown, then the exam starts; same email → exists", async () => {
+  const t = await newPage({ width: 320 });
+  const shared = t.s.call("examSettings", { id: t.examId, sharedOn: true }, t.admin).data.sharedCode;
+  await t.page.goto(srv.url + "#exam");
+  await t.page.waitForSelector("#exam-code");
+  await t.page.fill("#exam-code", shared);
+  await t.page.click("#exam-enter");
+  await view(t.page, "shared");
+  await t.page.click("#shared-go");
+  await t.page.waitForSelector(".exam-error");
+  assert(/ชื่อ/.test(await t.page.textContent(".exam-error")), "name required");
+  await t.page.fill("#shared-name", "ผู้สอบ หน้างาน");
+  await t.page.fill("#shared-email", "walkin@example.com");
+  await t.page.click("#shared-go");
+  await view(t.page, "list");
+  const mine = await t.page.textContent("#exam-mycode .exam-mycode-code");
+  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(mine) && mine !== shared, "personal code " + mine);
+  assert((await t.page.textContent("#exam-mycode")).includes("จดรหัสนี้ไว้เพื่อกลับเข้ามา"));
+  assert((await t.page.textContent("#exam-root")).includes("ผู้สอบ หน้างาน"));
+  await layout(t.page, "shared list");
+  await begin(t.page);
+  const row = t.s.g.ctx.table_("Candidates").rows().find(r => r.email === "walkin@example.com");
+  eq(row.source, "shared"); eq(row.confirmed, false);
+  eq(t.s.g.ctx.table_("Attempts").rows()[0].candidateId, row.id);
+  // someone tries the same email again
+  await t.page.goto(srv.url + "?code=" + shared + "#exam");
+  await view(t.page, "shared");
+  await layout(t.page, "shared form");
+  await t.page.screenshot({ path: path.join(SHOTS, "exam-320-light-shared.png"), fullPage: true });
+  await t.page.fill("#shared-name", "ผู้สอบ หน้างาน");
+  await t.page.fill("#shared-email", "WalkIn@example.com");
+  await t.page.click("#shared-go");
+  await t.page.waitForSelector(".exam-error");
+  assert(/ลงทะเบียนในหลักสูตรนี้แล้ว/.test(await t.page.textContent(".exam-error")), "exists message");
+  eq(t.s.g.ctx.table_("Attempts").rows().length, 1, "no new attempt");
+  eq(t.page.errors.filter(e => !/status of 200|Failed to load/.test(e)), []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
