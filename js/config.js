@@ -17,6 +17,9 @@ window.APP_CONFIG = {
   trackChoices: ["aquatics", "office", "daily"],
   maxTracks: 2,
   tracks: ["core", "aquatics", "office", "daily", "shop", "food", "hotel", "sales", "online", "factory", "health"],
+  /* aquatics content (owner 2026-12-08): sport-specific sets/lessons carry `sports` (ids below), words in a shared set may
+     carry `sport`; no tag = for every aquatic sport. Order = World Aquatics glossary parts. */
+  sports: ["swimming", "openwater", "diving", "highdiving", "waterpolo", "artistic", "masters"],
   levels: ["S", "A1", "A2", "B1", "B2"],
   newPerDay: 10,
   newPerDayChoices: [5, 10, 15, 20],

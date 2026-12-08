@@ -66,8 +66,7 @@
       var bodyId = "set-body-" + s.id;
       var card = h("div", { class: "card set-card" + (isOpen ? " is-open" : ""), "data-set": s.id });
       var body = h("div", { class: "set-body", id: bodyId }, [
-        h("div", { class: "chips" }, (s.tracks || []).filter(function (x) { return x !== "core"; })
-          .map(function (x) { return h("span", { class: "chip", text: t("track." + x) }); })),
+        h("div", { class: "chips" }, UI.topicChips(s)),
         en(s.titleEn, "set-title-en"),
         h("p", { class: "set-meta", text: t("vocab.setRemembered", { a: rem, b: s.words.length }) }),
         h("div", { class: "bar", role: "presentation" }, [h("span", { style: "width:" + pct + "%" })]),
@@ -109,7 +108,7 @@
     return h("li", { class: "word" }, [
       h("div", { class: "word-head" }, [
         en(w.en, "word-en"), speakBtn(w.en), speakBtn(w.en, true),
-        h("span", { class: "word-pos", text: t("pos." + w.pos) })
+        h("span", { class: "word-pos", text: t("pos." + w.pos) }), UI.sportTag(w)
       ]),
       h("p", { class: "word-th", text: w.th }),
       h("div", { class: "word-ex" }, [
@@ -194,7 +193,7 @@
       el.appendChild(h("div", { class: "card flash is-shown review-learn" }, [
         h("p", { class: "hint", text: t("review.learnHint") }),
         h("div", { class: "flash-front" }, [en(w.en, "flash-word"), h("div", { class: "flash-speak" }, [speakBtn(w.en), speakBtn(w.en, true)]),
-          h("span", { class: "word-pos", text: t("pos." + w.pos) })]),
+          h("span", { class: "word-pos", text: t("pos." + w.pos) }), UI.sportTag(w)]),
         wordBack(w),
         h("button", { type: "button", class: "btn btn-primary btn-block", id: "review-try", text: t("review.try"),
           onclick: function () { session.learned[gid] = true; session.phase = "ask"; draw(); } })

@@ -45,6 +45,7 @@
     },
     {
       "id": "starting-block",
+      "sport": "swimming",
       "en": "starting block",
       "pos": "noun",
       "th": "แท่นออกตัว",
@@ -79,6 +80,7 @@
     },
     {
       "id": "diving-pool",
+      "sport": "diving",
       "en": "diving pool",
       "pos": "noun",
       "th": "สระกระโดดน้ำ",
@@ -113,6 +115,7 @@
     },
     {
       "id": "touchpad",
+      "sport": "swimming",
       "en": "touchpad",
       "pos": "noun",
       "th": "แผ่นสัมผัสจับเวลา",
@@ -204,6 +207,7 @@
     },
     {
       "id": "backstroke-flags",
+      "sport": "swimming",
       "en": "backstroke flags",
       "pos": "noun",
       "th": "ธงท่ากรรเชียง",
@@ -212,6 +216,7 @@
     },
     {
       "id": "false-start-rope",
+      "sport": "swimming",
       "en": "false start rope",
       "pos": "noun",
       "th": "เชือกฟาวล์ออกตัว",
