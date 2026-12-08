@@ -295,6 +295,102 @@ function purgeDueLocked_() {
 var SESSION_MS_ = 12 * 3600 * 1000;
 var MAIL_NAME_ = 'TransCOM Learning Platform';
 
+/* ---------- Branded email layout (same look as the main site's emails: www.prathaitranslation.com Code.gs mailLayout_) ----------
+   Table-based HTML with inline styles (Gmail, Outlook, Apple Mail, phones). The plain-text `body` stays as the fallback.
+   CONTACT_ = TransCOM's public business contacts — keep in step with js/config.js `contact` (tests/unit/exam-mail.js checks). */
+var CONTACT_ = {
+  email: 'contact@prathaitranslation.com', phoneDisplay: '080-629-7450', phoneTel: '+66806297450',
+  lineId: '@transcomls', lineUrl: 'https://line.me/R/ti/p/@transcomls', hours: 'ทุกวัน 09:00–17:00 น.',
+  mainSite: 'https://www.prathaitranslation.com/'
+};
+var MAIL_FONT_ = 'Sarabun,Tahoma,Arial,sans-serif';
+
+function h_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function mailP_(html, small) {
+  return '<p style="margin:0 0 12px' + (small ? ';font-size:13px;color:#566072' : '') + '">' + html + '</p>';
+}
+function mailH2_(text) {
+  return '<h2 style="margin:26px 0 10px;padding-top:18px;border-top:1px solid #d9dee7;font-size:18px;line-height:1.35;color:#01417b;font-family:' +
+    MAIL_FONT_ + '">' + h_(text) + '</h2>';
+}
+/** The code on its own, large, in a gold-edged box (easy to read and to copy). */
+function mailCode_(code, label) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 16px"><tr>' +
+    '<td style="background:#fbf6e9;border:2px solid #c9a040;border-radius:12px;padding:12px 24px;font-family:' + MAIL_FONT_ + '">' +
+    '<div style="font-size:13px;color:#7a5710;font-weight:700">' + h_(label) + '</div>' +
+    '<div style="font-size:30px;line-height:1.2;font-weight:700;letter-spacing:3px;color:#01417b;font-family:Consolas,Menlo,monospace">' + h_(code) + '</div>' +
+    '</td></tr></table>';
+}
+function mailButton_(label, url) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 16px"><tr>' +
+    '<td style="background:#01417b;border-radius:999px"><a href="' + h_(url) + '" style="display:inline-block;padding:13px 30px;' +
+    'color:#ffffff;font-weight:700;font-size:15px;text-decoration:none;font-family:' + MAIL_FONT_ + '">' + h_(label) + ' →</a></td></tr></table>';
+}
+function mailRows_(rows) {
+  var h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 16px;border:1px solid #d9dee7;border-radius:12px;border-collapse:separate;overflow:hidden">';
+  rows.forEach(function (r, i) {
+    var bg = i % 2 ? '#ffffff' : '#f6f8fb';
+    h += '<tr><td style="background:' + bg + ';padding:9px 14px;width:38%;color:#566072;font-size:14px;vertical-align:top;font-family:' + MAIL_FONT_ + '">' + h_(r[0]) +
+      '</td><td style="background:' + bg + ';padding:9px 14px;font-weight:600;font-size:14px;vertical-align:top;word-break:break-word;font-family:' + MAIL_FONT_ + '">' +
+      h_(r[1]) + '</td></tr>';
+  });
+  return h + '</table>';
+}
+
+/** o = { preheader, title, blocks: [html] } → a whole HTML page. */
+var MONTHS_TH_ = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var MONTHS_EN_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 'yyyy-MM-dd' (one day or a from–to pair) → '11 ธ.ค. 2569' / '11–15 Dec 2026' ('' when not a date). */
+function mailDate_(from, to, th) {
+  var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(from || ''), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(to || '');
+  if (!a) return '';
+  var M = th ? MONTHS_TH_ : MONTHS_EN_, y = function (m) { return Number(m[1]) + (th ? 543 : 0); };
+  var one = function (m, withYear, withMonth) {
+    return Number(m[3]) + (withMonth ? ' ' + M[Number(m[2]) - 1] : '') + (withYear ? ' ' + y(m) : '');
+  };
+  if (!b || b[0] === a[0]) return one(a, true, true);
+  if (a[1] === b[1] && a[2] === b[2]) return one(a, false, false) + '–' + one(b, true, true);
+  if (a[1] === b[1]) return one(a, false, true) + ' – ' + one(b, true, true);
+  return one(a, true, true) + ' – ' + one(b, true, true);
+}
+
+function mailLayout_(o) {
+  var F = MAIL_FONT_, c = CONTACT_, link = 'color:#ffffff;text-decoration:none;font-weight:600';
+  var h = '';
+  if (o.preheader) h += '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' + h_(o.preheader) + '</div>';
+  h += '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3f9;padding:24px 12px">' +
+    '<tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border-collapse:separate">';
+  // header: navy band with the crest and the platform's name, gold line under it (as the site's hero)
+  h += '<tr><td style="background:#01417b;border-radius:16px 16px 0 0;border-bottom:4px solid #c9a040;padding:18px 24px">' +
+    '<a href="' + h_(SITE_) + '" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+    '<td style="padding-right:14px;line-height:0"><img src="' + h_(SITE_) + 'img/crest-160.png" width="56" height="56" alt="" ' +
+    'style="display:block;width:56px;height:56px;border:0;background:#ffffff;border-radius:50%"></td>' +
+    '<td style="font-family:' + F + ';color:#ffffff"><div style="font-size:22px;font-weight:700;line-height:1.1">TransCOM</div>' +
+    '<div style="font-size:15px;color:#e8d29a;line-height:1.3">Learning Platform</div></td></tr></table></a></td></tr>';
+  // card
+  h += '<tr><td style="background:#ffffff;padding:28px 28px 8px;font-family:' + F + ';font-size:15px;line-height:1.65;color:#1d2433">';
+  h += '<h1 style="margin:0 0 14px;font-size:22px;line-height:1.35;color:#01417b;font-family:' + F + '">' + h_(o.title) + '</h1>';
+  (o.blocks || []).forEach(function (b) { h += b; });
+  h += '<p style="margin:22px 0 20px;color:#566072">ขอบคุณ · Thank you<br>TransCOM Learning Platform</p></td></tr>';
+  // footer (contacts as on the main site's emails)
+  h += '<tr><td style="background:#0f1b2e;border-radius:0 0 16px 16px;padding:20px 28px;font-family:' + F + ';font-size:13px;line-height:1.8;color:#b8c4d6">' +
+    '<span style="color:#ffffff;font-weight:700;font-size:15px">TransCOM Learning Platform</span> · ภาษาอังกฤษเพื่อการทำงาน<br>' +
+    '☎ <a href="tel:' + h_(c.phoneTel) + '" style="' + link + '">' + h_(c.phoneDisplay) + '</a> &nbsp;·&nbsp; ' +
+    'LINE <a href="' + h_(c.lineUrl) + '" style="' + link + '">' + h_(c.lineId) + '</a> &nbsp;·&nbsp; ' +
+    '<a href="mailto:' + h_(c.email) + '" style="' + link + '">' + h_(c.email) + '</a><br>' +
+    '<a href="' + h_(SITE_) + '" style="' + link + '">' + h_(SITE_.replace(/^https:\/\/|\/$/g, '')) + '</a> &nbsp;·&nbsp; ' +
+    '<a href="' + h_(c.mainSite) + '" style="' + link + '">' + h_(c.mainSite.replace(/^https:\/\/|\/$/g, '')) + '</a> &nbsp;·&nbsp; ' + h_(c.hours) + '<br>' +
+    '<span style="color:#7f8ba0;font-size:12px">อีเมลฉบับนี้ส่งจากระบบอัตโนมัติ หากมีคำถาม ติดต่อ TransCOM ตามช่องทางด้านบน · ' +
+    'This email was sent automatically. Contact TransCOM above if you have any questions.</span></td></tr>';
+  h += '</table></td></tr></table>';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:#eef3f9">' + h + '</body></html>';
+}
+
 function normEmail_(e) { return String(e || '').trim().toLowerCase(); }
 function isEmail_(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 200; }
 
@@ -354,7 +450,16 @@ ACTIONS.requestCode = { staff: false, fn: function (p) {
     subject: 'รหัสเข้าสู่ระบบ ' + code + ' · Sign-in code ' + code,
     body: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบของคุณคือ ' + code + '\nใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร\n\n' +
       'Your sign-in code for the exam staff page is ' + code + '.\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\n' +
-      'TransCOM Learning Platform'
+      'TransCOM Learning Platform',
+    htmlBody: mailLayout_({
+      preheader: 'รหัสเข้าสู่ระบบ ' + code + ' ใช้ได้ภายใน 10 นาที · Sign-in code, valid for 10 minutes',
+      title: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบ',
+      blocks: [
+        mailCode_(code, 'รหัสเข้าสู่ระบบ · Sign-in code'),
+        mailP_('ใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร'),
+        mailP_('Your sign-in code for the exam staff page. It works for 10 minutes. If you did not ask for it, you can ignore this email.', true)
+      ]
+    })
   });
   return { sent: true };
 } };
@@ -1000,7 +1105,7 @@ ACTIONS.addCandidates = { staff: true, fn: function (p, ctx) {
   var t = table_('Candidates');
   var have = {};
   t.rows().forEach(function (r) { if (r.courseId === p.courseId) have[normEmail_(r.email)] = 1; });
-  var added = 0, skipped = [];
+  var added = 0, skipped = [], ids = [];
   rows.forEach(function (x, i) {
     x = x || {};
     var email = normEmail_(x.email), name = str_(x.name, 100).trim().replace(/\s+/g, ' ');
@@ -1008,12 +1113,14 @@ ACTIONS.addCandidates = { staff: true, fn: function (p, ctx) {
     if (!isEmail_(email)) return skipped.push({ row: i + 1, reason: 'bad_email' });
     if (have[email]) return skipped.push({ row: i + 1, reason: 'duplicate' });
     have[email] = 1;
-    t.insert({ id: id_('P'), courseId: p.courseId, name: name, email: email, org: str_(x.org, 150).trim(), codeHash: '', codeLast4: '', sentAt: '',
+    var id = id_('P');
+    t.insert({ id: id, courseId: p.courseId, name: name, email: email, org: str_(x.org, 150).trim(), codeHash: '', codeLast4: '', sentAt: '',
       source: 'list', confirmed: true, createdAt: now_() });
+    ids.push(id);
     added++;
   });
   log_(ctx.email, 'addCandidates', p.courseId, { added: added, skipped: skipped.length });
-  return { added: added, skipped: skipped };
+  return { added: added, skipped: skipped, ids: ids };
 } };
 
 /** A fresh code no one else has. */
@@ -1029,7 +1136,11 @@ function prettyCode_(c) { return c.slice(0, 4) + '-' + c.slice(4); }
 function inviteMail_(course, person, code) {
   var link = SITE_ + '?code=' + code + '#exam';
   var th = str_(course.nameTh) || str_(course.nameEn), en = str_(course.nameEn) || str_(course.nameTh);
-  var end = day_(course.deleteAfter);
+  var end = day_(course.deleteAfter), privacy = SITE_ + '#privacy';
+  var from = day_(course.startDate), to = day_(course.endDate);
+  var rowsTh = [['หลักสูตร', th]], rowsEn = [['Course', en]];
+  if (str_(course.organiser)) { rowsTh.push(['ผู้จัดอบรม', str_(course.organiser)]); rowsEn.push(['Organiser', str_(course.organiser)]); }
+  if (mailDate_(from, to, true)) { rowsTh.push(['วันที่อบรม', mailDate_(from, to, true)]); rowsEn.push(['Dates', mailDate_(from, to, false)]); }
   return {
     to: person.email, name: MAIL_NAME_,
     subject: 'โค้ดเข้าสอบ ' + th + ' · Your exam code',
@@ -1038,15 +1149,37 @@ function inviteMail_(course, person, code) {
       'เปิดลิงก์นี้เพื่อเข้าสอบ: ' + link + '\n' +
       'ใช้โค้ดนี้ได้ทุกชุดสอบในหลักสูตร (ก่อนและหลังอบรม) โปรดเก็บไว้และอย่าให้ผู้อื่น\n\n' +
       'TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
-      'และเก็บไว้ถึง ' + end + ' (1 ปีหลังจบหลักสูตร) อ่านนโยบายความเป็นส่วนตัว: ' + SITE_ + '#privacy\n\n' +
+      'และเก็บไว้ถึง ' + end + ' (1 ปีหลังจบหลักสูตร) อ่านนโยบายความเป็นส่วนตัว: ' + privacy + '\n\n' +
       '———\n\n' +
       'Dear ' + person.name + ',\n\n' +
       'Your exam code for the course “' + en + '” is  ' + code + '\n' +
       'Open this link to sit the exam: ' + link + '\n' +
       'The code works for every exam in this course (before and after the training). Please keep it to yourself.\n\n' +
       'TransCOM is the data controller for this exam. We keep your name, email, organisation, answers and scores to run the exam and report ' +
-      'results to the course organiser, until ' + end + ' (one year after the course). Privacy policy: ' + SITE_ + '#privacy\n\n' +
-      'TransCOM Learning Platform'
+      'results to the course organiser, until ' + end + ' (one year after the course). Privacy policy: ' + privacy + '\n\n' +
+      'TransCOM Learning Platform',
+    htmlBody: mailLayout_({
+      preheader: 'โค้ดเข้าสอบ ' + code + ' สำหรับหลักสูตร ' + th + ' · Your exam code for ' + en,
+      title: 'โค้ดเข้าสอบของคุณ',
+      blocks: [
+        mailP_('เรียน ' + h_(person.name)),
+        mailP_('ผู้จัดอบรมเชิญคุณเข้าสอบในหลักสูตรด้านล่าง ใช้โค้ดนี้ได้ทุกชุดสอบในหลักสูตร (ก่อนและหลังอบรม) โปรดเก็บไว้และอย่าให้ผู้อื่น'),
+        mailRows_(rowsTh),
+        mailCode_(code, 'โค้ดเข้าสอบ · Exam code'),
+        mailButton_('เข้าสอบ · Start the exam', link),
+        mailP_('หรือเปิด <a href="' + h_(SITE_) + '#exam" style="color:#01417b">' + h_(SITE_.replace(/^https:\/\//, '')) + '</a> แล้วกรอกโค้ดด้านบน', true),
+        mailP_('TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
+          'และเก็บไว้ถึง ' + h_(mailDate_(end, '', true) || end) + ' (1 ปีหลังจบหลักสูตร) อ่าน<a href="' + h_(privacy) + '" style="color:#01417b">นโยบายความเป็นส่วนตัว</a>', true),
+        mailH2_('In English'),
+        mailP_('Dear ' + h_(person.name) + ','),
+        mailP_('You are invited to sit the exams of the course below. The code above works for every exam in this course ' +
+          '(before and after the training). Please keep it to yourself.'),
+        mailRows_(rowsEn),
+        mailP_('TransCOM is the data controller for this exam. We keep your name, email, organisation, answers and scores to run the exam and ' +
+          'report results to the course organiser, until ' + h_(mailDate_(end, '', false) || end) + ' (one year after the course). ' +
+          '<a href="' + h_(privacy) + '" style="color:#01417b">Privacy policy</a>', true)
+      ]
+    })
   };
 }
 

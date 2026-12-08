@@ -11,6 +11,7 @@ const { attach } = require("../lib/exam-backend");
 const { examData } = require("../lib/exam-sample");
 
 const SHOTS = path.join(__dirname, "../screenshots");
+const FIX = f => path.resolve(__dirname, "..", "fixtures", f);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const OWNER = "owner@example.com";
 let srv, browser;
@@ -861,6 +862,9 @@ for (const width of [1366, 390, 320]) {
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
       await page.waitForSelector(".staff-pending");
       await layout(page, "people"); await shot("people");
+      await page.setInputFiles("#cand-file", FIX("people.xlsx"));
+      await page.waitForSelector(".staff-cand-preview");
+      await layout(page, "people-file"); await shot("people-file");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/live");
       await page.waitForSelector(".live-row");
       await layout(page, "live"); await shot("live");
@@ -924,6 +928,75 @@ check("people tab marks self-registered people", async () => {
   eq(await row("สมหญิง ใจดี").locator(".staff-from-reg").count(), 1, "registered chip");
   assert(/ลงทะเบียนเอง/.test(await row("สมหญิง ใจดี").textContent()), "chip text");
   eq(await row("คน รายชื่อ").locator(".staff-from-reg").count(), 0, "listed person: no chip");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+/* ---- people from an Excel file (js/xlsx-read.js) + send codes at once ---- */
+
+check("people from an .xlsx file: columns found by their headings, preview, add and send codes at once", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); } });
+  await peopleTab(t, e.exam.id);
+  const tpl = await t.page.getAttribute("#cand-template", "href");
+  assert(/templates\/people-template\.xlsx$/.test(tpl), "template link " + tpl);
+  eq((await t.page.request.get(srv.url + tpl)).status(), 200, "template is served");
+  assert(await t.page.isChecked("#cand-send-now"), "send at once is ticked by default");
+  await t.page.setInputFiles("#cand-file", FIX("people.xlsx"));
+  await t.page.waitForSelector(".staff-cand-preview");
+  const prev = await t.page.textContent(".staff-cand-preview");
+  assert(prev.includes("ann@example.com") && prev.includes("Ann & <Co>") && prev.includes("สโมสร ก"), prev);
+  eq(await t.page.locator(".staff-cand-preview tbody tr").count(), 3, "heading row dropped");
+  assert(/people\.xlsx/.test(await t.page.textContent("#cand-file-note")), "file name shown");
+  assert(/เพิ่ม 3 คนและส่งโค้ด/.test(await t.page.textContent("#cand-add")), await t.page.textContent("#cand-add"));
+  const before = t.s.g.mails.length;
+  await t.page.click("#cand-add");
+  await t.page.waitForSelector(".staff-cand-result");
+  const res = await t.page.textContent(".staff-cand-result");
+  assert(/เพิ่มแล้ว 3 คน/.test(res) && /ส่งโค้ดแล้ว 3 คน/.test(res), res);
+  eq(t.s.g.mails.length - before, 3, "three invite mails");
+  assert(t.s.g.mails.slice(before).every(m => /^<!doctype html>/i.test(m.htmlBody)), "HTML mails");
+  await t.page.waitForFunction(() => document.querySelectorAll(".staff-cand").length === 3);
+  eq(await t.page.locator(".staff-code", { hasText: "••••-" }).count(), 3, "everyone has a code");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("people file: untick send-at-once → added only; a CSV file works; a broken file says so", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); } });
+  await peopleTab(t, e.exam.id);
+  await t.page.uncheck("#cand-send-now");
+  await t.page.setInputFiles("#cand-file", { name: "list.csv", mimeType: "text/csv",
+    buffer: Buffer.from("﻿ชื่อ,อีเมล,หน่วยงาน\r\n\"Doe, Jane\",jane@example.com,ทีม ก\r\n") });
+  await t.page.waitForSelector(".staff-cand-preview");
+  assert((await t.page.textContent(".staff-cand-preview")).includes("Doe, Jane"), "quoted comma kept");
+  eq((await t.page.textContent("#cand-add")).trim(), "เพิ่ม 1 คน");
+  const before = t.s.g.mails.length;
+  await t.page.click("#cand-add");
+  await t.page.waitForSelector(".staff-cand-result");
+  eq(t.s.g.mails.length, before, "no mail");
+  await t.page.setInputFiles("#cand-file", { name: "bad.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("not a zip") });
+  await t.page.waitForSelector(".staff-error");
+  assert(/อ่านไฟล์ไม่ได้/.test(await t.page.textContent(".staff-error")), await t.page.textContent(".staff-error"));
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("send at once in batches: 45 people → codes sent in 2 calls, progress shown", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); } });
+  await peopleTab(t, e.exam.id);
+  const calls = [];
+  t.page.on("request", r => { if (r.method() === "POST" && /sendCodes/.test(r.postData() || "")) calls.push(JSON.parse(r.postData()).payload.ids.length); });
+  const lines = Array.from({ length: 45 }, (_, i) => "คน " + (i + 1) + "\tp" + (i + 1) + "@example.com");
+  await t.page.fill("#cand-paste", lines.join("\n"));
+  await t.page.click("#cand-check");
+  await t.page.waitForSelector("#cand-add");
+  await t.page.click("#cand-add");
+  await t.page.waitForSelector(".staff-cand-result", { timeout: 20000 });
+  assert(/ส่งโค้ดแล้ว 45 คน/.test(await t.page.textContent(".staff-cand-result")), await t.page.textContent(".staff-cand-result"));
+  eq(calls, [40, 5]);
   eq(t.page.errors, []);
   await t.ctx.close();
 });

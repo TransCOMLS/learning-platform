@@ -145,6 +145,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   course gets `{exists:true}` from `register` and `enterShared` (fix #4 reversed) → exam.js "อีเมลนี้ลงทะเบียนแล้ว" + `#resend-code`.
   `enter` lists draft exams as `state:"waiting"` → lobby "ลงทะเบียนเสร็จสิ้น", chip "รอเปิดระบบสอบ", re-checks every 60 s (`#exam-recheck`).
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
+  Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, people}: own zip reader +
+  `DecompressionStream("deflate-raw")`, columns found by Thai/English headings) into the paste box; template `templates/people-template.xlsx`
+  (made by `tools/make-people-template.py`, openpyxl; test fixtures `tests/fixtures/people.xlsx`, `inline.xlsx`); `#cand-send-now` (ticked) sends
+  codes right after `addCandidates` (returns `ids`) in chunks of 40 under a guarded `App.busy`. Mails (`requestCode`, invites) are HTML in the main
+  site's email layout (`mailLayout_`, `inviteMail_`, plain `body` kept); footer `CONTACT_` in Code.gs must match `js/config.js` `contact`
+  (test `tests/unit/exam-mail.js`).
   Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in

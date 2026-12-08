@@ -1159,6 +1159,11 @@
 
     /* add people: paste from Excel → check → add */
     var paste = area({ id: "cand-paste", rows: "5", spellcheck: "false" });
+    var file = h("input", { type: "file", id: "cand-file", class: "staff-file",
+      accept: ".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var fileNote = h("p", { id: "cand-file-note", class: "hint", "aria-live": "polite" });
+    var template = h("a", { id: "cand-template", class: "btn btn-outline btn-sm", href: "templates/people-template.xlsx", download: "", text: t("staff.cand.template") });
+    var sendNowBox = check("cand-send-now", t("staff.cand.sendNow"), true), sendNow = sendNowBox.querySelector("input");
     var checkB = btn(t("staff.cand.check"), { id: "cand-check" }, "btn-outline");
     var preview = h("div", { class: "staff-cand-preview-box" });
     var amsg = slot();
@@ -1172,11 +1177,25 @@
       }));
       tbl.classList.add("staff-cand-preview");
       preview.appendChild(tbl);
-      var add = btn(t("staff.cand.addN", { n: ok }), { id: "cand-add", disabled: !ok });
+      var mailNow = sendNow.checked;
+      var q = S.me && S.me.mailQuota;
+      if (mailNow && typeof q === "number" && ok > q) preview.appendChild(h("p", { class: "notice notice-warn", text: t("staff.cand.overQuota", { n: ok, q: q }) }));
+      var add = btn(t(mailNow ? "staff.cand.addSendN" : "staff.cand.addN", { n: ok }), { id: "cand-add", disabled: !ok });
       add.addEventListener("click", function () {
         busy(add, true);
         Api.call("addCandidates", { courseId: courseId, rows: rows.map(function (r) { return { name: r.name, email: r.email, org: r.org }; }) }).then(fresh(function (res) {
+          return (mailNow && res.ids && res.ids.length ? sendAll(res.ids) : Promise.resolve(null)).then(function (sent) { return [res, sent]; });
+        })).then(function (pair) {
+          if (!pair) return;
+          var res = pair[0], sent = pair[1];
           var kids = [h("p", { text: t("staff.cand.addedN", { n: res.added }) })];
+          if (sent) {
+            var parts = [t("staff.cand.sentN", { n: sent.sent })];
+            if (sent.inExam) parts.push(t("staff.cand.inExamN", { n: sent.inExam }));
+            if (sent.failed) parts.push(t("staff.cand.failedN", { n: sent.failed }));
+            if (sent.error) parts.push(t("staff.cand.sendStopped", { n: sent.left }) + " " + errText(sent.error));
+            kids.push(h("p", { class: sent.failed || sent.error ? "staff-bad" : null, text: parts.join(" · ") }));
+          }
           if (res.skipped && res.skipped.length) {
             kids.push(h("p", { text: t("staff.cand.skippedN", { n: res.skipped.length }) }));
             kids.push(h("ul", null, res.skipped.map(function (s) {
@@ -1184,13 +1203,34 @@
             })));
           }
           clear(amsg).appendChild(h("div", { class: "notice staff-cand-result", role: "status" }, kids));
-          paste.value = ""; rows = []; drawPreview();
+          paste.value = ""; fileNote.textContent = ""; rows = []; drawPreview();
+          if (sent) Api.call("me").then(function (me) { S.me = me; showQuota(); }, function () {});
           load();
-        }), function (e) { busy(add, false); fail(amsg, e); });
+        }, function (e) { busy(add, false); fail(amsg, e); });
       });
       preview.appendChild(h("div", { class: "staff-row-end" }, [add]));
     }
-    checkB.addEventListener("click", function () {
+    /* send codes to the people just added, 40 per call, with the guarded loading pop-up; stops at the first error */
+    function sendAll(ids) {
+      var out = { sent: 0, inExam: 0, failed: 0, left: 0, error: null }, i = 0;
+      App.busy.open({ title: t("staff.busy.sending"), text: t("staff.cand.sendingText"), guard: true, delay: 0 });
+      function next() {
+        if (i >= ids.length) return App.busy.done({ title: t("staff.cand.sentN", { n: out.sent }) }).then(function () { return out; });
+        App.busy.step(t("staff.cand.sendingStep", { done: i, n: ids.length }));
+        var chunk = ids.slice(i, i + 40);
+        return Api.call("sendCodes", { courseId: courseId, ids: chunk }).then(function (r) {
+          out.sent += r.sent || 0; out.inExam += r.inExam || 0; out.failed += r.failed || 0;
+          i += chunk.length;
+          return next();
+        }, function (e) {
+          App.busy.close();
+          out.error = e; out.left = ids.length - i;
+          return out;
+        });
+      }
+      return next();
+    }
+    function runCheck() {
       clear(amsg);
       var have = {};
       people.forEach(function (p) { have[p.email.toLowerCase()] = 1; });
@@ -1198,8 +1238,27 @@
       if (!rows.length) { drawPreview(); return showError(amsg, { code: "empty_paste" }); }
       if (rows.length > 500) { rows = []; drawPreview(); return showError(amsg, { code: "too_many_rows" }); }
       drawPreview();
+    }
+    checkB.addEventListener("click", runCheck);
+    paste.addEventListener("input", function () { fileNote.textContent = ""; if (rows.length) { rows = []; drawPreview(); } });
+    sendNow.addEventListener("change", function () { if (rows.length) drawPreview(); });
+
+    /* or a file: .xlsx (first sheet) or .csv, columns found by their headings → the paste box → check */
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      clear(amsg); fileNote.textContent = "";
+      if (!f) return;
+      var isCsv = /\.csv$/i.test(f.name) || /csv/.test(f.type);
+      var read = window.XlsxRead ? (isCsv ? f.text().then(XlsxRead.csv) : f.arrayBuffer().then(XlsxRead.rows)) : Promise.reject({ code: "bad_file" });
+      read.then(function (table) {
+        var list = XlsxRead.people(table);
+        file.value = "";
+        if (!list.length) { rows = []; drawPreview(); return showError(amsg, { code: "empty_file" }); }
+        paste.value = list.map(function (p) { return [p.name, p.email, p.org].join("\t"); }).join("\n");
+        fileNote.textContent = t("staff.cand.fileRead", { file: f.name, n: list.length });
+        runCheck();
+      }, function () { file.value = ""; rows = []; drawPreview(); showError(amsg, { code: "bad_file" }); });
     });
-    paste.addEventListener("input", function () { if (rows.length) { rows = []; drawPreview(); } });
 
     showQuota();
     box.appendChild(h("section", { class: "card staff-form" }, [
@@ -1213,7 +1272,11 @@
     box.appendChild(mergeBox);
     box.appendChild(h("section", { class: "card staff-form" }, [
       h("h3", { text: t("staff.cand.addTitle") }),
+      field(t("staff.cand.file"), file, t("staff.cand.fileHint")),
+      h("div", { class: "staff-row-end" }, [template]),
+      fileNote,
       field(t("staff.cand.paste"), paste, t("staff.cand.pasteHint")),
+      sendNowBox,
       h("div", { class: "staff-row-end" }, [checkB]), amsg, preview
     ]));
     listBox.appendChild(h("p", { class: "muted", text: t("exam.loading") }));
