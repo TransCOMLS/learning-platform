@@ -20,7 +20,7 @@ async function newPage(opts = {}) {
     colorScheme: opts.scheme || "light",
     serviceWorkers: opts.sw ? "allow" : "block",
     acceptDownloads: true,
-    reducedMotion: "reduce"
+    reducedMotion: opts.motion ? "no-preference" : "reduce"
   });
   /* never reach outside the local server */
   await ctx.route(/^https?:\/\/(?!localhost:8766)/, r => r.abort());
@@ -322,6 +322,100 @@ check("?code= stays in the address while on #exam", async () => {
   await page.waitForSelector("#exam-root .notice");
   assert(page.url().includes("code=AB2C-3D4E"), page.url());
   await ctx.close();
+});
+
+/* ---------- loading pop-up (App.busy) and dialog fades (owner 2026-12-08: like the main site) ---------- */
+const later = (ms, fail) => "new Promise((ok, no) => setTimeout(() => " + (fail ? "no(Object.assign(new Error('x'), { code: 'offline' }))" : "ok(1)") + ", " + ms + "))";
+
+check("busy: a fast load never shows the pop-up", async () => {
+  const { ctx, page } = await newPage({ motion: true });
+  await go(page, "home");
+  await page.evaluate("window.seen = false; new MutationObserver(() => { if (document.querySelector('#busy-dialog').open) window.seen = true; })" +
+    ".observe(document.querySelector('#busy-dialog'), { attributes: true })");
+  eq(await page.evaluate("App.busy.wrap(" + later(200) + ").then(v => v)"), 1, "value passed through");
+  await page.waitForTimeout(800);
+  eq(await page.evaluate("window.seen"), false, "never opened");
+  assert(!page.errors.length, page.errors.join("\n"));
+  await ctx.close();
+});
+
+check("busy: a slow load shows the spinner; done shows the tick, then closes by itself", async () => {
+  const { ctx, page } = await newPage({ motion: true });
+  await go(page, "home");
+  await page.evaluate("window.p = App.busy.wrap(" + later(1500) + "); 0");
+  await page.waitForTimeout(900);
+  eq(await page.evaluate("document.querySelector('#busy-dialog').open"), true, "open after 0.7 s");
+  assert(await page.isVisible(".busy-spinner"), "spinner");
+  eq((await page.textContent("#busy-title")).trim(), "กำลังโหลด…");
+  await page.evaluate("window.p");
+  await page.waitForFunction(() => !document.querySelector("#busy-dialog").open, null, { timeout: 2000 });
+  await page.evaluate("App.busy.open({ title: 'x', delay: 0 }); window.d = App.busy.done({ title: 'เสร็จ' }); 0");
+  await page.waitForTimeout(200);
+  eq(await page.evaluate("document.querySelector('#busy-dialog').classList.contains('is-done')"), true, "tick state");
+  assert(await page.isVisible(".busy-check"), "tick drawn");
+  eq((await page.textContent("#busy-title")).trim(), "เสร็จ");
+  await page.evaluate("window.d");
+  eq(await page.evaluate("document.querySelector('#busy-dialog').open"), false, "closed by itself");
+  await ctx.close();
+});
+
+check("busy: a failure shows the cross, the reason and an OK button", async () => {
+  const { ctx, page } = await newPage({ motion: true });
+  await go(page, "home");
+  await page.evaluate("window.r = App.busy.wrap(" + later(100, true) + ", { failTitle: 'โหลดไม่สำเร็จ' }).catch(e => e.code); 0");
+  await page.waitForSelector("#busy-dialog.is-failed");
+  assert(await page.isVisible(".busy-cross"), "cross");
+  eq((await page.textContent("#busy-title")).trim(), "โหลดไม่สำเร็จ");
+  assert((await page.textContent("#busy-text")).length > 5, "a reason");
+  eq(await page.evaluate("window.r"), "offline", "the caller still gets the error");
+  await page.click("#busy-ok");
+  await page.waitForFunction(() => !document.querySelector("#busy-dialog").open);
+  // errors the page shows next to a field get no pop-up
+  await page.evaluate("window.q = App.busy.wrap(Promise.reject(Object.assign(new Error('x'), { code: 'bad_code' })), { inline: ['bad_code'] }).catch(e => e.code); 0");
+  eq(await page.evaluate("window.q"), "bad_code");
+  eq(await page.evaluate("document.querySelector('#busy-dialog').open"), false, "inline error: no pop-up");
+  await ctx.close();
+});
+
+check("busy guard: Escape does nothing and leaving the page asks first", async () => {
+  const { ctx, page } = await newPage({ motion: true });
+  await go(page, "home");
+  await page.evaluate("App.busy.open({ title: 'กำลังอัปโหลด', text: 'อย่าปิด', guard: true, delay: 0 })");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  eq(await page.evaluate("document.querySelector('#busy-dialog').open"), true, "Escape ignored");
+  let asked = false;
+  page.once("dialog", d => { asked = d.type() === "beforeunload"; d.dismiss(); });
+  await page.evaluate("document.body.click()");
+  await page.close({ runBeforeUnload: true });
+  await new Promise(r => setTimeout(r, 300));
+  eq(asked, true, "leaving asks first");
+  await ctx.close();
+});
+
+check("busy guard is dropped once done; the confirm dialog fades out; reduced motion closes at once", async () => {
+  const { ctx, page } = await newPage({ motion: true });
+  await go(page, "home");
+  await page.evaluate("App.busy.open({ guard: true, delay: 0 }); App.busy.close()");
+  let asked = false;
+  page.on("dialog", d => { asked = true; d.dismiss(); });
+  await page.evaluate("window.c = App.confirm({ title: 'ลบ?', text: 'แน่ใจไหม' }); 0");
+  await page.waitForSelector("#confirm-dialog[open]");
+  await page.click("#confirm-cancel");
+  eq(await page.evaluate("document.querySelector('#confirm-dialog').classList.contains('is-closing')"), true, "fading out");
+  eq(await page.evaluate("window.c"), false);
+  await page.waitForFunction(() => !document.querySelector("#confirm-dialog").open, null, { timeout: 1000 });
+  await page.close({ runBeforeUnload: true });
+  await new Promise(r => setTimeout(r, 300));
+  eq(asked, false, "no leave question after close");
+  await ctx.close();
+  const b = await newPage();
+  await go(b.page, "home");
+  await b.page.evaluate("window.c = App.confirm({ title: 'ลบ?', text: 'แน่ใจไหม' }); 0");
+  await b.page.click("#confirm-ok");
+  eq(await b.page.evaluate("document.querySelector('#confirm-dialog').open"), false, "reduced motion: closed at once");
+  eq(await b.page.evaluate("window.c"), true);
+  await b.ctx.close();
 });
 
 check("close", async () => { await browser.close(); await srv.close(); });

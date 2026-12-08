@@ -37,6 +37,32 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3200);
   }
+  /* ---------- dialogs: short fade in / out (owner 2026-12-08: smoother, like the main site) ---------- */
+  function lessMotion() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function openDialog(dlg) {
+    if (dlg._closeT) {                       // reopened while fading out: stop the fade, finish its callback
+      clearTimeout(dlg._closeT); dlg._closeT = null;
+      dlg.classList.remove("is-closing");
+      var cb = dlg._closeAfter; dlg._closeAfter = null;
+      if (cb) cb();
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+  function closeDialog(dlg, after) {
+    if (dlg._closeT) { var prev = dlg._closeAfter; dlg._closeAfter = function () { if (prev) prev(); if (after) after(); }; return; }
+    if (!dlg.open) { if (after) after(); return; }
+    if (lessMotion()) { dlg.close(); if (after) after(); return; }
+    dlg.classList.add("is-closing");
+    dlg._closeAfter = after || null;
+    dlg._closeT = setTimeout(function () {
+      dlg._closeT = null;
+      dlg.classList.remove("is-closing");
+      if (dlg.open) dlg.close();
+      var cb = dlg._closeAfter; dlg._closeAfter = null;
+      if (cb) cb();
+    }, 200);
+  }
+
   function confirmBox(opts) {
     var dlg = $("#confirm-dialog");
     if (!dlg || typeof dlg.showModal !== "function") return Promise.resolve(window.confirm(opts.text));
@@ -45,21 +71,134 @@
     var ok = $("#confirm-ok");
     ok.textContent = opts.ok || t("dialog.ok");
     ok.classList.toggle("btn-danger-fill", !!opts.danger);
+    var back = document.activeElement;
     return new Promise(function (resolve) {
       function done(v) {
-        dlg.removeEventListener("close", onClose);
+        dlg.removeEventListener("cancel", onCancel);
         ok.onclick = null; $("#confirm-cancel").onclick = null;
-        if (dlg.open) dlg.close();
+        closeDialog(dlg, function () { if (back && back.focus && document.contains(back)) back.focus(); });
         resolve(v);
       }
-      function onClose() { done(false); }
+      function onCancel(e) { e.preventDefault(); done(false); }
       ok.onclick = function () { done(true); };
       $("#confirm-cancel").onclick = function () { done(false); };
-      dlg.addEventListener("close", onClose);
-      dlg.showModal();
+      dlg.addEventListener("cancel", onCancel);
+      openDialog(dlg);
       $("#confirm-cancel").focus();
     });
   }
+
+  /* ---------- loading pop-up (App.busy): spinner, then ✓ (closes itself) or ✗ + OK ----------
+     open({title, text, guard, delay}) shows after `delay` ms (default 700) so fast work never flashes;
+     guard: Escape ignored and leaving the page asks first. wrap(promise, {title, delay, failTitle, failText, inline})
+     runs open → close / fail around a promise and hands back the same value or error. */
+  var busy = (function () {
+    var st = { id: 0, active: false, shown: false, timer: null, guard: false, failed: false, back: null, onOk: null };
+    function dlg() { return $("#busy-dialog"); }
+    function onLeave(e) { e.preventDefault(); e.returnValue = ""; return ""; }
+    function setGuard(on) {
+      if (on === st.guard) return;
+      st.guard = on;
+      if (on) window.addEventListener("beforeunload", onLeave); else window.removeEventListener("beforeunload", onLeave);
+    }
+    function fill(o, title) {
+      $("#busy-title").textContent = o.title || t(title);
+      $("#busy-step").textContent = "";
+      $("#busy-text").textContent = o.text || "";
+    }
+    function state(name) {
+      var d = dlg();
+      d.classList.toggle("is-done", name === "done");
+      d.classList.toggle("is-failed", name === "failed");
+      $("#busy-actions").hidden = name !== "failed";
+      st.failed = name === "failed";
+    }
+    function show() {
+      st.timer = null;
+      var d = dlg();
+      if (!d || typeof d.showModal !== "function") return;
+      if (!st.shown) st.back = document.activeElement;
+      st.shown = true;
+      openDialog(d);
+      if (!st.failed) d.focus();
+    }
+    function hide(after) {
+      var d = dlg(), back = st.back;
+      st.shown = false; st.back = null;
+      closeDialog(d, function () {
+        state("");
+        if (back && back.focus && document.contains(back)) back.focus();
+        if (after) after();
+      });
+    }
+    function stop() { clearTimeout(st.timer); st.timer = null; st.active = false; setGuard(false); }
+
+    function open(o) {
+      o = o || {};
+      clearTimeout(st.timer);
+      st.id++; st.active = true;
+      state(""); fill(o, "busy.loading");
+      setGuard(!!o.guard);
+      var delay = o.delay == null ? 700 : o.delay;
+      if (st.shown || delay <= 0) show(); else st.timer = setTimeout(show, delay);
+      return st.id;
+    }
+    function step(text) { $("#busy-step").textContent = text || ""; }
+    function done(o) {
+      o = o || {};
+      var wasShown = st.shown;
+      stop();
+      if (!wasShown) return Promise.resolve();
+      state("done"); fill(o, "busy.done");
+      var id = st.id;
+      return new Promise(function (resolve) {
+        setTimeout(function () { if (st.id === id && !st.active) hide(resolve); else resolve(); }, 1800);
+      });
+    }
+    function fail(o) {
+      o = o || {};
+      stop();
+      state("failed"); fill(o, "busy.failed");
+      show();
+      $("#busy-ok").focus();
+      var id = st.id;
+      return new Promise(function (resolve) {
+        st.onOk = function () { st.onOk = null; if (st.id === id) hide(resolve); else resolve(); };
+      });
+    }
+    function close() { stop(); if (st.shown) hide(); }
+    function errText(e) {
+      var code = e && e.code;
+      var key = "busy.err." + code;
+      return Object.prototype.hasOwnProperty.call(STR, key) ? t(key) : t("busy.err.other");
+    }
+    function wrap(p, o) {
+      o = o || {};
+      var id = open({ title: o.title, text: o.text, delay: o.delay, guard: o.guard });
+      return Promise.resolve(p).then(function (v) {
+        if (st.id === id) close();
+        return v;
+      }, function (e) {
+        if (st.id === id) {
+          var inl = o.inline || [];
+          if (typeof inl === "function" ? inl(e) : inl.indexOf(e && e.code) !== -1) close();
+          else fail({ title: o.failTitle, text: typeof o.failText === "function" ? o.failText(e) : (o.failText || errText(e)) });
+        }
+        throw e;
+      });
+    }
+    function init() {
+      var d = dlg();
+      if (!d) return;
+      d.addEventListener("cancel", function (e) {
+        e.preventDefault();                  // Escape: never while working; on a failure it means OK
+        if (st.failed && st.onOk) st.onOk();
+      });
+      $("#busy-ok").addEventListener("click", function () { if (st.onOk) st.onOk(); });
+    }
+    return { open: open, step: step, done: done, fail: fail, close: close, wrap: wrap, errText: errText,
+      isOpen: function () { return st.shown; }, init: init };
+  })();
 
   /* ---------- theme ---------- */
   var THEMES = ["auto", "light", "dark"];
@@ -458,6 +597,7 @@
     $$("[data-main-site]").forEach(function (a) { a.href = CFG.mainSiteUrl; });
     $$("[data-contact-link]").forEach(function (a) { a.href = CFG.contactUrl; });
     initFooter();
+    busy.init();
     $("#about-version").textContent = t("about.version");
     applyTheme();
     if (media) {
@@ -496,6 +636,9 @@
     },
     toast: toast,
     confirm: confirmBox,
+    busy: busy,
+    openDialog: openDialog,
+    closeDialog: closeDialog,
     loadScript: loadScript,
     interests: { picker: interestPicker, chosen: chosenTracks, asked: interestsAsked, label: interestLabel, save: saveInterests },
     counts: counts,
