@@ -207,14 +207,136 @@ function setup() {
 
 /* ===================================================================== auth */
 
-/** Signed-in staff for a session token, or null. (Sign-in actions: see below.) */
+var SESSION_MS_ = 12 * 3600 * 1000;
+var MAIL_NAME_ = 'TransCOM Learning Platform';
+
+function normEmail_(e) { return String(e || '').trim().toLowerCase(); }
+function isEmail_(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 200; }
+
+/** Admins who need no Staff row: the script owner and Script Property ADMIN_EMAILS (comma list). */
+function bootAdmins_() {
+  var l = [];
+  try { l.push(normEmail_(Session.getEffectiveUser().getEmail())); } catch (e) { /* no owner email */ }
+  String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '').split(',').forEach(function (x) {
+    x = normEmail_(x);
+    if (x) l.push(x);
+  });
+  return l.filter(function (x) { return x; });
+}
+
+/** {email, role, courses, name} for a staff email, or null. */
+function staffOf_(email) {
+  email = normEmail_(email);
+  if (!email) return null;
+  var st = table_('Staff').get(email);
+  if (bootAdmins_().indexOf(email) > -1) return { email: email, role: 'admin', courses: [], name: st ? String(st.name || '') : '' };
+  if (!st || (st.role !== 'admin' && st.role !== 'proctor')) return null;
+  return { email: email, role: st.role, courses: json_(st.courses, []), name: String(st.name || '') };
+}
+
+/** Signed-in staff for a session token, or null. */
 function staffCtx_(token) {
-  if (!token || typeof token !== 'string') return null;
+  if (!token || typeof token !== 'string' || token.length > 200) return null;
   var s = table_('_sessions').get(hash_(token));
   if (!s || Number(s.expiresAt) < now_()) return null;
-  var st = table_('Staff').get(String(s.email).toLowerCase());
-  if (!st) return null;
-  return { email: String(st.email).toLowerCase(), role: st.role, courses: json_(st.courses, []) };
+  return staffOf_(s.email);
+}
+
+/** Admin passes; a proctor only for a course they look after. */
+function need_(ctx, courseId) {
+  if (!ctx) fail_('signin');
+  if (ctx.role === 'admin') return;
+  if ((ctx.courses || []).indexOf(String(courseId)) < 0) fail_('forbidden');
+}
+
+function cacheJson_(key) { var v = CacheService.getScriptCache().get(key); return v ? json_(v, null) : null; }
+function cachePut_(key, obj, sec) { CacheService.getScriptCache().put(key, JSON.stringify(obj), sec); }
+
+ACTIONS.requestCode = { staff: false, fn: function (p) {
+  var email = normEmail_(p.email);
+  if (!isEmail_(email)) fail_('bad_email');
+  var rk = 'codeRate:' + hash_(email);
+  var times = (cacheJson_(rk) || []).filter(function (t) { return t > now_() - 3600000; });
+  if (times.length && times[times.length - 1] > now_() - 60000) fail_('wait');
+  if (times.length >= 5) fail_('too_many');
+  times.push(now_());
+  cachePut_(rk, times, 3600);
+  if (!staffOf_(email)) return { sent: true };
+  var code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000);
+  cachePut_('code:' + hash_(email), { h: hash_('code|' + code), tries: 0, exp: now_() + 600000 }, 600);
+  MailApp.sendEmail({
+    to: email, name: MAIL_NAME_,
+    subject: 'รหัสเข้าสู่ระบบ ' + code + ' · Sign-in code ' + code,
+    body: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบของคุณคือ ' + code + '\nใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร\n\n' +
+      'Your sign-in code for the exam staff page is ' + code + '.\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\n' +
+      'TransCOM Learning Platform'
+  });
+  return { sent: true };
+} };
+
+ACTIONS.verifyCode = { staff: false, fn: function (p) {
+  var email = normEmail_(p.email);
+  var key = 'code:' + hash_(email);
+  var c = cacheJson_(key);
+  if (!c || c.exp < now_()) fail_('code_expired');
+  if (c.tries >= 5) fail_('code_locked');
+  if (hash_('code|' + String(p.code || '').replace(/\D/g, '')) !== c.h) {
+    c.tries++;
+    cachePut_(key, c, Math.max(1, Math.ceil((c.exp - now_()) / 1000)));
+    fail_(c.tries >= 5 ? 'code_locked' : 'code_wrong');
+  }
+  CacheService.getScriptCache().remove(key);
+  var me = staffOf_(email);
+  if (!me) fail_('signin');
+  var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  var sessions = table_('_sessions');
+  sessions.rows().forEach(function (r) { if (Number(r.expiresAt) < now_()) sessions.remove(r.tokenHash); });
+  sessions.insert({ tokenHash: hash_(token), email: email, expiresAt: now_() + SESSION_MS_ });
+  return { token: token, me: me };
+} };
+
+ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
+  table_('_sessions').remove(hash_(req.token));
+  return {};
+} };
+
+ACTIONS.me = { staff: true, fn: function (p, ctx) { return ctx; } };
+
+ACTIONS.staffList = { staff: true, roles: ['admin'], fn: function () {
+  var boot = bootAdmins_();
+  var l = table_('Staff').rows().filter(function (r) { return r.role === 'admin' || r.role === 'proctor'; }).map(function (r) {
+    var e = normEmail_(r.email);
+    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1 };
+  });
+  boot.forEach(function (e) {
+    if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], name: '', fixed: true });
+  });
+  return l;
+} };
+
+ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
+  var email = normEmail_(p.email);
+  if (!isEmail_(email)) fail_('bad_email');
+  var role = String(p.role || '');
+  if (['admin', 'proctor', 'none'].indexOf(role) < 0) fail_('bad_role');
+  var t = table_('Staff');
+  if (role === 'none') {
+    t.remove(email);
+    dropSessions_(email);
+  } else {
+    var courses = (Array.isArray(p.courses) ? p.courses : []).map(String).filter(function (x) { return /^[A-Za-z0-9_-]{1,40}$/.test(x); });
+    var row = { email: email, role: role, courses: courses, name: String(p.name || '').slice(0, 100) };
+    if (t.get(email)) t.update(email, row);
+    else t.insert(Object.assign(row, { addedBy: ctx.email, addedAt: now_() }));
+  }
+  log_(ctx.email, 'saveStaff', email, { role: role, courses: p.courses });
+  return {};
+} };
+
+/** Ends every session of one email. */
+function dropSessions_(email) {
+  var s = table_('_sessions');
+  s.rows().forEach(function (r) { if (normEmail_(r.email) === email) s.remove(r.tokenHash); });
 }
 
 /** Salted SHA-256 (hex) for codes and tokens. */
