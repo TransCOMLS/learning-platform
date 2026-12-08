@@ -205,6 +205,7 @@ function setup() {
     sh.getRange(1, start, 1, missing.length).setValues([missing]);
   });
   imagesFolder_();
+  pepper_();
 }
 
 /* ===================================================================== auth */
@@ -302,7 +303,11 @@ ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
   return {};
 } };
 
-ACTIONS.me = { staff: true, fn: function (p, ctx) { return ctx; } };
+ACTIONS.me = { staff: true, fn: function (p, ctx) {
+  var out = Object.assign({}, ctx);
+  if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
+  return out;
+} };
 
 ACTIONS.staffList = { staff: true, roles: ['admin'], fn: function () {
   var boot = bootAdmins_();
@@ -789,4 +794,187 @@ ACTIONS.uploadImage = { staff: true, fn: function (p, ctx) {
   catch (e) { file.setTrashed(true); fail_('sharing_blocked'); }
   log_(ctx.email, 'uploadImage', file.getId(), { name: name });
   return { url: 'https://lh3.googleusercontent.com/d/' + file.getId() };
+} };
+
+/* =================================================================== people */
+
+var SITE_ = 'https://learn.prathaitranslation.com/';
+
+function pepper_() {
+  var p = PropertiesService.getScriptProperties(), v = p.getProperty('CODE_PEPPER');
+  if (!v) { v = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('CODE_PEPPER', v); }
+  return v;
+}
+
+/** Invite code as typed or pasted → 8 alphabet characters (upper case; a pasted link gives its ?code=). */
+function normCode_(s) {
+  s = String(s || '').toUpperCase();
+  var m = /CODE=([^&#\s]*)/.exec(s);
+  if (m) s = m[1];
+  s = s.split('').filter(function (ch) { return ALPHABET_.indexOf(ch) > -1; }).join('');
+  return s.length > 8 ? s.slice(-8) : s;
+}
+
+function codeHash_(code) {
+  return hex_(Utilities.computeHmacSha256Signature(normCode_(code), pepper_(), Utilities.Charset.UTF_8));
+}
+
+/** The candidate a code belongs to, or null. */
+function findByCode_(code) {
+  var n = normCode_(code);
+  if (n.length !== 8) return null;
+  var h = codeHash_(n);
+  return table_('Candidates').find(function (r) { return r.codeHash === h; });
+}
+
+function candidateObj_(r) {
+  return { id: r.id, courseId: r.courseId, name: str_(r.name), email: str_(r.email), org: str_(r.org), codeLast4: str_(r.codeLast4),
+    sentAt: num_(r.sentAt), source: r.source || 'list', confirmed: r.confirmed === '' ? true : bool_(r.confirmed), createdAt: num_(r.createdAt) };
+}
+
+function courseRow_(id) {
+  var c = table_('Courses').get(id);
+  if (!c) fail_('not_found');
+  return c;
+}
+function candidateRow_(id) {
+  var c = table_('Candidates').get(id);
+  if (!c) fail_('not_found');
+  return c;
+}
+
+ACTIONS.candidates = { staff: true, fn: function (p, ctx) {
+  courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === p.courseId; }).map(function (e) { return e.id; });
+  var atts = table_('Attempts').rows().filter(function (a) { return exams.indexOf(a.examId) > -1; });
+  var grants = table_('Grants').rows();
+  return table_('Candidates').rows().filter(function (r) { return r.courseId === p.courseId; }).map(function (r) {
+    var o = candidateObj_(r);
+    o.exams = {};
+    exams.forEach(function (eid) {
+      var mine = atts.filter(function (a) { return a.examId === eid && a.candidateId === r.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });
+      if (!mine.length) return;
+      var last = mine[mine.length - 1];
+      o.exams[eid] = { state: last.state, total: num_(last.total), max: num_(last.max), result: str_(last.result), leaves: Number(last.leaves) || 0,
+        attempts: mine.length, attemptId: last.id, startedAt: num_(last.startedAt), dueAt: num_(last.dueAt), submittedAt: num_(last.submittedAt) };
+    });
+    o.grants = grants.filter(function (g) { return g.candidateId === r.id; }).map(function (g) {
+      return { examId: g.examId, kind: g.kind, minutes: num_(g.minutes), by: g.by, at: num_(g.at), reason: str_(g.reason), used: bool_(g.used) };
+    });
+    return o;
+  });
+} };
+
+ACTIONS.addCandidates = { staff: true, fn: function (p, ctx) {
+  courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var rows = Array.isArray(p.rows) ? p.rows : [];
+  if (rows.length > 500) fail_('too_many');
+  var t = table_('Candidates');
+  var have = {};
+  t.rows().forEach(function (r) { if (r.courseId === p.courseId) have[normEmail_(r.email)] = 1; });
+  var added = 0, skipped = [];
+  rows.forEach(function (x, i) {
+    x = x || {};
+    var email = normEmail_(x.email), name = str_(x.name, 100).trim().replace(/\s+/g, ' ');
+    if (!name) return skipped.push({ row: i + 1, reason: 'bad_name' });
+    if (!isEmail_(email)) return skipped.push({ row: i + 1, reason: 'bad_email' });
+    if (have[email]) return skipped.push({ row: i + 1, reason: 'duplicate' });
+    have[email] = 1;
+    t.insert({ id: id_('P'), courseId: p.courseId, name: name, email: email, org: str_(x.org, 150).trim(), codeHash: '', codeLast4: '', sentAt: '',
+      source: 'list', confirmed: true, createdAt: now_() });
+    added++;
+  });
+  log_(ctx.email, 'addCandidates', p.courseId, { added: added, skipped: skipped.length });
+  return { added: added, skipped: skipped };
+} };
+
+/** A fresh code no one else has. */
+function newCode_() {
+  for (var i = 0; i < 20; i++) {
+    var c = randomCode_(8);
+    if (!findByCode_(c)) return c;
+  }
+  fail_('server_busy');
+}
+function prettyCode_(c) { return c.slice(0, 4) + '-' + c.slice(4); }
+
+function inviteMail_(course, person, code) {
+  var link = SITE_ + '?code=' + code + '#exam';
+  var th = str_(course.nameTh) || str_(course.nameEn), en = str_(course.nameEn) || str_(course.nameTh);
+  var end = day_(course.deleteAfter);
+  return {
+    to: person.email, name: MAIL_NAME_,
+    subject: 'โค้ดเข้าสอบ ' + th + ' · Your exam code',
+    body: 'เรียน ' + person.name + '\n\n' +
+      'โค้ดเข้าสอบของคุณสำหรับหลักสูตร “' + th + '” คือ  ' + code + '\n' +
+      'เปิดลิงก์นี้เพื่อเข้าสอบ: ' + link + '\n' +
+      'ใช้โค้ดนี้ได้ทุกชุดสอบในหลักสูตร (ก่อนและหลังอบรม) โปรดเก็บไว้และอย่าให้ผู้อื่น\n\n' +
+      'TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
+      'และเก็บไว้ถึง ' + end + ' (1 ปีหลังจบหลักสูตร) อ่านนโยบายความเป็นส่วนตัว: ' + SITE_ + '#privacy\n\n' +
+      '———\n\n' +
+      'Dear ' + person.name + ',\n\n' +
+      'Your exam code for the course “' + en + '” is  ' + code + '\n' +
+      'Open this link to sit the exam: ' + link + '\n' +
+      'The code works for every exam in this course (before and after the training). Please keep it to yourself.\n\n' +
+      'TransCOM is the data controller for this exam. We keep your name, email, organisation, answers and scores to run the exam and report ' +
+      'results to the course organiser, until ' + end + ' (one year after the course). Privacy policy: ' + SITE_ + '#privacy\n\n' +
+      'TransCOM Learning Platform'
+  };
+}
+
+ACTIONS.sendCodes = { staff: true, fn: function (p, ctx) {
+  var course = courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var t = table_('Candidates');
+  var ids = Array.isArray(p.ids) ? p.ids.map(String) : null;
+  var list = t.rows().filter(function (r) { return r.courseId === p.courseId && (!ids || ids.indexOf(r.id) > -1); });
+  var sent = 0, failed = 0, skipped = 0;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    list.forEach(function (r) {
+      if (r.sentAt && !p.resend) { skipped++; return; }
+      var code = newCode_();
+      try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); }
+      catch (e) { failed++; return; }
+      t.update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() });
+      sent++;
+    });
+  } finally { lock.releaseLock(); }
+  log_(ctx.email, 'sendCodes', p.courseId, { sent: sent, failed: failed, resend: !!p.resend });
+  return { sent: sent, failed: failed, skipped: skipped };
+} };
+
+ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  if (table_('Attempts').find(function (a) { return a.candidateId === r.id; })) fail_('has_attempts');
+  table_('Candidates').remove(r.id);
+  log_(ctx.email, 'removeCandidate', r.id, { course: r.courseId });
+  return {};
+} };
+
+ACTIONS.grant = { staff: true, fn: function (p, ctx) {
+  var c = candidateRow_(p.candidateId), e = examRow_(p.examId);
+  if (c.courseId !== e.courseId) fail_('not_found');
+  need_(ctx, e.courseId);
+  var kind = String(p.kind || '');
+  if (['retake', 'extra_time'].indexOf(kind) < 0) fail_('bad_kind');
+  var minutes = '';
+  if (kind === 'extra_time') {
+    minutes = Number(p.minutes);
+    if (!isFinite(minutes) || minutes < 1 || minutes > 600) fail_('bad_minutes');
+    minutes = Math.round(minutes);
+  }
+  var g = { id: id_('G'), candidateId: c.id, examId: e.id, kind: kind, minutes: minutes, by: ctx.email, at: now_(), reason: str_(p.reason, 300).trim(), used: false };
+  if (kind === 'extra_time') {
+    var A = table_('Attempts');
+    var open = A.find(function (a) { return a.candidateId === c.id && a.examId === e.id && a.state === 'in_progress'; });
+    if (open) { A.update(open.id, { dueAt: Number(open.dueAt) + minutes * 60000 }); g.used = true; }
+  }
+  table_('Grants').insert(g);
+  log_(ctx.email, 'grant', c.id, { exam: e.id, kind: kind, minutes: minutes, reason: g.reason });
+  return { id: g.id, used: g.used };
 } };
