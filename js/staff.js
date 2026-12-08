@@ -222,6 +222,7 @@
       body.appendChild(h("h2", { text: c.nameTh || c.nameEn }));
       body.appendChild(h("p", { class: "exam-meta", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + (c.organiser ? " · " + c.organiser : "") }));
       body.appendChild(msg);
+      body.appendChild(keepCard(c));
       var listBox = h("div", { class: "staff-list" });
       if (!c.exams.length) listBox.appendChild(h("p", { class: "notice", text: t("staff.noExams") }));
       c.exams.forEach(function (e) { listBox.appendChild(examCard(e, msg)); });
@@ -230,6 +231,24 @@
       (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); body.appendChild(box); fn(box, c); });
       done("course", id);
     }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
+  }
+  /* Retention: after this day the daily job removes names, emails, orgs, codes and typed answers (scores stay). */
+  function keepCard(c) {
+    var msg = slot();
+    if (c.state === "archived") return h("div", { id: "course-keep", class: "notice" }, [h("p", { text: t("staff.keep.archived", { date: fmtDay(c.deleteAfter) }) })]);
+    var date = input({ id: "course-deleteAfter", type: "date", value: c.deleteAfter || "", min: c.endDate || "" });
+    var save = btn(t("staff.keep.save"), { id: "course-deleteAfter-save" }, "btn-outline");
+    save.addEventListener("click", function () {
+      busy(save, true); clear(msg);
+      Api.call("saveCourse", { course: { id: c.id, nameTh: c.nameTh, nameEn: c.nameEn, organiser: c.organiser, startDate: c.startDate, endDate: c.endDate, deleteAfter: date.value } })
+        .then(function (r) { busy(save, false); c.deleteAfter = r.deleteAfter; date.value = r.deleteAfter; App.toast(t("staff.keep.saved", { date: fmtDay(r.deleteAfter) })); },
+          function (e) { busy(save, false); fail(msg, e); });
+    });
+    return h("div", { id: "course-keep", class: "card staff-form" }, [
+      h("h3", { text: t("staff.keep.title") }),
+      h("p", { class: "hint", text: t("staff.keep.text") }),
+      h("div", { class: "staff-row staff-row-end" }, [field(t("staff.keep.label"), date), save]), msg
+    ]);
   }
   function examCard(e, msg) {
     var copyBox = h("div", { class: "staff-copy" });

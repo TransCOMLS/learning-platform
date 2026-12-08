@@ -116,4 +116,47 @@ check("id_ makes prefixed unique ids; now_ follows the test clock", () => {
   eq(g.ctx.now_(), 1765000000000);
 });
 
+check("setup makes one daily purgeDue trigger (idempotent)", () => {
+  const s = load();
+  s.g.ctx.setup(); s.g.ctx.setup();
+  eq(s.g.triggers.map(t => [t.fn, t.days]), [["purgeDue", 1]]);
+});
+
+check("purge after date clears personal fields and keeps stats; before date nothing changes", () => {
+  const { world } = require("../lib/exam-fixtures");
+  const s = world();
+  s.call("addCandidates", { courseId: s.courseId, rows: [{ name: "สมหญิง ตั้งใจ", email: "a@example.com", org: "สมาคมสมมุติ" }] }, s.admin);
+  s.call("sendCodes", { courseId: s.courseId }, s.admin);
+  const code = /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(s.g.mails.find(m => m.to === "a@example.com").body)[1];
+  const eid = s.exam.exam.id, [n1, n2, n3] = s.exam.questions.map(q => q.id);
+  s.call("setExamState", { id: eid, state: "open" }, s.admin);
+  const a = s.call("start", { code, examId: eid }).data.attempt;
+  s.call("save", { code, attemptId: a.id, answers: { [n1]: "a", [n2]: "Barracuda", [n3]: "คำตอบส่วนตัว" } });
+  s.call("submit", { code, attemptId: a.id });
+  s.call("grade", { attemptId: a.id, qid: n3, points: 4 }, s.admin);
+  const statsBefore = s.call("report", { examId: eid }, s.admin).data.stats;
+  const snap = () => JSON.stringify([s.g.ctx.table_("Candidates").rows(), s.g.ctx.table_("Attempts").rows(), s.g.ctx.table_("Courses").rows()]);
+  const course = s.g.ctx.table_("Courses").get(s.courseId);
+  eq(course.deleteAfter instanceof Date ? "date" : String(course.deleteAfter).slice(0, 10), "2027-12-15");
+  const before = snap();
+  s.g.now(Date.parse("2027-12-15T12:00:00+07:00"));
+  s.g.ctx.purgeDue();
+  eq(snap(), before, "on the delete-after day itself nothing changes");
+  s.g.now(Date.parse("2027-12-16T03:00:00+07:00"));
+  s.g.ctx.purgeDue();
+  const c = s.g.ctx.table_("Candidates").rows().find(x => x.courseId === s.courseId);
+  eq([c.name, c.email, c.org, c.codeHash], ["", "", "", ""]);
+  const at = s.g.ctx.table_("Attempts").get(a.id), ans = JSON.parse(at.answers);
+  eq(ans, { [n1]: "a", [n2]: "", [n3]: "" }, "short and written answers blanked, choice kept");
+  eq([Number(at.total), at.result], [7, "pass"]);
+  eq(s.g.ctx.table_("Courses").get(s.courseId).state, "archived");
+  const rep = s.call("report", { examId: eid }, s.signIn("owner@example.com")); eq(rep.ok, true, JSON.stringify(rep)); const st = rep.data;
+  eq(st.stats, statsBefore, "stats kept");
+  assert(s.g.ctx.table_("Log").rows().some(r => r.action === "purge" && r.target === s.courseId), "logged");
+  const once = snap(), logs = s.g.ctx.table_("Log").rows().length;
+  s.g.ctx.purgeDue();
+  eq([snap(), s.g.ctx.table_("Log").rows().length], [once, logs], "second run changes nothing");
+  eq(s.call("enter", { code }).error, "bad_code", "old code no longer opens anything");
+});
+
 run("exam-core").then(f => process.exit(f ? 1 : 0));

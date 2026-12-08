@@ -564,6 +564,64 @@ check("report: summary, items, people; CSV download starts with BOM and has the 
   await t.ctx.close();
 });
 
+check("live shows in-progress with answered count", async () => {
+  let c, e, code, att;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com");
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย กำลังสอบ", email: "live@example.com", org: "หน่วย ก" },
+      { name: "สมศรี ยังไม่มา", email: "late@example.com", org: "หน่วย ข" }] }, t.admin);
+    const id = t.s.call("candidates", { courseId: c.id }, t.admin).data.find(x => x.email === "live@example.com").id;
+    t.s.call("sendCodes", { courseId: c.id, ids: [id] }, t.admin);
+    code = codeFor(t, "live@example.com");
+    att = t.s.call("start", { code, examId: e.exam.id }).data.attempt;
+    t.s.call("save", { code, attemptId: att.id, answers: { [e.questions[0].id]: "a" }, leaves: 1 });
+  } });
+  await t.ctx.addInitScript(() => { window.StaffResults = { liveMs: 400 }; });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/live");
+  await t.page.waitForSelector(".live-row");
+  const row = n => t.page.locator(".live-row", { hasText: n });
+  assert(/กำลังสอบ/.test(await row("สมชาย").textContent()) && /ตอบแล้ว 1\/6/.test(await row("สมชาย").textContent()), "in progress, 1/6: " + await row("สมชาย").textContent());
+  assert(/เหลือ \d+ นาที/.test(await row("สมชาย").textContent()), "time left shown");
+  assert(/ออกจากหน้าสอบ 1/.test(await row("สมชาย").textContent()), "leaves shown");
+  assert(/ส่งแล้ว/.test(await row("สมหญิง").textContent()), "submitted shown");
+  assert(/ยังไม่เริ่ม/.test(await row("สมศรี").textContent()), "not started shown");
+  assert(/กำลังสอบ 1/.test(await t.page.textContent("#live-counts")), "counts");
+  t.s.call("save", { code, attemptId: att.id, answers: { [e.questions[0].id]: "a", [e.questions[1].id]: "t" } });
+  await t.page.waitForFunction(() => /ตอบแล้ว 2\/6/.test(document.getElementById("live-list").textContent));
+  await t.page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); });
+  const before = await t.page.evaluate(() => window.StaffResults._liveCalls);
+  await t.page.waitForTimeout(1200);
+  eq(await t.page.evaluate(() => window.StaffResults._liveCalls), before, "no refresh while the tab is hidden");
+  await t.page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); });
+  await t.page.waitForFunction(b => window.StaffResults._liveCalls > b, before);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("histogram bins exact", async () => {
+  let c, e, att;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    att = submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com");
+    submitted(t, c, e, "สมพร รอตรวจ", "w@example.com");
+    t.s.call("grade", { attemptId: att, qid: e.questions[5].id, points: 5 }, t.admin);
+  } });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
+  await t.page.waitForSelector("#report-hist");
+  eq(await t.page.evaluate(() => window.StaffResults.bins([0, 9.9, 10, 59.99, 60, 99.9, 100, 100, "", null])), [2, 1, 0, 0, 0, 1, 1, 0, 0, 3]);
+  const rows = t.page.locator("#report-hist .hist-row");
+  eq(await rows.count(), 10);
+  eq((await rows.nth(0).locator(".hist-label").textContent()).trim(), "0–9");
+  eq((await rows.nth(9).locator(".hist-label").textContent()).trim(), "90–100");
+  const counts = (await rows.locator(".hist-count").allTextContents()).map(x => x.trim());
+  eq(counts, ["0 คน", "0 คน", "0 คน", "0 คน", "0 คน", "0 คน", "1 คน", "0 คน", "0 คน", "0 คน"], "8/12 = 66.7 % in 60–69; pending left out");
+  assert(/รอตรวจ 1 คน ไม่นับ/.test(await t.page.textContent("#report-hist")), "pending note");
+  eq(await t.page.locator("#report-items .report-bar").count(), 6, "one bar per item");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("print view hides the app chrome and shows one person's answers", async () => {
   let c, e;
   const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com"); } });
@@ -593,6 +651,26 @@ check("re-saving an exam that already has a YouTube clip works (no bad_video)", 
   await page.waitForFunction(() => document.getElementById("staff-dirty").hidden || document.querySelector(".staff-error"), null, { timeout: 5000 });
   eq(await page.locator(".staff-error").count(), 0, await page.locator(".staff-error").allTextContents());
   eq(JSON.parse(t.s.g.ctx.table_("Questions").rows().find(q => q.examId === ex.exam.id && q.type === "number").media).video, "dQw4w9WgXcQ");
+  await t.ctx.close();
+});
+
+check("course page: delete-after date shown and editable; too early refused", async () => {
+  let c;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.waitForSelector("#course-deleteAfter");
+  eq(await page.inputValue("#course-deleteAfter"), "2027-12-15");
+  assert(/ชื่อ อีเมล หน่วยงาน/.test(await page.textContent("#course-keep")), "explains what is deleted");
+  await page.fill("#course-deleteAfter", "2026-12-01");
+  await page.click("#course-deleteAfter-save");
+  await page.locator("#course-keep .staff-error").waitFor();
+  await page.fill("#course-deleteAfter", "2027-06-30");
+  await page.click("#course-deleteAfter-save");
+  await page.waitForFunction(() => !document.querySelector("#course-keep .staff-error") && document.getElementById("course-deleteAfter-save").disabled === false);
+  for (let i = 0; i < 20 && String(t.s.g.ctx.table_("Courses").get(c.id).deleteAfter).slice(0, 10) !== "2027-06-30"; i++) await page.waitForTimeout(100);
+  eq(t.s.call("courses", {}, t.admin).data.find(x => x.id === c.id).deleteAfter, "2027-06-30");
+  eq(page.errors, []);
   await t.ctx.close();
 });
 
@@ -721,6 +799,9 @@ for (const width of [1366, 390, 320]) {
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
       await page.waitForSelector(".staff-pending");
       await layout(page, "people"); await shot("people");
+      await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/live");
+      await page.waitForSelector(".live-row");
+      await layout(page, "live"); await shot("live");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/grade");
       await page.waitForSelector(".grade-item");
       await layout(page, "grade"); await shot("grade");

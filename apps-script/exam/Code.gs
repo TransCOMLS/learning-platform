@@ -206,6 +206,50 @@ function setup() {
   });
   imagesFolder_();
   pepper_();
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'purgeDue'; });
+  if (!has) ScriptApp.newTrigger('purgeDue').timeBased().everyDays(1).atHour(3).inTimezone(TZ_).create();
+}
+
+/* ================================================================ retention */
+
+/** Daily (trigger made by setup): for every course past its delete-after day, blank each person's name, email, org and
+ *  code, and the short and written answers in their attempts; scores, results and choice/number answers stay for the
+ *  statistics. The course becomes archived. Safe to run again: a run with nothing left to clear changes nothing. */
+function purgeDue() {
+  var today = Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd');
+  var C = table_('Candidates'), A = table_('Attempts');
+  table_('Courses').rows().forEach(function (course) {
+    var until = day_(course.deleteAfter);
+    if (!until || today <= until) return;
+    var people = 0, answers = 0;
+    var cands = C.rows().filter(function (c) { return c.courseId === course.id; });
+    var ids = {};
+    cands.forEach(function (c) {
+      ids[c.id] = true;
+      if (str_(c.name) || str_(c.email) || str_(c.org) || str_(c.codeHash)) {
+        C.update(c.id, { name: '', email: '', org: '', codeHash: '', codeLast4: '' });
+        people++;
+      }
+    });
+    var qsOf = {};
+    A.rows().filter(function (a) { return ids[a.candidateId]; }).forEach(function (a) {
+      var qs = qsOf[a.examId] || (qsOf[a.examId] = examQuestions_(a.examId)), types = {};
+      qs.forEach(function (q) { types[q.id] = q.type; });
+      var ans = json_(a.answers, {}) || {}, manual = json_(a.manual, {}) || {}, sc = scoreAttempt_(qs, a), changed = false;
+      Object.keys(ans).forEach(function (k) {
+        var ty = types[k];
+        if ((ty === 'short' || ty === 'written' || !ty) && !blank_(ans[k])) {
+          ans[k] = ''; changed = true;
+          // the points stay: a blank answer would score 0, so the score it had is kept as a fixed mark
+          if (sc.per[k] !== undefined && !(manual[k] && typeof manual[k].points === 'number')) manual[k] = { points: sc.per[k], note: '', by: 'purge', at: now_() };
+        }
+      });
+      if (changed) { A.update(a.id, { answers: JSON.stringify(ans), manual: JSON.stringify(manual) }); answers++; }
+    });
+    var wasActive = course.state !== 'archived';
+    if (wasActive) table_('Courses').update(course.id, { state: 'archived' });
+    if (people || answers || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers });
+  });
 }
 
 /* ===================================================================== auth */
@@ -1198,6 +1242,28 @@ function pctOf_(full, mine) {
 }
 
 /** Pre/post comparison for a course: percent on each (max scores may differ), gain only for people with both. */
+/** Live view of one exam: everyone on the course with the state of their latest attempt (overdue ones are settled first). */
+ACTIONS.live = { staff: true, fn: function (p, ctx) {
+  var e = examRow_(String(p.examId || ''));
+  need_(ctx, e.courseId);
+  var qs = examQuestions_(e.id), t = now_();
+  var all = table_('Attempts').rows().filter(function (a) { return a.examId === e.id; });
+  var counts = { invited: 0, inProgress: 0, submitted: 0, notStarted: 0 };
+  var people = table_('Candidates').rows().filter(function (c) { return c.courseId === e.courseId; }).map(function (c) {
+    counts.invited++;
+    var mine = all.filter(function (a) { return a.candidateId === c.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });
+    var o = { candidateId: c.id, name: str_(c.name), org: str_(c.org), state: '', answered: 0, total: qs.length, remainingMs: null, leaves: 0 };
+    if (!mine.length) { counts.notStarted++; return o; }
+    var a = settle_(mine[mine.length - 1]), ans = json_(a.answers, {}) || {};
+    o.state = a.state; o.leaves = Number(a.leaves) || 0;
+    o.answered = qs.filter(function (q) { var v = ans[q.id]; return !blank_(v) && String(v).trim() !== ''; }).length;
+    if (a.state === 'in_progress') { counts.inProgress++; o.remainingMs = Math.max(0, Number(a.dueAt) - t); }
+    else counts.submitted++;
+    return o;
+  });
+  return { total: qs.length, counts: counts, people: people, serverNow: t };
+} };
+
 ACTIONS.courseReport = { staff: true, fn: function (p, ctx) {
   var courseId = String(p.courseId || '');
   if (!okId_(courseId) || !table_('Courses').get(courseId)) fail_('not_found');

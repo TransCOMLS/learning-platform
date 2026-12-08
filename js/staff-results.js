@@ -197,6 +197,77 @@
     window.print();
   }
 
+
+  /* Histogram of percents in 10 % bins: 0–9, 10–19 … 80–89, 90–100 (100 goes in the last). Blank values are left out. */
+  function bins(list) {
+    var out = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    list.forEach(function (v) {
+      if (v === "" || v === null || v === undefined || !isFinite(Number(v))) return;
+      out[Math.max(0, Math.min(9, Math.floor(Number(v) / 10)))]++;
+    });
+    return out;
+  }
+
+  /* Live tab (#staff/exam/<id>/live): who is taking the exam now, answered count, time left, leaves.
+     Refreshes every 15 s while the page is visible; stops while hidden or once the tab is left. */
+  var R = window.StaffResults = Object.assign({ liveMs: 15000 }, window.StaffResults || {}, { bins: bins, _liveCalls: 0 });
+
+  function liveTab(box, full) {
+    var Api = window.ExamApi, S = window.Staff.h, h = UI.h, t = App.t;
+    var msg = S.slot(), counts = h("p", { id: "live-counts", class: "exam-meta" }), list = h("div", { id: "live-list", "aria-live": "polite" });
+    var when = h("p", { class: "hint", id: "live-when" }), timer = null, busy = false;
+    var again = S.btn(t("staff.live.refresh"), { id: "live-refresh" }, "btn-outline btn-sm");
+    again.addEventListener("click", function () { load(); });
+    box.appendChild(h("p", { class: "hint", text: t("staff.live.hint") }));
+    box.appendChild(h("div", { class: "staff-row-end" }, [when, again]));
+    box.appendChild(msg); box.appendChild(counts); box.appendChild(list);
+    list.appendChild(h("p", { class: "hint", text: t("exam.loading") }));
+
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+    function plan() { stop(); if (!document.hidden && box.isConnected) timer = setTimeout(load, R.liveMs); }
+    function onVis() {
+      if (!box.isConnected) { document.removeEventListener("visibilitychange", onVis); stop(); return; }
+      if (document.hidden) stop(); else load();
+    }
+    document.addEventListener("visibilitychange", onVis);
+
+    function load() {
+      stop();
+      if (!box.isConnected) { document.removeEventListener("visibilitychange", onVis); return; }
+      if (busy) return;
+      busy = true; R._liveCalls++;
+      Api.call("live", { examId: full.exam.id }).then(function (r) { busy = false; S.clear(msg); draw(r); plan(); },
+        function (e) { busy = false; S.fail(msg, e); plan(); });
+    }
+    function stateText(p) {
+      if (p.state === "in_progress") return t("staff.live.doing");
+      if (p.state === "submitted") return t("staff.live.done");
+      return t("staff.live.notStarted");
+    }
+    function draw(r) {
+      var c = r.counts;
+      counts.textContent = t("staff.live.counts", { doing: c.inProgress, done: c.submitted, none: c.notStarted, all: c.invited });
+      when.textContent = t("staff.live.at", { time: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
+      S.clear(list);
+      if (!r.people.length) { list.appendChild(h("p", { class: "staff-empty", text: t("staff.live.none") })); return; }
+      var order = { in_progress: 0, "": 1, submitted: 2 };
+      var people = r.people.slice().sort(function (a, b) { return order[a.state] - order[b.state] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+      list.appendChild(h("ul", { class: "live-list" }, people.map(function (p) {
+        var bits = [t("staff.live.answered", { n: p.answered, total: p.total })];
+        if (p.remainingMs !== null) bits.push(t("staff.live.left", { min: Math.ceil(p.remainingMs / 60000) }));
+        if (p.leaves) bits.push(t("staff.live.leaves", { n: p.leaves }));
+        var pct = p.total ? Math.round(p.answered * 100 / p.total) : 0;
+        return h("li", { class: "live-row card live-" + (p.state || "none"), "data-cand": p.candidateId }, [
+          h("div", { class: "live-top" }, [h("strong", { text: p.name }), h("span", { class: "chip" + (p.state === "in_progress" ? " chip-new" : ""), text: stateText(p) })]),
+          p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
+          h("div", { class: "report-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + pct + "%" })]),
+          h("span", { class: "staff-sub", text: bits.join(" · ") })
+        ]);
+      })));
+    }
+    load();
+  }
+
   function reportTab(box, full) {
     var Api = window.ExamApi, S = window.Staff.h, h = UI.h, t = App.t;
     var msg = S.slot(), body = h("div", { class: "report-body", "aria-busy": "true" }, [h("p", { class: "hint", text: t("exam.loading") })]);
@@ -204,6 +275,21 @@
     Api.call("report", { examId: full.exam.id }).then(function (r) { body.removeAttribute("aria-busy"); draw(r); },
       function (e) { body.removeAttribute("aria-busy"); S.clear(body); S.fail(msg, e); });
 
+    function histogram(r) {
+      var scored = r.people.filter(function (p) { return p.state === "submitted" && p.result !== "pending" && p.percent !== ""; });
+      var b = bins(scored.map(function (p) { return p.percent; })), top = Math.max.apply(null, b) || 1;
+      return h("div", { id: "report-hist", class: "report-hist" }, [
+        h("h3", { text: t("staff.rep.hist") }),
+        h("ul", { class: "hist-list" }, b.map(function (n, i) {
+          return h("li", { class: "hist-row" }, [
+            h("span", { class: "hist-label", text: i * 10 + "–" + (i === 9 ? 100 : i * 10 + 9) }),
+            h("span", { class: "report-bar hist-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + Math.round(n * 100 / top) + "%" })]),
+            h("span", { class: "hist-count", text: t("staff.rep.people_n", { n: n }) })
+          ]);
+        })),
+        h("p", { class: "hint", text: t("staff.rep.histHint") + (r.counts.pending ? " " + t("staff.rep.histPending", { n: r.counts.pending }) : "") })
+      ]);
+    }
     function stat(label, value) { return h("div", { class: "report-stat" }, [h("span", { class: "report-num", text: dash(value) }), h("span", { class: "staff-sub", text: label })]); }
     function draw(r) {
       S.clear(body);
@@ -215,6 +301,7 @@
         stat(t("staff.rep.passRate"), st.passRate === null ? null : st.passRate + "%")
       ]));
       if (c.pending) body.appendChild(h("p", { class: "hint", text: t("staff.rep.pendingNote") }));
+      body.appendChild(histogram(r));
       var dlP = S.btn(t("staff.rep.csvPeople"), { id: "report-csv-people" }, "btn-outline");
       var dlI = S.btn(t("staff.rep.csvItems"), { id: "report-csv-items" }, "btn-outline");
       dlP.addEventListener("click", function () { download(fileName(r), peopleCsv(r)); });
@@ -238,7 +325,8 @@
         items.map(function (it) {
           var w = it.topWrong;
           return [it.order, t("staff.type." + it.type), it.textTh || it.textEn,
-            h("span", { class: "report-rate", text: it.correctRate === null ? "—" : it.correctRate + "%" }),
+            h("span", { class: "report-rate-cell" }, [h("span", { class: "report-rate", text: it.correctRate === null ? "—" : it.correctRate + "%" }),
+              h("span", { class: "report-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + (it.correctRate || 0) + "%" })])]),
             w ? t("staff.rep.wrongPick", { text: optText(qOf[it.qid], w.optId), n: w.count }) : (it.meanAnswer !== undefined ? t("staff.rep.meanAnswer", { n: it.meanAnswer }) : "—")];
         }))]));
 
@@ -288,6 +376,7 @@
   }
 
   (window.StaffCourseParts = window.StaffCourseParts || []).push(prePostPart);
-  (window.StaffTabs = window.StaffTabs || []).push({ id: "grade", label: "staff.tab.grade", render: gradeTab });
+  (window.StaffTabs = window.StaffTabs || []).push({ id: "live", label: "staff.tab.live", render: liveTab });
+  window.StaffTabs.push({ id: "grade", label: "staff.tab.grade", render: gradeTab });
   window.StaffTabs.push({ id: "report", label: "staff.tab.report", render: reportTab });
 })();

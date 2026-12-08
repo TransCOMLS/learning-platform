@@ -1013,6 +1013,19 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .report-people .staff-table td:nth-child(2) { min-width: 10em; }
 .report-people .staff-table td:nth-child(n+4), .report-items .staff-table td:nth-child(4) { white-space: nowrap; }
 .report-body h3 { margin: 20px 0 8px; }
+/* Bars (live progress, histogram, item rates): plain CSS, every bar has its number in text beside it. */
+.report-bar { display: block; height: 10px; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; min-width: 60px; }
+.report-bar > span { display: block; height: 100%; background: var(--accent); }
+.report-rate-cell { display: flex; flex-direction: column; gap: 4px; min-width: 70px; }
+.hist-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.hist-row { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 3.5em; gap: 10px; align-items: center; }
+.hist-label { font-variant-numeric: tabular-nums; }
+.hist-count { text-align: right; white-space: nowrap; }
+.live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.live-row { display: grid; gap: 6px; padding: 10px 12px; min-width: 0; }
+.live-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.live-in_progress { border-left: 4px solid var(--accent); }
+@media (min-width: 640px) { .live-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 640px) { .report-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .print-sheet { display: none; }
 @media print {

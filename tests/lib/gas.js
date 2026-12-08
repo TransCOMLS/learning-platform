@@ -9,6 +9,7 @@ const signed = buf => Array.from(buf).map(b => (b > 127 ? b - 256 : b));
 const bytesOf = v => (typeof v === "string" ? Buffer.from(v, "utf8") : Buffer.from(v.map(x => x & 255)));
 
 function load(opts) {
+  const triggers = [];
   opts = opts || {};
   const owner = opts.owner || "owner@example.com";
   let clock = null;
@@ -123,7 +124,12 @@ function load(opts) {
       getFileById: id => { const f = drive.files.find(x => x.id === id); if (!f) throw new Error("no file"); return f; }
     },
     Session: { getEffectiveUser: () => ({ getEmail: () => owner }), getScriptTimeZone: () => "Asia/Bangkok" },
-    ScriptApp: { getService: () => ({ getUrl: () => "https://script.google.com/macros/s/TEST/exec" }) },
+    ScriptApp: {
+      getService: () => ({ getUrl: () => "https://script.google.com/macros/s/TEST/exec" }),
+      getProjectTriggers: () => triggers.map(t => ({ getHandlerFunction: () => t.fn })),
+      newTrigger: fn => { const t = { fn }; const b = { timeBased: () => b, everyDays: n => { t.days = n; return b; },
+        atHour: h => { t.hour = h; return b; }, inTimezone: z => { t.tz = z; return b; }, create: () => { triggers.push(t); return t; } }; return b; }
+    },
     ContentService: {
       createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return s; } }),
       MimeType: { JSON: "json", TEXT: "text" }
@@ -134,7 +140,7 @@ function load(opts) {
   ctx.now_ = () => nowMs();
 
   const g = {
-    ctx, sheets, mails, props, cache, drive,
+    ctx, sheets, mails, props, cache, drive, triggers,
     now(ms) { clock = ms; },
     tick(ms) { clock = nowMs() + ms; },
     sheet: n => sheets[n] || null,

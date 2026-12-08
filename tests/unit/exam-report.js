@@ -139,4 +139,24 @@ check("courseReport: only post → pre null, no gains", () => {
   eq(d.people.every(p => p.gainPct === null && p.prePct === null), true);
 });
 
+check("live shows in-progress with answered count", () => {
+  const s = setup([["a", "Barracuda"]]);           // คนที่ 0 submitted
+  const code1 = s.code(1);
+  const a = s.call("start", { code: code1, examId: s.examId }).data.attempt;
+  s.call("save", { code: code1, attemptId: a.id, answers: { [s.Q.n1]: "b", [s.Q.n2]: " " }, leaves: 2 });
+  const r = s.call("live", { examId: s.examId }, s.admin);
+  eq(r.ok, true, JSON.stringify(r));
+  const by = n => r.data.people.find(p => p.name === n);
+  eq(r.data.total, 3);
+  eq([by("คนที่ 1").state, by("คนที่ 1").answered, by("คนที่ 1").total, by("คนที่ 1").leaves], ["in_progress", 1, 3, 2]);
+  s.g.tick(60000);
+  const r2 = s.call("live", { examId: s.examId }, s.admin).data;
+  eq(r2.people.find(p => p.name === "คนที่ 1").remainingMs, Number(s.g.ctx.table_("Attempts").get(a.id).dueAt) - s.g.ctx.now_());
+  eq([by("คนที่ 0").state, by("คนที่ 0").answered, by("คนที่ 0").remainingMs], ["submitted", 2, null]);
+  eq([by("คนที่ 2").state, by("คนที่ 2").answered], ["", 0]);
+  eq(r.data.counts, { invited: 6, inProgress: 1, submitted: 1, notStarted: 4 });
+  s.call("saveStaff", { email: "pro@example.com", role: "proctor", courses: [] }, s.admin);
+  eq(s.call("live", { examId: s.examId }, s.signIn("pro@example.com")).error, "forbidden");
+});
+
 run("exam-report").then(f => process.exit(f ? 1 : 0));
