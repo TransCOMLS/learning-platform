@@ -300,8 +300,16 @@ check("exam: the menus link to it; exam scripts are not loaded on #home", async 
   await pc.ctx.close();
 });
 
+/* the live config has the Web App address; these checks need the "not set up" state */
+async function noExamApi(page) {
+  await page.route(/\/js\/config\.js/, async r => {
+    const res = await r.fetch();
+    r.fulfill({ response: res, body: (await res.text()).replace(/examApi:\s*"[^"]*"/, 'examApi: ""') });
+  });
+}
 check("exam with no examApi set: the not-set-up text, no errors; scripts load once", async () => {
   const { ctx, page } = await newPage({ width: 390 });
+  await noExamApi(page);
   await go(page, "exam");
   await page.waitForSelector("#exam-root .notice");
   const txt = await page.textContent("#exam-root");
@@ -318,6 +326,7 @@ check("exam with no examApi set: the not-set-up text, no errors; scripts load on
 
 check("?code= stays in the address while on #exam", async () => {
   const { ctx, page } = await newPage({ width: 390 });
+  await noExamApi(page);
   await page.goto(srv.url + "?code=AB2C-3D4E#exam");
   await page.waitForSelector("#exam-root .notice");
   assert(page.url().includes("code=AB2C-3D4E"), page.url());

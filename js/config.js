@@ -26,5 +26,5 @@ window.APP_CONFIG = {
   quizLength: 10,
   backupMaxBytes: 5 * 1024 * 1024,
   /* exam system (apps-script/exam): the Web App address ending in /exec; "" = exams not set up yet */
-  examApi: ""
+  examApi: "https://script.google.com/macros/s/AKfycbyTQTVMOjcJXsjUzBEHTqDfZFUTz_MVepyJACUJVk-Zw6t9Pxfg_myUvS5b8DH3awrF/exec"
 };
