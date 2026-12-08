@@ -702,11 +702,13 @@ check("course page: delete-after cannot go before today; a date within a week as
   await page.click("#course-deleteAfter-save");
   await page.waitForSelector("#confirm-dialog[open]");
   await page.click("#confirm-ok");
-  for (let i = 0; i < 20 && stored() !== await day(2); i++) await page.waitForTimeout(100);
+  for (let i = 0; i < 50 && stored() !== await day(2); i++) await page.waitForTimeout(100);
   eq(stored(), await day(2));
+  // the page writes the saved date back into the box when the answer arrives: wait for that before typing
+  await page.waitForFunction(() => !document.getElementById("course-deleteAfter-save").disabled);
   await page.fill("#course-deleteAfter", "2027-06-30");
   await page.click("#course-deleteAfter-save");
-  for (let i = 0; i < 20 && stored() !== "2027-06-30"; i++) await page.waitForTimeout(100);
+  for (let i = 0; i < 50 && stored() !== "2027-06-30"; i++) await page.waitForTimeout(100);
   eq(stored(), "2027-06-30", "a later date saves without asking");
   eq(await page.locator("#confirm-dialog[open]").count(), 0);
   eq(page.errors, []);

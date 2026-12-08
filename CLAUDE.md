@@ -57,6 +57,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   script sets `data-theme` before paint; `data-theme-pref` picks the header icon. Install card (beforeinstallprompt
   button, else iOS/Android steps; hidden when standalone). SW registration with `updateViaCache:'none'`,
   `reg.update()` on return after 30 min; `controllerchange` → update bar (or "ready offline" toast on first install).
+- `App.busy` (app.js + `<dialog id="busy-dialog">`, owner 2026-12-08, like the main site): `open({title,text,guard,delay=700})`, `step`,
+  `done()` (✓, closes itself after 1.8 s; nothing if never shown), `fail()` (✗ + OK), `close()`, `wrap(promise, {title, failTitle,
+  failText, inline})` (`inline` errors stay on the page, no pop-up). `guard` = Escape ignored + `beforeunload` asks. `App.openDialog` /
+  `App.closeDialog(dlg, after)` fade every dialog (`.is-closing` 0.2 s; instant under reduced motion).
 - `js/srs.js` — spaced repetition, pure (`window.SRS`, Node module): `grade(state, 0|1|2, now)`, `preview`, `buildQueue(ids,
   srs, now, newLimit)`, `newLeft(log, day, perDay)`, `remembered` (interval ≥ 21). Good: 1·3·7·16·37 days; again: 1 min.
 - `js/speech.js` — `window.Speech` {supported, speak(text,{slow, onend}), stop(), accentMissing, onChange} (`onend` fires once, on end or error); sets `<html data-speech="yes|no">`
@@ -134,6 +138,13 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   a date (`'` prefix; the mock `tests/lib/gas.js` `sheetsParse` copies Sheets); `result` with showScore off returns only `shown` + `review`;
   `examSettings` moving closeAt later / clearing it extends running attempts (`extendToClose_`, never shortens); the examinee draft
   (`tl.examDraft` {attemptId, pending, at}) keeps only answers the server has not got, so newer server answers win. Tests: `tests/unit/exam-minors.js`.
+  Registration ahead (owner 2026-12-08, option ก; spec `docs/superpowers/specs/2026-12-08-registration-and-loading-design.md`): Courses
+  `regCode`/`regOn`/`regUntil`; staff `regSettings` (course page `#reg-card`: `#reg-on`, `#reg-link` = `?reg=XXXX-XXXX#exam`, `#reg-until`,
+  `#reg-renew`); public `regInfo`, `register` (row `source:"reg"`, unconfirmed, code on screen + mail; people tab chip `staff.cand.fromReg`),
+  `resendCode {reg|shared, email}` (always `{sent:true}`, mails only a listed email, `in_exam`, 3/email/h → `busy`). An email already in the
+  course gets `{exists:true}` from `register` and `enterShared` (fix #4 reversed) → exam.js "อีเมลนี้ลงทะเบียนแล้ว" + `#resend-code`.
+  `enter` lists draft exams as `state:"waiting"` → lobby "ลงทะเบียนเสร็จสิ้น", chip "รอเปิดระบบสอบ", re-checks every 60 s (`#exam-recheck`).
+  Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in

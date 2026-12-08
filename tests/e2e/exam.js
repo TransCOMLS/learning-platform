@@ -286,6 +286,7 @@ check("answers shown but score hidden: review list, no score anywhere", async ()
   assert(!/\/ 12/.test(await t.page.textContent(".exam-card")), "no score on the card");
   await t.page.click(".exam-card [data-result]");
   await view(t.page, "result");
+  await t.page.waitForSelector(".exam-review li"); // the result arrives after the view switches
   eq(await t.page.locator("#exam-score").count(), 0, "no score line");
   assert(!/undefined/.test(await t.page.textContent("#exam-root")), "no 'undefined'");
   assert(await t.page.locator(".exam-review li").count() > 0, "answers listed");
