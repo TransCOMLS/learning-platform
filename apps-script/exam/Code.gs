@@ -1067,6 +1067,84 @@ ACTIONS.grade = { staff: true, fn: function (p, ctx) {
   } finally { lock.releaseLock(); }
 } };
 
+/* ================================================================= report */
+
+function round1_(x) { return Math.round(x * 10) / 10; }
+function median_(xs) {
+  var a = xs.slice().sort(function (x, y) { return x - y; }), m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+/** Results of one exam: everyone on the course with their latest attempt, stats over scored attempts (pending left out). */
+ACTIONS.report = { staff: true, fn: function (p, ctx) {
+  var full = examFull_(String(p.examId || '')), e = full.exam;
+  need_(ctx, e.courseId);
+  var qs = full.questions;
+  var cands = table_('Candidates').rows().filter(function (c) { return c.courseId === e.courseId; });
+  var all = table_('Attempts').rows().filter(function (a) { return a.examId === e.id; });
+  var started = 0, submitted = 0, pending = 0, scored = [];
+  var people = cands.map(function (c) {
+    var mine = all.filter(function (a) { return a.candidateId === c.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });
+    var o = { candidateId: c.id, name: str_(c.name), org: str_(c.org), total: '', max: '', percent: '', result: '', state: '',
+      startedAt: '', submittedAt: '', leaves: 0, attempts: mine.length, answers: {}, per: {} };
+    if (!mine.length) return o;
+    started++;
+    var a = settle_(mine[mine.length - 1]);
+    o.state = a.state; o.startedAt = num_(a.startedAt); o.leaves = Number(a.leaves) || 0;
+    if (a.state !== 'submitted') return o;
+    submitted++;
+    var sc = scoreAttempt_(qs, a), result = str_(a.result) || passOf_(e.passRule, sc, qs);
+    o.submittedAt = num_(a.submittedAt); o.total = sc.total; o.max = sc.max; o.result = result;
+    o.percent = sc.max > 0 ? round1_(sc.total * 100 / sc.max) : '';
+    o.answers = json_(a.answers, {}) || {}; o.per = sc.per;
+    if (sc.pendingCount > 0) pending++;
+    else scored.push(o);
+    return o;
+  });
+  var done = people.filter(function (o) { return o.state === 'submitted'; });
+  var totals = scored.map(function (o) { return o.total; });
+  var judged = scored.filter(function (o) { return o.result === 'pass' || o.result === 'fail'; });
+  var stats = totals.length ? {
+    mean: Math.round(totals.reduce(function (x, y) { return x + y; }, 0) / totals.length * 100) / 100,
+    median: median_(totals), max: Math.max.apply(null, totals), min: Math.min.apply(null, totals),
+    passRate: judged.length ? round1_(judged.filter(function (o) { return o.result === 'pass'; }).length * 100 / judged.length) : null
+  } : { mean: null, median: null, max: null, min: null, passRate: null };
+  var sections = full.sections.map(function (s) {
+    var sq = qs.filter(function (q) { return q.sectionId === s.id; });
+    var max = sq.reduce(function (x, q) { return x + (Number(q.points) || 0); }, 0);
+    var sum = scored.reduce(function (x, o) { return x + sq.reduce(function (y, q) { return y + (o.per[q.id] || 0); }, 0); }, 0);
+    return { id: s.id, titleTh: s.titleTh, titleEn: s.titleEn, mean: scored.length ? Math.round(sum / scored.length * 100) / 100 : null, max: max };
+  });
+  var items = qs.map(function (q, i) {
+    var have = done.filter(function (o) { return o.per[q.id] !== undefined; });
+    var right = have.filter(function (o) { return Number(q.points) > 0 && o.per[q.id] >= Number(q.points) - 1e-9; }).length;
+    var it = { qid: q.id, order: i + 1, sectionId: q.sectionId, type: q.type, textTh: q.textTh, textEn: q.textEn, points: q.points,
+      answered: have.length, correctRate: have.length ? round1_(right * 100 / have.length) : null };
+    if (q.type === 'choice' || q.type === 'truefalse') {
+      var wrong = {};
+      have.forEach(function (o) {
+        var a = o.answers[q.id];
+        if (!blank_(a) && String(a) !== String(q.key)) wrong[a] = (wrong[a] || 0) + 1;
+      });
+      var top = Object.keys(wrong).sort(function (x, y) { return wrong[y] - wrong[x] || (x < y ? -1 : 1); })[0];
+      if (top !== undefined) it.topWrong = { optId: top, count: wrong[top] };
+    }
+    if (q.type === 'number') {
+      var ns = have.map(function (o) { return Number(String(o.answers[q.id]).replace(',', '.')); }).filter(function (n) { return isFinite(n); });
+      if (ns.length) it.meanAnswer = Math.round(ns.reduce(function (x, y) { return x + y; }, 0) / ns.length * 100) / 100;
+    }
+    return it;
+  });
+  return {
+    exam: { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, passRule: e.passRule },
+    counts: { invited: cands.length, started: started, submitted: submitted, pending: pending },
+    stats: stats, sections: sections, items: items, people: people,
+    questions: qs.map(function (q, i) {
+      return { id: q.id, n: i + 1, sectionId: q.sectionId, type: q.type, textTh: q.textTh, textEn: q.textEn, points: q.points, options: q.options, key: q.key };
+    })
+  };
+} };
+
 /* =================================================================== take */
 
 var GRACE_MS_ = 30000;

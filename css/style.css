@@ -994,3 +994,28 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .grade-result { font-weight: 600; margin: 8px 0 0; }
 .grade-result:empty { display: none; }
 @media (min-width: 640px) { .grade-row { grid-template-columns: 10em 1fr; } }
+
+/* staff: report tab + printable result */
+.report-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.report-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.report-num { display: block; font-size: 1.5rem; font-weight: 700; }
+.report-actions { margin: 4px 0 16px; }
+.report-items .staff-table td:nth-child(3) { min-width: 14em; }
+.report-people .staff-table td:nth-child(2) { min-width: 10em; }
+.report-people .staff-table td:nth-child(n+4), .report-items .staff-table td:nth-child(4) { white-space: nowrap; }
+.report-body h3 { margin: 20px 0 8px; }
+@media (min-width: 640px) { .report-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.print-sheet { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body.has-print-sheet { background: #fff; color: #000; }
+  body.has-print-sheet > *:not(.print-sheet) { display: none !important; }
+  body.has-print-sheet .print-sheet { display: block; font-family: var(--font); font-size: 16pt; line-height: 1.35; color: #000; }
+  .print-sheet h1 { font-size: 22pt; margin: 0 0 4pt; }
+  .print-sheet h3 { font-size: 17pt; margin: 12pt 0 4pt; border-bottom: 1px solid #999; }
+  .print-sheet p { margin: 0 0 3pt; }
+  .print-who { font-weight: 700; }
+  .print-q { break-inside: avoid; margin: 0 0 8pt; }
+  .print-qtext { font-weight: 700; }
+  .print-ans { white-space: pre-wrap; padding-left: 12pt; }
+}

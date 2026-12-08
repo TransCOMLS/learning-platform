@@ -263,6 +263,6 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [x] Vocab review as multiple choice (noted by the owner 2026-12-03, built 2026-12-07): see `js/vocab.js`; grade set from the answer.
 - [~] Exam system (owner 2026-12-08): release A (tasks 1–10: backend, examinee page, staff editor, candidates + codes, owner
-      guide) done; grading (11: `js/staff-results.js` grade tab, blind labels, short overrides; queued via `window.StaffTabs`) done; next: reports + CSV (12, release B), release C (13–17). Live once the owner deploys Code.gs and
+      guide) done; grading (11: `js/staff-results.js` grade tab, blind labels, short overrides; queued via `window.StaffTabs`) and reports (12: action `report`, report tab, browser-made CSV with BOM, printable result per person) done = release B; next: release C (13–17). Live once the owner deploys Code.gs and
       `examApi` is filled in.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

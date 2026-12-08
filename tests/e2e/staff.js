@@ -54,7 +54,7 @@ const card = (page, i) => page.locator(".staff-q").nth(i);
 
 check("static server + chromium start", async () => {
   srv = await server.start(8766);
-  browser = await chromium.launch();
+  browser = await chromium.launch({ env: Object.assign({}, process.env, { LANG: "C.UTF-8" }) }); // UTF-8 locale keeps Thai download names
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
@@ -488,6 +488,58 @@ check("short answer override: the automatic score is shown and can be replaced",
   await t.ctx.close();
 });
 
+check("report: summary, items, people; CSV download starts with BOM and has the header + one row per person", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com");
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย, \"ใจดี\"", email: "c@example.com", org: "หน่วย ก" }] }, t.admin);
+  } });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
+  await t.page.waitForSelector("#report-summary");
+  const sum = await t.page.textContent("#report-summary");
+  assert(/2/.test(sum) && /รอตรวจ 1/.test(sum), "counts + pending: " + sum);
+  assert(/ส่วนที่ 2 ท่า/.test(await t.page.textContent("#report-sections")), "section table");
+  const rates = (await t.page.locator("#report-items tbody .report-rate").allTextContents()).map(x => x.trim()).filter(x => x !== "—").map(x => parseFloat(x));
+  eq(rates.length, 5, "5 scored questions (the written one waits)");
+  eq(rates, rates.slice().sort((a, b) => a - b), "lowest correct rate first");
+  assert(/สมหญิง ตั้งใจ/.test(await t.page.textContent("#report-people")), "people table");
+  const [dl] = await Promise.all([t.page.waitForEvent("download"), t.page.click("#report-csv-people")]);
+  assert(/^ทดสอบก่อนอบรม-\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), "file name " + dl.suggestedFilename());
+  const buf = fs.readFileSync(await dl.path());
+  eq([buf[0], buf[1], buf[2]], [0xef, 0xbb, 0xbf], "BOM");
+  const text = buf.slice(3).toString("utf8");
+  const lines = text.split("\r\n").filter(Boolean);
+  eq(lines.length, 3, "header + 2 people");
+  assert(/^"ลำดับ","ชื่อ–สกุล","หน่วยงาน"/.test(lines[0]), "header " + lines[0]);
+  assert(lines.some(l => l.includes('"สมชาย, ""ใจดี"""')), "quotes doubled");
+  assert(!/\n(?!$)/.test(text.replace(/\r\n/g, "")), "no bare line breaks");
+  const [dl2] = await Promise.all([t.page.waitForEvent("download"), t.page.click("#report-csv-items")]);
+  const items = fs.readFileSync(await dl2.path()).slice(3).toString("utf8").split("\r\n").filter(Boolean);
+  eq(items.length, 7, "header + 6 questions");
+  assert(/^"ข้อ","ประเภท","โจทย์","ตอบถูก \(%\)"/.test(items[0]), "items header " + items[0]);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("print view hides the app chrome and shows one person's answers", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com"); } });
+  await t.page.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
+  await t.page.waitForSelector(".report-print");
+  await t.page.click(".report-print");
+  await t.page.waitForFunction(() => window.__printed === 1);
+  const sheet = await t.page.textContent("#print-sheet");
+  assert(/สมหญิง ตั้งใจ/.test(sheet) && /ให้คะแนนตามความยากและการแสดง/.test(sheet) && /สระมาตรฐานลึกเท่าไร/.test(sheet), "sheet content");
+  assert(!(await t.page.isVisible("#print-sheet")), "sheet hidden on screen");
+  await t.page.emulateMedia({ media: "print" });
+  assert(await t.page.isVisible("#print-sheet"), "sheet shown in print");
+  for (const sel of [".site-header", ".site-footer", ".staff-tabs", "#report-summary"]) assert(!(await t.page.isVisible(sel)), sel + " hidden in print");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
@@ -540,6 +592,9 @@ for (const width of [1366, 390, 320]) {
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/grade");
       await page.waitForSelector(".grade-item");
       await layout(page, "grade"); await shot("grade");
+      await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/report");
+      await page.waitForSelector("#report-people");
+      await layout(page, "report"); await shot("report");
       await page.goto(srv.url + "#staff/staff");
       await viewIs(page, "staff");
       await layout(page, "staff"); await shot("staff");
