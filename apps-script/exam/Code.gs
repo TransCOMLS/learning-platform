@@ -979,6 +979,94 @@ ACTIONS.grant = { staff: true, fn: function (p, ctx) {
   return { id: g.id, used: g.used };
 } };
 
+/* ================================================================== grade */
+
+var GRADABLE_ = ['written', 'short'];
+
+/** Submitted attempts of an exam, each with a stable blind number (candidate order in the course). */
+function gradeAttempts_(examId, courseId) {
+  var cands = table_('Candidates').rows().filter(function (c) { return c.courseId === courseId; });
+  var num = {};
+  cands.forEach(function (c, i) { num[c.id] = { n: i + 1, c: c }; });
+  return table_('Attempts').rows().filter(function (a) { return a.examId === examId && a.state === 'submitted' && num[a.candidateId]; })
+    .map(function (a) { return { a: a, n: num[a.candidateId].n, c: num[a.candidateId].c }; })
+    .sort(function (x, y) { return x.n - y.n || Number(x.a.n) - Number(y.a.n); });
+}
+
+function manualOf_(a, qid) {
+  var m = (json_(a.manual, {}) || {})[qid];
+  return m && typeof m.points === 'number' ? { points: m.points, note: str_(m.note), by: str_(m.by), at: num_(m.at) } : null;
+}
+
+/** Questions to grade (written; short for overrides) with progress, and every submitted answer to one of them. */
+ACTIONS.gradeList = { staff: true, fn: function (p, ctx) {
+  var e = examRow_(String(p.examId || ''));
+  need_(ctx, e.courseId);
+  var all = examQuestions_(e.id), nOf = {};
+  all.forEach(function (q, i) { nOf[q.id] = i + 1; });
+  var qs = all.filter(function (q) { return GRADABLE_.indexOf(q.type) > -1; });
+  var list = gradeAttempts_(e.id, e.courseId);
+  var questions = qs.map(function (q) {
+    var count = 0, doneN = 0;
+    list.forEach(function (x) {
+      var ans = (json_(x.a.answers, {}) || {})[q.id];
+      if (q.type === 'written') {
+        if (blank_(ans)) return;
+        count++;
+        if (manualOf_(x.a, q.id)) doneN++;
+      } else {
+        count++;
+        if (manualOf_(x.a, q.id)) doneN++;
+      }
+    });
+    return { id: q.id, n: nOf[q.id], type: q.type, textTh: q.textTh, textEn: q.textEn, points: Number(q.points) || 0, guide: str_(q.guide),
+      keyShort: q.type === 'short' ? (q.key || []).join(' / ') : '', count: count, done: doneN };
+  });
+  var qid = String(p.qid || '');
+  var q = qs.filter(function (x) { return x.id === qid; })[0] || qs.filter(function (x) { return x.type === 'written'; })[0] || qs[0];
+  var items = [];
+  if (q) {
+    items = list.map(function (x) {
+      var ans = (json_(x.a.answers, {}) || {})[q.id];
+      var it = { attemptId: x.a.id, n: x.n, attempt: Number(x.a.n) || 1, label: 'ผู้สอบ ' + x.n, answer: ans === undefined ? null : ans,
+        auto: scoreQuestion_(q, ans).points, manual: manualOf_(x.a, q.id), total: num_(x.a.total), max: num_(x.a.max), result: str_(x.a.result) };
+      if (bool_(p.showNames)) { it.name = str_(x.c.name); it.org = str_(x.c.org); }
+      return it;
+    });
+  }
+  return { qid: q ? q.id : null, questions: questions, items: items };
+} };
+
+/** Sets (or, with points null, clears) a person's points for one written/short answer; rescores that attempt. */
+ACTIONS.grade = { staff: true, fn: function (p, ctx) {
+  var A = table_('Attempts'), a = A.get(String(p.attemptId || ''));
+  if (!a) fail_('not_found');
+  var e = examObj_(examRow_(a.examId));
+  need_(ctx, examRow_(a.examId).courseId);
+  if (a.state !== 'submitted') fail_('not_submitted');
+  var qs = examQuestions_(e.id), q = qs.filter(function (x) { return x.id === String(p.qid || ''); })[0];
+  if (!q || GRADABLE_.indexOf(q.type) < 0) fail_('bad_question');
+  var max = Number(q.points) || 0, pts = p.points;
+  if (pts !== null) {
+    pts = typeof pts === 'number' ? pts : (typeof pts === 'string' && pts.trim() !== '' ? Number(pts) : NaN);
+    if (!isFinite(pts) || pts < 0 || pts > max + 1e-9) fail_('bad_points');
+    pts = Math.round(pts * 100) / 100;
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    a = A.get(a.id);
+    var manual = json_(a.manual, {}) || {}, before = manual[q.id] ? manual[q.id].points : null;
+    if (pts === null) delete manual[q.id];
+    else manual[q.id] = { points: pts, note: str_(p.note, 500).trim(), by: ctx.email, at: now_() };
+    a.manual = JSON.stringify(manual);
+    var sc = scoreAttempt_(qs, a), result = passOf_(e.passRule, sc, qs);
+    A.update(a.id, { manual: a.manual, total: sc.total, max: sc.max, result: result });
+    log_(ctx.email, 'grade', a.id, { q: q.id, before: before, points: pts });
+    return { total: sc.total, max: sc.max, result: result, pending: sc.pendingCount };
+  } finally { lock.releaseLock(); }
+} };
+
 /* =================================================================== take */
 
 var GRACE_MS_ = 30000;

@@ -980,3 +980,17 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .staff-cand-list .staff-table td .staff-grants li { white-space: normal; min-width: 12em; }
 .staff-cand-list .staff-row-end { flex-wrap: nowrap; }
 .staff-form > *, .staff-tab-body > *, .staff-cand-list { min-width: 0; max-width: 100%; }
+
+/* staff: grade tab */
+.grade-head { display: grid; gap: 12px; margin-bottom: 12px; }
+.grade-question { padding: 14px 16px; margin: 0 0 8px; }
+.grade-qtext { font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
+.grade-progress { font-weight: 600; margin: 8px 0 12px; }
+.grade-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.grade-item { padding: 14px 16px; min-width: 0; }
+.grade-who { font-weight: 700; margin: 0; }
+.grade-answer { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--gold-soft); border-radius: 6px; }
+.grade-row { display: grid; gap: 10px; margin: 8px 0; }
+.grade-result { font-weight: 600; margin: 8px 0 0; }
+.grade-result:empty { display: none; }
+@media (min-width: 640px) { .grade-row { grid-template-columns: 10em 1fr; } }

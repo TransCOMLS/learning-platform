@@ -1,6 +1,6 @@
 /* Browser tests of the staff page #staff against the mocked backend: sign-in with the mailed code, courses,
    the exam editor (6 question types, picture upload, YouTube link, save + reload, preview), the open-exam key
-   editor, settings (answers_locked), a proctor's view, copying an exam, candidates (paste, codes, resend, extra time), and the layout in both themes. */
+   editor, settings (answers_locked), a proctor's view, copying an exam, candidates (paste, codes, resend, extra time), grading, and the layout in both themes. */
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -421,6 +421,73 @@ check("grant extra time shows on the examinee timer after reload", async () => {
   await t.ctx.close();
 });
 
+/* A candidate who submitted the open exam e: q1 right, q2 right, q6 written. Returns the attempt id. */
+function submitted(t, c, e, name, email) {
+  t.s.call("addCandidates", { courseId: c.id, rows: [{ name, email, org: "สมาคมสมมุติ" }] }, t.admin);
+  const id = t.s.call("candidates", { courseId: c.id }, t.admin).data.find(x => x.email === email).id;
+  t.s.call("sendCodes", { courseId: c.id, ids: [id] }, t.admin);
+  const code = codeFor(t, email);
+  const q = e.questions.map(x => x.id);
+  const r = t.s.call("start", { code, examId: e.exam.id });
+  if (!r.ok) throw new Error("start " + r.error);
+  const a = r.data.attempt;
+  t.s.call("save", { code, attemptId: a.id, answers: { [q[0]]: "a", [q[1]]: "t", [q[5]]: "ให้คะแนนตามความยากและการแสดง" } });
+  t.s.call("submit", { code, attemptId: a.id });
+  return a.id;
+}
+
+check("grade a written answer and see the result in candidates tab", async () => {
+  let c, e, att;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    att = submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com");
+  } });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/grade");
+  await t.page.waitForSelector(`.grade-item[data-attempt="${att}"]`);
+  const item = t.page.locator(`.grade-item[data-attempt="${att}"]`);
+  assert(/ผู้สอบ 1/.test(await item.textContent()), "blind label");
+  assert(!/สมหญิง/.test(await t.page.textContent("#staff-root")), "name hidden by default");
+  assert(/ให้คะแนนตามความยากและการแสดง/.test(await item.textContent()), "answer shown");
+  assert(/GUIDE-SECRET/.test(await t.page.textContent("#grade-question")), "guide shown");
+  eq((await t.page.textContent("#grade-progress")).trim(), "ตรวจแล้ว 0/1");
+  await item.locator(".grade-points").fill("9");
+  await item.locator(".grade-save").click();
+  await item.locator(".staff-error").waitFor();
+  await item.locator(".grade-points").fill("5");
+  await item.locator(".grade-note").fill("ครบทุกประเด็น");
+  await item.locator(".grade-save").click();
+  await t.page.waitForFunction(() => /ตรวจแล้ว 1\/1/.test(document.getElementById("grade-progress").textContent));
+  assert(/ผ่าน/.test(await item.textContent()), "result shown after saving");
+  await t.page.check("#grade-names");
+  await t.page.waitForFunction(() => /สมหญิง ตั้งใจ/.test(document.getElementById("staff-root").textContent));
+  const a = t.s.g.ctx.table_("Attempts").get(att);
+  eq([Number(a.total), a.result], [8, "pass"]);
+  await peopleTab(t, e.exam.id);
+  await t.page.waitForSelector(".staff-cand");
+  assert(/8\/12 · ผ่าน/.test(await t.page.textContent("#cand-list")), "candidates tab shows the new total");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("short answer override: the automatic score is shown and can be replaced", async () => {
+  let c, e, att;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); att = submitted(t, c, e, "ก ข", "k@example.com"); } });
+  const q5 = e.questions[4].id;
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/grade");
+  await t.page.waitForSelector("#grade-q");
+  await t.page.selectOption("#grade-q", q5);
+  const item = t.page.locator(`.grade-item[data-attempt="${att}"]`);
+  await t.page.waitForFunction(() => /Barracuda/.test(document.getElementById("grade-question").textContent));
+  assert(/ระบบให้ 0/.test(await item.textContent()), "automatic score shown");
+  await item.locator(".grade-points").fill("1");
+  await item.locator(".grade-save").click();
+  await t.page.waitForFunction(() => /ตรวจแล้ว 1\/1/.test(document.getElementById("grade-progress").textContent));
+  await item.locator(".grade-auto").click();
+  await t.page.waitForFunction(() => /ตรวจแล้ว 0\/1/.test(document.getElementById("grade-progress").textContent));
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
@@ -442,6 +509,7 @@ for (const width of [1366, 390, 320]) {
     check(`${width}px ${scheme}: sign-in, courses, course, editor, keys, settings, staff fit; taps ≥ 44; no errors`, async () => {
       let c, draft, open;
       const t = await newPage({ width, scheme, seed: t => { c = course(t); draft = exam(t, c.id); open = exam(t, c.id, { open: true, kind: "post" });
+        submitted(t, c, open, "สมหญิง ตั้งใจเรียนมากมาย", "graded.long.address@example.com");
         t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดีมากมายหลายคำ", email: "somchai.long.address@example.com", org: "สมาคมกีฬาทางน้ำสมมุติแห่งประเทศไทย" }] }, t.admin); } });
       const { page } = t;
       const shot = name => page.screenshot({ path: path.join(SHOTS, `staff-${width}-${scheme}-${name}.png`), fullPage: true });
@@ -469,6 +537,9 @@ for (const width of [1366, 390, 320]) {
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
       await page.waitForSelector(".staff-cand");
       await layout(page, "people"); await shot("people");
+      await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/grade");
+      await page.waitForSelector(".grade-item");
+      await layout(page, "grade"); await shot("grade");
       await page.goto(srv.url + "#staff/staff");
       await viewIs(page, "staff");
       await layout(page, "staff"); await shot("staff");

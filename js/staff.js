@@ -980,6 +980,8 @@
     load();
   }
   extraTabs.push({ id: "people", label: "staff.tab.people", render: peopleTab });
+  /* tabs from staff-results.js, which loads first and queues them in window.StaffTabs */
+  (window.StaffTabs || []).forEach(function (x) { extraTabs.push(x); });
 
   /* ---------- start ---------- */
   window.addEventListener("beforeunload", function (ev) {
@@ -996,7 +998,7 @@
   window.Staff = {
     open: function (view, param) { nav(view === "courses" ? "" : view + (param ? "/" + param : "")); },
     addTab: function (id, label, render) { extraTabs.push({ id: id, label: label, render: render }); },
-    h: { table: table, field: field, tabs: tabs },
+    h: { table: table, field: field, tabs: tabs, btn: btn, busy: busy, slot: slot, fail: fail, errText: errText, clear: clear },
     _state: function () { return { view: S.view, param: S.param }; }
   };
 })();

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261208d"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261208e"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
@@ -96,7 +96,7 @@
     });
     return loading[src];
   }
-  var LAZY = { exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/staff.js"] };
+  var LAZY = { exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/staff-results.js", "js/staff.js"] };
   function loadPage(name) {
     var list = LAZY[name];
     list.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve())
