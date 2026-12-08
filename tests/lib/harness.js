@@ -8,8 +8,11 @@ function eq(a, b, msg) {
   const A = JSON.stringify(a), B = JSON.stringify(b);
   if (A !== B) throw new Error((msg ? msg + ": " : "") + "expected " + B + " got " + A);
 }
+/* ONLY=<regex> runs just the matching checks (plus the start/close steps of browser suites). */
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 async function run(suite) {
   for (const t of queue) {
+    if (ONLY && !ONLY.test(t.name) && !/^static server|^close browser/.test(t.name)) continue;
     try { await t.fn(); results.push(true); console.log("PASS " + suite + " › " + t.name); }
     catch (e) { results.push(false); console.log("FAIL " + suite + " › " + t.name + "\n     " + (e && e.stack || e).toString().split("\n").slice(0, 4).join("\n     ")); }
   }

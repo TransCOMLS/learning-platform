@@ -1,0 +1,1334 @@
+/* staff.js — staff page #staff for proctors and admins of the exam system (apps-script/exam/Code.gs).
+   Routes: #staff (courses) · #staff/course/<id> · #staff/exam/<id>[/<tab>] (tabs: edit, settings + those added
+   with Staff.addTab) · #staff/staff (admins: who may sign in). Sign-in = e-mail → 6-digit code → token in the
+   Store (ExamApi). The editor keeps unsaved work per exam in memory and warns before the page is left.
+   Texts are Thai only (staff.*). window.Staff = { open, addTab, h: {table, field, tabs}, _state }. */
+(function () {
+  "use strict";
+  var App = window.App, UI = window.UI, Api = window.ExamApi, STR = window.STR;
+  var h = UI.h, t = App.t;
+  var TYPES = ["choice", "truefalse", "multi", "number", "short", "written"];
+  var LETTERS = "abcdef";
+  var TF = [{ id: "t", th: "ถูก", en: "True" }, { id: "f", th: "ผิด", en: "False" }];
+
+  var S = { view: "signin", param: "", me: null, email: "", codeSent: false, edits: {}, seq: 0, preview: false };
+  var root = null, extraTabs = [], uid = 0;
+
+  /* ---------- small helpers ---------- */
+  function has(k) { return Object.prototype.hasOwnProperty.call(STR, k); }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function clear(el) { el.textContent = ""; return el; }
+  function nav(path) { location.hash = "#staff" + (path ? "/" + path : ""); }
+  function errText(e) {
+    var code = e && e.code || "server";
+    if (code === "bad_question" && e.detail) {
+      var why = "staff.why." + e.detail.why;
+      return t("staff.err.bad_question", { n: e.detail.n, why: t(has(why) ? why : "staff.why.shape") });
+    }
+    if (code === "not_setup") return t("exam.notSetup");
+    return t(has("staff.err." + code) ? "staff.err." + code : "staff.err.server");
+  }
+  /* the loading pop-up for slow calls; errors stay on the page next to where they happened */
+  function slow(p, title) { return App.busy.wrap(p, { title: title, inline: function () { return true; } }); }
+  function slot() { return h("div", { class: "staff-msg", "aria-live": "polite" }); }
+  function showError(box, e) {
+    clear(box);
+    var kids = [h("p", { text: errText(e) })];
+    if (e && e.ref) kids.push(h("p", { class: "hint", text: t("exam.ref", { ref: e.ref }) }));
+    box.appendChild(h("div", { class: "staff-error notice notice-warn", role: "alert" }, kids));
+  }
+  /* an error while signed in: a lost session goes back to sign-in, the rest are shown in the box */
+  function fail(box, e) {
+    if (e && (e.code === "signin")) { Api.setStaffToken(null); S.me = null; return signinView(); }
+    showError(box, e);
+  }
+  function btn(text, attrs, cls) { return h("button", Object.assign({ type: "button", class: "btn " + (cls || "btn-primary"), text: text }, attrs || {})); }
+  function busy(b, on) { b.disabled = !!on; if (on) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); }
+  /* local calendar day n days from today, yyyy-mm-dd */
+  function dayKey(n) {
+    var d = new Date(); d.setDate(d.getDate() + n);
+    var two = function (x) { return (x < 10 ? "0" : "") + x; };
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
+  function fmtDay(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+    if (!m) return "";
+    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }); }
+    catch (e) { return s; }
+  }
+  function kindText(k) { return k === "pre" || k === "post" ? t("exam.kind." + k) : t("staff.kind.other"); }
+  function stateText(s) { return s === "open" || s === "closed" ? t("exam.st." + s) : t("staff.st.draft"); }
+  function chip(text, cls) { return h("span", { class: "exam-chip" + (cls ? " " + cls : ""), text: text }); }
+  function ytId(v) {
+    v = String(v || "").trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+    var m = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&#\/].*)?$/.exec(v);
+    return m ? m[1] : "";
+  }
+
+  /* ---------- shared builders (also used by the results tabs) ---------- */
+  function field(label, input, hint) {
+    return h("label", { class: "staff-field" }, [h("span", { class: "staff-label", text: label }), input, hint ? h("span", { class: "hint", text: hint }) : null]);
+  }
+  function input(attrs) { return h("input", Object.assign({ type: "text", class: "exam-input" }, attrs)); }
+  function area(attrs, value) { var a = h("textarea", Object.assign({ class: "exam-input staff-area", rows: "2" }, attrs)); a.value = value || ""; return a; }
+  function check(id, label, checked) {
+    return h("label", { class: "choice staff-check" }, [h("input", { type: "checkbox", id: id, checked: !!checked }), h("span", { text: label })]);
+  }
+  function table(cols, rows) {
+    var head = h("tr", null, cols.map(function (c) { return h("th", { scope: "col", text: c }); }));
+    var body = rows.map(function (r) { return h("tr", null, r.map(function (c) { return h("td", null, [typeof c === "object" && c ? c : String(c === null || c === undefined ? "" : c)]); })); });
+    return h("div", { class: "staff-table-wrap", tabindex: "0" }, [h("table", { class: "staff-table" }, [h("thead", null, [head]), h("tbody", null, body)])]);
+  }
+  function tabs(list, current) {
+    return h("nav", { class: "staff-tabs", "aria-label": t("staff.tabsLabel") }, list.map(function (x) {
+      return h("a", { class: "staff-tab", href: x.href, "aria-current": x.id === current ? "page" : null, text: x.label });
+    }));
+  }
+
+  /* ---------- frame ---------- */
+  function frame() {
+    clear(root);
+    if (S.me) {
+      root.appendChild(h("div", { class: "staff-bar" }, [
+        h("p", { class: "staff-who", text: t("staff.who", { email: S.me.email, role: t(S.me.role === "admin" ? "staff.role.admin" : "staff.role.proctor") }) }),
+        btn(t("staff.logout"), { id: "staff-logout", onclick: logout }, "btn-outline btn-sm")
+      ]));
+    }
+    var body = h("div", { class: "staff-body" });
+    root.appendChild(body);
+    return body;
+  }
+  function loading(body) { body.appendChild(h("p", { class: "hint", text: t("exam.loading") })); }
+  function done(view, param) { S.view = view; S.param = param || ""; }
+
+  /* ---------- sign in ---------- */
+  function signinView() {
+    var body = frame();
+    var msg = slot();
+    if (!S.codeSent) {
+      var email = input({ id: "staff-email", type: "email", autocomplete: "email", inputmode: "email", required: true });
+      email.value = S.email;
+      var send = h("button", { type: "submit", id: "staff-send", class: "btn btn-primary", text: t("staff.sendCode") });
+      body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        S.email = email.value.trim();
+        busy(send, true);
+        Api.call("requestCode", { email: S.email }).then(function () { S.codeSent = true; signinView(); var c = document.getElementById("staff-code"); if (c) c.focus(); },
+          function (e) { busy(send, false); showError(msg, e); });
+      } }, [h("h2", { text: t("staff.signinTitle") }), h("p", { class: "hint", text: t("staff.signinHint") }),
+        field(t("staff.email"), email), msg, send]));
+    } else {
+      var code = input({ id: "staff-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", class: "exam-input exam-code-input" });
+      var verify = h("button", { type: "submit", id: "staff-verify", class: "btn btn-primary", text: t("staff.verify") });
+      body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        busy(verify, true);
+        Api.call("verifyCode", { email: S.email, code: code.value }).then(function (r) {
+          Api.setStaffToken(r.token);
+          S.me = r.me; S.codeSent = false;
+          route(currentParam());
+        }, function (e) { busy(verify, false); showError(msg, e); code.select(); });
+      } }, [h("h2", { text: t("staff.codeTitle") }), h("p", { class: "hint", text: t("staff.codeHint", { email: S.email }) }),
+        field(t("staff.code"), code), msg,
+        h("div", { class: "exam-actions" }, [verify,
+          btn(t("staff.otherEmail"), { onclick: function () { S.codeSent = false; signinView(); } }, "btn-link")])]));
+    }
+    done("signin");
+  }
+  function logout() {
+    Api.call("logout").catch(function () { /* the token is dropped here anyway */ });
+    Api.setStaffToken(null);
+    S.me = null; S.edits = {}; S.codeSent = false;
+    signinView();
+  }
+  function currentParam() { var m = /^#staff\/?(.*)$/.exec(location.hash || ""); return m ? m[1].split("/").map(decodeURIComponent).join("/") : ""; }
+
+  /* ---------- routing ---------- */
+  function parse(param) {
+    var p = String(param || "").split("/");
+    if (p[0] === "course" && p[1]) return { view: "course", param: p[1] };
+    if (p[0] === "exam" && p[1]) return { view: "exam", param: p[1] + (p[2] ? "/" + p[2] : "") };
+    if (p[0] === "staff") return { view: "staff", param: "" };
+    return { view: "courses", param: "" };
+  }
+  function route(param) {
+    var r = parse(param);
+    if (!Api.staffToken()) return signinView();
+    if (!S.me) {
+      var body = frame(); loading(body);
+      var msg = slot(); body.appendChild(msg);
+      return Api.call("me").then(function (me) { S.me = me; open(r.view, r.param); }, function (e) { clear(body); body.appendChild(msg); fail(msg, e); });
+    }
+    open(r.view, r.param);
+  }
+  function open(view, param) {
+    S.seq++;
+    if (view === "course") return courseView(param);
+    if (view === "exam") return examView(param);
+    if (view === "staff") return staffView();
+    return coursesView();
+  }
+  /* runs fn only if no other view was opened meanwhile */
+  function fresh(fn) { var n = S.seq; return function (x) { if (n === S.seq) return fn(x); }; }
+
+  /* ---------- courses ---------- */
+  function coursesView() {
+    var body = frame(); loading(body);
+    var msg = slot();
+    slow(Api.call("courses")).then(fresh(function (list) {
+      clear(body);
+      var admin = S.me.role === "admin";
+      var head = h("div", { class: "staff-head" }, [h("h2", { text: t("staff.courses") })]);
+      if (admin) head.appendChild(h("a", { id: "staff-people-link", class: "btn btn-outline btn-sm", href: "#staff/staff", text: t("staff.people") }));
+      body.appendChild(head);
+      body.appendChild(msg);
+      if (!list.length) body.appendChild(h("p", { class: "notice", text: t(admin ? "staff.noCoursesAdmin" : "staff.noCourses") }));
+      var grid = h("div", { class: "staff-list" });
+      list.forEach(function (c) {
+        grid.appendChild(h("a", { class: "card staff-course", href: "#staff/course/" + c.id }, [
+          h("span", { class: "staff-course-name", text: c.nameTh || c.nameEn }),
+          c.nameEn && c.nameTh ? h("span", { class: "staff-sub", lang: "en", text: c.nameEn }) : null,
+          h("span", { class: "exam-meta", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + " · " + t("staff.examCount", { n: (c.exams || []).length }) })
+        ]));
+      });
+      body.appendChild(grid);
+      if (admin) body.appendChild(newCourseForm());
+      done("courses");
+    }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
+  }
+  function newCourseForm() {
+    var msg = slot();
+    var f = {
+      nameTh: input({ id: "course-nameTh" }), nameEn: input({ id: "course-nameEn", lang: "en" }), organiser: input({ id: "course-organiser" }),
+      start: input({ id: "course-start", type: "date" }), end: input({ id: "course-end", type: "date" })
+    };
+    var save = h("button", { type: "submit", id: "course-save", class: "btn btn-primary", text: t("staff.createCourse") });
+    var form = h("form", { class: "card staff-form", hidden: true, novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      busy(save, true);
+      Api.call("saveCourse", { course: { nameTh: f.nameTh.value, nameEn: f.nameEn.value, organiser: f.organiser.value, startDate: f.start.value, endDate: f.end.value } })
+        .then(function (c) { nav("course/" + c.id); }, function (e) { busy(save, false); fail(msg, e); });
+    } }, [h("h3", { text: t("staff.newCourse") }), field(t("staff.nameTh"), f.nameTh), field(t("staff.nameEn"), f.nameEn), field(t("staff.organiser"), f.organiser),
+      h("div", { class: "staff-row" }, [field(t("staff.start"), f.start), field(t("staff.end"), f.end)]), msg, save]);
+    var toggle = btn(t("staff.newCourse"), { id: "staff-new-course", "aria-expanded": "false", onclick: function () {
+      form.hidden = !form.hidden; toggle.setAttribute("aria-expanded", String(!form.hidden));
+      if (!form.hidden) f.nameTh.focus();
+    } }, "btn-outline");
+    return h("div", { class: "staff-new" }, [toggle, form]);
+  }
+
+  /* ---------- one course ---------- */
+  function courseView(id) {
+    var body = frame(); loading(body);
+    var msg = slot();
+    slow(Api.call("courses")).then(fresh(function (list) {
+      clear(body);
+      var c = list.filter(function (x) { return x.id === id; })[0];
+      body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
+      if (!c) { body.appendChild(msg); showError(msg, { code: "not_found" }); return done("course", id); }
+      body.appendChild(h("h2", { text: c.nameTh || c.nameEn }));
+      body.appendChild(h("p", { class: "exam-meta", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + (c.organiser ? " · " + c.organiser : "") }));
+      body.appendChild(msg);
+      body.appendChild(regCard(c));
+      body.appendChild(keepCard(c));
+      var listBox = h("div", { class: "staff-list" });
+      if (!c.exams.length) listBox.appendChild(h("p", { class: "notice", text: t("staff.noExams") }));
+      c.exams.forEach(function (e) { listBox.appendChild(examCard(e, msg)); });
+      body.appendChild(listBox);
+      body.appendChild(newExamForm(c.id));
+      (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); body.appendChild(box); fn(box, c); });
+      done("course", id);
+    }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
+  }
+  /* Registration ahead (owner 2026-12-08): one public link per course; people register once and keep their own code. */
+  function regLink(code) { return location.origin + location.pathname + "?reg=" + encodeURIComponent(code) + "#exam"; }
+  function regCard(c) {
+    var msg = slot();
+    var reg = c.reg || { on: false, until: "", code: "" };
+    var box = h("div", { id: "reg-card", class: "card staff-form" });
+    if (c.state === "archived") return box;
+    function call(payload, okText) {
+      clear(msg);
+      return App.busy.wrap(Api.call("regSettings", Object.assign({ courseId: c.id }, payload)), { title: t("staff.reg.saving") })
+        .then(function (r) { c.reg = reg = r.reg; draw(); if (okText) App.toast(okText); }, function (e) { draw(); fail(msg, e); });
+    }
+    function draw() {
+      clear(box);
+      box.appendChild(h("h3", { text: t("staff.reg.title") }));
+      box.appendChild(h("p", { class: "hint", text: t("staff.reg.hint") }));
+      var onBox = check("reg-on", t("staff.reg.on"), reg.on), on = onBox.querySelector("input");
+      on.addEventListener("change", function () { call({ on: on.checked }, on.checked ? t("staff.reg.turnedOn") : t("staff.reg.turnedOff")); });
+      box.appendChild(onBox);
+      if (reg.on && reg.code) {
+        var link = regLink(reg.code);
+        var linkBox = h("input", { type: "text", id: "reg-link", class: "exam-input", readonly: true, value: link, "aria-label": t("staff.reg.link") });
+        box.appendChild(field(t("staff.reg.link"), linkBox));
+        var until = input({ id: "reg-until", type: "datetime-local", value: localDT(reg.until) || null });
+        var saveUntil = btn(t("staff.reg.saveUntil"), { id: "reg-until-save" }, "btn-outline");
+        saveUntil.addEventListener("click", function () {
+          call({ until: until.value ? new Date(until.value).getTime() : null }, t("staff.reg.untilSaved"));
+        });
+        box.appendChild(h("div", { class: "staff-row staff-row-end" }, [field(t("staff.reg.until"), until, t("staff.reg.untilHint")), saveUntil]));
+        box.appendChild(h("div", { class: "staff-row" }, [
+          btn(t("staff.reg.copy"), { id: "reg-copy", onclick: function () { UI.copy(link, linkBox); App.toast(t("staff.reg.copied")); } }, "btn-primary"),
+          btn(t("staff.reg.renew"), { id: "reg-renew", onclick: function () {
+            App.confirm({ title: t("staff.reg.renewTitle"), text: t("staff.reg.renewText"), ok: t("staff.reg.renewOk"), danger: true })
+              .then(function (ok) { if (ok) call({ renew: true }, t("staff.reg.renewed")); });
+          } }, "btn-outline")]));
+      }
+      box.appendChild(msg);
+    }
+    draw();
+    return box;
+  }
+  /* Retention: after this day the daily job removes names, emails, orgs, codes and typed answers (scores stay). */
+  function keepCard(c) {
+    var msg = slot();
+    if (c.state === "archived") return h("div", { id: "course-keep", class: "notice" }, [h("p", { text: t("staff.keep.archived", { date: fmtDay(c.deleteAfter) }) })]);
+    var today = dayKey(0), soon = dayKey(7);
+    var date = input({ id: "course-deleteAfter", type: "date", value: c.deleteAfter || "", min: c.endDate && c.endDate > today ? c.endDate : today });
+    var save = btn(t("staff.keep.save"), { id: "course-deleteAfter-save" }, "btn-outline");
+    function go() {
+      busy(save, true); clear(msg);
+      Api.call("saveCourse", { course: { id: c.id, nameTh: c.nameTh, nameEn: c.nameEn, organiser: c.organiser, startDate: c.startDate, endDate: c.endDate, deleteAfter: date.value } })
+        .then(function (r) { busy(save, false); c.deleteAfter = r.deleteAfter; date.value = r.deleteAfter; App.toast(t("staff.keep.saved", { date: fmtDay(r.deleteAfter) })); },
+          function (e) { busy(save, false); fail(msg, e); });
+    }
+    save.addEventListener("click", function () {
+      clear(msg);
+      var v = date.value;
+      /* data goes the night after this day: a date within a week (and not before today — the server refuses that) asks first */
+      if (v && v !== c.deleteAfter && v >= today && v <= soon) {
+        return App.confirm({ title: t("staff.keep.soonTitle"), text: t("staff.keep.soonText", { date: fmtDay(v) }), ok: t("staff.keep.soonOk"), danger: true })
+          .then(function (ok) { if (ok) go(); });
+      }
+      go();
+    });
+    return h("div", { id: "course-keep", class: "card staff-form" }, [
+      h("h3", { text: t("staff.keep.title") }),
+      h("p", { class: "hint", text: t("staff.keep.text") }),
+      h("div", { class: "staff-row staff-row-end" }, [field(t("staff.keep.label"), date), save]), msg
+    ]);
+  }
+  function examCard(e, msg) {
+    var copyBox = h("div", { class: "staff-copy" });
+    var copyBtn = btn(t("staff.copy"), { "data-copy": e.id, "aria-expanded": "false", onclick: function () {
+      var old = document.getElementById("copy-kind");
+      if (old) { var box = old.closest(".staff-copy"); clear(box); }
+      if (copyBtn.getAttribute("aria-expanded") === "true") { copyBtn.setAttribute("aria-expanded", "false"); return; }
+      document.querySelectorAll("[data-copy]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+      copyBtn.setAttribute("aria-expanded", "true");
+      var kind = kindSelect("copy-kind", e.kind === "pre" ? "post" : e.kind);
+      var go = btn(t("staff.copyGo"), { id: "copy-go", onclick: function () {
+        busy(go, true);
+        Api.call("copyExam", { id: e.id, kind: kind.value }).then(function (full) {
+          S.edits[full.exam.id] = editOf(full);
+          nav("exam/" + full.exam.id);
+        }, function (err) { busy(go, false); fail(msg, err); });
+      } });
+      copyBox.appendChild(h("p", { class: "hint", text: t("staff.copyHint") }));
+      copyBox.appendChild(h("div", { class: "staff-row staff-row-end" }, [field(t("staff.copyKind"), kind), go]));
+    } }, "btn-outline btn-sm");
+    return h("div", { class: "card staff-exam-card" }, [
+      h("div", { class: "exam-card-meta" }, [chip(kindText(e.kind)), chip(stateText(e.state), "exam-st exam-st-" + e.state)]),
+      h("h3", { class: "exam-card-title", text: e.titleTh || e.titleEn }),
+      h("p", { class: "exam-meta", text: t("staff.examCounts", { q: e.counts.questions, s: e.counts.submitted, n: e.counts.started }) }),
+      h("div", { class: "exam-actions" }, [h("a", { class: "btn btn-primary btn-sm", href: "#staff/exam/" + e.id, text: t(e.state === "draft" ? "staff.openEdit" : "staff.openView") }), copyBtn]),
+      copyBox
+    ]);
+  }
+  function kindSelect(id, value) {
+    var s = h("select", { id: id, class: "exam-input" }, ["pre", "post", "other"].map(function (k) { return h("option", { value: k, text: kindText(k) }); }));
+    s.value = value || "pre";
+    return s;
+  }
+  function newExamForm(courseId) {
+    var msg = slot();
+    var kind = kindSelect("exam-new-kind", "pre");
+    var th = input({ id: "exam-new-titleTh" }), en = input({ id: "exam-new-titleEn", lang: "en" });
+    var save = h("button", { type: "submit", id: "exam-new-save", class: "btn btn-primary", text: t("staff.createExam") });
+    return h("form", { class: "card staff-form", novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      busy(save, true);
+      Api.call("saveExam", { exam: { courseId: courseId, kind: kind.value, titleTh: th.value, titleEn: en.value, minutes: 30, passRule: { type: "none" }, showScore: true },
+        sections: [], questions: [] }).then(function (full) {
+        S.edits[full.exam.id] = editOf(full);
+        nav("exam/" + full.exam.id);
+      }, function (e) { busy(save, false); fail(msg, e); });
+    } }, [h("h3", { text: t("staff.newExam") }), field(t("staff.kind"), kind), field(t("staff.titleTh"), th), field(t("staff.titleEn"), en), msg, save]);
+  }
+
+  /* ---------- exam: model ---------- */
+  function opt(id) { return { id: id, th: "", en: "", image: "" }; }
+  function qModel(q) {
+    var m = clone(q);
+    m.uid = ++uid;
+    m.media = m.media || {};
+    m.media.image = m.media.image || "";
+    m.media.video = m.media.video ? "youtu.be/" + m.media.video : "";
+    if (m.type === "truefalse" || !Array.isArray(m.options)) m.options = m.type === "truefalse" ? [] : (m.options || []);
+    m.options.forEach(function (o) { o.image = o.image || ""; });
+    if (m.type === "number") m.key = { value: m.key && m.key.value !== undefined ? String(m.key.value) : "", tol: m.key && m.key.tol ? String(m.key.tol) : "0" };
+    if (m.type === "short" && !Array.isArray(m.key)) m.key = [];
+    if (m.type === "multi" && !Array.isArray(m.key)) m.key = [];
+    m.points = String(m.points);
+    return m;
+  }
+  function newQ() { return qModel({ type: "choice", textTh: "", textEn: "", media: {}, options: [opt("a"), opt("b")], key: null, points: 1, guide: "", explainTh: "", explainEn: "" }); }
+  function editOf(full) {
+    var secs = full.sections.length ? full.sections : [{ id: "main", titleTh: "", titleEn: "" }];
+    var model = { exam: clone(full.exam), sections: secs.map(function (s) {
+      return { id: s.id, titleTh: s.titleTh || "", titleEn: s.titleEn || "", introTh: s.introTh || "", introEn: s.introEn || "",
+        qs: full.questions.filter(function (q) { return q.sectionId === s.id; }).map(qModel) };
+    }) };
+    full.questions.forEach(function (q) { if (!secs.some(function (s) { return s.id === q.sectionId; })) model.sections[0].qs.push(qModel(q)); });
+    return { id: full.exam.id, full: full, model: model, dirty: false };
+  }
+  function flat(m) { var out = []; m.sections.forEach(function (s) { s.qs.forEach(function (q) { out.push({ q: q, s: s }); }); }); return out; }
+  function numberOf(m, q) { var n = 0, found = 0; flat(m).forEach(function (x) { n++; if (x.q === q) found = n; }); return found; }
+  function keyOut(q) {
+    if (q.type === "number") return { value: q.key.value, tol: q.key.tol === "" ? 0 : q.key.tol };
+    return q.key;
+  }
+  function qOut(q, secId) {
+    var o = { id: q.id, sectionId: secId, type: q.type, textTh: q.textTh, textEn: q.textEn, media: { image: q.media.image, video: ytId(q.media.video) || q.media.video },
+      points: Number(q.points), key: keyOut(q), guide: q.guide || "", explainTh: q.explainTh || "", explainEn: q.explainEn || "" };
+    if (q.type === "choice" || q.type === "multi") o.options = q.options.map(function (x) { return { id: x.id, th: x.th, en: x.en, image: x.image }; });
+    return o;
+  }
+  function examOut(m) {
+    var e = m.exam;
+    return { exam: { id: e.id, courseId: e.courseId, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn, minutes: e.minutes,
+      closeAt: e.closeAt || "", passRule: e.passRule, showScore: e.showScore, showAnswers: e.showAnswers, shuffleQuestions: e.shuffleQuestions, shuffleOptions: e.shuffleOptions },
+      sections: m.sections.map(function (s, i) { return { id: s.id, order: i + 1, titleTh: s.titleTh, titleEn: s.titleEn, introTh: s.introTh, introEn: s.introEn }; }),
+      questions: flat(m).map(function (x) { return qOut(x.q, x.s.id); }) };
+  }
+  /* what the server would accept as 0 although nothing was typed */
+  function localCheck(m) {
+    var bad = null;
+    flat(m).forEach(function (x, i) { if (!bad && x.q.type === "number" && String(x.q.key.value).trim() === "") bad = { code: "bad_question", detail: { n: i + 1, why: "key" } }; });
+    return bad;
+  }
+  function setType(q, type) {
+    var old = q.type;
+    q.type = type;
+    if (type === "choice" || type === "multi") {
+      if (old === "truefalse" || !q.options || q.options.length < 2) q.options = [opt("a"), opt("b")];
+      if (type === "choice") q.key = Array.isArray(q.key) ? (q.key[0] || null) : (old === "choice" ? q.key : null);
+      else q.key = Array.isArray(q.key) ? q.key : (old === "choice" && q.key ? [q.key] : []);
+    } else {
+      q.options = [];
+      q.key = type === "number" ? { value: "", tol: "0" } : type === "short" ? [] : null;
+    }
+  }
+
+  /* ---------- exam view ---------- */
+  function examView(param) {
+    var parts = String(param).split("/"), id = parts[0], tab = parts[1] || "edit";
+    var body = frame();
+    var ed = S.edits[id];
+    var show = function () { renderExam(body, id, tab); done("exam", param); };
+    if (ed && ed.dirty) return show();
+    loading(body);
+    var msg = slot();
+    Api.call("exam", { id: id }).then(fresh(function (full) { S.edits[id] = editOf(full); show(); }),
+      fresh(function (e) { clear(body); body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") })); body.appendChild(msg); fail(msg, e); done("exam", param); }));
+  }
+  function renderExam(body, id, tab) {
+    clear(body);
+    var ed = S.edits[id], e = ed.model.exam;
+    body.appendChild(h("div", { class: "staff-exam-head" }, [
+      h("a", { class: "btn-link staff-back", href: "#staff/course/" + e.courseId, text: t("staff.backCourse") }),
+      h("h2", { text: e.titleTh || e.titleEn || t("staff.untitled") }),
+      h("div", { class: "exam-card-meta" }, [chip(kindText(e.kind)), chip(stateText(e.state), "exam-st exam-st-" + e.state)])
+    ]));
+    var list = [{ id: "edit", label: t("staff.tab.edit") }, { id: "settings", label: t("staff.tab.settings") }].concat(extraTabs.map(function (x) { return { id: x.id, label: t(x.label) }; }));
+    list.forEach(function (x) { x.href = "#staff/exam/" + id + (x.id === "edit" ? "" : "/" + x.id); });
+    if (!list.some(function (x) { return x.id === tab; })) tab = "edit";
+    body.appendChild(tabs(list, tab));
+    var box = h("div", { class: "staff-tab-body" });
+    body.appendChild(box);
+    if (tab === "settings") return settingsTab(box, ed);
+    var extra = extraTabs.filter(function (x) { return x.id === tab; })[0];
+    if (extra) return extra.render(box, ed.full);
+    if (e.state === "draft") editor(box, ed); else keysEditor(box, ed);
+  }
+  function setDirty(ed, on) {
+    ed.dirty = on;
+    var n = document.getElementById("staff-dirty");
+    if (n) n.hidden = !on;
+  }
+  function saveBar(ed, buttons, msg) {
+    return h("div", { class: "staff-savebar" }, [
+      h("p", { id: "staff-dirty", class: "staff-dirty", hidden: !ed.dirty, text: t("staff.unsaved") }), msg,
+      h("div", { class: "exam-actions" }, buttons)
+    ]);
+  }
+
+  /* draft: everything can change */
+  /* Paste from Excel / Google Sheets (js/exam-import.js) → preview with errors per row → append to the editor (saved with Save). */
+  function keyText(q) {
+    if (q.type === "choice") return q.key.toUpperCase();
+    if (q.type === "multi") return q.key.map(function (k) { return k.toUpperCase(); }).join(", ");
+    if (q.type === "truefalse") return q.key === "t" ? t("staff.imp.true") : t("staff.imp.false");
+    if (q.type === "number") return q.key.value + (q.key.tol ? " ± " + q.key.tol : "");
+    if (q.type === "short") return q.key.join(" | ");
+    return "—";
+  }
+  function importBox(m, added) {
+    var wrap = h("div", { class: "staff-import" });
+    var toggle = btn(t("staff.imp.open"), { id: "import-open", "aria-expanded": "false", "aria-controls": "import-box" }, "btn-outline");
+    var paste = h("textarea", { id: "import-paste", class: "exam-input staff-area", rows: "6", spellcheck: "false" });
+    var result = h("div", { id: "import-result", "aria-live": "polite" });
+    var parsed = null;
+    var check = btn(t("staff.imp.check"), { id: "import-check" }, "btn-outline");
+    var go = btn("", { id: "import-go", hidden: true });
+    var file = h("input", { type: "file", id: "import-file", class: "staff-file",
+      accept: ".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var fileNote = h("p", { id: "import-file-note", class: "hint", "aria-live": "polite" });
+    var template = h("a", { id: "import-template", class: "btn btn-outline btn-sm", href: "templates/questions-template.xlsx", download: "", text: t("staff.imp.template") });
+    var panel = h("div", { id: "import-box", class: "card staff-form", hidden: true }, [
+      h("h3", { text: t("staff.imp.title") }),
+      h("p", { class: "hint", text: t("staff.imp.how") }),
+      field(t("staff.imp.file"), file, t("staff.imp.fileHint")),
+      h("div", { class: "staff-row-end" }, [template]),
+      fileNote,
+      field(t("staff.imp.paste"), paste),
+      h("div", { class: "staff-row-end" }, [check]), result, h("div", { class: "staff-row-end" }, [go])]);
+    /* or a file: .xlsx (first sheet) or .csv → the paste box as Excel would copy it (row numbers kept) → check */
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      fileNote.textContent = "";
+      if (!f) return;
+      var isCsv = /\.csv$/i.test(f.name) || /csv/.test(f.type);
+      var read = window.XlsxRead ? (isCsv ? f.text().then(XlsxRead.csv) : f.arrayBuffer().then(XlsxRead.rows)) : Promise.reject({ code: "bad_file" });
+      read.then(function (table) {
+        file.value = "";
+        /* Excel leaves out empty cells at the end of a row: pad to the header's width so a short row is not "wrong columns" */
+        var w = Math.max(4, table.length ? table[0].length : 0);
+        table.forEach(function (r) { while (r.length < w) r.push(""); });
+        paste.value = XlsxRead.tsv(table);
+        parsed = null; go.hidden = true; clear(result);
+        fileNote.textContent = t("staff.imp.fileRead", { file: f.name });
+        check.click();
+      }, function () {
+        file.value = ""; parsed = null; go.hidden = true; clear(result);
+        showError(result, { code: "bad_file_q" });
+      });
+    });
+    toggle.addEventListener("click", function () {
+      var on = panel.hidden;
+      panel.hidden = !on; toggle.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) paste.focus();
+    });
+    paste.addEventListener("input", function () { parsed = null; go.hidden = true; clear(result); fileNote.textContent = ""; });
+    check.addEventListener("click", function () {
+      clear(result);
+      parsed = window.ExamImport.parse(paste.value);
+      var items = parsed.items, errs = parsed.errors;
+      if (!items.length && !errs.length) { result.appendChild(h("p", { class: "notice", text: t("staff.imp.empty") })); go.hidden = true; return; }
+      if (errs.length) {
+        result.appendChild(h("div", { class: "notice notice-warn", role: "alert" }, [h("p", { text: t("staff.imp.hasErrors", { n: errs.length }) }),
+          h("ul", { id: "import-errors", class: "staff-import-errors" }, errs.map(function (e) {
+            return h("li", { text: t("staff.imp.row", { row: e.row }) + " " + t("staff.imp.why." + e.why) });
+          }))]));
+      }
+      if (items.length) {
+        result.appendChild(h("p", { class: "exam-meta", text: t("staff.imp.ready", { n: items.length }) }));
+        result.appendChild(h("div", { class: "report-people" }, [table([t("staff.imp.colRow"), t("staff.imp.colSection"), t("staff.rep.type"), t("staff.rep.text"), t("staff.imp.colAnswer"), t("staff.rep.score")],
+          items.map(function (it) { return [it.row, it.section || "—", t("staff.type." + it.q.type), it.q.textTh || it.q.textEn, keyText(it.q), it.q.points]; }))]));
+      }
+      go.hidden = !!errs.length || !items.length;
+      go.textContent = t("staff.imp.go", { n: items.length });
+    });
+    go.addEventListener("click", function () {
+      if (!parsed || parsed.errors.length) return;
+      var byName = function (name) {
+        return m.sections.filter(function (s) { return name && (String(s.titleTh).trim() === name || String(s.titleEn).trim() === name); })[0];
+      };
+      parsed.items.forEach(function (it) {
+        var sec = it.section ? byName(it.section) : m.sections[m.sections.length - 1];
+        if (!sec) { sec = { id: "n" + (++uid), titleTh: it.section, titleEn: "", introTh: "", introEn: "", qs: [] }; m.sections.push(sec); }
+        var q = qModel(it.q);
+        q.media.video = it.q.media.video || "";
+        sec.qs.push(q);
+      });
+      var n = parsed.items.length;
+      parsed = null; paste.value = ""; clear(result); go.hidden = true;
+      panel.hidden = true; toggle.setAttribute("aria-expanded", "false");
+      added(n);
+    });
+    wrap.appendChild(toggle); wrap.appendChild(panel);
+    return wrap;
+  }
+  function editor(box, ed) {
+    var m = ed.model, e = m.exam;
+    var dirty = function () { setDirty(ed, true); };
+    var bind = function (obj, key, el) { el.value = obj[key] || ""; el.addEventListener("input", function () { obj[key] = el.value; dirty(); }); return el; };
+    box.appendChild(h("div", { class: "card staff-form" }, [h("h3", { text: t("staff.examInfo") }),
+      field(t("staff.titleTh"), bind(e, "titleTh", input({ id: "ed-titleTh" }))), field(t("staff.titleEn"), bind(e, "titleEn", input({ id: "ed-titleEn", lang: "en" }))),
+      field(t("staff.introTh"), bind(e, "introTh", area({ id: "ed-introTh" }))), field(t("staff.introEn"), bind(e, "introEn", area({ id: "ed-introEn", lang: "en" })))]));
+    var secBox = h("div", { class: "staff-sections" });
+    box.appendChild(secBox);
+    var redraw = function () { clear(secBox); m.sections.forEach(function (s, si) { secBox.appendChild(sectionEl(s, si)); }); };
+    var sectionEl = function (s, si) {
+      var acts = h("div", { class: "staff-q-acts" }, [
+        si > 0 ? btn(t("staff.up"), { "data-act": "upS", "aria-label": t("staff.upSection", { n: si + 1 }), onclick: function () { m.sections.splice(si - 1, 0, m.sections.splice(si, 1)[0]); dirty(); redraw(); } }, "btn-outline btn-sm") : null,
+        si < m.sections.length - 1 ? btn(t("staff.down"), { "data-act": "downS", "aria-label": t("staff.downSection", { n: si + 1 }), onclick: function () { m.sections.splice(si + 1, 0, m.sections.splice(si, 1)[0]); dirty(); redraw(); } }, "btn-outline btn-sm") : null,
+        m.sections.length > 1 ? btn(t("staff.remove"), { "data-act": "removeS", "aria-label": t("staff.removeSection", { n: si + 1 }), onclick: function () {
+          var go = function () { m.sections.splice(si, 1); dirty(); redraw(); };
+          if (!s.qs.length) return go();
+          App.confirm({ title: t("staff.removeSection", { n: si + 1 }), text: t("staff.removeSectionText", { n: s.qs.length }), ok: t("staff.remove"), danger: true }).then(function (ok) { if (ok) go(); });
+        } }, "btn-outline btn-sm btn-danger") : null
+      ]);
+      var el = h("section", { class: "card staff-section", "aria-label": t("staff.section", { n: si + 1 }) }, [
+        h("div", { class: "staff-q-head" }, [h("h3", { class: "staff-q-num", text: t("staff.section", { n: si + 1 }) }), acts]),
+        h("div", { class: "staff-pair" }, [field(t("staff.secTitleTh"), bind(s, "titleTh", input({ "data-f": "titleTh" }))), field(t("staff.secTitleEn"), bind(s, "titleEn", input({ "data-f": "titleEn", lang: "en" })))]),
+        h("div", { class: "staff-pair" }, [field(t("staff.introTh"), bind(s, "introTh", area({ "data-f": "introTh" }))), field(t("staff.introEn"), bind(s, "introEn", area({ "data-f": "introEn", lang: "en" })))])
+      ]);
+      s.qs.forEach(function (q, qi) { el.appendChild(qCard(s, q, qi)); });
+      el.appendChild(btn(t("staff.addQ"), { "data-act": "addQ", onclick: function () { s.qs.push(newQ()); dirty(); redraw(); var cs = secBox.querySelectorAll(".staff-section")[si].querySelectorAll(".staff-q"); var last = cs[cs.length - 1]; if (last) last.querySelector("[data-f=textTh]").focus(); } }, "btn-outline"));
+      return el;
+    };
+    var qCard = function (s, q, qi) {
+      var card = h("div", { class: "staff-q", "data-uid": q.uid });
+      fillCard(card, s, q, qi);
+      return card;
+    };
+    var fillCard = function (card, s, q, qi) {
+      clear(card);
+      var n = numberOf(m, q);
+      var redrawCard = function () { fillCard(card, s, q, qi); };
+      var type = h("select", { "data-f": "type", class: "exam-input staff-type", "aria-label": t("staff.typeOf", { n: n }) },
+        TYPES.map(function (x) { return h("option", { value: x, text: t("staff.type." + x) }); }));
+      type.value = q.type;
+      type.addEventListener("change", function () { setType(q, type.value); dirty(); redrawCard(); });
+      var pts = input({ "data-f": "points", type: "number", min: "0.5", step: "0.5", inputmode: "decimal", class: "exam-input staff-points" });
+      pts.value = q.points;
+      pts.addEventListener("input", function () { q.points = pts.value; dirty(); });
+      card.appendChild(h("div", { class: "staff-q-head" }, [
+        h("h4", { class: "staff-q-num", text: t("staff.qn", { n: n }) }),
+        h("div", { class: "staff-q-acts" }, [
+          qi > 0 ? btn(t("staff.up"), { "data-act": "upQ", "aria-label": t("staff.upQ", { n: n }), onclick: function () { s.qs.splice(qi - 1, 0, s.qs.splice(qi, 1)[0]); dirty(); redraw(); } }, "btn-outline btn-sm") : null,
+          qi < s.qs.length - 1 ? btn(t("staff.down"), { "data-act": "downQ", "aria-label": t("staff.downQ", { n: n }), onclick: function () { s.qs.splice(qi + 1, 0, s.qs.splice(qi, 1)[0]); dirty(); redraw(); } }, "btn-outline btn-sm") : null,
+          btn(t("staff.remove"), { "data-act": "removeQ", "aria-label": t("staff.removeQ", { n: n }), onclick: function () {
+            App.confirm({ title: t("staff.removeQ", { n: n }), text: t("staff.removeQText"), ok: t("staff.remove"), danger: true }).then(function (ok) { if (ok) { s.qs.splice(qi, 1); dirty(); redraw(); } });
+          } }, "btn-outline btn-sm btn-danger")
+        ])
+      ]));
+      card.appendChild(h("div", { class: "staff-row" }, [field(t("staff.type"), type), field(t("staff.points"), pts)]));
+      card.appendChild(h("div", { class: "staff-pair" }, [field(t("staff.textTh"), bind(q, "textTh", area({ "data-f": "textTh", rows: "3" }))),
+        field(t("staff.textEn"), bind(q, "textEn", area({ "data-f": "textEn", rows: "3", lang: "en" })))]));
+      card.appendChild(mediaEditor(q, n, dirty, redrawCard));
+      card.appendChild(keyEditor(q, n, true, dirty, redrawCard));
+      var more = h("details", { class: "staff-more" }, [h("summary", { text: t("staff.explain") }),
+        h("div", { class: "staff-pair" }, [field(t("staff.explainTh"), bind(q, "explainTh", area({ "data-f": "explainTh" }))), field(t("staff.explainEn"), bind(q, "explainEn", area({ "data-f": "explainEn", lang: "en" })))])]);
+      if (q.explainTh || q.explainEn) more.open = true;
+      card.appendChild(more);
+    };
+    redraw();
+    box.appendChild(btn(t("staff.addSection"), { id: "ed-add-section", onclick: function () {
+      m.sections.push({ id: "n" + (++uid), titleTh: "", titleEn: "", introTh: "", introEn: "", qs: [] }); dirty(); redraw();
+    } }, "btn-outline"));
+    box.appendChild(importBox(m, function (n) { dirty(); redraw(); App.toast(t("staff.imp.added", { n: n })); }));
+    var msg = slot();
+    var save = btn(t("staff.save"), { id: "ed-save" });
+    var prev = btn(t("staff.preview"), { id: "ed-preview", "aria-expanded": "false" }, "btn-outline");
+    var pbox = h("div", { id: "staff-preview", class: "staff-preview", hidden: true });
+    save.addEventListener("click", function () {
+      clear(msg);
+      var bad = localCheck(m);
+      if (bad) return showError(msg, bad);
+      busy(save, true);
+      slow(Api.call("saveExam", examOut(m)), t("staff.reg.saving")).then(function (full) {
+        S.edits[ed.id] = editOf(full);
+        App.toast(t("staff.saved"));
+        renderExam(box.parentNode, ed.id, "edit");
+      }, function (err) { busy(save, false); fail(msg, err); });
+    });
+    prev.addEventListener("click", function () {
+      if (!pbox.hidden) { pbox.hidden = true; prev.setAttribute("aria-expanded", "false"); prev.textContent = t("staff.preview"); return; }
+      window.Exam.renderPaper(paperOf(m), pbox);
+      pbox.hidden = false; prev.setAttribute("aria-expanded", "true"); prev.textContent = t("staff.hidePreview");
+      pbox.scrollIntoView({ block: "start" });
+    });
+    box.appendChild(saveBar(ed, [save, prev], msg));
+    box.appendChild(pbox);
+  }
+  function paperOf(m) {
+    return { sections: m.sections.map(function (s) {
+      return { titleTh: s.titleTh, titleEn: s.titleEn, introTh: s.introTh, introEn: s.introEn, questions: s.qs.map(function (q) {
+        return { id: "p" + q.uid, type: q.type, textTh: q.textTh, textEn: q.textEn, points: Number(q.points) || 0,
+          media: { image: q.media.image || "", video: ytId(q.media.video) }, options: q.type === "truefalse" ? TF : q.options };
+      }) };
+    }) };
+  }
+
+  function mediaEditor(q, n, dirty, redrawCard) {
+    var box = h("div", { class: "staff-media" });
+    var status = h("p", { class: "staff-upload hint", "aria-live": "polite" });
+    var link = input({ "data-f": "image", type: "url", inputmode: "url", value: q.media.image || null });
+    link.addEventListener("change", function () { q.media.image = link.value.trim(); dirty(); redrawCard(); });
+    var file = h("input", { type: "file", "data-f": "imageFile", class: "sr-only", accept: "image/jpeg,image/png,image/webp" });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      clear(status);
+      if (["image/jpeg", "image/png", "image/webp"].indexOf(f.type) < 0) return showError(status, { code: "bad_type" });
+      if (f.size > 5 * 1024 * 1024) return showError(status, { code: "too_big" });
+      status.textContent = t("staff.uploading");
+      var rd = new FileReader();
+      rd.onload = function () {
+        var b64 = String(rd.result).split(",")[1] || "";
+        Api.call("uploadImage", { type: f.type, name: f.name, base64: b64 }).then(function (r) {
+          q.media.image = r.url; dirty(); redrawCard();
+        }, function (e) { fail(status, e); });
+      };
+      rd.onerror = function () { showError(status, { code: "bad_type" }); };
+      rd.readAsDataURL(f);
+    });
+    var pic = [field(t("staff.imageLink"), link, t("staff.imageHint")),
+      h("div", { class: "exam-actions staff-media-acts" }, [h("label", { class: "btn btn-outline btn-sm staff-file" }, [h("span", { text: t("staff.upload") }), file]),
+        q.media.image ? btn(t("staff.removeImage"), { "data-act": "removeImage", onclick: function () { q.media.image = ""; dirty(); redrawCard(); } }, "btn-outline btn-sm btn-danger") : null]),
+      status];
+    if (q.media.image) pic.push(h("div", { class: "staff-media-img" }, [h("img", { src: q.media.image, alt: t("exam.imgAlt", { n: n }), loading: "lazy" })]));
+    box.appendChild(h("div", { class: "staff-media-part" }, pic));
+    var vid = input({ "data-f": "video", type: "url", inputmode: "url", value: q.media.video || null });
+    var prev = h("div", { class: "staff-video" });
+    var showVid = function () {
+      clear(prev);
+      var id = ytId(vid.value);
+      prev.hidden = !id;
+      if (id) prev.appendChild(h("iframe", { src: "https://www.youtube-nocookie.com/embed/" + id + "?rel=0", title: t("exam.video", { n: n }), allow: "fullscreen", allowfullscreen: true, loading: "lazy", referrerpolicy: "strict-origin-when-cross-origin" }));
+    };
+    var badNote = h("p", { class: "hint staff-vid-bad", hidden: true, text: t("staff.videoBad") });
+    vid.addEventListener("input", function () { q.media.video = vid.value.trim(); dirty(); badNote.hidden = !vid.value.trim() || !!ytId(vid.value); showVid(); });
+    box.appendChild(h("div", { class: "staff-media-part" }, [field(t("staff.videoLink"), vid, t("staff.videoHint")), badNote, prev]));
+    showVid();
+    return box;
+  }
+
+  /* the right answer for each type; edit = options can be changed (draft) */
+  function keyEditor(q, n, edit, dirty, redrawCard) {
+    var box = h("div", { class: "staff-key" });
+    var name = "key-" + q.uid;
+    if (q.type === "choice" || q.type === "multi" || q.type === "truefalse") {
+      var multi = q.type === "multi", opts = q.type === "truefalse" ? TF : q.options;
+      box.appendChild(h("p", { class: "staff-label", text: t(multi ? "staff.keyMulti" : "staff.keyOne") }));
+      var list = h("div", { class: "staff-opts" });
+      opts.forEach(function (o, i) {
+        var checked = multi ? (q.key || []).indexOf(o.id) > -1 : q.key === o.id;
+        var k = h("input", { type: multi ? "checkbox" : "radio", name: name, "data-f": "key", value: o.id, checked: checked,
+          "aria-label": t("staff.keyIs", { o: o.id.toUpperCase() }) });
+        k.addEventListener("change", function () {
+          if (multi) q.key = [].map.call(list.querySelectorAll("[data-f=key]:checked"), function (x) { return x.value; });
+          else q.key = k.value;
+          dirty();
+        });
+        var row = [h("label", { class: "staff-keybox" }, [k, h("span", { class: "staff-letter", "aria-hidden": "true", text: o.id === "t" || o.id === "f" ? "" : o.id.toUpperCase() })])];
+        if (q.type === "truefalse" || !edit) {
+          row.push(h("span", { class: "staff-opt-text", text: [o.th, o.en].filter(Boolean).join(" / ") }));
+          if (o.image) row.push(h("img", { class: "staff-opt-img", src: o.image, alt: t("exam.optAlt", { n: n, o: i + 1 }), loading: "lazy" }));
+        } else {
+          var th = input({ "data-f": "optTh", "aria-label": t("staff.optTh", { o: o.id.toUpperCase() }), value: o.th || null });
+          var en = input({ "data-f": "optEn", lang: "en", "aria-label": t("staff.optEn", { o: o.id.toUpperCase() }), value: o.en || null });
+          th.addEventListener("input", function () { o.th = th.value; dirty(); });
+          en.addEventListener("input", function () { o.en = en.value; dirty(); });
+          var img = input({ "data-f": "optImage", type: "url", inputmode: "url", value: o.image || null });
+          img.addEventListener("input", function () { o.image = img.value.trim(); dirty(); });
+          row.push(h("div", { class: "staff-opt-fields" }, [th, en,
+            h("details", { class: "staff-more", open: o.image ? true : null }, [h("summary", { text: t("staff.optImage") }), field(t("staff.imageLink"), img)])]));
+          if (q.options.length > 2) row.push(btn(t("staff.remove"), { "data-act": "removeOpt", "aria-label": t("staff.removeOpt", { o: o.id.toUpperCase() }), onclick: function () {
+            q.options.splice(i, 1);
+            if (multi) q.key = (q.key || []).filter(function (x) { return x !== o.id; }); else if (q.key === o.id) q.key = null;
+            dirty(); redrawCard();
+          } }, "btn-outline btn-sm btn-danger"));
+        }
+        list.appendChild(h("div", { class: "staff-opt" }, row));
+      });
+      box.appendChild(list);
+      if (edit && q.type !== "truefalse" && q.options.length < 6) box.appendChild(btn(t("staff.addOpt"), { "data-act": "addOpt", onclick: function () {
+        var used = q.options.map(function (x) { return x.id; });
+        var id = LETTERS.split("").filter(function (l) { return used.indexOf(l) < 0; })[0];
+        q.options.push(opt(id)); dirty(); redrawCard();
+      } }, "btn-outline btn-sm"));
+    } else if (q.type === "number") {
+      var v = input({ "data-f": "keyValue", inputmode: "decimal", value: q.key.value || null });
+      var tol = input({ "data-f": "keyTol", inputmode: "decimal", value: q.key.tol || null });
+      v.addEventListener("input", function () { q.key.value = v.value.trim(); dirty(); });
+      tol.addEventListener("input", function () { q.key.tol = tol.value.trim(); dirty(); });
+      box.appendChild(h("div", { class: "staff-row" }, [field(t("staff.keyValue"), v), field(t("staff.keyTol"), tol, t("staff.keyTolHint"))]));
+    } else if (q.type === "short") {
+      var l = area({ "data-f": "keyList", rows: "3" }, (q.key || []).join("\n"));
+      l.addEventListener("input", function () { q.key = l.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); dirty(); });
+      box.appendChild(field(t("staff.keyList"), l, t("staff.keyListHint")));
+    } else {
+      box.appendChild(h("p", { class: "hint", text: t("staff.writtenHint") }));
+      if (edit) {
+        var g = area({ "data-f": "guide", rows: "3" }, q.guide);
+        g.addEventListener("input", function () { q.guide = g.value; dirty(); });
+        box.appendChild(field(t("staff.guide"), g));
+      } else if (q.guide) box.appendChild(h("p", { class: "staff-guide", text: t("staff.guideIs", { text: q.guide }) }));
+    }
+    return box;
+  }
+
+  /* open or closed: only keys and points change, and submitted attempts are scored again */
+  function keysEditor(box, ed) {
+    var m = ed.model;
+    var dirty = function () { setDirty(ed, true); };
+    box.appendChild(h("p", { class: "notice staff-locked", text: t("staff.locked") }));
+    m.sections.forEach(function (s, si) {
+      var sec = h("section", { class: "card staff-section", "aria-label": t("staff.section", { n: si + 1 }) },
+        [h("h3", { class: "staff-q-num", text: s.titleTh || s.titleEn || t("staff.section", { n: si + 1 }) })]);
+      s.qs.forEach(function (q) {
+        var n = numberOf(m, q), card = h("div", { class: "staff-q" });
+        var pts = input({ "data-f": "points", type: "number", min: "0.5", step: "0.5", inputmode: "decimal", class: "exam-input staff-points", value: q.points });
+        pts.addEventListener("input", function () { q.points = pts.value; dirty(); });
+        card.appendChild(h("div", { class: "staff-q-head" }, [h("h4", { class: "staff-q-num", text: t("staff.qn", { n: n }) }), chip(t("staff.type." + q.type))]));
+        if (q.textTh) card.appendChild(h("p", { class: "staff-q-text", text: q.textTh }));
+        if (q.textEn) card.appendChild(h("p", { class: "staff-q-text staff-sub", lang: "en", text: q.textEn }));
+        if (q.media.image) card.appendChild(h("div", { class: "staff-media-img" }, [h("img", { src: q.media.image, alt: t("exam.imgAlt", { n: n }), loading: "lazy" })]));
+        card.appendChild(keyEditor(q, n, false, dirty, function () {}));
+        card.appendChild(field(t("staff.points"), pts));
+        sec.appendChild(card);
+      });
+      box.appendChild(sec);
+    });
+    var msg = slot();
+    var save = btn(t("staff.saveKeys"), { id: "keys-save" });
+    save.addEventListener("click", function () {
+      clear(msg);
+      var bad = localCheck(m);
+      if (bad) return showError(msg, bad);
+      App.confirm({ title: t("staff.saveKeys"), text: t("staff.rescoreText"), ok: t("staff.saveKeysOk") }).then(function (ok) {
+        if (!ok) return;
+        busy(save, true);
+        Api.call("saveKeys", { examId: ed.id, questions: flat(m).map(function (x) { return { id: x.q.id, key: keyOut(x.q), points: Number(x.q.points) }; }) })
+          .then(function (r) {
+            S.edits[ed.id] = editOf(r.exam);
+            App.toast(t("staff.keysSaved", { n: r.rescored }));
+            renderExam(box.parentNode, ed.id, "edit");
+          }, function (e) { busy(save, false); fail(msg, e); });
+      });
+    });
+    box.appendChild(saveBar(ed, [save], msg));
+  }
+
+  /* ---------- settings tab ---------- */
+  function localDT(ms) {
+    if (!ms) return "";
+    var d = new Date(Number(ms)), p = function (x) { return (x < 10 ? "0" : "") + x; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function settingsTab(box, ed) {
+    var e = ed.model.exam;
+    var msg = slot();
+    var minutes = input({ id: "set-minutes", type: "number", min: "1", max: "600", inputmode: "numeric", value: String(e.minutes) });
+    var closeAt = input({ id: "set-closeAt", type: "datetime-local", value: localDT(e.closeAt) || null });
+    var rule = e.passRule || { type: "none" };
+    var pType = h("select", { id: "set-passType", class: "exam-input" }, ["none", "percent", "score", "count"].map(function (x) { return h("option", { value: x, text: t("staff.pass." + x) }); }));
+    pType.value = rule.type;
+    var pValue = input({ id: "set-passValue", type: "number", min: "0", step: "any", inputmode: "decimal", value: rule.value !== undefined ? String(rule.value) : null });
+    var valueField = field(t("staff.passValue"), pValue);
+    var showValue = function () { valueField.hidden = pType.value === "none"; };
+    pType.addEventListener("change", showValue); showValue();
+    var save = h("button", { type: "submit", id: "set-save", class: "btn btn-primary", text: t("staff.saveSettings") });
+    box.appendChild(h("form", { class: "card staff-form", novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      clear(msg);
+      busy(save, true);
+      var ca = closeAt.value ? new Date(closeAt.value).getTime() : "";
+      Api.call("examSettings", { id: ed.id, minutes: Number(minutes.value), closeAt: ca, passRule: { type: pType.value, value: Number(pValue.value) },
+        showScore: box.querySelector("#set-showScore").checked, showAnswers: box.querySelector("#set-showAnswers").checked,
+        shuffleQuestions: box.querySelector("#set-shuffleQuestions").checked, shuffleOptions: box.querySelector("#set-shuffleOptions").checked })
+        .then(function (r) {
+          busy(save, false);
+          ed.full.exam = r.exam;
+          ["minutes", "closeAt", "passRule", "showScore", "showAnswers", "shuffleQuestions", "shuffleOptions", "updatedAt"].forEach(function (k) { e[k] = r.exam[k]; });
+          App.toast(r.rescored ? t("staff.settingsSavedN", { n: r.rescored }) : t("staff.settingsSaved"));
+        }, function (err) { busy(save, false); fail(msg, err); });
+    } }, [h("h3", { text: t("staff.tab.settings") }),
+      h("div", { class: "staff-row" }, [field(t("staff.minutes"), minutes), field(t("staff.closeAt"), closeAt, t("staff.closeAtHint"))]),
+      h("div", { class: "staff-row" }, [field(t("staff.passType"), pType), valueField]),
+      h("div", { class: "choice-list" }, [check("set-showScore", t("staff.showScore"), e.showScore), check("set-showAnswers", t("staff.showAnswers"), e.showAnswers),
+        check("set-shuffleQuestions", t("staff.shuffleQuestions"), e.shuffleQuestions), check("set-shuffleOptions", t("staff.shuffleOptions"), e.shuffleOptions)]),
+      e.kind === "pre" ? h("p", { class: "hint", text: t("staff.answersPreHint") }) : null,
+      msg, save]));
+    var next = e.state === "draft" ? "open" : e.state === "open" ? "closed" : "open";
+    var smsg = slot();
+    var stateBtn = btn(t("staff.state.to." + next + (e.state === "closed" ? "Again" : "")), { id: "set-state" }, next === "closed" ? "btn-outline btn-danger" : "btn-primary");
+    stateBtn.addEventListener("click", function () {
+      clear(smsg);
+      if (ed.dirty) return showError(smsg, { code: "unsaved" });
+      App.confirm({ title: stateBtn.textContent, text: t("staff.state.confirm." + next), ok: stateBtn.textContent, danger: next === "closed" }).then(function (ok) {
+        if (!ok) return;
+        busy(stateBtn, true);
+        Api.call("setExamState", { id: ed.id, state: next }).then(function (ex) {
+          ed.full.exam = ex;
+          S.edits[ed.id] = editOf(ed.full);
+          App.toast(t("staff.stateNow", { state: stateText(ex.state) }));
+          renderExam(box.parentNode, ed.id, "settings");
+        }, function (err) { busy(stateBtn, false); fail(smsg, err); });
+      });
+    });
+    box.appendChild(h("div", { class: "card staff-form" }, [h("h3", { text: t("staff.stateTitle") }),
+      h("p", { text: t("staff.stateIs", { state: stateText(e.state) }) }), h("p", { class: "hint", text: t("staff.state.hint." + e.state) }), smsg, stateBtn]));
+    box.appendChild(sharedCard(box, ed));
+  }
+  /* plan ก.: one shared code for this exam; the code is shown only right after it is made */
+  function sharedCard(box, ed) {
+    var e = ed.model.exam, on = !!e.sharedOn, msg = slot();
+    var card = h("div", { id: "shared-card", class: "card staff-form" }, [h("h3", { text: t("staff.shared.title") }),
+      h("p", { class: "hint", text: t("staff.shared.hint") }),
+      h("p", { id: "shared-state", text: on ? t("staff.shared.isOn") : t("staff.shared.isOff") })]);
+    if (ed.newShared) card.appendChild(h("div", { class: "notice staff-shared-code", role: "status" }, [
+      h("p", { text: t("staff.shared.code") }), h("p", { id: "shared-code", class: "exam-mycode-code", text: ed.newShared }),
+      h("p", { class: "hint", text: t("staff.shared.once") })]));
+    var call = function (b, p, text) {
+      clear(msg);
+      var go = function () {
+        busy(b, true);
+        Api.call("examSettings", Object.assign({ id: ed.id }, p)).then(function (r) {
+          ed.full.exam = r.exam; e.sharedOn = r.exam.sharedOn; e.hasShared = r.exam.hasShared;
+          ed.newShared = r.sharedCode || null;
+          var parent = box.parentNode; renderExam(parent, ed.id, "settings");
+          var c = document.getElementById("shared-card"); if (c) c.scrollIntoView({ block: "nearest" });
+        }, function (err) { busy(b, false); fail(msg, err); });
+      };
+      if (!text) return go();
+      App.confirm({ title: b.textContent, text: text, ok: b.textContent }).then(function (ok) { if (ok) go(); });
+    };
+    var row = h("div", { class: "staff-row-end" });
+    if (!on) {
+      var onB = btn(t("staff.shared.turnOn"), { id: "shared-on" }, "btn-outline");
+      onB.addEventListener("click", function () { call(onB, { sharedOn: true }, e.hasShared ? t("staff.shared.newText") : ""); });
+      row.appendChild(onB);
+    } else {
+      var newB = btn(t("staff.shared.renew"), { id: "shared-new" }, "btn-outline");
+      newB.addEventListener("click", function () { call(newB, { sharedOn: true, newShared: true }, t("staff.shared.newText")); });
+      var offB = btn(t("staff.shared.turnOff"), { id: "shared-off" }, "btn-outline btn-danger");
+      offB.addEventListener("click", function () { ed.newShared = null; call(offB, { sharedOn: false }, t("staff.shared.offText")); });
+      row.appendChild(newB); row.appendChild(offB);
+    }
+    card.appendChild(msg); card.appendChild(row);
+    return card;
+  }
+
+  /* ---------- people (admins) ---------- */
+  function staffView() {
+    var body = frame(); loading(body);
+    var msg = slot();
+    slow(Promise.all([Api.call("staffList"), Api.call("courses")])).then(fresh(function (r) {
+      clear(body);
+      var people = r[0], courses = r[1];
+      var cname = {};
+      courses.forEach(function (c) { cname[c.id] = c.nameTh || c.nameEn; });
+      body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
+      body.appendChild(h("h2", { text: t("staff.people") }));
+      body.appendChild(h("p", { class: "hint", text: t("staff.peopleHint") }));
+      body.appendChild(msg);
+      var list = h("div", { class: "staff-list" });
+      people.forEach(function (p) {
+        var cs = p.role === "admin" ? t("staff.allCourses") : (p.courses || []).map(function (id) { return cname[id] || id; }).join(", ") || t("staff.noCourse");
+        list.appendChild(h("div", { class: "card staff-person", "data-email": p.email }, [
+          h("p", { class: "staff-person-email", text: p.email }),
+          h("p", { class: "exam-meta", text: t(p.role === "admin" ? "staff.role.admin" : "staff.role.proctor") + " · " + cs }),
+          p.fixed ? h("p", { class: "hint", text: t("staff.fixed") }) : h("div", { class: "exam-actions" }, [
+            btn(t("staff.edit"), { "data-act": "edit", onclick: function () { fillForm(p); } }, "btn-outline btn-sm"),
+            btn(t("staff.remove"), { "data-act": "remove", onclick: function () {
+              App.confirm({ title: t("staff.removePerson"), text: t("staff.removePersonText", { email: p.email }), ok: t("staff.remove"), danger: true }).then(function (ok) {
+                if (!ok) return;
+                Api.call("saveStaff", { email: p.email, role: "none" }).then(fresh(function () { App.toast(t("staff.personRemoved")); staffView(); }), function (e) { fail(msg, e); });
+              });
+            } }, "btn-outline btn-sm btn-danger")])
+        ]));
+      });
+      body.appendChild(list);
+      var fmsg = slot();
+      var email = input({ id: "st-email", type: "email", autocomplete: "off", inputmode: "email" });
+      var name = input({ id: "st-name" });
+      var role = h("select", { id: "st-role", class: "exam-input" }, [h("option", { value: "proctor", text: t("staff.role.proctor") }), h("option", { value: "admin", text: t("staff.role.admin") })]);
+      var boxes = h("div", { class: "choice-list" }, courses.map(function (c) { return check("st-course-" + c.id, c.nameTh || c.nameEn); }));
+      var save = h("button", { type: "submit", id: "st-save", class: "btn btn-primary", text: t("staff.savePerson") });
+      var fillForm = function (p) {
+        email.value = p.email; name.value = p.name || ""; role.value = p.role;
+        courses.forEach(function (c) { document.getElementById("st-course-" + c.id).checked = (p.courses || []).indexOf(c.id) > -1; });
+        email.focus();
+      };
+      body.appendChild(h("form", { class: "card staff-form", novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        busy(save, true);
+        var picked = courses.filter(function (c) { return document.getElementById("st-course-" + c.id).checked; }).map(function (c) { return c.id; });
+        Api.call("saveStaff", { email: email.value.trim(), name: name.value.trim(), role: role.value, courses: picked })
+          .then(fresh(function () { App.toast(t("staff.personSaved")); staffView(); }), function (e) { busy(save, false); fail(fmsg, e); });
+      } }, [h("h3", { text: t("staff.addPerson") }), field(t("staff.email"), email), field(t("staff.personName"), name), field(t("staff.role"), role),
+        h("fieldset", { class: "field" }, [h("legend", { text: t("staff.personCourses") }), h("p", { class: "hint", text: t("staff.personCoursesHint") }), boxes]),
+        fmsg, save]));
+      done("staff");
+    }), fresh(function (e) { clear(body); body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") })); body.appendChild(msg); fail(msg, e); done("staff"); }));
+  }
+
+  /* ---------- candidates tab (#staff/exam/<id>/people): course list, invite codes, retake / extra time ---------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function fmtTime(ms) {
+    if (!ms) return "";
+    try { return new Date(ms).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  /* Excel paste: one person per line, cells name ⇥ email ⇥ org (commas when there is no tab) */
+  function parsePaste(text, have) {
+    var seen = Object.assign({}, have);
+    return String(text || "").split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (line, i) {
+      var c = (line.indexOf("\t") > -1 ? line.split("\t") : line.split(",")).map(function (x) { return x.trim(); });
+      var r = { row: i + 1, name: (c[0] || "").replace(/\s+/g, " "), email: (c[1] || "").toLowerCase(), org: c[2] || "" };
+      if (!r.name) r.reason = "bad_name";
+      else if (!EMAIL_RE.test(r.email)) r.reason = "bad_email";
+      else if (seen[r.email]) r.reason = "duplicate";
+      else seen[r.email] = 1;
+      return r;
+    });
+  }
+  function attemptText(a) {
+    if (!a) return t("staff.cand.notStarted");
+    if (a.state === "in_progress") return t("exam.st.inProgress");
+    var s = t("exam.st.submitted");
+    if (a.max) s += " " + t("staff.cand.score", { total: a.total, max: a.max });
+    if (a.result === "pass" || a.result === "fail" || a.result === "pending") s += " · " + t("exam.res." + a.result);
+    if (a.attempts > 1) s += " · " + t("staff.cand.attempts", { n: a.attempts });
+    return s;
+  }
+  function grantText(g) {
+    var s = g.kind === "extra_time" ? t("staff.grant.extraIs", { n: g.minutes }) : t("staff.grant.retakeIs");
+    if (g.reason) s += " — " + g.reason;
+    if (g.kind === "retake" && g.used) s += " " + t("staff.grant.used");
+    return s;
+  }
+  function peopleTab(box, full) {
+    var ex = full.exam, courseId = ex.courseId, people = [], exams = [], pick = null;
+    var msg = slot();
+    var quota = h("p", { id: "cand-quota", class: "hint", hidden: true });
+    function showQuota() {
+      var q = S.me && S.me.mailQuota;
+      quota.hidden = typeof q !== "number";
+      if (!quota.hidden) quota.textContent = t("staff.cand.quota", { n: q });
+    }
+    var all = h("input", { type: "checkbox", id: "cand-all" });
+    var sendB = btn(t("staff.cand.send"), { id: "cand-send" });
+    var resendB = btn(t("staff.cand.resend"), { id: "cand-resend" }, "btn-outline");
+    var listBox = h("div", { id: "cand-list", class: "staff-cand-list" });
+    var count = h("h3", { text: t("staff.cand.title") });
+
+    function chosen() {
+      return [].slice.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]:checked")).map(function (c) { return c.closest("tr").getAttribute("data-cand"); });
+    }
+    function drawList() {
+      clear(listBox);
+      count.textContent = t("staff.cand.titleN", { n: people.length });
+      all.checked = false;
+      if (!people.length) { listBox.appendChild(h("p", { class: "muted", text: t("staff.cand.none") })); return; }
+      var cols = [t("staff.cand.pick"), t("staff.cand.name"), t("staff.email"), t("staff.cand.code"), t("staff.cand.sent")]
+        .concat(exams.map(function (e) { return kindText(e.kind) + (e.id === ex.id ? " " + t("staff.cand.thisExam") : ""); }))
+        .concat([t("staff.cand.grants"), t("staff.cand.actions")]);
+      var rows = people.map(function (p) {
+        var cells = [
+          h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
+          h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
+            p.source === "reg" ? chip(t("staff.cand.fromReg"), "staff-from-reg") : null,
+            p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending"),
+            p.confirmed || !sameEmail(p) ? null : chip(t("staff.cand.sameEmail"), "staff-same-email")]),
+          h("span", { class: "staff-cand-email", text: p.email }),
+          h("span", { class: "staff-code", text: p.codeLast4 ? "••••-" + p.codeLast4 : t("staff.cand.noCode") }),
+          fmtTime(p.sentAt) || "—"
+        ].concat(exams.map(function (e) { return attemptText(p.exams && p.exams[e.id]); }));
+        var gs = (p.grants || []).filter(function (g) { return g.examId === ex.id; });
+        cells.push(gs.length ? h("ul", { class: "staff-grants" }, gs.map(function (g) { return h("li", { text: grantText(g) }); })) : "—");
+        var acts = h("div", { class: "staff-row-end" }, [
+          btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm")
+        ]);
+        if (!p.confirmed) {
+          acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
+          if (people.some(function (o) { return o.id !== p.id; })) acts.appendChild(btn(t("staff.cand.merge"), { "data-act": "merge", "aria-label": t("staff.cand.mergeOne", { name: p.name }) }, "btn-outline btn-sm"));
+        }
+        var hasAtt = p.exams && Object.keys(p.exams).length;
+        if (!hasAtt) acts.appendChild(btn(t("staff.remove"), { "data-act": "remove", "aria-label": t("staff.cand.removeOne", { name: p.name }) }, "btn-outline btn-sm btn-danger"));
+        acts.addEventListener("click", function (ev) {
+          var b = ev.target.closest("button");
+          if (!b) return;
+          if (b.getAttribute("data-act") === "grant") return openGrant(p);
+          if (b.getAttribute("data-act") === "merge") return openMerge(p);
+          if (b.getAttribute("data-act") === "confirm") {
+            busy(b, true);
+            return Api.call("confirmCandidate", { id: p.id }).then(fresh(function () { App.toast(t("staff.cand.confirmed", { name: p.name })); load(); }),
+              function (e) { busy(b, false); fail(msg, e); });
+          }
+          App.confirm({ title: t("staff.cand.removeOne", { name: p.name }), text: t("staff.cand.removeText"), ok: t("staff.remove"), danger: true }).then(function (ok) {
+            if (!ok) return;
+            Api.call("removeCandidate", { id: p.id }).then(fresh(function () { App.toast(t("staff.cand.removed")); load(); }), function (e) { fail(msg, e); });
+          });
+        });
+        cells.push(acts);
+        return { id: p.id, cells: cells };
+      });
+      var head = h("tr", null, cols.map(function (c) { return h("th", { scope: "col", text: c }); }));
+      var body = rows.map(function (r) { return h("tr", { class: "staff-cand", "data-cand": r.id }, r.cells.map(function (c) { return h("td", null, [typeof c === "object" ? c : String(c)]); })); });
+      listBox.appendChild(h("div", { class: "staff-table-wrap", tabindex: "0", role: "region", "aria-label": t("staff.cand.title") },
+        [h("table", { class: "staff-table" }, [h("thead", null, [head]), h("tbody", null, body)])]));
+    }
+    function load() {
+      return slow(Promise.all([Api.call("candidates", { courseId: courseId }), Api.call("courses")])).then(fresh(function (r) {
+        people = r[0] || [];
+        var c = (r[1] || []).filter(function (x) { return x.id === courseId; })[0];
+        exams = c ? c.exams.filter(function (e) { return e.state !== "draft" || e.id === ex.id; }) : [ex];
+        drawList();
+      }), function (e) { fail(msg, e); });
+    }
+    function send(resend) {
+      var ids = chosen();
+      clear(msg);
+      if (!ids.length) return showError(msg, { code: "pick_people" });
+      var go = function () {
+        busy(sendB, true); busy(resendB, true);
+        slow(Api.call("sendCodes", { courseId: courseId, ids: ids, resend: resend }), t("staff.busy.sending")).then(fresh(function (r) {
+          busy(sendB, false); busy(resendB, false);
+          var parts = [t("staff.cand.sentN", { n: r.sent })];
+          if (r.skipped) parts.push(t("staff.cand.skippedSent", { n: r.skipped }));
+          if (r.inExam) parts.push(t("staff.cand.inExamN", { n: r.inExam }));
+          if (r.failed) parts.push(t("staff.cand.failedN", { n: r.failed }));
+          clear(msg).appendChild(h("p", { class: "notice" + (r.failed ? " notice-warn" : ""), role: "status", text: parts.join(" · ") }));
+          Api.call("me").then(function (me) { S.me = me; showQuota(); }, function () {});
+          load();
+        }), function (e) { busy(sendB, false); busy(resendB, false); fail(msg, e); });
+      };
+      if (!resend) return go();
+      App.confirm({ title: t("staff.cand.resend"), text: t("staff.cand.resendText", { n: ids.length }), ok: t("staff.cand.resendOk") }).then(function (ok) { if (ok) go(); });
+    }
+    sendB.addEventListener("click", function () { send(false); });
+    resendB.addEventListener("click", function () { send(true); });
+    all.addEventListener("change", function () {
+      [].forEach.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]"), function (c) { c.checked = all.checked; });
+    });
+
+    /* merge: a self-registered person is someone already on the list → their attempts move there */
+    /* the person on the list with the same email (confirmed first): the walk-in form never says an email is taken, so staff see it here */
+    function sameEmail(p) {
+      var em = String(p.email || "").toLowerCase();
+      var hits = people.filter(function (o) { return o.id !== p.id && String(o.email || "").toLowerCase() === em; });
+      return hits.filter(function (o) { return o.confirmed; })[0] || hits[0] || null;
+    }
+    var mergeBox = h("section", { id: "merge-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
+    function openMerge(p) {
+      clear(mergeBox);
+      mergeBox.hidden = false;
+      var others = people.filter(function (o) { return o.id !== p.id; });
+      var into = h("select", { id: "merge-into", class: "exam-input" }, others.map(function (o) { return h("option", { value: o.id, text: o.name + " · " + o.email }); }));
+      var same = sameEmail(p);
+      if (same) into.value = same.id;
+      var mmsg = slot();
+      var save = btn(t("staff.cand.mergeGo"), { id: "merge-save" });
+      var cancel = btn(t("staff.cancel"), { id: "merge-cancel" }, "btn-outline");
+      cancel.addEventListener("click", function () { mergeBox.hidden = true; });
+      save.addEventListener("click", function () {
+        clear(mmsg);
+        var target = others.filter(function (o) { return o.id === into.value; })[0];
+        App.confirm({ title: t("staff.cand.mergeOne", { name: p.name }), text: t("staff.cand.mergeText", { name: p.name, into: target ? target.name : "" }), ok: t("staff.cand.mergeGo") }).then(function (ok) {
+          if (!ok) return;
+          busy(save, true);
+          Api.call("confirmCandidate", { id: p.id, mergeInto: into.value }).then(fresh(function () {
+            mergeBox.hidden = true; App.toast(t("staff.cand.merged")); load();
+          }), function (e) { busy(save, false); fail(mmsg, e); });
+        });
+      });
+      [h("h3", { text: t("staff.cand.mergeOne", { name: p.name }) }), h("p", { class: "hint", text: t("staff.cand.mergeHint", { email: p.email }) }),
+        field(t("staff.cand.mergeInto"), into), mmsg, h("div", { class: "staff-row-end" }, [save, cancel])].forEach(function (x) { mergeBox.appendChild(x); });
+      into.focus();
+      mergeBox.scrollIntoView({ block: "nearest" });
+    }
+
+    /* grant: retake or extra time for this exam, with a reason */
+    var grantBox = h("section", { id: "grant-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
+    function openGrant(p) {
+      pick = p;
+      clear(grantBox);
+      grantBox.hidden = false;
+      var kind = h("select", { id: "grant-kind", class: "exam-input" }, [
+        h("option", { value: "retake", text: t("staff.grant.retake") }), h("option", { value: "extra_time", text: t("staff.grant.extra") })]);
+      var mins = input({ id: "grant-minutes", type: "number", min: "1", max: "600", inputmode: "numeric", value: "10" });
+      var minsField = field(t("staff.grant.minutes"), mins);
+      var reason = area({ id: "grant-reason" });
+      var gmsg = slot();
+      var save = btn(t("staff.grant.save"), { id: "grant-save" });
+      var cancel = btn(t("staff.cancel"), { id: "grant-cancel" }, "btn-outline");
+      var sync = function () { minsField.hidden = kind.value !== "extra_time"; };
+      kind.addEventListener("change", sync); sync();
+      cancel.addEventListener("click", function () { grantBox.hidden = true; pick = null; });
+      save.addEventListener("click", function () {
+        clear(gmsg);
+        var m = Number(mins.value);
+        if (kind.value === "extra_time" && !(m >= 1 && m <= 600)) return showError(gmsg, { code: "bad_minutes" });
+        if (!reason.value.trim()) return showError(gmsg, { code: "bad_reason" });
+        busy(save, true);
+        Api.call("grant", { candidateId: p.id, examId: ex.id, kind: kind.value, minutes: kind.value === "extra_time" ? m : undefined, reason: reason.value.trim() })
+          .then(fresh(function (r) {
+            grantBox.hidden = true; pick = null;
+            App.toast(kind.value === "extra_time" ? (r.used ? t("staff.grant.extraNow", { n: m }) : t("staff.grant.extraLater", { n: m })) : t("staff.grant.retakeOk"));
+            load();
+          }), function (e) { busy(save, false); fail(gmsg, e); });
+      });
+      grantBox.appendChild(h("h3", { text: t("staff.grant.title", { name: p.name }) }));
+      grantBox.appendChild(h("p", { class: "hint", text: t("staff.grant.hint", { exam: ex.titleTh || ex.titleEn || t("staff.untitled") }) }));
+      [field(t("staff.grant.kind"), kind), minsField, field(t("staff.grant.reason"), reason, t("staff.grant.reasonHint")), gmsg,
+        h("div", { class: "staff-row-end" }, [save, cancel])].forEach(function (x) { grantBox.appendChild(x); });
+      kind.focus();
+      grantBox.scrollIntoView({ block: "nearest" });
+    }
+
+    /* add people: paste from Excel → check → add */
+    var paste = area({ id: "cand-paste", rows: "5", spellcheck: "false" });
+    var file = h("input", { type: "file", id: "cand-file", class: "staff-file",
+      accept: ".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var fileNote = h("p", { id: "cand-file-note", class: "hint", "aria-live": "polite" });
+    var template = h("a", { id: "cand-template", class: "btn btn-outline btn-sm", href: "templates/people-template.xlsx", download: "", text: t("staff.cand.template") });
+    var sendNowBox = check("cand-send-now", t("staff.cand.sendNow"), true), sendNow = sendNowBox.querySelector("input");
+    var checkB = btn(t("staff.cand.check"), { id: "cand-check" }, "btn-outline");
+    var preview = h("div", { class: "staff-cand-preview-box" });
+    var amsg = slot();
+    var rows = [];
+    function drawPreview() {
+      clear(preview);
+      if (!rows.length) return;
+      var ok = rows.filter(function (r) { return !r.reason; }).length;
+      var tbl = table([t("staff.cand.row"), t("staff.cand.name"), t("staff.email"), t("staff.organiser"), t("staff.cand.check.result")], rows.map(function (r) {
+        return [r.row, r.name, r.email, r.org, r.reason ? h("span", { class: "staff-bad", text: t("staff.reason." + r.reason) }) : t("staff.cand.okRow")];
+      }));
+      tbl.classList.add("staff-cand-preview");
+      preview.appendChild(tbl);
+      var mailNow = sendNow.checked;
+      var q = S.me && S.me.mailQuota;
+      if (mailNow && typeof q === "number" && ok > q) preview.appendChild(h("p", { class: "notice notice-warn", text: t("staff.cand.overQuota", { n: ok, q: q }) }));
+      var add = btn(t(mailNow ? "staff.cand.addSendN" : "staff.cand.addN", { n: ok }), { id: "cand-add", disabled: !ok });
+      add.addEventListener("click", function () {
+        busy(add, true);
+        Api.call("addCandidates", { courseId: courseId, rows: rows.map(function (r) { return { name: r.name, email: r.email, org: r.org }; }) }).then(fresh(function (res) {
+          return (mailNow && res.ids && res.ids.length ? sendAll(res.ids) : Promise.resolve(null)).then(function (sent) { return [res, sent]; });
+        })).then(function (pair) {
+          if (!pair) return;
+          var res = pair[0], sent = pair[1];
+          var kids = [h("p", { text: t("staff.cand.addedN", { n: res.added }) })];
+          if (sent) {
+            var parts = [t("staff.cand.sentN", { n: sent.sent })];
+            if (sent.inExam) parts.push(t("staff.cand.inExamN", { n: sent.inExam }));
+            if (sent.failed) parts.push(t("staff.cand.failedN", { n: sent.failed }));
+            if (sent.error) parts.push(t("staff.cand.sendStopped", { n: sent.left }) + " " + errText(sent.error));
+            kids.push(h("p", { class: sent.failed || sent.error ? "staff-bad" : null, text: parts.join(" · ") }));
+          }
+          if (res.skipped && res.skipped.length) {
+            kids.push(h("p", { text: t("staff.cand.skippedN", { n: res.skipped.length }) }));
+            kids.push(h("ul", null, res.skipped.map(function (s) {
+              return h("li", { text: t("staff.cand.skipRow", { row: s.row, why: t(has("staff.reason." + s.reason) ? "staff.reason." + s.reason : "staff.reason.bad_name") }) });
+            })));
+          }
+          clear(amsg).appendChild(h("div", { class: "notice staff-cand-result", role: "status" }, kids));
+          paste.value = ""; fileNote.textContent = ""; rows = []; drawPreview();
+          if (sent) Api.call("me").then(function (me) { S.me = me; showQuota(); }, function () {});
+          load();
+        }, function (e) { busy(add, false); fail(amsg, e); });
+      });
+      preview.appendChild(h("div", { class: "staff-row-end" }, [add]));
+    }
+    /* send codes to the people just added, 40 per call, with the guarded loading pop-up; stops at the first error */
+    function sendAll(ids) {
+      var out = { sent: 0, inExam: 0, failed: 0, left: 0, error: null }, i = 0;
+      App.busy.open({ title: t("staff.busy.sending"), text: t("staff.cand.sendingText"), guard: true, delay: 0 });
+      function next() {
+        if (i >= ids.length) return App.busy.done({ title: t("staff.cand.sentN", { n: out.sent }) }).then(function () { return out; });
+        App.busy.step(t("staff.cand.sendingStep", { done: i, n: ids.length }));
+        var chunk = ids.slice(i, i + 40);
+        return Api.call("sendCodes", { courseId: courseId, ids: chunk }).then(function (r) {
+          out.sent += r.sent || 0; out.inExam += r.inExam || 0; out.failed += r.failed || 0;
+          i += chunk.length;
+          return next();
+        }, function (e) {
+          App.busy.close();
+          out.error = e; out.left = ids.length - i;
+          return out;
+        });
+      }
+      return next();
+    }
+    function runCheck() {
+      clear(amsg);
+      var have = {};
+      people.forEach(function (p) { have[p.email.toLowerCase()] = 1; });
+      rows = parsePaste(paste.value, have);
+      if (!rows.length) { drawPreview(); return showError(amsg, { code: "empty_paste" }); }
+      if (rows.length > 500) { rows = []; drawPreview(); return showError(amsg, { code: "too_many_rows" }); }
+      drawPreview();
+    }
+    checkB.addEventListener("click", runCheck);
+    paste.addEventListener("input", function () { fileNote.textContent = ""; if (rows.length) { rows = []; drawPreview(); } });
+    sendNow.addEventListener("change", function () { if (rows.length) drawPreview(); });
+
+    /* or a file: .xlsx (first sheet) or .csv, columns found by their headings → the paste box → check */
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      clear(amsg); fileNote.textContent = "";
+      if (!f) return;
+      var isCsv = /\.csv$/i.test(f.name) || /csv/.test(f.type);
+      var read = window.XlsxRead ? (isCsv ? f.text().then(XlsxRead.csv) : f.arrayBuffer().then(XlsxRead.rows)) : Promise.reject({ code: "bad_file" });
+      read.then(function (table) {
+        var list = XlsxRead.people(table);
+        file.value = "";
+        if (!list.length) { rows = []; drawPreview(); return showError(amsg, { code: "empty_file" }); }
+        paste.value = list.map(function (p) { return [p.name, p.email, p.org].join("\t"); }).join("\n");
+        fileNote.textContent = t("staff.cand.fileRead", { file: f.name, n: list.length });
+        runCheck();
+      }, function () { file.value = ""; rows = []; drawPreview(); showError(amsg, { code: "bad_file" }); });
+    });
+
+    showQuota();
+    box.appendChild(h("section", { class: "card staff-form" }, [
+      h("div", { class: "staff-head" }, [count]),
+      h("p", { class: "hint", text: t("staff.cand.hint") }),
+      quota,
+      h("div", { class: "staff-row-end" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), sendB, resendB]),
+      msg, listBox
+    ]));
+    box.appendChild(grantBox);
+    box.appendChild(mergeBox);
+    box.appendChild(h("section", { class: "card staff-form" }, [
+      h("h3", { text: t("staff.cand.addTitle") }),
+      field(t("staff.cand.file"), file, t("staff.cand.fileHint")),
+      h("div", { class: "staff-row-end" }, [template]),
+      fileNote,
+      field(t("staff.cand.paste"), paste, t("staff.cand.pasteHint")),
+      sendNowBox,
+      h("div", { class: "staff-row-end" }, [checkB]), amsg, preview
+    ]));
+    listBox.appendChild(h("p", { class: "muted", text: t("exam.loading") }));
+    load();
+  }
+  extraTabs.push({ id: "people", label: "staff.tab.people", render: peopleTab });
+  /* tabs from staff-results.js, which loads first and queues them in window.StaffTabs */
+  (window.StaffTabs || []).forEach(function (x) { extraTabs.push(x); });
+
+  /* ---------- start ---------- */
+  window.addEventListener("beforeunload", function (ev) {
+    var dirty = Object.keys(S.edits).some(function (k) { return S.edits[k].dirty; });
+    if (dirty) { ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+  App.onRoute("staff", function (param) {
+    root = document.getElementById("staff-root");
+    if (!Api.ready()) { clear(root); root.appendChild(h("p", { class: "notice", text: t("exam.notSetup") })); return; }
+    route(param);
+  });
+
+  window.Staff = {
+    open: function (view, param) { nav(view === "courses" ? "" : view + (param ? "/" + param : "")); },
+    addTab: function (id, label, render) { extraTabs.push({ id: id, label: label, render: render }); },
+    h: { table: table, field: field, tabs: tabs, btn: btn, busy: busy, slot: slot, fail: fail, errText: errText, clear: clear },
+    _state: function () { return { view: S.view, param: S.param }; }
+  };
+})();

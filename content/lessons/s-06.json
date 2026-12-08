@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-06",
+  "title": "สิ่งของรอบตัวและสี",
+  "titleEn": "Things around you and colours",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจโดยระบบ 2026-12-08] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เรียกชื่อสิ่งของรอบตัวในที่ทำงานได้ และใช้ a / an ถูก",
+    "บอกสีของสิ่งของได้ โดยวางสีไว้หน้าคำนาม",
+    "ถามชื่อสิ่งของเป็นภาษาอังกฤษ และขอยืมของได้"
+  ],
+  "vocab": [
+    "everyday-things",
+    "shopping"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ของใช้รอบตัว เช่น ปากกา โทรศัพท์ กระเป๋า เป็นคำที่ใช้ทุกวัน ทั้งตอนขอยืมของ หาของ หรือบอกว่าของชิ้นไหนเป็นของเรา บทนี้ฝึกเรียกชื่อของ บอกสี และถามว่าสิ่งนี้ภาษาอังกฤษเรียกว่าอะไร"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "What's this in English?",
+          "th": "สิ่งนี้ภาษาอังกฤษเรียกว่าอะไร",
+          "note": "ชี้ที่ของใกล้ตัว · ของที่อยู่ไกลใช้ What's that?"
+        },
+        {
+          "en": "It's a pen.",
+          "th": "มันคือปากกา"
+        },
+        {
+          "en": "It's an umbrella.",
+          "th": "มันคือร่ม",
+          "note": "คำที่ขึ้นต้นด้วยเสียงสระ (a e i o u) ใช้ an"
+        },
+        {
+          "en": "What colour is it?",
+          "th": "มันสีอะไร",
+          "note": "US สะกด color"
+        },
+        {
+          "en": "It's a red pen.",
+          "th": "เป็นปากกาสีแดง"
+        },
+        {
+          "en": "Can I borrow your pen?",
+          "th": "ขอยืมปากกาของคุณหน่อยได้ไหม"
+        },
+        {
+          "en": "Here you are.",
+          "th": "นี่ค่ะ / นี่ครับ (ตอนยื่นของให้)"
+        },
+        {
+          "en": "Is this your phone?",
+          "th": "นี่โทรศัพท์ของคุณหรือเปล่า"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "a / an สีอยู่หน้าคำนาม และ -s เมื่อมีหลายชิ้น",
+      "text": "ของหนึ่งชิ้นใช้ a หน้าคำ ถ้าคำนั้นขึ้นต้นด้วยเสียงสระใช้ an (an umbrella, an orange) สีเป็นคำคุณศัพท์ จึงอยู่หน้าคำนาม ไม่ได้อยู่หลังเหมือนภาษาไทย ของหลายชิ้นเติม -s (two pens) และไม่ใช้ a",
+      "compare": [
+        {
+          "wrong": "I have a pen red.",
+          "right": "I have a red pen.",
+          "why": "ภาษาไทยพูด ปากกาสีแดง แต่ภาษาอังกฤษวางสีไว้หน้าคำนามเสมอ: a red pen"
+        },
+        {
+          "wrong": "It's a umbrella.",
+          "right": "It's an umbrella.",
+          "why": "umbrella ขึ้นต้นด้วยเสียงสระ จึงใช้ an แทน a"
+        },
+        {
+          "wrong": "I have two pen.",
+          "right": "I have two pens.",
+          "why": "มีมากกว่าหนึ่งชิ้นต้องเติม -s ท้ายคำนาม"
+        },
+        {
+          "wrong": "My shoes is black.",
+          "right": "My shoes are black.",
+          "why": "shoes เป็นพหูพจน์ จึงใช้ are ไม่ใช่ is"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: เสียงท้ายคำ",
+      "text": "คนไทยมักไม่ออกเสียงท้ายคำ ทำให้ฟังไม่รู้เรื่อง ลองออกเสียงท้ายให้ชัด โดยเฉพาะ -s ของคำพหูพจน์",
+      "items": [
+        {
+          "en": "desk",
+          "note": "มีเสียง s และ k ท้าย: เดสก์"
+        },
+        {
+          "en": "box",
+          "note": "x ท้ายคำออกเสียง ks: บ็อกซ์"
+        },
+        {
+          "en": "clock",
+          "note": "เสียง k ท้ายสั้น ๆ"
+        },
+        {
+          "en": "watch",
+          "note": "เสียง ch ท้าย: ว็อทช์"
+        },
+        {
+          "en": "two pens",
+          "note": "มีเสียง z ท้าย pens"
+        },
+        {
+          "en": "a red pen",
+          "note": "ออกเสียง d ท้าย red ให้ได้ยิน"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ขอยืมปากกา",
+      "lines": [
+        {
+          "who": "Mark",
+          "en": "Excuse me, Fon. Can I borrow your pen?",
+          "th": "ขอโทษนะฝน ขอยืมปากกาหน่อยได้ไหม"
+        },
+        {
+          "who": "Fon",
+          "en": "Sure. The blue pen or the black pen?",
+          "th": "ได้สิ เอาปากกาสีน้ำเงินหรือสีดำ"
+        },
+        {
+          "who": "Mark",
+          "en": "The black pen, please.",
+          "th": "สีดำ ขอบคุณ"
+        },
+        {
+          "who": "Fon",
+          "en": "Here you are.",
+          "th": "นี่จ้ะ"
+        },
+        {
+          "who": "Mark",
+          "en": "Thanks.",
+          "th": "ขอบคุณ"
+        },
+        {
+          "who": "Fon",
+          "en": "Mark, what's this in English?",
+          "th": "มาร์ก สิ่งนี้ภาษาอังกฤษเรียกว่าอะไร"
+        },
+        {
+          "who": "Mark",
+          "en": "It's a water bottle.",
+          "th": "มันคือขวดน้ำ"
+        },
+        {
+          "who": "Fon",
+          "en": "A water bottle. Thank you!",
+          "th": "ขวดน้ำ ขอบคุณนะ"
+        }
+      ],
+      "note": {
+        "text": "Here you are. ใช้ตอนยื่นของให้คนอื่น สุภาพและใช้ได้ทุกที่ ส่วนการเลือกระหว่างสองอย่างใช้ or เช่น The blue pen or the black pen?"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่สีกับความหมาย",
+          "pairs": [
+            [
+              "red",
+              "สีแดง"
+            ],
+            [
+              "green",
+              "สีเขียว"
+            ],
+            [
+              "yellow",
+              "สีเหลือง"
+            ],
+            [
+              "white",
+              "สีขาว"
+            ],
+            [
+              "grey",
+              "สีเทา"
+            ]
+          ],
+          "explain": "ชื่อสีพื้นฐานใช้บ่อยมาก ทั้งตอนหาของ บอกลักษณะรถ หรือเลือกสินค้า"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อใดพูดว่า ปากกาสีแดง ได้ถูกต้อง",
+          "options": [
+            {
+              "text": "a red pen"
+            },
+            {
+              "text": "a pen red",
+              "why": "สีต้องอยู่หน้าคำนาม ไม่ใช่ตามหลังแบบภาษาไทย"
+            },
+            {
+              "text": "red a pen",
+              "why": "a ต้องอยู่หน้าสุดของกลุ่มคำ: a + สี + คำนาม"
+            }
+          ],
+          "answer": 0,
+          "explain": "ลำดับคือ a + สี + ของ เช่น a red pen, a black bag"
+        },
+        {
+          "type": "fill",
+          "q": "เติม a หรือ an",
+          "sentence": "This is ___ umbrella.",
+          "answers": [
+            "an"
+          ],
+          "explain": "umbrella ขึ้นต้นด้วยเสียงสระ (อะ) จึงใช้ an"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยคถามชื่อสิ่งของ",
+          "answer": "What's this in English",
+          "explain": "ประโยค What's this in English? ใช้ถามว่าสิ่งที่ชี้อยู่ภาษาอังกฤษเรียกว่าอะไร"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกสิ่งที่ได้ยิน",
+          "options": [
+            {
+              "text": "a white cup"
+            },
+            {
+              "text": "a white car",
+              "why": "car ไม่มีเสียง p ท้ายแบบ cup"
+            },
+            {
+              "text": "a light cup",
+              "why": "light ขึ้นต้นด้วยเสียง l ไม่ใช่ w"
+            }
+          ],
+          "answer": 0,
+          "explain": "ได้ยินว่า a white cup = ถ้วยสีขาว สังเกตเสียง p ท้าย cup",
+          "say": "a white cup"
+        },
+        {
+          "type": "choice",
+          "q": "คอมพิวเตอร์พกพา ภาษาอังกฤษมักเรียกว่าอะไร",
+          "options": [
+            {
+              "text": "laptop"
+            },
+            {
+              "text": "notebook",
+              "why": "ในภาษาอังกฤษ notebook มักหมายถึงสมุดจด"
+            },
+            {
+              "text": "computer bag",
+              "why": "computer bag คือกระเป๋าใส่คอมพิวเตอร์"
+            }
+          ],
+          "answer": 0,
+          "explain": "คนไทยเรียกโน้ตบุ๊ก แต่ภาษาอังกฤษมักพูดว่า laptop ส่วน notebook มักแปลว่าสมุดจด"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ขอยืมปากกาของคุณได้ไหม",
+          "sentence": "Can I ___ your pen?",
+          "answers": [
+            "borrow"
+          ],
+          "explain": "ขอยืมของใช้ Can I borrow…? ส่วน lend แปลว่าให้ยืม"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: บอกของบนโต๊ะทำงาน",
+      "prompt": "มองดูโต๊ะทำงานหรือรอบตัวคุณ แล้วเขียนประโยคบอกของ 4 ชิ้น พร้อมสี เช่น It's a black phone. และเขียนประโยคขอยืมของหนึ่งประโยค",
+      "model": [
+        "It's a black phone.",
+        "It's a white cup.",
+        "They're two blue pens.",
+        "It's an orange notebook.",
+        "Can I borrow your pencil?"
+      ],
+      "checklist": [
+        "ใช้ a หรือ an ถูกต้อง",
+        "วางสีไว้หน้าคำนาม",
+        "ของหลายชิ้นเติม -s",
+        "มีประโยคขอยืมของ"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner (CEFR pre-A1). Name 8 everyday objects in an office, one at a time, and ask me 'What colour is it?' about each one. Correct my answers, especially a/an, colour before the noun and plural -s. Explain mistakes in Thai."
+    }
+  ]
+}

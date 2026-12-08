@@ -186,6 +186,54 @@
       "type": "lesson",
       "id": "a2-09",
       "level": "A2"
+    },
+    {
+      "path": "vocab/everyday-things.json",
+      "type": "vocab",
+      "id": "everyday-things",
+      "level": "S"
+    },
+    {
+      "path": "vocab/everyday-actions.json",
+      "type": "vocab",
+      "id": "everyday-actions",
+      "level": "S"
+    },
+    {
+      "path": "vocab/aquatic-sports.json",
+      "type": "vocab",
+      "id": "aquatic-sports",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/lost-found.json",
+      "type": "vocab",
+      "id": "lost-found",
+      "level": "A2"
+    },
+    {
+      "path": "lessons/s-06.json",
+      "type": "lesson",
+      "id": "s-06",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-07.json",
+      "type": "lesson",
+      "id": "s-07",
+      "level": "S"
+    },
+    {
+      "path": "lessons/a1-03.json",
+      "type": "lesson",
+      "id": "a1-03",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a2-10.json",
+      "type": "lesson",
+      "id": "a2-10",
+      "level": "A2"
     }
   ]
 }

@@ -1,0 +1,1834 @@
+/**
+ * TransCOM Learning Platform — exam system backend (Google Apps Script Web App).
+ * One file: paste it into the Apps Script editor of the exam Sheet, run setup() once, deploy as a Web App
+ * (execute as: me · who has access: anyone). See README.md in this folder (Thai).
+ * Called by the site with POST, Content-Type text/plain, body {action, payload, token?}.
+ * No personal data, keys or IDs live in this file: they are in the Sheet and in Script Properties.
+ */
+
+/* ===================================================================== core */
+
+var TZ_ = 'Asia/Bangkok';
+
+/** Sheet layout: one header row each. JSON columns hold JSON text; times are ms numbers. */
+var SHEETS = {
+  Courses: ['id', 'nameTh', 'nameEn', 'organiser', 'startDate', 'endDate', 'deleteAfter', 'state', 'createdBy', 'createdAt',
+    'regCode', 'regOn', 'regUntil'],
+  Exams: ['id', 'courseId', 'kind', 'titleTh', 'titleEn', 'introTh', 'introEn', 'minutes', 'closeAt', 'passRule', 'showScore', 'showAnswers',
+    'shuffleQuestions', 'shuffleOptions', 'state', 'openedAt', 'copiedFrom', 'sharedCode', 'sharedOn', 'updatedAt'],
+  Sections: ['id', 'examId', 'order', 'titleTh', 'titleEn', 'introTh', 'introEn'],
+  Questions: ['id', 'examId', 'sectionId', 'order', 'type', 'textTh', 'textEn', 'media', 'options', 'key', 'points', 'guide', 'explainTh', 'explainEn'],
+  Candidates: ['id', 'courseId', 'name', 'email', 'org', 'codeHash', 'codeLast4', 'sentAt', 'source', 'confirmed', 'createdAt'],
+  Attempts: ['id', 'candidateId', 'examId', 'n', 'startedAt', 'dueAt', 'submittedAt', 'answers', 'order', 'auto', 'manual', 'total', 'max', 'result',
+    'state', 'leaves', 'retake'],
+  Grants: ['id', 'candidateId', 'examId', 'kind', 'minutes', 'by', 'at', 'reason', 'used'],
+  Staff: ['email', 'role', 'courses', 'name', 'addedBy', 'addedAt'],
+  Log: ['at', 'email', 'action', 'target', 'detail'],
+  ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
+  _sessions: ['tokenHash', 'email', 'expiresAt']
+};
+/** The column that identifies a row (for update/remove). */
+var KEYS_ = { Staff: 'email', _sessions: 'tokenHash' };
+
+/**
+ * Every action: name → {staff: bool, roles?: [...], fn(payload, ctx)}.
+ * staff actions need a signed-in staff token; ctx = {email, role, courses}.
+ */
+var ACTIONS = {};
+
+function doGet() {
+  return ContentService.createTextOutput('TransCOM exam API — this address is used by the website only.')
+    .setMimeType(ContentService.MimeType.TEXT);
+}
+
+function doPost(e) {
+  var req;
+  try { req = JSON.parse(e && e.postData && e.postData.contents); } catch (err) { req = null; }
+  if (!req || typeof req !== 'object') return out_({ ok: false, error: 'bad_request' });
+  var name = String(req.action || '');
+  var a = Object.prototype.hasOwnProperty.call(ACTIONS, name) ? ACTIONS[name] : null;
+  if (!a) return out_({ ok: false, error: 'unknown_action' });
+  try {
+    var ctx = null;
+    if (a.staff) {
+      ctx = staffCtx_(req.token);
+      if (!ctx) fail_('signin');
+      if (a.roles && a.roles.indexOf(ctx.role) < 0) fail_('forbidden');
+    }
+    var payload = req.payload && typeof req.payload === 'object' ? req.payload : {};
+    var data = a.fn(payload, ctx, req);
+    return out_({ ok: true, data: data === undefined ? null : data });
+  } catch (err) {
+    if (err && err.code) return out_(err.detail ? { ok: false, error: String(err.code), detail: err.detail } : { ok: false, error: String(err.code) });
+    return out_({ ok: false, error: 'server', ref: logError_(name, err) });
+  }
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Throw an error the client is told about by name (detail: a small object the page may show, e.g. which question). */
+function fail_(code, detail) {
+  var e = new Error(code);
+  e.code = code;
+  if (detail) e.detail = detail;
+  throw e;
+}
+
+/** Unexpected error: a row in ErrorLog (action, message, stack — never the request) and a reference for the person. */
+function logError_(action, err) {
+  var ref = 'E-' + Utilities.formatDate(new Date(now_()), TZ_, 'yyMMdd') + '-' + randomCode_(4);
+  try {
+    table_('ErrorLog').insert({
+      at: now_(), ref: ref, action: String(action).slice(0, 60),
+      message: String(err && err.message || err).slice(0, 500),
+      stack: String(err && err.stack || '').slice(0, 2000)
+    });
+  } catch (e2) { /* the error log must never hide the answer */ }
+  return ref;
+}
+
+function now_() { return Date.now(); }
+
+function id_(prefix) { return prefix + Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
+
+var ALPHABET_ = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+function randomCode_(n) {
+  var s = '', hex = '';
+  while (hex.length < n * 2) hex += Utilities.getUuid().replace(/-/g, '');
+  for (var i = 0; i < n; i++) s += ALPHABET_.charAt(parseInt(hex.substr(i * 2, 2), 16) % ALPHABET_.length);
+  return s;
+}
+
+/** Formula escaping: text from people that starts with = + - @ is stored as text. */
+function esc_(v) {
+  if (typeof v !== 'string') return v;
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+/** What goes into a cell: text that Sheets could read as a formula, a number (also "2E45"), TRUE/FALSE or a date
+ *  ("12/3", "Mar 5") gets a leading ' so it stays exactly as typed. Any text with a digit counts: simpler than
+ *  copying Sheets' rules, and the ' is never shown or read back. */
+function cell_(v) {
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'boolean' || typeof v === 'number') return v;
+  var s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  if (/^[=+\-@]/.test(s) || /\d/.test(s) || /^\s*(true|false)\s*$/i.test(s)) return "'" + s;
+  return s;
+}
+
+/** The script lock, taken once per execution: a nested call (e.g. settle_ inside start) reuses it. */
+var LOCK_DEPTH_ = 0;
+function lock_(ms) {
+  var l = null;
+  if (!LOCK_DEPTH_) { l = LockService.getScriptLock(); l.waitLock(ms || 30000); }
+  LOCK_DEPTH_++;
+  return { releaseLock: function () { if (--LOCK_DEPTH_ === 0 && l) l.releaseLock(); } };
+}
+function locked_(fn) {
+  var l = lock_();
+  try { return fn(); } finally { l.releaseLock(); }
+}
+
+function sheet_(name) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name);
+  if (!sh) { setup(); sh = ss.getSheetByName(name); }
+  return sh;
+}
+
+/** A sheet as a table of objects by header. */
+function table_(name) {
+  var sh = sheet_(name);
+  var key = KEYS_[name] || 'id';
+  function head() { return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]; }
+  function all() {
+    var n = sh.getLastRow();
+    if (n < 2) return [];
+    var h = head();
+    return sh.getRange(2, 1, n - 1, h.length).getValues().map(function (r, i) {
+      var o = {};
+      h.forEach(function (k, j) { o[k] = r[j]; });
+      Object.defineProperty(o, '_row', { value: i + 2, enumerable: false });
+      return o;
+    });
+  }
+  function rowOf(id) {
+    var l = all();
+    for (var i = 0; i < l.length; i++) if (String(l[i][key]) === String(id)) return l[i];
+    return null;
+  }
+  return {
+    rows: all,
+    find: function (fn) {
+      var l = all();
+      for (var i = 0; i < l.length; i++) if (fn(l[i])) return l[i];
+      return null;
+    },
+    get: rowOf,
+    insert: function (obj) {
+      sh.appendRow(head().map(function (k) { return cell_(obj[k]); }));
+      return obj;
+    },
+    /** Writes only the patched cells (runs of neighbouring columns together), so a write never puts back
+     *  another column read earlier. `id` may be a row object read under the same lock (saves a re-read). */
+    update: function (id, patch) {
+      var r = id && typeof id === 'object' && id._row ? id : rowOf(id);
+      if (!r) return null;
+      var h = head(), cols = [];
+      Object.keys(patch).forEach(function (k) {
+        r[k] = patch[k];
+        var j = h.indexOf(k);
+        if (j > -1) cols.push(j);
+      });
+      cols.sort(function (a, b) { return a - b; });
+      for (var i = 0; i < cols.length;) {
+        var j0 = i;
+        while (i + 1 < cols.length && cols[i + 1] === cols[i] + 1) i++;
+        sh.getRange(r._row, cols[j0] + 1, 1, i - j0 + 1).setValues([cols.slice(j0, i + 1).map(function (j) { return cell_(r[h[j]]); })]);
+        i++;
+      }
+      return r;
+    },
+    remove: function (id) {
+      var r = rowOf(id);
+      if (r) sh.deleteRow(r._row);
+      return !!r;
+    }
+  };
+}
+
+/** Parse a JSON column; empty or broken → fallback. */
+function json_(v, fallback) {
+  if (v === '' || v === null || v === undefined) return fallback;
+  if (typeof v === 'object') return v;
+  try { return JSON.parse(v); } catch (e) { return fallback; }
+}
+
+/** Staff action log (who did what, when). */
+function log_(email, action, target, detail) {
+  table_('Log').insert({ at: now_(), email: email, action: action, target: target || '', detail: detail ? JSON.stringify(detail).slice(0, 2000) : '' });
+}
+
+/** Creates every sheet with its header row; adds missing columns to older sheets. Safe to run again. */
+function setup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(SHEETS).forEach(function (name) {
+    var want = SHEETS[name];
+    var sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name);
+      sh.appendRow(want);
+      sh.setFrozenRows(1);
+      if (name.charAt(0) === '_') sh.hideSheet();
+      return;
+    }
+    var have = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0] : [];
+    var missing = want.filter(function (k) { return have.indexOf(k) < 0; });
+    if (!missing.length) return;
+    var start = have.length + 1;
+    if (sh.getMaxColumns() < have.length + missing.length) sh.insertColumnsAfter(sh.getMaxColumns(), have.length + missing.length - sh.getMaxColumns());
+    sh.getRange(1, start, 1, missing.length).setValues([missing]);
+  });
+  imagesFolder_();
+  pepper_();
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'purgeDue'; });
+  if (!has) ScriptApp.newTrigger('purgeDue').timeBased().everyDays(1).atHour(3).inTimezone(TZ_).create();
+}
+
+/* ================================================================ retention */
+
+/** Daily (trigger made by setup): for every course past its delete-after day, blank each person's name, email, org and
+ *  code, the short and written answers in their attempts, grader notes, grant reasons (also in the Log); scores, results and choice/number answers stay for the
+ *  statistics. The course becomes archived. Safe to run again: a run with nothing left to clear changes nothing. */
+function purgeDue() { return locked_(purgeDueLocked_); }
+function purgeDueLocked_() {
+  var today = Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd');
+  var C = table_('Candidates'), A = table_('Attempts');
+  table_('Courses').rows().forEach(function (course) {
+    var until = day_(course.deleteAfter);
+    if (!until || today <= until) return;
+    var people = 0, answers = 0, reasons = 0;
+    var cands = C.rows().filter(function (c) { return c.courseId === course.id; });
+    var ids = {};
+    cands.forEach(function (c) {
+      ids[c.id] = true;
+      if (str_(c.name) || str_(c.email) || str_(c.org) || str_(c.codeHash)) {
+        C.update(c.id, { name: '', email: '', org: '', codeHash: '', codeLast4: '' });
+        people++;
+      }
+    });
+    var qsOf = {};
+    A.rows().filter(function (a) { return ids[a.candidateId]; }).forEach(function (a) {
+      var qs = qsOf[a.examId] || (qsOf[a.examId] = examQuestions_(a.examId)), types = {};
+      qs.forEach(function (q) { types[q.id] = q.type; });
+      var ans = json_(a.answers, {}) || {}, manual = json_(a.manual, {}) || {}, sc = scoreAttempt_(qs, a), changed = false;
+      Object.keys(manual).forEach(function (k) { if (manual[k] && manual[k].note) { manual[k].note = ''; changed = true; } });
+      Object.keys(ans).forEach(function (k) {
+        var ty = types[k];
+        if ((ty === 'short' || ty === 'written' || !ty) && !blank_(ans[k])) {
+          ans[k] = ''; changed = true;
+          // the points stay: a blank answer would score 0, so the score it had is kept as a fixed mark
+          if (sc.per[k] !== undefined && !(manual[k] && typeof manual[k].points === 'number')) manual[k] = { points: sc.per[k], note: '', by: 'purge', at: now_() };
+        }
+      });
+      if (changed) { A.update(a.id, { answers: JSON.stringify(ans), manual: JSON.stringify(manual) }); answers++; }
+    });
+    var G = table_('Grants');
+    G.rows().forEach(function (g) { if (ids[g.candidateId] && str_(g.reason)) { G.update(g, { reason: '' }); reasons++; } });
+    var L = table_('Log');
+    L.rows().forEach(function (l) {
+      if (l.action !== 'grant' || !ids[l.target]) return;
+      var d = json_(l.detail, null);
+      if (d && d.reason) { delete d.reason; L.update(l, { detail: JSON.stringify(d) }); reasons++; }
+    });
+    var wasActive = course.state !== 'archived';
+    if (wasActive) table_('Courses').update(course.id, { state: 'archived' });
+    if (str_(course.regCode) || bool_(course.regOn)) table_('Courses').update(course.id, { regCode: '', regOn: false });
+    if (people || answers || reasons || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers, reasons: reasons });
+  });
+}
+
+/* ===================================================================== auth */
+
+var SESSION_MS_ = 12 * 3600 * 1000;
+var MAIL_NAME_ = 'TransCOM Learning Platform';
+
+/* ---------- Branded email layout (same look as the main site's emails: www.prathaitranslation.com Code.gs mailLayout_) ----------
+   Table-based HTML with inline styles (Gmail, Outlook, Apple Mail, phones). The plain-text `body` stays as the fallback.
+   CONTACT_ = TransCOM's public business contacts — keep in step with js/config.js `contact` (tests/unit/exam-mail.js checks). */
+var CONTACT_ = {
+  email: 'contact@prathaitranslation.com', phoneDisplay: '080-629-7450', phoneTel: '+66806297450',
+  lineId: '@transcomls', lineUrl: 'https://line.me/R/ti/p/@transcomls', hours: 'ทุกวัน 09:00–17:00 น.',
+  mainSite: 'https://www.prathaitranslation.com/'
+};
+var MAIL_FONT_ = 'Sarabun,Tahoma,Arial,sans-serif';
+
+function h_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function mailP_(html, small) {
+  return '<p style="margin:0 0 12px' + (small ? ';font-size:13px;color:#566072' : '') + '">' + html + '</p>';
+}
+function mailH2_(text) {
+  return '<h2 style="margin:26px 0 10px;padding-top:18px;border-top:1px solid #d9dee7;font-size:18px;line-height:1.35;color:#01417b;font-family:' +
+    MAIL_FONT_ + '">' + h_(text) + '</h2>';
+}
+/** The code on its own, large, in a gold-edged box (easy to read and to copy). */
+function mailCode_(code, label) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 16px"><tr>' +
+    '<td style="background:#fbf6e9;border:2px solid #c9a040;border-radius:12px;padding:12px 24px;font-family:' + MAIL_FONT_ + '">' +
+    '<div style="font-size:13px;color:#7a5710;font-weight:700">' + h_(label) + '</div>' +
+    '<div style="font-size:30px;line-height:1.2;font-weight:700;letter-spacing:3px;color:#01417b;font-family:Consolas,Menlo,monospace">' + h_(code) + '</div>' +
+    '</td></tr></table>';
+}
+function mailButton_(label, url) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 16px"><tr>' +
+    '<td style="background:#01417b;border-radius:999px"><a href="' + h_(url) + '" style="display:inline-block;padding:13px 30px;' +
+    'color:#ffffff;font-weight:700;font-size:15px;text-decoration:none;font-family:' + MAIL_FONT_ + '">' + h_(label) + ' →</a></td></tr></table>';
+}
+function mailRows_(rows) {
+  var h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 16px;border:1px solid #d9dee7;border-radius:12px;border-collapse:separate;overflow:hidden">';
+  rows.forEach(function (r, i) {
+    var bg = i % 2 ? '#ffffff' : '#f6f8fb';
+    h += '<tr><td style="background:' + bg + ';padding:9px 14px;width:38%;color:#566072;font-size:14px;vertical-align:top;font-family:' + MAIL_FONT_ + '">' + h_(r[0]) +
+      '</td><td style="background:' + bg + ';padding:9px 14px;font-weight:600;font-size:14px;vertical-align:top;word-break:break-word;font-family:' + MAIL_FONT_ + '">' +
+      h_(r[1]) + '</td></tr>';
+  });
+  return h + '</table>';
+}
+
+/** o = { preheader, title, blocks: [html] } → a whole HTML page. */
+var MONTHS_TH_ = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var MONTHS_EN_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 'yyyy-MM-dd' (one day or a from–to pair) → '11 ธ.ค. 2569' / '11–15 Dec 2026' ('' when not a date). */
+function mailDate_(from, to, th) {
+  var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(from || ''), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(to || '');
+  if (!a) return '';
+  var M = th ? MONTHS_TH_ : MONTHS_EN_, y = function (m) { return Number(m[1]) + (th ? 543 : 0); };
+  var one = function (m, withYear, withMonth) {
+    return Number(m[3]) + (withMonth ? ' ' + M[Number(m[2]) - 1] : '') + (withYear ? ' ' + y(m) : '');
+  };
+  if (!b || b[0] === a[0]) return one(a, true, true);
+  if (a[1] === b[1] && a[2] === b[2]) return one(a, false, false) + '–' + one(b, true, true);
+  if (a[1] === b[1]) return one(a, false, true) + ' – ' + one(b, true, true);
+  return one(a, true, true) + ' – ' + one(b, true, true);
+}
+
+function mailLayout_(o) {
+  var F = MAIL_FONT_, c = CONTACT_, link = 'color:#ffffff;text-decoration:none;font-weight:600';
+  var h = '';
+  if (o.preheader) h += '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' + h_(o.preheader) + '</div>';
+  h += '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3f9;padding:24px 12px">' +
+    '<tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border-collapse:separate">';
+  // header: navy band with the crest and the platform's name, gold line under it (as the site's hero)
+  h += '<tr><td style="background:#01417b;border-radius:16px 16px 0 0;border-bottom:4px solid #c9a040;padding:18px 24px">' +
+    '<a href="' + h_(SITE_) + '" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+    '<td style="padding-right:14px;line-height:0"><img src="' + h_(SITE_) + 'img/crest-160.png" width="56" height="56" alt="" ' +
+    'style="display:block;width:56px;height:56px;border:0;background:#ffffff;border-radius:50%"></td>' +
+    '<td style="font-family:' + F + ';color:#ffffff"><div style="font-size:22px;font-weight:700;line-height:1.1">TransCOM</div>' +
+    '<div style="font-size:15px;color:#e8d29a;line-height:1.3">Learning Platform</div></td></tr></table></a></td></tr>';
+  // card
+  h += '<tr><td style="background:#ffffff;padding:28px 28px 8px;font-family:' + F + ';font-size:15px;line-height:1.65;color:#1d2433">';
+  h += '<h1 style="margin:0 0 14px;font-size:22px;line-height:1.35;color:#01417b;font-family:' + F + '">' + h_(o.title) + '</h1>';
+  (o.blocks || []).forEach(function (b) { h += b; });
+  h += '<p style="margin:22px 0 20px;color:#566072">ขอบคุณ · Thank you<br>TransCOM Learning Platform</p></td></tr>';
+  // footer (contacts as on the main site's emails)
+  h += '<tr><td style="background:#0f1b2e;border-radius:0 0 16px 16px;padding:20px 28px;font-family:' + F + ';font-size:13px;line-height:1.8;color:#b8c4d6">' +
+    '<span style="color:#ffffff;font-weight:700;font-size:15px">TransCOM Learning Platform</span> · ภาษาอังกฤษเพื่อการทำงาน<br>' +
+    '☎ <a href="tel:' + h_(c.phoneTel) + '" style="' + link + '">' + h_(c.phoneDisplay) + '</a> &nbsp;·&nbsp; ' +
+    'LINE <a href="' + h_(c.lineUrl) + '" style="' + link + '">' + h_(c.lineId) + '</a> &nbsp;·&nbsp; ' +
+    '<a href="mailto:' + h_(c.email) + '" style="' + link + '">' + h_(c.email) + '</a><br>' +
+    '<a href="' + h_(SITE_) + '" style="' + link + '">' + h_(SITE_.replace(/^https:\/\/|\/$/g, '')) + '</a> &nbsp;·&nbsp; ' +
+    '<a href="' + h_(c.mainSite) + '" style="' + link + '">' + h_(c.mainSite.replace(/^https:\/\/|\/$/g, '')) + '</a> &nbsp;·&nbsp; ' + h_(c.hours) + '<br>' +
+    '<span style="color:#7f8ba0;font-size:12px">อีเมลฉบับนี้ส่งจากระบบอัตโนมัติ หากมีคำถาม ติดต่อ TransCOM ตามช่องทางด้านบน · ' +
+    'This email was sent automatically. Contact TransCOM above if you have any questions.</span></td></tr>';
+  h += '</table></td></tr></table>';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:#eef3f9">' + h + '</body></html>';
+}
+
+function normEmail_(e) { return String(e || '').trim().toLowerCase(); }
+function isEmail_(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 200; }
+
+/** Admins who need no Staff row: the script owner and Script Property ADMIN_EMAILS (comma list). */
+function bootAdmins_() {
+  var l = [];
+  try { l.push(normEmail_(Session.getEffectiveUser().getEmail())); } catch (e) { /* no owner email */ }
+  String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '').split(',').forEach(function (x) {
+    x = normEmail_(x);
+    if (x) l.push(x);
+  });
+  return l.filter(function (x) { return x; });
+}
+
+/** {email, role, courses, name} for a staff email, or null. */
+function staffOf_(email) {
+  email = normEmail_(email);
+  if (!email) return null;
+  var st = table_('Staff').get(email);
+  if (bootAdmins_().indexOf(email) > -1) return { email: email, role: 'admin', courses: [], name: st ? String(st.name || '') : '' };
+  if (!st || (st.role !== 'admin' && st.role !== 'proctor')) return null;
+  return { email: email, role: st.role, courses: json_(st.courses, []), name: String(st.name || '') };
+}
+
+/** Signed-in staff for a session token, or null. */
+function staffCtx_(token) {
+  if (!token || typeof token !== 'string' || token.length > 200) return null;
+  var s = table_('_sessions').get(hash_(token));
+  if (!s || Number(s.expiresAt) < now_()) return null;
+  return staffOf_(s.email);
+}
+
+/** Admin passes; a proctor only for a course they look after. */
+function need_(ctx, courseId) {
+  if (!ctx) fail_('signin');
+  if (ctx.role === 'admin') return;
+  if ((ctx.courses || []).indexOf(String(courseId)) < 0) fail_('forbidden');
+}
+
+function cacheJson_(key) { var v = CacheService.getScriptCache().get(key); return v ? json_(v, null) : null; }
+function cachePut_(key, obj, sec) { CacheService.getScriptCache().put(key, JSON.stringify(obj), sec); }
+
+ACTIONS.requestCode = { staff: false, fn: function (p) {
+  var email = normEmail_(p.email);
+  if (!isEmail_(email)) fail_('bad_email');
+  var rk = 'codeRate:' + hash_(email);
+  var times = (cacheJson_(rk) || []).filter(function (t) { return t > now_() - 3600000; });
+  if (times.length && times[times.length - 1] > now_() - 60000) fail_('wait');
+  if (times.length >= 5) fail_('too_many');
+  times.push(now_());
+  cachePut_(rk, times, 3600);
+  if (!staffOf_(email)) return { sent: true };
+  var code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000);
+  cachePut_('code:' + hash_(email), { h: hash_('code|' + code), tries: 0, exp: now_() + 600000 }, 600);
+  MailApp.sendEmail({
+    to: email, name: MAIL_NAME_,
+    subject: 'รหัสเข้าสู่ระบบ ' + code + ' · Sign-in code ' + code,
+    body: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบของคุณคือ ' + code + '\nใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร\n\n' +
+      'Your sign-in code for the exam staff page is ' + code + '.\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\n' +
+      'TransCOM Learning Platform',
+    htmlBody: mailLayout_({
+      preheader: 'รหัสเข้าสู่ระบบ ' + code + ' ใช้ได้ภายใน 10 นาที · Sign-in code, valid for 10 minutes',
+      title: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบ',
+      blocks: [
+        mailCode_(code, 'รหัสเข้าสู่ระบบ · Sign-in code'),
+        mailP_('ใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร'),
+        mailP_('Your sign-in code for the exam staff page. It works for 10 minutes. If you did not ask for it, you can ignore this email.', true)
+      ]
+    })
+  });
+  return { sent: true };
+} };
+
+ACTIONS.verifyCode = { staff: false, fn: function (p) {
+  var email = normEmail_(p.email);
+  var key = 'code:' + hash_(email);
+  var c = cacheJson_(key);
+  if (!c || c.exp < now_()) fail_('code_expired');
+  if (c.tries >= 5) fail_('code_locked');
+  if (hash_('code|' + String(p.code || '').replace(/\D/g, '')) !== c.h) {
+    c.tries++;
+    cachePut_(key, c, Math.max(1, Math.ceil((c.exp - now_()) / 1000)));
+    fail_(c.tries >= 5 ? 'code_locked' : 'code_wrong');
+  }
+  CacheService.getScriptCache().remove(key);
+  var me = staffOf_(email);
+  if (!me) fail_('signin');
+  var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  var sessions = table_('_sessions');
+  sessions.rows().forEach(function (r) { if (Number(r.expiresAt) < now_()) sessions.remove(r.tokenHash); });
+  sessions.insert({ tokenHash: hash_(token), email: email, expiresAt: now_() + SESSION_MS_ });
+  return { token: token, me: me };
+} };
+
+ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
+  table_('_sessions').remove(hash_(req.token));
+  return {};
+} };
+
+ACTIONS.me = { staff: true, fn: function (p, ctx) {
+  var out = Object.assign({}, ctx);
+  if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
+  return out;
+} };
+
+ACTIONS.staffList = { staff: true, roles: ['admin'], fn: function () {
+  var boot = bootAdmins_();
+  var l = table_('Staff').rows().filter(function (r) { return r.role === 'admin' || r.role === 'proctor'; }).map(function (r) {
+    var e = normEmail_(r.email);
+    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1 };
+  });
+  boot.forEach(function (e) {
+    if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], name: '', fixed: true });
+  });
+  return l;
+} };
+
+ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
+  var email = normEmail_(p.email);
+  if (!isEmail_(email)) fail_('bad_email');
+  var role = String(p.role || '');
+  if (['admin', 'proctor', 'none'].indexOf(role) < 0) fail_('bad_role');
+  var t = table_('Staff');
+  if (role === 'none') {
+    t.remove(email);
+    dropSessions_(email);
+  } else {
+    var courses = (Array.isArray(p.courses) ? p.courses : []).map(String).filter(function (x) { return /^[A-Za-z0-9_-]{1,40}$/.test(x); });
+    var row = { email: email, role: role, courses: courses, name: String(p.name || '').slice(0, 100) };
+    if (t.get(email)) t.update(email, row);
+    else t.insert(Object.assign(row, { addedBy: ctx.email, addedAt: now_() }));
+  }
+  log_(ctx.email, 'saveStaff', email, { role: role, courses: p.courses });
+  return {};
+} };
+
+/** Ends every session of one email. */
+function dropSessions_(email) {
+  var s = table_('_sessions');
+  s.rows().forEach(function (r) { if (normEmail_(r.email) === email) s.remove(r.tokenHash); });
+}
+
+/** Salted SHA-256 (hex) for codes and tokens. */
+function hash_(s) {
+  var p = PropertiesService.getScriptProperties();
+  var salt = p.getProperty('SALT');
+  if (!salt) { salt = Utilities.getUuid(); p.setProperty('SALT', salt); }
+  return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + s, Utilities.Charset.UTF_8));
+}
+
+function hex_(bytes) {
+  return bytes.map(function (b) { var x = (b & 255).toString(16); return x.length < 2 ? '0' + x : x; }).join('');
+}
+
+/* ==================================================================== score */
+
+var TYPES_ = ['choice', 'truefalse', 'multi', 'number', 'short', 'written'];
+var AUTO_ = ['choice', 'truefalse', 'multi', 'number', 'short'];
+
+/** Short answers: lower case, trimmed, single spaces, no final . ! ? 。 */
+function normShort_(s) {
+  return String(s === undefined || s === null ? '' : s).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?。]+$/, '').trim();
+}
+
+function blank_(a) {
+  return a === undefined || a === null || a === '' || (Array.isArray(a) && !a.length);
+}
+
+/** {points, max}: points null = waits for a person (only a written answer that is not blank). */
+function scoreQuestion_(q, a) {
+  var max = Number(q.points) || 0, key = q.key, ok = false;
+  if (q.type === 'written') return { points: blank_(a) ? 0 : null, max: max };
+  if (blank_(a)) return { points: 0, max: max };
+  if (q.type === 'choice' || q.type === 'truefalse') ok = String(a) === String(key);
+  else if (q.type === 'multi') {
+    if (Array.isArray(a) && Array.isArray(key)) {
+      var x = a.map(String).sort(), y = key.map(String).sort();
+      ok = x.length === y.length && x.every(function (v, i) { return v === y[i]; });
+    }
+  } else if (q.type === 'number') {
+    var n = typeof a === 'number' ? a : Number(String(a).replace(',', '.'));
+    ok = isFinite(n) && key && Math.abs(n - Number(key.value)) <= (Number(key.tol) || 0) + 1e-9;
+  } else if (q.type === 'short') {
+    var want = (key || []).map(normShort_);
+    ok = want.indexOf(normShort_(a)) > -1;
+  }
+  return { points: ok ? max : 0, max: max };
+}
+
+/** {auto, per, total, max, pendingCount}; manual[qid].points overrides auto for that question. */
+function scoreAttempt_(questions, attempt) {
+  var answers = json_(attempt.answers, {}) || {}, manual = json_(attempt.manual, {}) || {};
+  var auto = {}, per = {}, total = 0, max = 0, pending = 0;
+  questions.forEach(function (q) {
+    var sc = scoreQuestion_(q, answers[q.id]);
+    auto[q.id] = sc.points;
+    max += sc.max;
+    var m = manual[q.id];
+    var p = m && typeof m.points === 'number' ? m.points : sc.points;
+    if (p === null) pending++;
+    else { per[q.id] = p; total += p; }
+  });
+  return { auto: auto, per: per, total: Math.round(total * 100) / 100, max: max, pendingCount: pending };
+}
+
+/** pass | fail | pending | none. */
+function passOf_(rule, sc, questions) {
+  if (!rule || !rule.type || rule.type === 'none') return 'none';
+  if (sc.pendingCount > 0) return 'pending';
+  var v = Number(rule.value) || 0, ok;
+  if (rule.type === 'score') ok = sc.total >= v - 1e-9;
+  else if (rule.type === 'percent') ok = sc.max > 0 && sc.total * 100 / sc.max >= v - 1e-9;
+  else if (rule.type === 'count') {
+    var full = (questions || []).filter(function (q) { return sc.per[q.id] !== undefined && sc.per[q.id] >= Number(q.points); }).length;
+    ok = full >= v;
+  } else return 'none';
+  return ok ? 'pass' : 'fail';
+}
+
+/* =================================================================== author */
+
+function bool_(v) { return v === true || v === 'TRUE' || v === 'true'; }
+function num_(v) { return v === '' || v === null || v === undefined ? '' : Number(v); }
+function str_(v, max) { return String(v === undefined || v === null ? '' : v).slice(0, max || 3000); }
+function okId_(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v); }
+
+function courseObj_(r) {
+  return { id: r.id, nameTh: str_(r.nameTh), nameEn: str_(r.nameEn), organiser: str_(r.organiser), startDate: day_(r.startDate),
+    endDate: day_(r.endDate), deleteAfter: day_(r.deleteAfter), state: r.state || 'active', createdBy: r.createdBy, createdAt: num_(r.createdAt),
+    reg: { on: bool_(r.regOn), until: num_(r.regUntil), code: str_(r.regCode) ? prettyCode_(str_(r.regCode)) : '' } };
+}
+/** yyyy-MM-dd from text or a Date the sheet made. */
+function day_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ_, 'yyyy-MM-dd');
+  return str_(v, 10);
+}
+function examObj_(r) {
+  return { id: r.id, courseId: r.courseId, kind: r.kind, titleTh: str_(r.titleTh), titleEn: str_(r.titleEn), introTh: str_(r.introTh),
+    introEn: str_(r.introEn), minutes: Number(r.minutes) || 0, closeAt: num_(r.closeAt), passRule: json_(r.passRule, { type: 'none' }),
+    showScore: bool_(r.showScore), showAnswers: bool_(r.showAnswers), shuffleQuestions: bool_(r.shuffleQuestions),
+    shuffleOptions: bool_(r.shuffleOptions), state: r.state || 'draft', openedAt: num_(r.openedAt), copiedFrom: str_(r.copiedFrom),
+    sharedOn: bool_(r.sharedOn), hasShared: !!r.sharedCode, updatedAt: num_(r.updatedAt) };
+}
+function sectionObj_(r) {
+  return { id: r.id, examId: r.examId, order: Number(r.order) || 0, titleTh: str_(r.titleTh), titleEn: str_(r.titleEn), introTh: str_(r.introTh), introEn: str_(r.introEn) };
+}
+function questionObj_(r) {
+  return { id: r.id, examId: r.examId, sectionId: r.sectionId, order: Number(r.order) || 0, type: r.type, textTh: str_(r.textTh), textEn: str_(r.textEn),
+    media: json_(r.media, {}) || {}, options: json_(r.options, []) || [], key: json_(r.key, null), points: Number(r.points) || 0,
+    guide: str_(r.guide), explainTh: str_(r.explainTh), explainEn: str_(r.explainEn) };
+}
+/** A question as it goes into the sheet: the key always as JSON text (a bare "a" would not read back). */
+function qRow_(q) { return Object.assign({}, q, { key: JSON.stringify(q.key === undefined ? null : q.key) }); }
+function byOrder_(a, b) { return a.order - b.order; }
+
+function examRow_(id) {
+  var r = table_('Exams').get(id);
+  if (!r) fail_('not_found');
+  return r;
+}
+/** Exam + sections + questions (with keys) in order. */
+function examFull_(id) {
+  var e = examObj_(examRow_(id));
+  return {
+    exam: e,
+    sections: table_('Sections').rows().filter(function (r) { return r.examId === id; }).map(sectionObj_).sort(byOrder_),
+    questions: examQuestions_(id)
+  };
+}
+function examQuestions_(id) {
+  var secs = {};
+  table_('Sections').rows().forEach(function (r) { if (r.examId === id) secs[r.id] = Number(r.order) || 0; });
+  return table_('Questions').rows().filter(function (r) { return r.examId === id; }).map(questionObj_)
+    .sort(function (a, b) { return (secs[a.sectionId] || 0) - (secs[b.sectionId] || 0) || a.order - b.order; });
+}
+
+/** A YouTube link or id → the 11-character id; '' stays ''; anything else → bad_video. */
+function youtubeId_(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+  var m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&#\/].*)?$/.exec(v);
+  if (!m) fail_('bad_video');
+  return m[1];
+}
+function imageUrl_(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (!/^https:\/\/[^\s"'<>]+$/.test(v) || v.length > 500) fail_('bad_image');
+  return v;
+}
+function media_(m) {
+  m = m && typeof m === 'object' ? m : {};
+  var out = {}, img = imageUrl_(m.image), vid = youtubeId_(m.video);
+  if (img) out.image = img;
+  if (vid) out.video = vid;
+  return out;
+}
+
+/** Checks a key for a question's type and options; returns the clean key or throws bad_question. */
+function cleanKey_(type, key, options, n) {
+  var ids = (options || []).map(function (o) { return o.id; });
+  var bad = function (why) { fail_('bad_question', { n: n, why: why }); };
+  if (type === 'written') return null;
+  if (type === 'choice' || type === 'truefalse') {
+    if (ids.indexOf(String(key)) < 0) bad('key');
+    return String(key);
+  }
+  if (type === 'multi') {
+    if (!Array.isArray(key) || !key.length) bad('key');
+    var k = key.map(String).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    if (k.some(function (x) { return ids.indexOf(x) < 0; })) bad('key');
+    return k;
+  }
+  if (type === 'number') {
+    var v = key && typeof key === 'object' ? Number(key.value) : Number(key);
+    var tol = key && typeof key === 'object' && key.tol !== undefined && key.tol !== '' ? Number(key.tol) : 0;
+    if (!isFinite(v) || !isFinite(tol) || tol < 0) bad('key');
+    return { value: v, tol: tol };
+  }
+  if (type === 'short') {
+    var list = (Array.isArray(key) ? key : [key]).map(function (x) { return str_(x, 200).trim(); }).filter(function (x) { return x; });
+    if (!list.length || list.length > 30) bad('key');
+    return list;
+  }
+  bad('type');
+}
+
+var TF_OPTIONS_ = [{ id: 't', th: 'ถูก', en: 'True' }, { id: 'f', th: 'ผิด', en: 'False' }];
+
+/** A clean question from what the page sent (n = its number, for error messages). */
+function cleanQuestion_(q, n) {
+  var bad = function (why) { fail_('bad_question', { n: n, why: why }); };
+  if (!q || typeof q !== 'object') bad('shape');
+  var type = String(q.type || '');
+  if (TYPES_.indexOf(type) < 0) bad('type');
+  var textTh = str_(q.textTh).trim(), textEn = str_(q.textEn).trim();
+  var media = media_(q.media);
+  if (!textTh && !textEn && !media.image && !media.video) bad('text');
+  var options = [];
+  if (type === 'truefalse') options = TF_OPTIONS_;
+  else if (type === 'choice' || type === 'multi') {
+    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) bad('options');
+    var seen = {};
+    options = q.options.map(function (o) {
+      var id = String(o && o.id || '');
+      if (!/^[a-z0-9]{1,8}$/.test(id) || seen[id]) bad('options');
+      seen[id] = 1;
+      var opt = { id: id, th: str_(o.th, 500).trim(), en: str_(o.en, 500).trim() };
+      var img = imageUrl_(o.image);
+      if (img) opt.image = img;
+      if (!opt.th && !opt.en && !opt.image) bad('options');
+      return opt;
+    });
+  }
+  var points = Number(q.points);
+  if (!isFinite(points) || points <= 0 || points > 1000) bad('points');
+  return { type: type, textTh: textTh, textEn: textEn, media: media, options: options, key: cleanKey_(type, q.key, options, n),
+    points: points, guide: str_(q.guide).trim(), explainTh: str_(q.explainTh).trim(), explainEn: str_(q.explainEn).trim() };
+}
+
+function cleanSettings_(p, e) {
+  var out = {};
+  if (p.minutes !== undefined) {
+    var m = Number(p.minutes);
+    if (!isFinite(m) || m < 1 || m > 600) fail_('bad_minutes');
+    out.minutes = Math.round(m);
+  }
+  if (p.closeAt !== undefined) {
+    if (p.closeAt === '' || p.closeAt === null) out.closeAt = '';
+    else { var c = Number(p.closeAt); if (!isFinite(c) || c <= 0) fail_('bad_close'); out.closeAt = c; }
+  }
+  if (p.passRule !== undefined) {
+    var r = p.passRule || { type: 'none' }, t = String(r.type || 'none');
+    if (['none', 'score', 'count', 'percent'].indexOf(t) < 0) fail_('bad_rule');
+    var v = Number(r.value);
+    if (t !== 'none' && (!isFinite(v) || v < 0 || (t === 'percent' && v > 100))) fail_('bad_rule');
+    out.passRule = t === 'none' ? { type: 'none' } : { type: t, value: v };
+  }
+  ['showScore', 'showAnswers', 'shuffleQuestions', 'shuffleOptions'].forEach(function (k) { if (p[k] !== undefined) out[k] = !!p[k]; });
+  return out;
+}
+
+function courseOfExam_(examId) { return examRow_(examId).courseId; }
+
+/** Recomputes every submitted attempt of an exam (after a key, points or pass-rule change). */
+function rescoreExam_(examId) {
+  return locked_(function () { // a grade or a late submit must not interleave with the rescore
+    var e = examObj_(examRow_(examId)), qs = examQuestions_(examId), t = table_('Attempts'), n = 0;
+    t.rows().forEach(function (a) {
+      if (a.examId !== examId || a.state !== 'submitted') return;
+      var sc = scoreAttempt_(qs, a);
+      t.update(a, { auto: sc.auto, total: sc.total, max: sc.max, result: passOf_(e.passRule, sc, qs) });
+      n++;
+    });
+    return n;
+  });
+}
+
+ACTIONS.courses = { staff: true, fn: function (p, ctx) {
+  var exams = table_('Exams').rows(), atts = table_('Attempts').rows(), qs = table_('Questions').rows();
+  return table_('Courses').rows().filter(function (c) { return ctx.role === 'admin' || ctx.courses.indexOf(String(c.id)) > -1; }).map(function (c) {
+    var o = courseObj_(c);
+    o.exams = exams.filter(function (e) { return e.courseId === c.id; }).map(function (e) {
+      return { id: e.id, kind: e.kind, titleTh: str_(e.titleTh), titleEn: str_(e.titleEn), state: e.state || 'draft', minutes: Number(e.minutes) || 0,
+        counts: { questions: qs.filter(function (q) { return q.examId === e.id; }).length,
+          started: atts.filter(function (a) { return a.examId === e.id; }).length,
+          submitted: atts.filter(function (a) { return a.examId === e.id && a.state === 'submitted'; }).length } };
+    });
+    return o;
+  });
+} };
+
+ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
+  var c = p.course || {};
+  var t = table_('Courses');
+  var isNew = !c.id;
+  if (isNew) { if (ctx.role !== 'admin') fail_('forbidden'); }
+  else { if (!t.get(c.id)) fail_('not_found'); need_(ctx, c.id); }
+  var re = /^\d{4}-\d{2}-\d{2}$/;
+  var row = { nameTh: str_(c.nameTh, 200).trim(), nameEn: str_(c.nameEn, 200).trim(), organiser: str_(c.organiser, 200).trim(),
+    startDate: str_(c.startDate, 10), endDate: str_(c.endDate, 10) };
+  if (!row.nameTh && !row.nameEn) fail_('bad_name');
+  if (!re.test(row.startDate) || !re.test(row.endDate) || row.endDate < row.startDate) fail_('bad_date');
+  if (c.deleteAfter) {
+    if (!re.test(c.deleteAfter) || c.deleteAfter < row.endDate) fail_('bad_date');
+    // a date already past would delete everything that night: refused unless it is the date already saved
+    var old = isNew ? '' : day_(t.get(c.id).deleteAfter);
+    if (c.deleteAfter !== old && c.deleteAfter < Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd')) fail_('bad_delete');
+    row.deleteAfter = c.deleteAfter;
+  }
+  else row.deleteAfter = (Number(row.endDate.slice(0, 4)) + 1) + row.endDate.slice(4);
+  if (c.state !== undefined) { if (['active', 'archived'].indexOf(c.state) < 0) fail_('bad_state'); row.state = c.state; }
+  var id;
+  if (isNew) { id = id_('C'); t.insert(Object.assign(row, { id: id, state: row.state || 'active', createdBy: ctx.email, createdAt: now_() })); }
+  else { id = c.id; t.update(id, row); }
+  log_(ctx.email, 'saveCourse', id, { name: row.nameTh || row.nameEn });
+  return courseObj_(t.get(id));
+} };
+
+ACTIONS.exam = { staff: true, fn: function (p, ctx) {
+  need_(ctx, courseOfExam_(p.id));
+  return examFull_(p.id);
+} };
+
+ACTIONS.saveExam = { staff: true, fn: function (p, ctx) {
+  var ex = p.exam || {};
+  var E = table_('Exams'), S = table_('Sections'), Q = table_('Questions');
+  var isNew = !ex.id, examId, old;
+  if (isNew) {
+    if (!okId_(ex.courseId) || !table_('Courses').get(ex.courseId)) fail_('not_found');
+    need_(ctx, ex.courseId);
+  } else {
+    old = examRow_(ex.id);
+    need_(ctx, old.courseId);
+    if ((old.state || 'draft') !== 'draft') fail_('not_draft');
+  }
+  var kind = String(ex.kind || 'other');
+  if (['pre', 'post', 'other'].indexOf(kind) < 0) fail_('bad_kind');
+  var row = Object.assign({ kind: kind, titleTh: str_(ex.titleTh, 200).trim(), titleEn: str_(ex.titleEn, 200).trim(),
+    introTh: str_(ex.introTh).trim(), introEn: str_(ex.introEn).trim(), updatedAt: now_() },
+    cleanSettings_({ minutes: ex.minutes === undefined ? 30 : ex.minutes, closeAt: ex.closeAt === undefined ? '' : ex.closeAt,
+      passRule: ex.passRule, showScore: !!ex.showScore, showAnswers: !!ex.showAnswers, shuffleQuestions: !!ex.shuffleQuestions, shuffleOptions: !!ex.shuffleOptions }));
+  if (!row.titleTh && !row.titleEn) fail_('bad_name');
+  var secsIn = Array.isArray(p.sections) ? p.sections : [], qsIn = Array.isArray(p.questions) ? p.questions : [];
+  if (secsIn.length > 50 || qsIn.length > 300) fail_('too_many');
+  if (!secsIn.length) secsIn = [{ id: 'main', order: 1, titleTh: '', titleEn: '' }];
+  // check everything before writing anything
+  var clean = qsIn.map(function (q, i) { return cleanQuestion_(q, i + 1); });
+  examId = isNew ? id_('E') : ex.id;
+  var oldSecs = isNew ? [] : S.rows().filter(function (r) { return r.examId === examId; });
+  var oldQs = isNew ? [] : Q.rows().filter(function (r) { return r.examId === examId; });
+  var secMap = {};
+  var secRows = secsIn.map(function (s, i) {
+    var keep = !isNew && okId_(s.id) && oldSecs.some(function (r) { return r.id === s.id; });
+    var id = keep ? s.id : id_('S');
+    if (s.id !== undefined) secMap[String(s.id)] = id;
+    return { id: id, examId: examId, order: i + 1, titleTh: str_(s.titleTh, 200).trim(), titleEn: str_(s.titleEn, 200).trim(),
+      introTh: str_(s.introTh).trim(), introEn: str_(s.introEn).trim() };
+  });
+  var orderIn = {};
+  var qRows = clean.map(function (c, i) {
+    var q = qsIn[i];
+    var keep = !isNew && okId_(q.id) && oldQs.some(function (r) { return r.id === q.id; });
+    var sec = secMap[String(q.sectionId)] || secRows[0].id;
+    orderIn[sec] = (orderIn[sec] || 0) + 1;
+    return Object.assign({ id: keep ? q.id : id_('Q'), examId: examId, sectionId: sec, order: orderIn[sec] }, c);
+  });
+  var lock = lock_(20000);
+  try {
+    if (isNew) E.insert(Object.assign(row, { id: examId, courseId: ex.courseId, state: 'draft', openedAt: '', copiedFrom: '', sharedCode: '', sharedOn: false }));
+    else E.update(examId, row);
+    var keepS = secRows.map(function (r) { return r.id; }), keepQ = qRows.map(function (r) { return r.id; });
+    oldSecs.forEach(function (r) { if (keepS.indexOf(r.id) < 0) S.remove(r.id); });
+    oldQs.forEach(function (r) { if (keepQ.indexOf(r.id) < 0) Q.remove(r.id); });
+    secRows.forEach(function (r) { if (S.get(r.id)) S.update(r.id, r); else S.insert(r); });
+    qRows.forEach(function (r) { if (Q.get(r.id)) Q.update(r.id, qRow_(r)); else Q.insert(qRow_(r)); });
+  } finally { lock.releaseLock(); }
+  log_(ctx.email, 'saveExam', examId, { questions: qRows.length });
+  return examFull_(examId);
+} };
+
+ACTIONS.saveKeys = { staff: true, fn: function (p, ctx) {
+  var e = examRow_(p.examId);
+  need_(ctx, e.courseId);
+  var Q = table_('Questions');
+  var list = Array.isArray(p.questions) ? p.questions : [];
+  var changes = list.map(function (x, i) {
+    var r = Q.get(x.id);
+    if (!r || r.examId !== p.examId) fail_('not_found');
+    var q = questionObj_(r);
+    var points = x.points === undefined ? q.points : Number(x.points);
+    if (!isFinite(points) || points <= 0 || points > 1000) fail_('bad_question', { n: i + 1, why: 'points' });
+    return { id: q.id, key: x.key === undefined ? q.key : cleanKey_(q.type, x.key, q.options, i + 1), points: points, before: { key: q.key, points: q.points } };
+  });
+  changes.forEach(function (c) { Q.update(c.id, { key: JSON.stringify(c.key), points: c.points }); });
+  var n = rescoreExam_(p.examId);
+  log_(ctx.email, 'saveKeys', p.examId, { changes: changes.map(function (c) { return { id: c.id, before: c.before, key: c.key, points: c.points }; }), rescored: n });
+  return { rescored: n, exam: examFull_(p.examId) };
+} };
+
+ACTIONS.copyExam = { staff: true, fn: function (p, ctx) {
+  var src = examFull_(p.id);
+  need_(ctx, src.exam.courseId);
+  var kind = ['pre', 'post', 'other'].indexOf(p.kind) > -1 ? p.kind : src.exam.kind;
+  var e = src.exam, newId = id_('E'), secMap = {};
+  table_('Exams').insert({ id: newId, courseId: e.courseId, kind: kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn,
+    minutes: e.minutes, closeAt: '', passRule: e.passRule, showScore: e.showScore, showAnswers: false, shuffleQuestions: e.shuffleQuestions,
+    shuffleOptions: e.shuffleOptions, state: 'draft', openedAt: '', copiedFrom: e.id, sharedCode: '', sharedOn: false, updatedAt: now_() });
+  var S = table_('Sections'), Q = table_('Questions');
+  src.sections.forEach(function (s) {
+    secMap[s.id] = id_('S');
+    S.insert(Object.assign({}, s, { id: secMap[s.id], examId: newId }));
+  });
+  src.questions.forEach(function (q) {
+    Q.insert(qRow_(Object.assign({}, q, { id: id_('Q'), examId: newId, sectionId: secMap[q.sectionId] || q.sectionId })));
+  });
+  log_(ctx.email, 'copyExam', newId, { from: e.id, kind: kind });
+  return examFull_(newId);
+} };
+
+ACTIONS.setExamState = { staff: true, fn: function (p, ctx) {
+  var r = examRow_(p.id);
+  need_(ctx, r.courseId);
+  var from = r.state || 'draft', to = String(p.state || '');
+  var ok = (from === 'draft' && to === 'open') || (from === 'open' && to === 'closed') || (from === 'closed' && to === 'open');
+  if (!ok) fail_('bad_state');
+  var patch = { state: to, updatedAt: now_() };
+  if (to === 'open') {
+    if (!examQuestions_(p.id).length) fail_('no_questions');
+    if (!r.openedAt) patch.openedAt = now_();
+  }
+  table_('Exams').update(p.id, patch);
+  log_(ctx.email, 'setExamState', p.id, { from: from, to: to });
+  return examObj_(examRow_(p.id));
+} };
+
+/** After the close time moves later (or is cleared): running attempts that the old close time cut short get their
+ *  full time back (start + minutes + extra time granted for that attempt), up to the new close time. Never shortens. */
+function extendToClose_(e) {
+  locked_(function () {
+    var A = table_('Attempts'), G = table_('Grants').rows(), all = A.rows();
+    all.forEach(function (a) {
+      if (a.examId !== e.id || a.state !== 'in_progress') return;
+      var prev = all.filter(function (b) { return b.candidateId === a.candidateId && b.examId === e.id && Number(b.n) === Number(a.n) - 1; })[0];
+      var since = prev ? Number(prev.startedAt) : 0, extra = 0;
+      G.forEach(function (g) {
+        if (g.candidateId === a.candidateId && g.examId === e.id && g.kind === 'extra_time' && bool_(g.used) && Number(g.at) > since) extra += Number(g.minutes) || 0;
+      });
+      var full = Number(a.startedAt) + (e.minutes ? e.minutes * 60000 : 24 * 3600000) + extra * 60000;
+      if (e.closeAt) full = Math.min(full, Number(e.closeAt));
+      if (full > Number(a.dueAt)) A.update(a, { dueAt: full });
+    });
+  });
+}
+
+/** A course's post-test that is not closed yet: the pre-test's answers stay hidden until then (spec). */
+function postOpen_(courseId) {
+  return table_('Exams').rows().some(function (e) { return e.courseId === courseId && e.kind === 'post' && (e.state || 'draft') !== 'closed'; });
+}
+
+ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
+  var r = examRow_(p.id);
+  need_(ctx, r.courseId);
+  var patch = cleanSettings_(p, r);
+  if (patch.showAnswers && r.kind === 'pre' && postOpen_(r.courseId)) fail_('answers_locked');
+  var sharedCode;
+  if (p.sharedOn !== undefined) {
+    patch.sharedOn = !!p.sharedOn;
+    // Turning it on (or asking for a new one) makes a fresh code; only its hash is kept, so it is shown this once.
+    if (patch.sharedOn && (!bool_(r.sharedOn) || p.newShared)) {
+      var c = newCode_();
+      sharedCode = prettyCode_(c);
+      patch.sharedCode = codeHash_(c);
+    }
+  }
+  patch.updatedAt = now_();
+  table_('Exams').update(p.id, patch);
+  if (patch.closeAt !== undefined && String(patch.closeAt) !== String(r.closeAt)) extendToClose_(examObj_(table_('Exams').get(p.id)));
+  var n = rescoreExam_(p.id);
+  var logged = Object.assign({}, patch);
+  if (logged.sharedCode) logged.sharedCode = 'new';
+  log_(ctx.email, 'examSettings', p.id, logged);
+  var out = { exam: examObj_(examRow_(p.id)), rescored: n };
+  if (sharedCode) out.sharedCode = sharedCode;
+  return out;
+} };
+
+var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+var IMAGE_MAX_ = 5 * 1024 * 1024;
+
+function imagesFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('EXAM_IMAGES_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* made again below */ } }
+  var f = DriveApp.createFolder('TransCOM – ระบบสอบ (รูปประกอบข้อสอบ)');
+  p.setProperty('EXAM_IMAGES_FOLDER_ID', f.getId());
+  return f;
+}
+
+ACTIONS.uploadImage = { staff: true, fn: function (p, ctx) {
+  var type = String(p.type || '');
+  if (!IMAGE_TYPES_[type]) fail_('bad_type');
+  var b64 = String(p.base64 || '');
+  if (b64.length > Math.ceil(IMAGE_MAX_ / 3) * 4 + 8) fail_('too_big');
+  var bytes;
+  try { bytes = Utilities.base64Decode(b64); } catch (e) { fail_('bad_type'); }
+  if (!bytes.length) fail_('bad_type');
+  if (bytes.length > IMAGE_MAX_) fail_('too_big');
+  var name = str_(p.name, 80).replace(/[^\w.\-ก-๙ ]/g, '_') || ('image.' + IMAGE_TYPES_[type]);
+  var file = imagesFolder_().createFile(Utilities.newBlob(bytes, type, name));
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (e) { file.setTrashed(true); fail_('sharing_blocked'); }
+  log_(ctx.email, 'uploadImage', file.getId(), { name: name });
+  return { url: 'https://lh3.googleusercontent.com/d/' + file.getId() };
+} };
+
+/* =================================================================== people */
+
+var SITE_ = 'https://learn.prathaitranslation.com/';
+
+function pepper_() {
+  var p = PropertiesService.getScriptProperties(), v = p.getProperty('CODE_PEPPER');
+  if (!v) { v = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('CODE_PEPPER', v); }
+  return v;
+}
+
+/** Invite code as typed or pasted → 8 alphabet characters (upper case; a pasted link gives its ?code=). */
+function normCode_(s) {
+  s = String(s || '').toUpperCase();
+  var m = /(?:CODE|REG)=([^&#\s]*)/.exec(s);
+  if (m) s = m[1];
+  s = s.split('').filter(function (ch) { return ALPHABET_.indexOf(ch) > -1; }).join('');
+  return s.length > 8 ? s.slice(-8) : s;
+}
+
+function codeHash_(code) {
+  return hex_(Utilities.computeHmacSha256Signature(normCode_(code), pepper_(), Utilities.Charset.UTF_8));
+}
+
+/** The candidate a code belongs to, or null. */
+function findByCode_(code) {
+  var n = normCode_(code);
+  if (n.length !== 8) return null;
+  var h = codeHash_(n);
+  return table_('Candidates').find(function (r) { return r.codeHash === h; });
+}
+
+function candidateObj_(r) {
+  return { id: r.id, courseId: r.courseId, name: str_(r.name), email: str_(r.email), org: str_(r.org), codeLast4: str_(r.codeLast4),
+    sentAt: num_(r.sentAt), source: r.source || 'list', confirmed: r.confirmed === '' ? true : bool_(r.confirmed), createdAt: num_(r.createdAt) };
+}
+
+function courseRow_(id) {
+  var c = table_('Courses').get(id);
+  if (!c) fail_('not_found');
+  return c;
+}
+function candidateRow_(id) {
+  var c = table_('Candidates').get(id);
+  if (!c) fail_('not_found');
+  return c;
+}
+
+ACTIONS.candidates = { staff: true, fn: function (p, ctx) {
+  courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === p.courseId; }).map(function (e) { return e.id; });
+  var atts = table_('Attempts').rows().filter(function (a) { return exams.indexOf(a.examId) > -1; });
+  var grants = table_('Grants').rows();
+  return table_('Candidates').rows().filter(function (r) { return r.courseId === p.courseId; }).map(function (r) {
+    var o = candidateObj_(r);
+    o.exams = {};
+    exams.forEach(function (eid) {
+      var mine = atts.filter(function (a) { return a.examId === eid && a.candidateId === r.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });
+      if (!mine.length) return;
+      var last = mine[mine.length - 1];
+      o.exams[eid] = { state: last.state, total: num_(last.total), max: num_(last.max), result: str_(last.result), leaves: Number(last.leaves) || 0,
+        attempts: mine.length, attemptId: last.id, startedAt: num_(last.startedAt), dueAt: num_(last.dueAt), submittedAt: num_(last.submittedAt) };
+    });
+    o.grants = grants.filter(function (g) { return g.candidateId === r.id; }).map(function (g) {
+      return { examId: g.examId, kind: g.kind, minutes: num_(g.minutes), by: g.by, at: num_(g.at), reason: str_(g.reason), used: bool_(g.used) };
+    });
+    return o;
+  });
+} };
+
+ACTIONS.addCandidates = { staff: true, fn: function (p, ctx) {
+  courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var rows = Array.isArray(p.rows) ? p.rows : [];
+  if (rows.length > 500) fail_('too_many');
+  var t = table_('Candidates');
+  var have = {};
+  t.rows().forEach(function (r) { if (r.courseId === p.courseId) have[normEmail_(r.email)] = 1; });
+  var added = 0, skipped = [], ids = [];
+  rows.forEach(function (x, i) {
+    x = x || {};
+    var email = normEmail_(x.email), name = str_(x.name, 100).trim().replace(/\s+/g, ' ');
+    if (!name) return skipped.push({ row: i + 1, reason: 'bad_name' });
+    if (!isEmail_(email)) return skipped.push({ row: i + 1, reason: 'bad_email' });
+    if (have[email]) return skipped.push({ row: i + 1, reason: 'duplicate' });
+    have[email] = 1;
+    var id = id_('P');
+    t.insert({ id: id, courseId: p.courseId, name: name, email: email, org: str_(x.org, 150).trim(), codeHash: '', codeLast4: '', sentAt: '',
+      source: 'list', confirmed: true, createdAt: now_() });
+    ids.push(id);
+    added++;
+  });
+  log_(ctx.email, 'addCandidates', p.courseId, { added: added, skipped: skipped.length });
+  return { added: added, skipped: skipped, ids: ids };
+} };
+
+/** A fresh code no one else has. */
+function newCode_() {
+  for (var i = 0; i < 20; i++) {
+    var c = randomCode_(8);
+    if (!findByCode_(c) && !findShared_(c, true) && !findReg_(c)) return c;
+  }
+  fail_('server_busy');
+}
+function prettyCode_(c) { return c.slice(0, 4) + '-' + c.slice(4); }
+
+function inviteMail_(course, person, code) {
+  var link = SITE_ + '?code=' + code + '#exam';
+  var th = str_(course.nameTh) || str_(course.nameEn), en = str_(course.nameEn) || str_(course.nameTh);
+  var end = day_(course.deleteAfter), privacy = SITE_ + '#privacy';
+  var from = day_(course.startDate), to = day_(course.endDate);
+  var rowsTh = [['หลักสูตร', th]], rowsEn = [['Course', en]];
+  if (str_(course.organiser)) { rowsTh.push(['ผู้จัดอบรม', str_(course.organiser)]); rowsEn.push(['Organiser', str_(course.organiser)]); }
+  if (mailDate_(from, to, true)) { rowsTh.push(['วันที่อบรม', mailDate_(from, to, true)]); rowsEn.push(['Dates', mailDate_(from, to, false)]); }
+  return {
+    to: person.email, name: MAIL_NAME_,
+    subject: 'โค้ดเข้าสอบ ' + th + ' · Your exam code',
+    body: 'เรียน ' + person.name + '\n\n' +
+      'โค้ดเข้าสอบของคุณสำหรับหลักสูตร “' + th + '” คือ  ' + code + '\n' +
+      'เปิดลิงก์นี้เพื่อเข้าสอบ: ' + link + '\n' +
+      'ใช้โค้ดนี้ได้ทุกชุดสอบในหลักสูตร (ก่อนและหลังอบรม) โปรดเก็บไว้และอย่าให้ผู้อื่น\n\n' +
+      'TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
+      'และเก็บไว้ถึง ' + end + ' (1 ปีหลังจบหลักสูตร) อ่านนโยบายความเป็นส่วนตัว: ' + privacy + '\n\n' +
+      '———\n\n' +
+      'Dear ' + person.name + ',\n\n' +
+      'Your exam code for the course “' + en + '” is  ' + code + '\n' +
+      'Open this link to sit the exam: ' + link + '\n' +
+      'The code works for every exam in this course (before and after the training). Please keep it to yourself.\n\n' +
+      'TransCOM is the data controller for this exam. We keep your name, email, organisation, answers and scores to run the exam and report ' +
+      'results to the course organiser, until ' + end + ' (one year after the course). Privacy policy: ' + privacy + '\n\n' +
+      'TransCOM Learning Platform',
+    htmlBody: mailLayout_({
+      preheader: 'โค้ดเข้าสอบ ' + code + ' สำหรับหลักสูตร ' + th + ' · Your exam code for ' + en,
+      title: 'โค้ดเข้าสอบของคุณ',
+      blocks: [
+        mailP_('เรียน ' + h_(person.name)),
+        mailP_('ผู้จัดอบรมเชิญคุณเข้าสอบในหลักสูตรด้านล่าง ใช้โค้ดนี้ได้ทุกชุดสอบในหลักสูตร (ก่อนและหลังอบรม) โปรดเก็บไว้และอย่าให้ผู้อื่น'),
+        mailRows_(rowsTh),
+        mailCode_(code, 'โค้ดเข้าสอบ · Exam code'),
+        mailButton_('เข้าสอบ · Start the exam', link),
+        mailP_('หรือเปิด <a href="' + h_(SITE_) + '#exam" style="color:#01417b">' + h_(SITE_.replace(/^https:\/\//, '')) + '</a> แล้วกรอกโค้ดด้านบน', true),
+        mailP_('TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
+          'และเก็บไว้ถึง ' + h_(mailDate_(end, '', true) || end) + ' (1 ปีหลังจบหลักสูตร) อ่าน<a href="' + h_(privacy) + '" style="color:#01417b">นโยบายความเป็นส่วนตัว</a>', true),
+        mailH2_('In English'),
+        mailP_('Dear ' + h_(person.name) + ','),
+        mailP_('You are invited to sit the exams of the course below. The code above works for every exam in this course ' +
+          '(before and after the training). Please keep it to yourself.'),
+        mailRows_(rowsEn),
+        mailP_('TransCOM is the data controller for this exam. We keep your name, email, organisation, answers and scores to run the exam and ' +
+          'report results to the course organiser, until ' + h_(mailDate_(end, '', false) || end) + ' (one year after the course). ' +
+          '<a href="' + h_(privacy) + '" style="color:#01417b">Privacy policy</a>', true)
+      ]
+    })
+  };
+}
+
+ACTIONS.sendCodes = { staff: true, fn: function (p, ctx) {
+  var course = courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var t = table_('Candidates');
+  var ids = Array.isArray(p.ids) ? p.ids.map(String) : null;
+  var list = t.rows().filter(function (r) { return r.courseId === p.courseId && (!ids || ids.indexOf(r.id) > -1); });
+  var sent = 0, failed = 0, skipped = 0, inExam = 0, busy = {}, t0 = now_();
+  // a new code would stop the old one at once: never for someone in the middle of an exam
+  table_('Attempts').rows().forEach(function (a) { if (a.state === 'in_progress' && t0 <= Number(a.dueAt) + GRACE_MS_) busy[a.candidateId] = true; });
+  list.forEach(function (r) {
+    // anyone who already has a code (emailed, or a walk-in's shown on screen) keeps it unless staff ask to resend
+    if (!p.resend && (r.sentAt || str_(r.codeHash))) { skipped++; return; }
+    if (busy[r.id]) { inExam++; return; }
+    var code = newCode_();
+    try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); } // outside the lock: mail is slow
+    catch (e) { failed++; return; }
+    locked_(function () { t.update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() }); });
+    sent++;
+  });
+  log_(ctx.email, 'sendCodes', p.courseId, { sent: sent, failed: failed, inExam: inExam, resend: !!p.resend });
+  return { sent: sent, failed: failed, skipped: skipped, inExam: inExam };
+} };
+
+ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  locked_(function () {
+    if (table_('Attempts').find(function (a) { return a.candidateId === r.id; })) fail_('has_attempts');
+    table_('Candidates').remove(r.id);
+  });
+  log_(ctx.email, 'removeCandidate', r.id, { course: r.courseId });
+  return {};
+} };
+
+/** A self-registered person is confirmed as is, or merged into someone already on the list (attempts and grants move). */
+ACTIONS.confirmCandidate = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  var C = table_('Candidates');
+  if (!p.mergeInto) {
+    C.update(r.id, { confirmed: true });
+    log_(ctx.email, 'confirmCandidate', r.id, {});
+    return {};
+  }
+  var into = C.get(String(p.mergeInto));
+  if (!into || into.id === r.id || into.courseId !== r.courseId) fail_('bad_merge');
+  var lock = lock_(30000);
+  try {
+    var A = table_('Attempts'), mine = A.rows().filter(function (a) { return a.candidateId === r.id; }).map(settle_);
+    if (mine.some(function (a) { return a.state === 'in_progress'; })) fail_('in_progress');
+    var theirs = A.rows().filter(function (a) { return a.candidateId === into.id; });
+    if (mine.some(function (a) { return theirs.some(function (b) { return b.examId === a.examId; }); })) fail_('conflict');
+    mine.forEach(function (a) { A.update(a.id, { candidateId: into.id }); });
+    var G = table_('Grants');
+    G.rows().forEach(function (g) { if (g.candidateId === r.id) G.update(g.id, { candidateId: into.id }); });
+    C.remove(r.id);
+  } finally { lock.releaseLock(); }
+  log_(ctx.email, 'mergeCandidate', r.id, { into: into.id, attempts: mine.length });
+  return { moved: mine.length };
+} };
+
+ACTIONS.grant = { staff: true, fn: function (p, ctx) {
+  var c = candidateRow_(p.candidateId), e = examRow_(p.examId);
+  if (c.courseId !== e.courseId) fail_('not_found');
+  need_(ctx, e.courseId);
+  var kind = String(p.kind || '');
+  if (['retake', 'extra_time'].indexOf(kind) < 0) fail_('bad_kind');
+  var minutes = '';
+  if (kind === 'extra_time') {
+    minutes = Number(p.minutes);
+    if (!isFinite(minutes) || minutes < 1 || minutes > 600) fail_('bad_minutes');
+    minutes = Math.round(minutes);
+  }
+  var g = { id: id_('G'), candidateId: c.id, examId: e.id, kind: kind, minutes: minutes, by: ctx.email, at: now_(), reason: str_(p.reason, 300).trim(), used: false };
+  locked_(function () { // an autosave or start must not interleave with the extra time
+    if (kind === 'extra_time') {
+      var A = table_('Attempts');
+      var open = A.find(function (a) { return a.candidateId === c.id && a.examId === e.id && a.state === 'in_progress'; });
+      if (open) { A.update(open, { dueAt: Number(open.dueAt) + minutes * 60000 }); g.used = true; }
+    }
+    table_('Grants').insert(g);
+  });
+  log_(ctx.email, 'grant', c.id, { exam: e.id, kind: kind, minutes: minutes, reason: g.reason });
+  return { id: g.id, used: g.used };
+} };
+
+/* ================================================================== grade */
+
+var GRADABLE_ = ['written', 'short'];
+
+/** Submitted attempts of an exam, each with a stable blind number (candidate order in the course). */
+function gradeAttempts_(examId, courseId) {
+  var cands = table_('Candidates').rows().filter(function (c) { return c.courseId === courseId; });
+  var num = {};
+  cands.forEach(function (c, i) { num[c.id] = { n: i + 1, c: c }; });
+  return table_('Attempts').rows().filter(function (a) { return a.examId === examId && a.state === 'submitted' && num[a.candidateId]; })
+    .map(function (a) { return { a: a, n: num[a.candidateId].n, c: num[a.candidateId].c }; })
+    .sort(function (x, y) { return x.n - y.n || Number(x.a.n) - Number(y.a.n); });
+}
+
+function manualOf_(a, qid) {
+  var m = (json_(a.manual, {}) || {})[qid];
+  return m && typeof m.points === 'number' ? { points: m.points, note: str_(m.note), by: str_(m.by), at: num_(m.at) } : null;
+}
+
+/** Questions to grade (written; short for overrides) with progress, and every submitted answer to one of them. */
+ACTIONS.gradeList = { staff: true, fn: function (p, ctx) {
+  var e = examRow_(String(p.examId || ''));
+  need_(ctx, e.courseId);
+  var all = examQuestions_(e.id), nOf = {};
+  all.forEach(function (q, i) { nOf[q.id] = i + 1; });
+  var qs = all.filter(function (q) { return GRADABLE_.indexOf(q.type) > -1; });
+  var list = gradeAttempts_(e.id, e.courseId);
+  var questions = qs.map(function (q) {
+    var count = 0, doneN = 0;
+    list.forEach(function (x) {
+      var ans = (json_(x.a.answers, {}) || {})[q.id];
+      if (q.type === 'written') {
+        if (blank_(ans)) return;
+        count++;
+        if (manualOf_(x.a, q.id)) doneN++;
+      } else {
+        count++;
+        if (manualOf_(x.a, q.id)) doneN++;
+      }
+    });
+    return { id: q.id, n: nOf[q.id], type: q.type, textTh: q.textTh, textEn: q.textEn, points: Number(q.points) || 0, guide: str_(q.guide),
+      keyShort: q.type === 'short' ? (q.key || []).join(' / ') : '', count: count, done: doneN };
+  });
+  var qid = String(p.qid || '');
+  var q = qs.filter(function (x) { return x.id === qid; })[0] || qs.filter(function (x) { return x.type === 'written'; })[0] || qs[0];
+  var items = [];
+  if (q) {
+    items = list.map(function (x) {
+      var ans = (json_(x.a.answers, {}) || {})[q.id];
+      var it = { attemptId: x.a.id, n: x.n, attempt: Number(x.a.n) || 1, label: 'ผู้สอบ ' + x.n, answer: ans === undefined ? null : ans,
+        auto: scoreQuestion_(q, ans).points, manual: manualOf_(x.a, q.id), total: num_(x.a.total), max: num_(x.a.max), result: str_(x.a.result) };
+      if (bool_(p.showNames)) { it.name = str_(x.c.name); it.org = str_(x.c.org); }
+      return it;
+    });
+  }
+  return { qid: q ? q.id : null, questions: questions, items: items };
+} };
+
+/** Sets (or, with points null, clears) a person's points for one written/short answer; rescores that attempt. */
+ACTIONS.grade = { staff: true, fn: function (p, ctx) {
+  var A = table_('Attempts'), a = A.get(String(p.attemptId || ''));
+  if (!a) fail_('not_found');
+  var e = examObj_(examRow_(a.examId));
+  need_(ctx, examRow_(a.examId).courseId);
+  if (a.state !== 'submitted') fail_('not_submitted');
+  var qs = examQuestions_(e.id), q = qs.filter(function (x) { return x.id === String(p.qid || ''); })[0];
+  if (!q || GRADABLE_.indexOf(q.type) < 0) fail_('bad_question');
+  var max = Number(q.points) || 0, pts = p.points;
+  if (pts !== null) {
+    pts = typeof pts === 'number' ? pts : (typeof pts === 'string' && pts.trim() !== '' ? Number(pts) : NaN);
+    if (!isFinite(pts) || pts < 0 || pts > max + 1e-9) fail_('bad_points');
+    pts = Math.round(pts * 100) / 100;
+  }
+  var lock = lock_(30000);
+  try {
+    a = A.get(a.id);
+    var manual = json_(a.manual, {}) || {}, before = manual[q.id] ? manual[q.id].points : null;
+    if (pts === null) delete manual[q.id];
+    else manual[q.id] = { points: pts, note: str_(p.note, 500).trim(), by: ctx.email, at: now_() };
+    a.manual = JSON.stringify(manual);
+    var sc = scoreAttempt_(qs, a), result = passOf_(e.passRule, sc, qs);
+    A.update(a.id, { manual: a.manual, total: sc.total, max: sc.max, result: result });
+    log_(ctx.email, 'grade', a.id, { q: q.id, before: before, points: pts });
+    return { total: sc.total, max: sc.max, result: result, pending: sc.pendingCount };
+  } finally { lock.releaseLock(); }
+} };
+
+/* ================================================================= report */
+
+function round1_(x) { return Math.round(x * 10) / 10; }
+function median_(xs) {
+  var a = xs.slice().sort(function (x, y) { return x - y; }), m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+/** Results of one exam: everyone on the course with their latest attempt, stats over scored attempts (pending left out). */
+ACTIONS.report = { staff: true, fn: function (p, ctx) {
+  var full = examFull_(String(p.examId || '')), e = full.exam;
+  need_(ctx, e.courseId);
+  var qs = full.questions;
+  var cands = table_('Candidates').rows().filter(function (c) { return c.courseId === e.courseId; });
+  var all = table_('Attempts').rows().filter(function (a) { return a.examId === e.id; });
+  var started = 0, submitted = 0, pending = 0, scored = [];
+  var people = cands.map(function (c) {
+    var mine = all.filter(function (a) { return a.candidateId === c.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });
+    var o = { candidateId: c.id, name: str_(c.name), org: str_(c.org), total: '', max: '', percent: '', result: '', state: '',
+      startedAt: '', submittedAt: '', leaves: 0, attempts: mine.length, answers: {}, per: {} };
+    if (!mine.length) return o;
+    started++;
+    var a = settle_(mine[mine.length - 1]);
+    o.state = a.state; o.startedAt = num_(a.startedAt); o.leaves = Number(a.leaves) || 0;
+    if (a.state !== 'submitted') return o;
+    submitted++;
+    var sc = scoreAttempt_(qs, a), result = str_(a.result) || passOf_(e.passRule, sc, qs);
+    o.submittedAt = num_(a.submittedAt); o.total = sc.total; o.max = sc.max; o.result = result;
+    o.percent = sc.max > 0 ? round1_(sc.total * 100 / sc.max) : '';
+    o.answers = json_(a.answers, {}) || {}; o.per = sc.per;
+    if (sc.pendingCount > 0) pending++;
+    else scored.push(o);
+    return o;
+  });
+  var done = people.filter(function (o) { return o.state === 'submitted'; });
+  var totals = scored.map(function (o) { return o.total; });
+  var judged = scored.filter(function (o) { return o.result === 'pass' || o.result === 'fail'; });
+  var stats = totals.length ? {
+    mean: Math.round(totals.reduce(function (x, y) { return x + y; }, 0) / totals.length * 100) / 100,
+    median: median_(totals), max: Math.max.apply(null, totals), min: Math.min.apply(null, totals),
+    passRate: judged.length ? round1_(judged.filter(function (o) { return o.result === 'pass'; }).length * 100 / judged.length) : null
+  } : { mean: null, median: null, max: null, min: null, passRate: null };
+  var sections = full.sections.map(function (s) {
+    var sq = qs.filter(function (q) { return q.sectionId === s.id; });
+    var max = sq.reduce(function (x, q) { return x + (Number(q.points) || 0); }, 0);
+    var sum = scored.reduce(function (x, o) { return x + sq.reduce(function (y, q) { return y + (o.per[q.id] || 0); }, 0); }, 0);
+    return { id: s.id, titleTh: s.titleTh, titleEn: s.titleEn, mean: scored.length ? Math.round(sum / scored.length * 100) / 100 : null, max: max };
+  });
+  var items = qs.map(function (q, i) {
+    var have = done.filter(function (o) { return o.per[q.id] !== undefined; });
+    var right = have.filter(function (o) { return Number(q.points) > 0 && o.per[q.id] >= Number(q.points) - 1e-9; }).length;
+    var it = { qid: q.id, order: i + 1, sectionId: q.sectionId, type: q.type, textTh: q.textTh, textEn: q.textEn, points: q.points,
+      answered: have.length, correctRate: have.length ? round1_(right * 100 / have.length) : null };
+    if (q.type === 'choice' || q.type === 'truefalse') {
+      var wrong = {};
+      have.forEach(function (o) {
+        var a = o.answers[q.id];
+        if (!blank_(a) && String(a) !== String(q.key)) wrong[a] = (wrong[a] || 0) + 1;
+      });
+      var top = Object.keys(wrong).sort(function (x, y) { return wrong[y] - wrong[x] || (x < y ? -1 : 1); })[0];
+      if (top !== undefined) it.topWrong = { optId: top, count: wrong[top] };
+    }
+    if (q.type === 'number') {
+      var ns = have.map(function (o) { return Number(String(o.answers[q.id]).replace(',', '.')); }).filter(function (n) { return isFinite(n); });
+      if (ns.length) it.meanAnswer = Math.round(ns.reduce(function (x, y) { return x + y; }, 0) / ns.length * 100) / 100;
+    }
+    return it;
+  });
+  return {
+    exam: { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, passRule: e.passRule },
+    counts: { invited: cands.length, started: started, submitted: submitted, pending: pending },
+    stats: stats, sections: sections, items: items, people: people,
+    questions: qs.map(function (q, i) {
+      return { id: q.id, n: i + 1, sectionId: q.sectionId, type: q.type, textTh: q.textTh, textEn: q.textEn, points: q.points, options: q.options, key: q.key };
+    })
+  };
+} };
+
+/** Percent of one candidate's latest attempt on an exam; null when none, not submitted or still waiting for marking. */
+function pctOf_(full, mine) {
+  if (!mine.length) return null;
+  var a = settle_(mine.sort(function (x, y) { return Number(x.n) - Number(y.n); })[mine.length - 1]);
+  if (a.state !== 'submitted') return null;
+  var sc = scoreAttempt_(full.questions, a);
+  if (sc.pendingCount > 0 || !(sc.max > 0)) return null;
+  return { pct: round1_(sc.total * 100 / sc.max), result: str_(a.result) || passOf_(full.exam.passRule, sc, full.questions) };
+}
+
+/** Pre/post comparison for a course: percent on each (max scores may differ), gain only for people with both. */
+/** Live view of one exam: everyone on the course with the state of their latest attempt (overdue ones are settled first). */
+ACTIONS.live = { staff: true, fn: function (p, ctx) {
+  var e = examRow_(String(p.examId || ''));
+  need_(ctx, e.courseId);
+  var qs = examQuestions_(e.id), t = now_();
+  var all = table_('Attempts').rows().filter(function (a) { return a.examId === e.id; });
+  var counts = { invited: 0, inProgress: 0, submitted: 0, notStarted: 0 };
+  var people = table_('Candidates').rows().filter(function (c) { return c.courseId === e.courseId; }).map(function (c) {
+    counts.invited++;
+    var mine = all.filter(function (a) { return a.candidateId === c.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });
+    var o = { candidateId: c.id, name: str_(c.name), org: str_(c.org), state: '', answered: 0, total: qs.length, remainingMs: null, leaves: 0 };
+    if (!mine.length) { counts.notStarted++; return o; }
+    var a = settle_(mine[mine.length - 1]), ans = json_(a.answers, {}) || {};
+    o.state = a.state; o.leaves = Number(a.leaves) || 0;
+    o.answered = qs.filter(function (q) { var v = ans[q.id]; return !blank_(v) && String(v).trim() !== ''; }).length;
+    if (a.state === 'in_progress') { counts.inProgress++; o.remainingMs = Math.max(0, Number(a.dueAt) - t); }
+    else counts.submitted++;
+    return o;
+  });
+  return { total: qs.length, counts: counts, people: people, serverNow: t };
+} };
+
+ACTIONS.courseReport = { staff: true, fn: function (p, ctx) {
+  var courseId = String(p.courseId || '');
+  if (!okId_(courseId) || !table_('Courses').get(courseId)) fail_('not_found');
+  need_(ctx, courseId);
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === courseId; });
+  var pick = function (kind) { var e = exams.filter(function (x) { return x.kind === kind; })[0]; return e ? examFull_(e.id) : null; };
+  var pre = pick('pre'), post = pick('post');
+  var atts = table_('Attempts').rows();
+  var gains = [];
+  var people = table_('Candidates').rows().filter(function (c) { return c.courseId === courseId; }).map(function (c) {
+    var of = function (full) { return full ? pctOf_(full, atts.filter(function (a) { return a.examId === full.exam.id && a.candidateId === c.id; })) : null; };
+    var a = of(pre), b = of(post);
+    var o = { candidateId: c.id, name: str_(c.name), org: str_(c.org), prePct: a ? a.pct : null, postPct: b ? b.pct : null,
+      gainPct: a && b ? round1_(b.pct - a.pct) : null, postResult: b ? b.result : '' };
+    if (o.gainPct !== null) gains.push(o.gainPct);
+    return o;
+  });
+  var info = function (full) { return full ? { examId: full.exam.id, titleTh: full.exam.titleTh, titleEn: full.exam.titleEn } : null; };
+  return { pre: info(pre), post: info(post), people: people, both: gains.length,
+    meanGainPct: gains.length ? round1_(gains.reduce(function (x, y) { return x + y; }, 0) / gains.length) : null };
+} };
+
+/* =================================================================== take */
+
+var GRACE_MS_ = 30000;
+var CAP_ = { written: 3000, short: 200 };
+
+/** The exam whose shared code this is (any: even when off or closed), or null. */
+function findShared_(code, any) {
+  var n = normCode_(code);
+  if (n.length !== 8) return null;
+  var h = codeHash_(n), t = now_();
+  return table_('Exams').find(function (e) {
+    return e.sharedCode === h && (any || (bool_(e.sharedOn) && e.state === 'open' && !(e.closeAt && t >= Number(e.closeAt))));
+  });
+}
+
+/** The candidate for a code, or fail_ bad_code / busy (wrong codes only, once ≥ 300 wrong codes this hour overall). */
+function byCode_(code, finder) {
+  var c = CacheService.getScriptCache(), k = 'bad:' + Math.floor(now_() / 3600000);
+  var who = (finder || findByCode_)(code);
+  if (who) return who; // a valid code always works, even while wrong guesses are paused
+  if (!finder && findShared_(code)) fail_('shared'); // an open exam's shared code: the page asks for name and email
+  if (!finder && findReg_(code)) fail_('reg'); // a course's registration code: the page opens the registration form
+  var bad = Number(c.get(k)) || 0;
+  if (bad >= 300) fail_('busy');
+  {
+    c.put(k, String(bad + 1), 3700);
+    Utilities.sleep(300);
+    fail_('bad_code');
+  }
+  return who;
+}
+
+function attemptsOf_(candidateId, examId) {
+  return table_('Attempts').rows().filter(function (a) { return a.candidateId === candidateId && a.examId === examId; })
+    .sort(function (a, b) { return Number(a.n) - Number(b.n); });
+}
+function unusedGrants_(candidateId, examId, kind) {
+  return table_('Grants').rows().filter(function (g) { return g.candidateId === candidateId && g.examId === examId && g.kind === kind && !bool_(g.used); });
+}
+
+/** Scores an attempt and marks it submitted (caller holds the lock). */
+function finish_(a) {
+  var e = examObj_(examRow_(a.examId)), qs = examQuestions_(a.examId);
+  var sc = scoreAttempt_(qs, a), result = passOf_(e.passRule, sc, qs);
+  var at = now_();
+  table_('Attempts').update(a.id, { state: 'submitted', submittedAt: Math.min(at, Number(a.dueAt) + GRACE_MS_), auto: sc.auto, total: sc.total, max: sc.max, result: result });
+  return table_('Attempts').get(a.id);
+}
+/** An open attempt past its deadline + grace is submitted now. Returns the (fresh) row. */
+function settle_(a) {
+  var late = function (x) { return x && x.state === 'in_progress' && now_() > Number(x.dueAt) + GRACE_MS_; };
+  if (!late(a)) return a;
+  return locked_(function () { // re-read under the lock: a save may have just finished
+    var fresh = table_('Attempts').get(a.id);
+    return late(fresh) ? finish_(fresh) : fresh;
+  });
+}
+
+function examPublic_(e, cand) {
+  var atts = attemptsOf_(cand.id, e.id).map(settle_), last = atts[atts.length - 1] || null;
+  var t = now_(), closed = e.state !== 'open' || (e.closeAt && t >= Number(e.closeAt));
+  // someone mid-attempt can always resume (a proctor may close the exam by hand while they work)
+  var canStart = !!last && last.state === 'in_progress' || !closed && (!last || unusedGrants_(cand.id, e.id, 'retake').length > 0);
+  var o = { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn, minutes: e.minutes,
+    closeAt: e.closeAt, state: closed ? 'closed' : 'open', canStart: canStart,
+    attempt: last ? { id: last.id, state: last.state, dueAt: num_(last.dueAt), submittedAt: num_(last.submittedAt) } : null };
+  if (last && last.state === 'submitted' && e.showScore) o.result = scoreView_(e, last);
+  return o;
+}
+function scoreView_(e, a) {
+  var sc = scoreAttempt_(examQuestions_(e.id), a);
+  return { shown: true, total: sc.total, max: sc.max, result: str_(a.result), pending: sc.pendingCount };
+}
+
+ACTIONS.enter = { fn: function (p) {
+  var cand = byCode_(p.code), course = table_('Courses').get(cand.courseId) || {};
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === cand.courseId; })
+    .map(examObj_).sort(function (a, b) { return a.kind === b.kind ? 0 : a.kind === 'pre' ? -1 : 1; });
+  return { candidate: { name: str_(cand.name) }, course: { nameTh: str_(course.nameTh), nameEn: str_(course.nameEn) },
+    exams: exams.map(function (e) {
+      // not opened yet: the waiting page shows its title only ("waiting for the exam to open")
+      if (e.state !== 'open' && e.state !== 'closed') return { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, state: 'waiting', canStart: false };
+      return examPublic_(e, cand);
+    }), serverNow: now_() };
+} };
+
+/** Plan ก.: someone with an exam's shared code signs themselves up and gets a personal code for the course. */
+ACTIONS.enterShared = { fn: function (p) {
+  var e = byCode_(p.code, function (c) { return findShared_(c); }), t = now_();
+  var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), email = normEmail_(p.email);
+  if (!name) fail_('bad_name');
+  if (!isEmail_(email)) fail_('bad_email');
+  var cache = CacheService.getScriptCache(), rk = 'reg:' + Math.floor(t / 3600000), regs = Number(cache.get(rk)) || 0;
+  if (regs >= 300) fail_('busy');
+  var lock = lock_(30000);
+  try {
+    // An email already in the course (owner 2026-12-08, option ก): "already registered" — the person types their own
+    // code or asks for a new one by email (resendCode). No second row.
+    var C = table_('Candidates');
+    if (inCourse_(e.courseId, email)) return { exists: true };
+    var code = newCode_();
+    C.insert({ id: id_('P'), courseId: e.courseId, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
+      codeLast4: code.slice(-4), sentAt: '', source: 'shared', confirmed: false, createdAt: t });
+    cache.put(rk, String(regs + 1), 3700);
+  } finally { lock.releaseLock(); }
+  return { code: prettyCode_(code), examId: e.id };
+} };
+
+/* ------------------------------------------------- registration ahead of the day (owner 2026-12-08) */
+
+/** The course whose registration code this is (stored as text: the link is meant to be posted), or null. */
+function findReg_(code) {
+  var n = normCode_(code);
+  if (n.length !== 8) return null;
+  return table_('Courses').find(function (r) { return str_(r.regCode) === n; });
+}
+function regOpen_(course) {
+  var until = Number(course.regUntil) || 0;
+  return bool_(course.regOn) && course.state !== 'archived' && !(until && now_() >= until);
+}
+/** The person in a course with this email (an invited one first), or null. */
+function inCourse_(courseId, email) {
+  var mine = table_('Candidates').rows().filter(function (r) { return r.courseId === courseId && normEmail_(r.email) === email; });
+  return mine.filter(function (r) { return r.confirmed === '' || bool_(r.confirmed); })[0] || mine[0] || null;
+}
+function inExam_(candidateId) {
+  var t = now_();
+  return table_('Attempts').rows().some(function (a) { return a.candidateId === candidateId && a.state === 'in_progress' && t <= Number(a.dueAt) + GRACE_MS_; });
+}
+
+ACTIONS.regSettings = { staff: true, fn: function (p, ctx) {
+  var c = courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var row = {};
+  if (p.on !== undefined) row.regOn = !!p.on;
+  if (Object.prototype.hasOwnProperty.call(p, 'until')) {
+    if (p.until === null || p.until === '') row.regUntil = '';
+    else if (typeof p.until === 'number' && isFinite(p.until)) row.regUntil = Math.round(p.until);
+    else fail_('bad_date');
+  }
+  locked_(function () {
+    var on = row.regOn !== undefined ? row.regOn : bool_(c.regOn);
+    if (p.renew || (on && !str_(c.regCode))) row.regCode = newCode_();
+    table_('Courses').update(c.id, row);
+  });
+  log_(ctx.email, 'regSettings', c.id, { on: row.regOn, until: row.regUntil, renew: !!p.renew });
+  return { reg: courseObj_(table_('Courses').get(c.id)).reg };
+} };
+
+ACTIONS.regInfo = { fn: function (p) {
+  var c = byCode_(p.reg, findReg_);
+  return { course: { nameTh: str_(c.nameTh), nameEn: str_(c.nameEn), startDate: day_(c.startDate), endDate: day_(c.endDate) }, open: regOpen_(c) };
+} };
+
+ACTIONS.register = { fn: function (p) {
+  var course = byCode_(p.reg, findReg_), t = now_();
+  if (!regOpen_(course)) fail_('reg_closed');
+  var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), email = normEmail_(p.email);
+  if (!name) fail_('bad_name');
+  if (!isEmail_(email)) fail_('bad_email');
+  var cache = CacheService.getScriptCache(), rk = 'reg:' + Math.floor(t / 3600000), regs = Number(cache.get(rk)) || 0;
+  if (regs >= 300) fail_('busy');
+  var person = null, code;
+  var lock = lock_(30000);
+  try {
+    // re-checked under the lock: two tabs registering one email make one row
+    if (inCourse_(course.id, email)) return { exists: true };
+    code = newCode_();
+    person = { id: id_('P'), courseId: course.id, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
+      codeLast4: code.slice(-4), sentAt: '', source: 'reg', confirmed: false, createdAt: t };
+    table_('Candidates').insert(person);
+    cache.put(rk, String(regs + 1), 3700);
+  } finally { lock.releaseLock(); }
+  // the code is on screen as well, so a mail that fails does not stop the registration
+  try { MailApp.sendEmail(inviteMail_(course, person, prettyCode_(code))); table_('Candidates').update(person.id, { sentAt: now_() }); }
+  catch (err) { /* shown on screen */ }
+  return { code: prettyCode_(code), exists: false };
+} };
+
+/** "Send me a new code": only by email, the old code stops. Same answer whether or not the email is listed. */
+ACTIONS.resendCode = { fn: function (p) {
+  var courseId;
+  if (p.reg) courseId = byCode_(p.reg, findReg_).id;
+  else courseId = byCode_(p.shared, function (c) { return findShared_(c); }).courseId;
+  var course = courseRow_(courseId);
+  if (course.state === 'archived') fail_('reg_closed');
+  var email = normEmail_(p.email);
+  if (!isEmail_(email)) fail_('bad_email');
+  var cache = CacheService.getScriptCache(), hr = Math.floor(now_() / 3600000);
+  var ak = 'rs:' + hr, ek = 'rse:' + hr + ':' + email;
+  var all = Number(cache.get(ak)) || 0, mine = Number(cache.get(ek)) || 0;
+  if (all >= 60 || mine >= 3) fail_('busy');
+  cache.put(ak, String(all + 1), 3700);
+  cache.put(ek, String(mine + 1), 3700);
+  var r = inCourse_(courseId, email);
+  if (!r) return { sent: true };
+  if (inExam_(r.id)) fail_('in_exam'); // a new code would stop the one they are using
+  var code = newCode_();
+  try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); }
+  catch (err) { fail_('mail_failed'); }
+  locked_(function () { table_('Candidates').update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() }); });
+  return { sent: true };
+} };
+
+function shuffled_(list) {
+  var a = list.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+  return a;
+}
+
+/** The paper for an attempt: sections and questions in the stored order, without keys, guides or explanations. */
+function paper_(examId, order) {
+  var full = examFull_(examId), pos = {};
+  (order.questions || []).forEach(function (id, i) { pos[id] = i; });
+  return { sections: full.sections.map(function (s) {
+    var qs = full.questions.filter(function (q) { return q.sectionId === s.id; })
+      .sort(function (a, b) { return (pos[a.id] === undefined ? 1e9 : pos[a.id]) - (pos[b.id] === undefined ? 1e9 : pos[b.id]); });
+    return { titleTh: s.titleTh, titleEn: s.titleEn, introTh: s.introTh, introEn: s.introEn, questions: qs.map(function (q) {
+      var opts = q.options || [], want = (order.options || {})[q.id];
+      if (want) opts = want.map(function (id) { return opts.filter(function (o) { return o.id === id; })[0]; }).filter(Boolean);
+      return { id: q.id, type: q.type, textTh: q.textTh, textEn: q.textEn, media: q.media, points: q.points,
+        options: opts.map(function (o) { return { id: o.id, th: str_(o.th), en: str_(o.en), image: str_(o.image) }; }) };
+    }) };
+  }) };
+}
+
+function newOrder_(e) {
+  var full = examFull_(e.id), qids = [], opts = {};
+  full.sections.forEach(function (s) {
+    var ids = full.questions.filter(function (q) { return q.sectionId === s.id; }).map(function (q) { return q.id; });
+    qids = qids.concat(e.shuffleQuestions ? shuffled_(ids) : ids);
+  });
+  if (e.shuffleOptions) full.questions.forEach(function (q) {
+    if ((q.type === 'choice' || q.type === 'multi') && q.options.length) opts[q.id] = shuffled_(q.options.map(function (o) { return o.id; }));
+  });
+  return { questions: qids, options: opts };
+}
+
+ACTIONS.start = { fn: function (p) {
+  var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
+  if (!row || row.courseId !== cand.courseId || row.state === 'draft') fail_('not_open');
+  var e = examObj_(row), t = now_();
+  var lock = lock_(30000);
+  try {
+    var atts = attemptsOf_(cand.id, e.id).map(settle_), last = atts[atts.length - 1];
+    if (last && last.state === 'in_progress') return started_(last, e);
+    if (e.state !== 'open' || (e.closeAt && t >= Number(e.closeAt))) fail_('closed');
+    var retake = false, G = table_('Grants');
+    if (last) {
+      var rg = unusedGrants_(cand.id, e.id, 'retake')[0];
+      if (!rg) fail_('done');
+      G.update(rg.id, { used: true });
+      retake = true;
+    }
+    var extra = 0;
+    unusedGrants_(cand.id, e.id, 'extra_time').forEach(function (g) { extra += Number(g.minutes) || 0; G.update(g.id, { used: true }); });
+    var due = t + (e.minutes || 0) * 60000 + extra * 60000;
+    if (!e.minutes) due = e.closeAt ? Number(e.closeAt) : t + 24 * 3600000;
+    if (e.closeAt) due = Math.min(due, Number(e.closeAt));
+    var a = { id: id_('A'), candidateId: cand.id, examId: e.id, n: atts.length + 1, startedAt: t, dueAt: due, submittedAt: '', answers: '{}',
+      order: JSON.stringify(newOrder_(e)), auto: '{}', manual: '{}', total: '', max: '', result: '', state: 'in_progress', leaves: 0, retake: retake };
+    table_('Attempts').insert(a);
+    return started_(table_('Attempts').get(a.id), e);
+  } finally { lock.releaseLock(); }
+} };
+function started_(a, e) {
+  return { attempt: { id: a.id, dueAt: Number(a.dueAt), answers: json_(a.answers, {}) || {} }, paper: paper_(e.id, json_(a.order, {}) || {}), serverNow: now_() };
+}
+
+/** The candidate's own attempt, or not_found. */
+function myAttempt_(cand, id) {
+  var a = table_('Attempts').get(String(id || ''));
+  if (!a || a.candidateId !== cand.id) fail_('not_found');
+  return a;
+}
+
+/** One answer cleaned for its question type, or fail_ too_long. */
+function cleanAnswer_(q, v) {
+  if (v === null || v === undefined) return null;
+  if (q.type === 'multi') return (Array.isArray(v) ? v : [v]).map(function (x) { return String(x).slice(0, 40); }).slice(0, 20);
+  if (q.type === 'number') return typeof v === 'number' ? v : String(v).slice(0, 40);
+  var s = String(v);
+  var cap = CAP_[q.type] || 40;
+  if (s.length > cap) fail_('too_long', { qid: q.id, max: cap });
+  return s;
+}
+
+ACTIONS.save = { fn: function (p) {
+  var cand = byCode_(p.code);
+  var lock = lock_(30000);
+  try {
+    var a = myAttempt_(cand, p.attemptId);
+    if (a.state !== 'in_progress') fail_('done');
+    if (now_() > Number(a.dueAt) + GRACE_MS_) { finish_(a); return { submitted: true, serverNow: now_() }; }
+    var qs = {}, answers = json_(a.answers, {}) || {};
+    examQuestions_(a.examId).forEach(function (q) { qs[q.id] = q; });
+    var given = p.answers && typeof p.answers === 'object' ? p.answers : {};
+    Object.keys(given).forEach(function (qid) {
+      if (!qs[qid]) return;
+      var v = cleanAnswer_(qs[qid], given[qid]);
+      if (v === null) delete answers[qid]; else answers[qid] = v;
+    });
+    var text = JSON.stringify(answers);
+    if (text.length > 45000) fail_('too_long');
+    var leaves = Math.max(Number(a.leaves) || 0, Math.min(Number(p.leaves) || 0, 10000));
+    table_('Attempts').update(a, { answers: text, leaves: leaves }); // a was read under this lock
+    return { savedAt: now_(), serverNow: now_() };
+  } finally { lock.releaseLock(); }
+} };
+
+ACTIONS.submit = { fn: function (p) {
+  var cand = byCode_(p.code);
+  var lock = lock_(30000);
+  try {
+    var a = myAttempt_(cand, p.attemptId);
+    if (a.state !== 'in_progress') fail_('done');
+    return { result: str_(finish_(a).result) };
+  } finally { lock.releaseLock(); }
+} };
+
+ACTIONS.result = { fn: function (p) {
+  var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
+  if (!row || row.courseId !== cand.courseId) fail_('not_found');
+  var e = examObj_(row);
+  var done = attemptsOf_(cand.id, e.id).map(settle_).filter(function (a) { return a.state === 'submitted'; });
+  var a = done[done.length - 1];
+  // checked here too: the setting may have been on before a post-test was made or reopened
+  var answers = e.showAnswers && !(e.kind === 'pre' && postOpen_(e.courseId));
+  if (!a || !(e.showScore || answers)) return { shown: false };
+  var out = scoreView_(e, a);
+  if (!e.showScore) out = { shown: true }; // answers only: the score stays hidden
+  if (answers) {
+    var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
+    out.review = qs.map(function (q, i) {
+      var got = sc.per[q.id];
+      return { qid: q.id, n: i + 1, type: q.type, textTh: q.textTh, textEn: q.textEn,
+        options: (q.options || []).map(function (o) { return { id: o.id, th: str_(o.th), en: str_(o.en) }; }),
+        answer: answers[q.id] === undefined ? null : answers[q.id], key: q.key,
+        correct: got === undefined ? null : got >= q.points, explainTh: q.explainTh, explainEn: q.explainEn };
+    });
+  }
+  return out;
+} };

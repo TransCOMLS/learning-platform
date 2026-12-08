@@ -57,6 +57,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   script sets `data-theme` before paint; `data-theme-pref` picks the header icon. Install card (beforeinstallprompt
   button, else iOS/Android steps; hidden when standalone). SW registration with `updateViaCache:'none'`,
   `reg.update()` on return after 30 min; `controllerchange` → update bar (or "ready offline" toast on first install).
+- `App.busy` (app.js + `<dialog id="busy-dialog">`, owner 2026-12-08, like the main site): `open({title,text,guard,delay=700})`, `step`,
+  `done()` (✓, closes itself after 1.8 s; nothing if never shown), `fail()` (✗ + OK), `close()`, `wrap(promise, {title, failTitle,
+  failText, inline})` (`inline` errors stay on the page, no pop-up). `guard` = Escape ignored + `beforeunload` asks. `App.openDialog` /
+  `App.closeDialog(dlg, after)` fade every dialog (`.is-closing` 0.2 s; instant under reduced motion).
 - `js/srs.js` — spaced repetition, pure (`window.SRS`, Node module): `grade(state, 0|1|2, now)`, `preview`, `buildQueue(ids,
   srs, now, newLimit)`, `newLeft(log, day, perDay)`, `remembered` (interval ≥ 21). Good: 1·3·7·16·37 days; again: 1 min.
 - `js/speech.js` — `window.Speech` {supported, speak(text,{slow, onend}), stop(), accentMissing, onChange} (`onend` fires once, on end or error); sets `<html data-speech="yes|no">`
@@ -113,6 +117,48 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - Backup reminder (owner 2026-12-01: option ก — backup file + reminder now; a sync code via Apps Script only if many people
   use the app): home `#backup-remind` after 2 study days with no backup or 7 since the last; "later" = 3 more study days.
   Progress shows `#backup-last` and how to move to a new device.
+- Exam system (owner 2026-12-08; spec `docs/superpowers/specs/2026-12-08-exam-system-design.md`, plan
+  `docs/superpowers/plans/2026-12-08-exam-system.md`; first use: artistic-swimming judges' course, pre-test 11 Dec, post-test 15 Dec):
+  `apps-script/exam/Code.gs` = Apps Script Web App bound to the owner's Sheet "TransCOM – ระบบสอบ" (sheets in `SHEETS`; actions in
+  `ACTIONS`, `staff:true` ones need a staff token, `roles` limits to admin; errors `{ok:false,error}`, unknown errors get an ErrorLog
+  ref). Owner guide + proctor day sheet: `apps-script/exam/README.md` (Thai). `js/config.js` `examApi` = the Web App `/exec` URL
+  ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
+  code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
+  `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; templates `templates/questions-template.xlsx` (made by
+  `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; header = the English column codes,
+  Thai help in header comments + a "วิธีกรอก" sheet, type dropdown) and the CSV; the editor's `#import-file` reads .xlsx/.csv with XlsxRead,
+  pads rows to the header width and turns them into paste text with `XlsxRead.tsv` (rows keep `.row`, so error row numbers match the file);
+  the editor appends the rows and Save stores them), `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
+  grants; `Staff.addTab` for later tabs). Shared code (plan ก.): settings `sharedOn` shows a code once (hash only in Exams `sharedCode`);
+  `enter` with it → `shared` → name/email form → `enterShared` (candidate `source:"shared"`, `confirmed:false`, personal code shown on the list; a listed email gets a new row too — never
+  says the email exists; staff see the chip `staff.cand.sameEmail` and merge preselects that person);
+  staff `confirmCandidate {id, mergeInto?}` (merge moves attempts + grants, refused while in progress or when both sat the same exam). Live tab (`live {examId}` → counts + people {state, answered, total, remainingMs, leaves}; refresh every `StaffResults.liveMs` 15 s, paused while
+  `document.hidden`), report histogram (`StaffResults.bins`: 10 % bins, 100 in the last; pending left out) + item bars. Retention: daily trigger
+  `purgeDue` (made by `setup()`, 3 am) — courses past `deleteAfter` lose names, emails, orgs, codes and short/written answers (their points are
+  frozen in `manual` by "purge" so scores and stats stay), grant reasons, grader notes and the reasons in Log `grant` rows; course → archived,
+  Log `purge`; course page `#course-deleteAfter` edits the date (server: not before today unless unchanged → `bad_delete`; page: min = later of
+  end date and today, confirm when within 7 days). Small fixes (owner 2026-12-08): `cell_` keeps text Sheets would turn into a number, TRUE/FALSE or
+  a date (`'` prefix; the mock `tests/lib/gas.js` `sheetsParse` copies Sheets); `result` with showScore off returns only `shown` + `review`;
+  `examSettings` moving closeAt later / clearing it extends running attempts (`extendToClose_`, never shortens); the examinee draft
+  (`tl.examDraft` {attemptId, pending, at}) keeps only answers the server has not got, so newer server answers win. Tests: `tests/unit/exam-minors.js`.
+  Registration ahead (owner 2026-12-08, option ก; spec `docs/superpowers/specs/2026-12-08-registration-and-loading-design.md`): Courses
+  `regCode`/`regOn`/`regUntil`; staff `regSettings` (course page `#reg-card`: `#reg-on`, `#reg-link` = `?reg=XXXX-XXXX#exam`, `#reg-until`,
+  `#reg-renew`); public `regInfo`, `register` (row `source:"reg"`, unconfirmed, code on screen + mail; people tab chip `staff.cand.fromReg`),
+  `resendCode {reg|shared, email}` (always `{sent:true}`, mails only a listed email, `in_exam`, 3/email/h → `busy`). An email already in the
+  course gets `{exists:true}` from `register` and `enterShared` (fix #4 reversed) → exam.js "อีเมลนี้ลงทะเบียนแล้ว" + `#resend-code`.
+  `enter` lists draft exams as `state:"waiting"` → lobby "ลงทะเบียนเสร็จสิ้น", chip "รอเปิดระบบสอบ", re-checks every 60 s (`#exam-recheck`).
+  Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
+  Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
+  `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
+  participant form No. · Prefix · First Name · Last Name · E-mail · Phone Number reads as-is; No. and phone are ignored, phones never stored; Thai prefixes
+  join the name: นายสมชาย) into the paste box; template `templates/people-template.xlsx`
+  (ลำดับ / คำนำหน้า / ชื่อ / นามสกุล / อีเมล / หน่วยงาน, bilingual headings; made by `tools/make-people-template.py`, openpyxl; test fixtures
+  `tests/fixtures/people.xlsx`, `inline.xlsx`, `participants.xlsx` (made-up people)); `#cand-send-now` (ticked) sends
+  codes right after `addCandidates` (returns `ids`) in chunks of 40 under a guarded `App.busy`. Mails (`requestCode`, invites) are HTML in the main
+  site's email layout (`mailLayout_`, `inviteMail_`, plain `body` kept); footer `CONTACT_` in Code.gs must match `js/config.js` `contact`
+  (test `tests/unit/exam-mail.js`).
+  Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
+  `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
@@ -246,7 +292,13 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       2026-12-07 (owner: "more lessons, more variety, graded by level" + "more interactive and fun" + "TH Sarabun New as the main
       font"): 12 new lessons live as `checked` — S: s-01, s-02, s-04, s-05 · A1: a1-02, a1-06, a1-07, a1-08, a1-09 (shopping),
       a1-10 (restaurant) · A2: a2-07 (travel), a2-09 (IT problems) → 16 lessons; interactive lesson parts (see `js/lesson.js`);
-      TH Sarabun New main font. Aquatics lessons a1-03, a1-05, a2-02… still to write.
+      TH Sarabun New main font.
+      2026-12-08 (owner: "more variety — 4 lessons, 120 words: S 2 + 60, A1 1 + 30, A2 1 + 30"): vocab everyday-things,
+      everyday-actions (S), aquatic-sports (A1, shared, words tagged `sport`), lost-found (A2) + lessons s-06, s-07, a1-03 (shared
+      aquatics), a2-10 (lost property), all `checked` → 20 lessons, 18 sets, 516 words. Aquatics lessons a1-05, a2-02… still to write.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [x] Vocab review as multiple choice (noted by the owner 2026-12-03, built 2026-12-07): see `js/vocab.js`; grade set from the answer.
+- [x] Exam system (owner 2026-12-08): release A (tasks 1–10: backend, examinee page, staff editor, candidates + codes, owner
+      guide) done; grading (11: `js/staff-results.js` grade tab, blind labels, short overrides; queued via `window.StaffTabs`) and reports (12: action `report`, report tab, browser-made CSV with BOM, printable result per person) done = release B; release C (13–17: shared code + walk-ins, live tab, histogram, retention purge) done; whole-branch review fixes done (2026-12-08). Owner deployed Code.gs 2026-12-08;
+      `examApi` filled in (live once merged to `main`).
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

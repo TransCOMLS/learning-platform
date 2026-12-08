@@ -136,7 +136,7 @@ check("progress page: calendar, words by set, finished lessons, placement histor
   eq(await page.locator(".cal-day.is-today").count(), 1);
   assert((await page.textContent("#progress-detail")).includes("จำได้แล้ว 3 · กำลังจำ 6"));
   assert((await page.textContent("#progress-detail")).includes("แบบทดสอบดีที่สุด 9/10"));
-  assert((await page.textContent("#progress-detail")).includes("เรียนจบ 2 จาก 16 บท"));
+  assert((await page.textContent("#progress-detail")).includes("เรียนจบ 2 จาก 20 บท"));
   eq(await page.locator("#progress-detail .level-badge").textContent(), "A1");
   assert((await page.textContent("#backup-last")).startsWith("สำรองล่าสุด:"));
   eq(page.errors, []);

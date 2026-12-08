@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "everyday-actions",
+  "title": "คำกริยาที่ใช้ทุกวัน",
+  "titleEn": "Everyday actions",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจด้วยระบบ 2026-12-08] ชุดใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 ในรูปวลีนี้: ไม่มี (sit down, stand up มีใน WordNet)"
+  },
+  "words": [
+    {
+      "id": "go",
+      "en": "go",
+      "pos": "verb",
+      "th": "ไป",
+      "ex": "I go to work by bus.",
+      "exTh": "ฉันไปทำงานโดยรถบัส"
+    },
+    {
+      "id": "come",
+      "en": "come",
+      "pos": "verb",
+      "th": "มา",
+      "ex": "Please come in.",
+      "exTh": "เชิญเข้ามา"
+    },
+    {
+      "id": "eat",
+      "en": "eat",
+      "pos": "verb",
+      "th": "กิน",
+      "ex": "Let's eat lunch at twelve.",
+      "exTh": "ไปกินข้าวกลางวันตอนเที่ยงกัน",
+      "tip": "พูดว่า have lunch แทน eat lunch ได้"
+    },
+    {
+      "id": "sleep",
+      "en": "sleep",
+      "pos": "verb",
+      "th": "นอนหลับ",
+      "ex": "I sleep at ten o'clock.",
+      "exTh": "ฉันนอนตอนสี่ทุ่ม"
+    },
+    {
+      "id": "work",
+      "en": "work",
+      "pos": "verb",
+      "th": "ทำงาน",
+      "ex": "I work in an office.",
+      "exTh": "ฉันทำงานในสำนักงาน"
+    },
+    {
+      "id": "help",
+      "en": "help",
+      "pos": "verb",
+      "th": "ช่วย",
+      "ex": "Can you help me, please?",
+      "exTh": "ช่วยฉันหน่อยได้ไหม"
+    },
+    {
+      "id": "give",
+      "en": "give",
+      "pos": "verb",
+      "th": "ให้",
+      "ex": "Please give this to your manager.",
+      "exTh": "กรุณาส่งสิ่งนี้ให้ผู้จัดการของคุณ"
+    },
+    {
+      "id": "take",
+      "en": "take",
+      "pos": "verb",
+      "th": "หยิบไป เอาไป",
+      "ex": "You can take one.",
+      "exTh": "คุณหยิบไปได้หนึ่งชิ้น",
+      "tip": "take = เอาไปจากที่นี่ · bring = นำมาที่นี่"
+    },
+    {
+      "id": "bring",
+      "en": "bring",
+      "pos": "verb",
+      "th": "นำมา เอามา",
+      "ex": "Please bring your ID card tomorrow.",
+      "exTh": "พรุ่งนี้กรุณานำบัตรประชาชนมาด้วย"
+    },
+    {
+      "id": "send",
+      "en": "send",
+      "pos": "verb",
+      "th": "ส่ง",
+      "ex": "I'll send you the file.",
+      "exTh": "ฉันจะส่งไฟล์ให้คุณ"
+    },
+    {
+      "id": "make",
+      "en": "make",
+      "pos": "verb",
+      "th": "ทำขึ้นมา ปรุง ชง",
+      "ex": "I make coffee every morning.",
+      "exTh": "ฉันชงกาแฟทุกเช้า",
+      "tip": "make ใช้กับสิ่งที่ทำหรือปรุงขึ้นมา เช่น make coffee, make a copy"
+    },
+    {
+      "id": "do",
+      "en": "do",
+      "pos": "verb",
+      "th": "ทำ (งานหรือกิจกรรม)",
+      "ex": "Please do this first.",
+      "exTh": "กรุณาทำงานนี้ก่อน",
+      "tip": "What do you do? = คุณทำงานอะไร"
+    },
+    {
+      "id": "read",
+      "en": "read",
+      "pos": "verb",
+      "th": "อ่าน",
+      "ex": "Please read this page.",
+      "exTh": "กรุณาอ่านหน้านี้"
+    },
+    {
+      "id": "write",
+      "en": "write",
+      "pos": "verb",
+      "th": "เขียน",
+      "ex": "Please write your name here.",
+      "exTh": "กรุณาเขียนชื่อตรงนี้"
+    },
+    {
+      "id": "listen",
+      "en": "listen",
+      "pos": "verb",
+      "th": "ฟัง",
+      "ex": "Please listen to me.",
+      "exTh": "กรุณาฟังฉัน",
+      "tip": "ฟังสิ่งใดใช้ listen to · hear = ได้ยิน"
+    },
+    {
+      "id": "look",
+      "en": "look",
+      "pos": "verb",
+      "th": "มอง ดู",
+      "ex": "Look at this picture.",
+      "exTh": "ดูรูปนี้สิ",
+      "tip": "มองสิ่งใดใช้ look at"
+    },
+    {
+      "id": "see",
+      "en": "see",
+      "pos": "verb",
+      "th": "เห็น",
+      "ex": "I can't see the screen.",
+      "exTh": "ฉันมองไม่เห็นหน้าจอ"
+    },
+    {
+      "id": "know",
+      "en": "know",
+      "pos": "verb",
+      "th": "รู้ ทราบ",
+      "ex": "I don't know his name.",
+      "exTh": "ฉันไม่ทราบชื่อเขา"
+    },
+    {
+      "id": "understand",
+      "en": "understand",
+      "pos": "verb",
+      "th": "เข้าใจ",
+      "ex": "Sorry, I don't understand.",
+      "exTh": "ขอโทษ ฉันไม่เข้าใจ"
+    },
+    {
+      "id": "want",
+      "en": "want",
+      "pos": "verb",
+      "th": "อยากได้ อยากทำ",
+      "ex": "I want to go home.",
+      "exTh": "ฉันอยากกลับบ้าน",
+      "tip": "want + to + กริยา · พูดกับลูกค้าหรือผู้ใหญ่ใช้ I'd like… สุภาพกว่า"
+    },
+    {
+      "id": "need",
+      "en": "need",
+      "pos": "verb",
+      "th": "จำเป็นต้องมี จำเป็นต้องทำ",
+      "ex": "I need a new pen.",
+      "exTh": "ฉันต้องการปากกาด้ามใหม่"
+    },
+    {
+      "id": "like",
+      "en": "like",
+      "pos": "verb",
+      "th": "ชอบ",
+      "ex": "I like Thai food.",
+      "exTh": "ฉันชอบอาหารไทย"
+    },
+    {
+      "id": "find",
+      "en": "find",
+      "pos": "verb",
+      "th": "หาเจอ พบ",
+      "ex": "I can't find my keys.",
+      "exTh": "ฉันหากุญแจไม่เจอ"
+    },
+    {
+      "id": "put",
+      "en": "put",
+      "pos": "verb",
+      "th": "วาง ใส่",
+      "ex": "Put your bag here.",
+      "exTh": "วางกระเป๋าไว้ตรงนี้"
+    },
+    {
+      "id": "use",
+      "en": "use",
+      "pos": "verb",
+      "th": "ใช้",
+      "ex": "Can I use your phone?",
+      "exTh": "ขอใช้โทรศัพท์ของคุณได้ไหม"
+    },
+    {
+      "id": "sit-down",
+      "en": "sit down",
+      "pos": "phrase",
+      "th": "นั่งลง",
+      "ex": "Please sit down.",
+      "exTh": "เชิญนั่ง"
+    },
+    {
+      "id": "stand-up",
+      "en": "stand up",
+      "pos": "phrase",
+      "th": "ลุกขึ้นยืน",
+      "ex": "Please stand up for the national anthem.",
+      "exTh": "กรุณายืนเคารพเพลงชาติ"
+    },
+    {
+      "id": "show",
+      "en": "show",
+      "pos": "verb",
+      "th": "แสดง ให้ดู",
+      "ex": "Please show me your ticket.",
+      "exTh": "กรุณาแสดงตั๋วของคุณ"
+    },
+    {
+      "id": "tell",
+      "en": "tell",
+      "pos": "verb",
+      "th": "บอก",
+      "ex": "Please tell me your name.",
+      "exTh": "กรุณาบอกชื่อของคุณ",
+      "tip": "tell ตามด้วยคนที่เราบอก (tell me) · say ไม่ต้องมีคน เช่น say hello"
+    },
+    {
+      "id": "ask",
+      "en": "ask",
+      "pos": "verb",
+      "th": "ถาม",
+      "ex": "Can I ask a question?",
+      "exTh": "ขอถามคำถามได้ไหม"
+    }
+  ]
+}

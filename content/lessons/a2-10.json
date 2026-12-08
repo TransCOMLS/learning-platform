@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a2-10",
+  "title": "แจ้งของหายและบรรยายลักษณะสิ่งของ",
+  "titleEn": "Lost property: describing things",
+  "level": "A2",
+  "tracks": [
+    "core",
+    "daily"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจโดยระบบ 2026-12-08] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "แจ้งของหายและเล่าว่าหายที่ไหน เมื่อไร ด้วย past simple",
+    "บรรยายลักษณะสิ่งของตามลำดับ ขนาด → สี → วัสดุ",
+    "ถามข้อมูลเพื่อช่วยผู้อื่นหาของ และคืนของให้เจ้าของ"
+  ],
+  "vocab": [
+    "lost-found",
+    "everyday-things",
+    "travel"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ของหายเกิดได้ทุกวัน ทั้งในที่ทำงาน โรงแรม สนามแข่ง และบนรถสาธารณะ บทนี้ฝึกทั้งสองฝั่ง: แจ้งของหายของตัวเอง และถามข้อมูลเพื่อช่วยคนอื่นหาของ โดยบรรยายลักษณะของให้ชัดพอที่อีกฝ่ายจะหาเจอ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I've lost my wallet.",
+          "th": "ฉันทำกระเป๋าสตางค์หาย",
+          "note": "I've lost = หายไปและยังหาไม่เจอ"
+        },
+        {
+          "en": "I think I left it on the bus.",
+          "th": "ฉันคิดว่าลืมไว้บนรถบัส"
+        },
+        {
+          "en": "When did you last see it?",
+          "th": "คุณเห็นมันครั้งสุดท้ายเมื่อไร"
+        },
+        {
+          "en": "Can you describe it?",
+          "th": "ช่วยบรรยายลักษณะได้ไหม"
+        },
+        {
+          "en": "It's a small brown leather wallet.",
+          "th": "เป็นกระเป๋าสตางค์หนังสีน้ำตาลใบเล็ก"
+        },
+        {
+          "en": "What's inside?",
+          "th": "ข้างในมีอะไรบ้าง"
+        },
+        {
+          "en": "Is this yours?",
+          "th": "นี่ของคุณหรือเปล่า"
+        },
+        {
+          "en": "We'll call you if we find it.",
+          "th": "ถ้าเราเจอจะโทรแจ้งนะคะ / ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "เล่าเหตุการณ์ที่ผ่านมา และลำดับคำบรรยายสิ่งของ",
+      "text": "เล่าว่าเกิดอะไรขึ้นใช้ past simple: lose → lost, leave → left, drop → dropped, see → saw ลืมของไว้ที่ใดใช้ leave ไม่ใช่ forget บรรยายสิ่งของเรียงคำแบบ ขนาด → สี → วัสดุ → ของ เช่น a small black leather wallet",
+      "compare": [
+        {
+          "wrong": "I lose my phone yesterday.",
+          "right": "I lost my phone yesterday.",
+          "why": "มี yesterday แปลว่าเกิดในอดีต ต้องใช้รูปอดีต lost"
+        },
+        {
+          "wrong": "I forgot my umbrella on the train.",
+          "right": "I left my umbrella on the train.",
+          "why": "เมื่อบอกสถานที่ที่ลืมของไว้ ใช้ leave (left) ส่วน forget ใช้เมื่อลืมนำมา เช่น I forgot my umbrella. (ไม่ได้เอามา)"
+        },
+        {
+          "wrong": "It's a wallet black leather.",
+          "right": "It's a black leather wallet.",
+          "why": "คำบรรยายทั้งหมดอยู่หน้าคำนาม ไม่ได้ตามหลังแบบภาษาไทย"
+        },
+        {
+          "wrong": "It's a leather small bag.",
+          "right": "It's a small leather bag.",
+          "why": "ลำดับคือ ขนาด → สี → วัสดุ: small ต้องมาก่อน leather"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: เสียงท้ายรูปอดีต",
+      "text": "-ed ออกเสียงได้สามแบบ: /t/ หลังเสียงไม่ก้อง (dropped) · /d/ หลังเสียงก้อง (described) · /ɪd/ หลังเสียง t หรือ d (waited)",
+      "items": [
+        {
+          "en": "dropped",
+          "note": "-ed ออกเสียง t: ดรอพท์ (พยางค์เดียว)"
+        },
+        {
+          "en": "described",
+          "note": "-ed ออกเสียง d: ดิสไครบ์ด"
+        },
+        {
+          "en": "waited",
+          "note": "-ed ออกเสียง อิด เพิ่มพยางค์: เวท-ทิด"
+        },
+        {
+          "en": "lost",
+          "note": "มีเสียง s และ t ท้าย"
+        },
+        {
+          "en": "left",
+          "note": "มีเสียง f และ t ท้าย"
+        },
+        {
+          "en": "a small black leather wallet",
+          "note": "พูดต่อกันเป็นกลุ่มเดียว เน้นคำ wallet"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: แจ้งของหายที่เคาน์เตอร์",
+      "lines": [
+        {
+          "who": "Daniel",
+          "en": "Excuse me. I think I've lost my wallet.",
+          "th": "ขอโทษครับ ผมคิดว่าผมทำกระเป๋าสตางค์หาย"
+        },
+        {
+          "who": "Kwan",
+          "en": "Oh no. When did you last see it?",
+          "th": "แย่จัง คุณเห็นมันครั้งสุดท้ายเมื่อไรคะ"
+        },
+        {
+          "who": "Daniel",
+          "en": "About an hour ago, in the café.",
+          "th": "ประมาณหนึ่งชั่วโมงก่อน ในร้านกาแฟครับ"
+        },
+        {
+          "who": "Kwan",
+          "en": "Can you describe it?",
+          "th": "ช่วยบรรยายลักษณะได้ไหมคะ"
+        },
+        {
+          "who": "Daniel",
+          "en": "It's a small brown leather wallet.",
+          "th": "เป็นกระเป๋าสตางค์หนังสีน้ำตาลใบเล็กครับ"
+        },
+        {
+          "who": "Kwan",
+          "en": "What's inside?",
+          "th": "ข้างในมีอะไรบ้างคะ"
+        },
+        {
+          "who": "Daniel",
+          "en": "My ID card, two bank cards and some money.",
+          "th": "บัตรประชาชน บัตรธนาคารสองใบ และเงินนิดหน่อยครับ"
+        },
+        {
+          "who": "Kwan",
+          "en": "Let me check. Is this yours?",
+          "th": "ขอดูก่อนนะคะ อันนี้ของคุณหรือเปล่าคะ"
+        },
+        {
+          "who": "Daniel",
+          "en": "No, mine is brown. That one's black.",
+          "th": "ไม่ใช่ครับ ของผมสีน้ำตาล อันนั้นสีดำ"
+        },
+        {
+          "who": "Kwan",
+          "en": "OK. Please write your phone number here. We'll call you if we find it.",
+          "th": "ค่ะ กรุณาเขียนเบอร์โทรตรงนี้ ถ้าเราเจอจะโทรแจ้งนะคะ"
+        }
+      ],
+      "note": {
+        "text": "mine = ของฉัน (ใช้แทน my wallet ไม่ต้องพูดซ้ำ) · That one's black. = อันนั้นสีดำ ใช้ one แทนคำนามที่พูดไปแล้ว"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "choice",
+          "q": "ข้อใดบรรยายกระเป๋าเป้ได้ถูกลำดับ",
+          "options": [
+            {
+              "text": "a large blue backpack"
+            },
+            {
+              "text": "a blue large backpack",
+              "why": "ขนาดต้องมาก่อนสี: large → blue"
+            },
+            {
+              "text": "a backpack large blue",
+              "why": "คำบรรยายต้องอยู่หน้าคำนาม"
+            }
+          ],
+          "answer": 0,
+          "explain": "ลำดับคือ ขนาด → สี → ของ: a large blue backpack"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันลืมร่มไว้บนรถไฟเมื่อวาน",
+          "sentence": "I ___ my umbrella on the train yesterday.",
+          "answers": [
+            "left"
+          ],
+          "explain": "ลืมของไว้ที่ใดที่หนึ่งใช้ leave และเป็นอดีต (yesterday) จึงใช้ left"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำบรรยายกระเป๋าสตางค์",
+          "answer": "It's a small black leather wallet",
+          "explain": "ขนาด (small) → สี (black) → วัสดุ (leather) → ของ (wallet)"
+        },
+        {
+          "type": "match",
+          "q": "จับคู่วัสดุกับความหมาย",
+          "pairs": [
+            [
+              "leather",
+              "หนัง"
+            ],
+            [
+              "plastic",
+              "พลาสติก"
+            ],
+            [
+              "metal",
+              "โลหะ"
+            ],
+            [
+              "cotton",
+              "ผ้าฝ้าย"
+            ]
+          ],
+          "explain": "บอกวัสดุช่วยให้คนอื่นหาของเจอเร็วขึ้น เช่น a metal water bottle, a leather bag"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกของที่ได้ยิน",
+          "options": [
+            {
+              "text": "กระเป๋าเป้สีน้ำเงินเข้ม มีช่องใส่ของสีแดง"
+            },
+            {
+              "text": "กระเป๋าเป้สีฟ้าอ่อน มีช่องใส่ของสีแดง",
+              "why": "ได้ยิน dark blue คือสีน้ำเงินเข้ม ไม่ใช่ light blue"
+            },
+            {
+              "text": "กระเป๋าเดินทางสีน้ำเงินเข้ม มีช่องใส่ของสีแดง",
+              "why": "ได้ยิน backpack คือกระเป๋าเป้ ไม่ใช่ suitcase"
+            }
+          ],
+          "answer": 0,
+          "explain": "It's a dark blue backpack with a red pocket. = กระเป๋าเป้สีน้ำเงินเข้ม มีช่องใส่ของสีแดง ใช้ with บอกส่วนประกอบ",
+          "say": "It's a dark blue backpack with a red pocket."
+        },
+        {
+          "type": "choice",
+          "q": "ถาม เห็นมันครั้งสุดท้ายเมื่อไร ข้อใดถูกต้อง",
+          "options": [
+            {
+              "text": "When did you last see it?"
+            },
+            {
+              "text": "When you last saw it?",
+              "why": "คำถามต้องมี did และกริยารูปปกติ: did you see"
+            },
+            {
+              "text": "When did you last saw it?",
+              "why": "หลัง did ใช้กริยารูปปกติ see ไม่ใช่ saw"
+            }
+          ],
+          "answer": 0,
+          "explain": "คำถามอดีตใช้ did + กริยารูปปกติ: When did you last see it?"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ของชิ้นนี้เป็นของคุณใช่ไหม",
+          "sentence": "Does this ___ to you?",
+          "answers": [
+            "belong"
+          ],
+          "explain": "belong to = เป็นของใคร ใช้ถามเจ้าของ: Does this belong to you? หรือพูดสั้น ๆ ว่า Is this yours?"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เขียนข้อความแจ้งของหาย",
+      "prompt": "เขียนข้อความสั้น ๆ ถึงแผนกรับแจ้งของหาย (เช่น ทางอีเมลหรือแชต) บอกว่าทำอะไรหาย หายที่ไหน เมื่อไร ลักษณะของ ข้างในมีอะไร และช่องทางติดต่อกลับ (ใช้ข้อมูลสมมติ)",
+      "model": [
+        "Hello, I think I left my backpack on the shuttle bus this morning.",
+        "It's a large dark blue backpack with a red pocket.",
+        "My laptop and a black umbrella are inside.",
+        "Please call me on 081 555 0123 if you find it. Thank you."
+      ],
+      "checklist": [
+        "ใช้รูปอดีต (left, lost, dropped) ถูกต้อง",
+        "บรรยายลักษณะตามลำดับ ขนาด → สี → วัสดุ",
+        "บอกสถานที่และเวลา",
+        "ให้ช่องทางติดต่อกลับ (ข้อมูลสมมติ)"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai A2 learner. Play a staff member at a lost and found desk. I lost something; ask me what it is, when and where I lost it, what it looks like and what is inside, one question at a time. Then switch roles. Correct my past tense and adjective order, and explain mistakes in Thai. Use only made-up information."
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "everyday-things",
+  "title": "สิ่งของรอบตัวและสี",
+  "titleEn": "Things around you and colours",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจด้วยระบบ 2026-12-08] ชุดใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (วลี ตรวจความหมายจากคำประกอบ): what's this"
+  },
+  "words": [
+    {
+      "id": "pen",
+      "en": "pen",
+      "pos": "noun",
+      "th": "ปากกา",
+      "ex": "Can I borrow your pen?",
+      "exTh": "ขอยืมปากกาของคุณได้ไหม"
+    },
+    {
+      "id": "pencil",
+      "en": "pencil",
+      "pos": "noun",
+      "th": "ดินสอ",
+      "ex": "Please write in pencil.",
+      "exTh": "กรุณาเขียนด้วยดินสอ"
+    },
+    {
+      "id": "notebook",
+      "en": "notebook",
+      "pos": "noun",
+      "th": "สมุดจด",
+      "ex": "I write new words in my notebook.",
+      "exTh": "ฉันจดคำศัพท์ใหม่ไว้ในสมุด",
+      "tip": "ในภาษาอังกฤษ notebook มักหมายถึงสมุดจด ส่วนคอมพิวเตอร์พกพามักเรียกว่า laptop"
+    },
+    {
+      "id": "book",
+      "en": "book",
+      "pos": "noun",
+      "th": "หนังสือ",
+      "ex": "This book is in English.",
+      "exTh": "หนังสือเล่มนี้เป็นภาษาอังกฤษ",
+      "tip": "book เป็นกริยาแปลว่า จอง ได้ด้วย เช่น book a room"
+    },
+    {
+      "id": "desk",
+      "en": "desk",
+      "pos": "noun",
+      "th": "โต๊ะทำงาน",
+      "ex": "My desk is next to the window.",
+      "exTh": "โต๊ะทำงานของฉันอยู่ติดหน้าต่าง"
+    },
+    {
+      "id": "chair",
+      "en": "chair",
+      "pos": "noun",
+      "th": "เก้าอี้",
+      "ex": "Is this chair free?",
+      "exTh": "เก้าอี้ตัวนี้ว่างไหม"
+    },
+    {
+      "id": "computer",
+      "en": "computer",
+      "pos": "noun",
+      "th": "คอมพิวเตอร์",
+      "ex": "My computer is very old.",
+      "exTh": "คอมพิวเตอร์ของฉันเก่ามาก"
+    },
+    {
+      "id": "phone",
+      "en": "phone",
+      "pos": "noun",
+      "th": "โทรศัพท์",
+      "ex": "My phone is in my bag.",
+      "exTh": "โทรศัพท์ของฉันอยู่ในกระเป๋า"
+    },
+    {
+      "id": "bottle",
+      "en": "bottle",
+      "pos": "noun",
+      "th": "ขวด",
+      "ex": "I need a bottle of water.",
+      "exTh": "ฉันต้องการน้ำหนึ่งขวด"
+    },
+    {
+      "id": "cup",
+      "en": "cup",
+      "pos": "noun",
+      "th": "ถ้วยหรือแก้วที่มีหูจับ",
+      "ex": "Would you like a cup of coffee?",
+      "exTh": "รับกาแฟสักถ้วยไหม"
+    },
+    {
+      "id": "glass",
+      "en": "glass",
+      "pos": "noun",
+      "th": "แก้วน้ำ (ไม่มีหูจับ)",
+      "ex": "Can I have a glass of water?",
+      "exTh": "ขอน้ำสักแก้วได้ไหม",
+      "tip": "glasses (พหูพจน์) แปลว่า แว่นตา ได้ด้วย"
+    },
+    {
+      "id": "box",
+      "en": "box",
+      "pos": "noun",
+      "th": "กล่อง",
+      "ex": "Put the books in the box.",
+      "exTh": "ใส่หนังสือลงในกล่อง"
+    },
+    {
+      "id": "door",
+      "en": "door",
+      "pos": "noun",
+      "th": "ประตู",
+      "ex": "Please close the door.",
+      "exTh": "กรุณาปิดประตู"
+    },
+    {
+      "id": "window",
+      "en": "window",
+      "pos": "noun",
+      "th": "หน้าต่าง",
+      "ex": "Can I open the window?",
+      "exTh": "ขอเปิดหน้าต่างได้ไหม"
+    },
+    {
+      "id": "clock",
+      "en": "clock",
+      "pos": "noun",
+      "th": "นาฬิกา (แขวนผนังหรือตั้งโต๊ะ)",
+      "ex": "The clock on the wall is slow.",
+      "exTh": "นาฬิกาบนผนังเดินช้า"
+    },
+    {
+      "id": "watch",
+      "en": "watch",
+      "pos": "noun",
+      "th": "นาฬิกาข้อมือ",
+      "ex": "I don't have a watch.",
+      "exTh": "ฉันไม่มีนาฬิกาข้อมือ",
+      "tip": "watch เป็นกริยาแปลว่า ดู ได้ด้วย เช่น watch TV"
+    },
+    {
+      "id": "money",
+      "en": "money",
+      "pos": "noun",
+      "th": "เงิน",
+      "ex": "Do you have money for the taxi?",
+      "exTh": "คุณมีเงินค่าแท็กซี่ไหม"
+    },
+    {
+      "id": "car",
+      "en": "car",
+      "pos": "noun",
+      "th": "รถยนต์",
+      "ex": "My car is white.",
+      "exTh": "รถของฉันสีขาว"
+    },
+    {
+      "id": "shirt",
+      "en": "shirt",
+      "pos": "noun",
+      "th": "เสื้อเชิ้ต",
+      "ex": "This shirt is white.",
+      "exTh": "เสื้อเชิ้ตตัวนี้สีขาว"
+    },
+    {
+      "id": "shoes",
+      "en": "shoes",
+      "pos": "noun",
+      "th": "รองเท้า",
+      "ex": "Please take off your shoes.",
+      "exTh": "กรุณาถอดรองเท้า",
+      "tip": "รองเท้าใช้รูปพหูพจน์ shoes · หนึ่งคู่ = a pair of shoes"
+    },
+    {
+      "id": "red",
+      "en": "red",
+      "pos": "adjective",
+      "th": "สีแดง",
+      "ex": "Press the red button.",
+      "exTh": "กดปุ่มสีแดง"
+    },
+    {
+      "id": "blue",
+      "en": "blue",
+      "pos": "adjective",
+      "th": "สีน้ำเงิน หรือสีฟ้า",
+      "ex": "My bag is blue.",
+      "exTh": "กระเป๋าของฉันสีน้ำเงิน",
+      "tip": "สีฟ้าอ่อนพูดว่า light blue · สีน้ำเงินเข้มพูดว่า dark blue หรือ navy"
+    },
+    {
+      "id": "green",
+      "en": "green",
+      "pos": "adjective",
+      "th": "สีเขียว",
+      "ex": "The green light means go.",
+      "exTh": "ไฟสีเขียวหมายถึงไปได้"
+    },
+    {
+      "id": "yellow",
+      "en": "yellow",
+      "pos": "adjective",
+      "th": "สีเหลือง",
+      "ex": "I have a yellow pencil.",
+      "exTh": "ฉันมีดินสอสีเหลือง"
+    },
+    {
+      "id": "black",
+      "en": "black",
+      "pos": "adjective",
+      "th": "สีดำ",
+      "ex": "My phone is black.",
+      "exTh": "โทรศัพท์ของฉันสีดำ"
+    },
+    {
+      "id": "white",
+      "en": "white",
+      "pos": "adjective",
+      "th": "สีขาว",
+      "ex": "The walls are white.",
+      "exTh": "ผนังเป็นสีขาว"
+    },
+    {
+      "id": "grey",
+      "en": "grey",
+      "pos": "adjective",
+      "th": "สีเทา",
+      "ex": "Her car is grey.",
+      "exTh": "รถของเธอสีเทา",
+      "usuk": "US สะกด gray"
+    },
+    {
+      "id": "brown",
+      "en": "brown",
+      "pos": "adjective",
+      "th": "สีน้ำตาล",
+      "ex": "I have brown shoes.",
+      "exTh": "ฉันมีรองเท้าสีน้ำตาล"
+    },
+    {
+      "id": "pink",
+      "en": "pink",
+      "pos": "adjective",
+      "th": "สีชมพู",
+      "ex": "Is the pink cup yours?",
+      "exTh": "ถ้วยสีชมพูเป็นของคุณหรือเปล่า"
+    },
+    {
+      "id": "whats-this",
+      "en": "what's this",
+      "pos": "phrase",
+      "th": "นี่คืออะไร (ถามชื่อสิ่งของ)",
+      "ex": "What's this in English?",
+      "exTh": "สิ่งนี้ภาษาอังกฤษเรียกว่าอะไร",
+      "tip": "ชี้ไปที่สิ่งของแล้วถาม · ถ้าของอยู่ไกลใช้ What's that?"
+    }
+  ]
+}

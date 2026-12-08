@@ -1,0 +1,7 @@
+﻿section,type,question_th,question_en,A_th,A_en,B_th,B_en,C_th,C_en,D_th,D_en,E_th,E_en,F_th,F_en,answer,points,guide,image_url,video_url
+ส่วนที่ 1 กติกา,choice,ผู้ตัดสินกี่คนต่อคณะ,How many judges per panel?,3 คน,3,5 คน,5,7 คน,7,,,,,,,B,2,,,
+ส่วนที่ 1 กติกา,truefalse,ท่าบังคับต้องทำตามลำดับ,Figures must be done in order,,,,,,,,,,,,,true,1,,,
+ส่วนที่ 1 กติกา,multi,ข้อใดเป็นองค์ประกอบของคะแนนการแสดง,Which are parts of the artistic score?,ท่าเต้น,Choreography,ดนตรี,Music,ความสูง,Height,,,,,,,"A,B",2,,,
+ส่วนที่ 2 ท่า,number,ความลึกสระขั้นต่ำ (เมตร),Minimum pool depth (m),,,,,,,,,,,,,3±0.1,1,,,
+ส่วนที่ 2 ท่า,short,ชื่อท่าในภาพ,Name the figure in the picture,,,,,,,,,,,,,Barracuda|บาราคูดา,1,,,
+ส่วนที่ 2 ท่า,written,อธิบายเกณฑ์การให้คะแนนความยาก,Explain how difficulty is scored,,,,,,,,,,,,,,5,ต้องมี 3 ประเด็น,,

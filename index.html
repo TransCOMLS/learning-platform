@@ -23,7 +23,7 @@
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
   <meta property="og:image:alt" content="TransCOM Learning Platform">
   <link rel="preload" href="css/fonts/th-sarabun-new-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261208b">
+  <link rel="stylesheet" href="css/style.css?v=20261208o">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -33,22 +33,22 @@
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     })();
   </script>
-  <script src="js/config.js?v=20261208b" defer></script>
-  <script src="js/strings.js?v=20261208b" defer></script>
-  <script src="js/store.js?v=20261208b" defer></script>
-  <script src="js/stats.js?v=20261208b" defer></script>
-  <script src="js/srs.js?v=20261208b" defer></script>
-  <script src="js/speech.js?v=20261208b" defer></script>
-  <script src="js/content.js?v=20261208b" defer></script>
-  <script src="js/check.js?v=20261208b" defer></script>
-  <script src="js/levels.js?v=20261208b" defer></script>
-  <script src="js/app.js?v=20261208b" defer></script>
-  <script src="js/ui.js?v=20261208b" defer></script>
-  <script src="js/vocab.js?v=20261208b" defer></script>
-  <script src="js/lesson.js?v=20261208b" defer></script>
-  <script src="js/placement.js?v=20261208b" defer></script>
-  <script src="js/progress.js?v=20261208b" defer></script>
-  <script src="js/home.js?v=20261208b" defer></script>
+  <script src="js/config.js?v=20261208o" defer></script>
+  <script src="js/strings.js?v=20261208o" defer></script>
+  <script src="js/store.js?v=20261208o" defer></script>
+  <script src="js/stats.js?v=20261208o" defer></script>
+  <script src="js/srs.js?v=20261208o" defer></script>
+  <script src="js/speech.js?v=20261208o" defer></script>
+  <script src="js/content.js?v=20261208o" defer></script>
+  <script src="js/check.js?v=20261208o" defer></script>
+  <script src="js/levels.js?v=20261208o" defer></script>
+  <script src="js/app.js?v=20261208o" defer></script>
+  <script src="js/ui.js?v=20261208o" defer></script>
+  <script src="js/vocab.js?v=20261208o" defer></script>
+  <script src="js/lesson.js?v=20261208o" defer></script>
+  <script src="js/placement.js?v=20261208o" defer></script>
+  <script src="js/progress.js?v=20261208o" defer></script>
+  <script src="js/home.js?v=20261208o" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -65,6 +65,7 @@
         <a class="top-link" href="#vocab" data-route-link="vocab" data-t="nav.vocab"></a>
         <a class="top-link" href="#placement" data-route-link="placement" data-t="nav.placement"></a>
         <a class="top-link" href="#progress" data-route-link="progress" data-t="nav.progress"></a>
+        <a class="top-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a>
       </nav>
       <div class="header-actions">
         <button type="button" class="icon-btn theme-btn" id="theme-btn">
@@ -80,6 +81,7 @@
     <div class="more-menu" id="more-menu" hidden>
       <ul>
         <li><a class="more-link" href="#placement" data-route-link="placement" data-t="nav.placement"></a></li>
+        <li><a class="more-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a></li>
         <li><a class="more-link" href="#settings" data-route-link="settings" data-t="nav.settings"></a></li>
         <li><a class="more-link" href="#about" data-route-link="about" data-t="nav.about"></a></li>
         <li><a class="more-link" href="#privacy" data-route-link="privacy" data-t="nav.privacy"></a></li>
@@ -159,6 +161,18 @@
       <h1 data-t="placement.title"></h1>
       <p class="lead" data-t="placement.lead"></p>
       <div id="placement-root"></div>
+    </section>
+
+    <!-- ===== Exams (examinees enter with an invite code; scripts load on demand) ===== -->
+    <section class="panel" id="page-exam" data-route="exam" data-title="nav.exam" hidden>
+      <h1 data-t="exam.title"></h1>
+      <div id="exam-root"></div>
+    </section>
+
+    <!-- ===== Staff: proctors and admins of the exam system ===== -->
+    <section class="panel" id="page-staff" data-route="staff" data-title="nav.staff" hidden>
+      <h1 data-t="staff.title"></h1>
+      <div id="staff-root"></div>
     </section>
 
     <!-- ===== Lessons (Phase 3) ===== -->
@@ -295,7 +309,9 @@
       <h2 data-t="privacy.h6"></h2><p data-t="privacy.p6"></p>
       <h2 data-t="privacy.h7"></h2><p data-t="privacy.p7"></p>
       <p><a class="text-link" href="#progress" data-t="privacy.goBackup"></a></p>
-      <h2 data-t="privacy.h8"></h2><p data-t="privacy.p8"></p>
+      <h2 id="privacy-exam" data-t="privacy.h8"></h2>
+      <p data-t="privacy.p8a"></p><p data-t="privacy.p8b"></p><p data-t="privacy.p8c"></p><p data-t="privacy.p8d"></p><p data-t="privacy.p8e"></p>
+      <h2 data-t="privacy.h9"></h2><p data-t="privacy.p9"></p>
     </section>
   </main>
 
@@ -335,6 +351,7 @@
       <div class="footer-legal">
         <a class="footer-link" href="#privacy" data-t="nav.privacy"></a>
         <a class="footer-link" href="#about" data-t="nav.about"></a>
+        <a class="footer-link" href="#staff" data-t="nav.staff"></a>
       </div>
     </div>
   </footer>
@@ -370,6 +387,21 @@
     <div class="dialog-actions">
       <button type="button" class="btn btn-outline" id="confirm-cancel" data-t="dialog.cancel"></button>
       <button type="button" class="btn btn-primary" id="confirm-ok"></button>
+    </div>
+  </dialog>
+
+  <!-- Loading pop-up (App.busy in js/app.js): spinner → tick (closes by itself) or cross + OK -->
+  <dialog class="dialog busy-modal" id="busy-dialog" aria-labelledby="busy-title" aria-describedby="busy-text">
+    <div class="busy-icon" aria-hidden="true">
+      <span class="busy-spinner"></span>
+      <svg class="busy-check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27.5l7.5 7.5L37.5 18"/></svg>
+      <svg class="busy-cross" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M18 18l16 16M34 18L18 34"/></svg>
+    </div>
+    <h2 id="busy-title"></h2>
+    <p class="busy-step" id="busy-step" role="status" aria-live="polite"></p>
+    <p class="busy-text" id="busy-text"></p>
+    <div class="busy-actions" id="busy-actions" hidden>
+      <button type="button" class="btn btn-primary" id="busy-ok" data-t="busy.ok"></button>
     </div>
   </dialog>
 </body>
