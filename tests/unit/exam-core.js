@@ -4,7 +4,7 @@ const { check, assert, eq, run } = require("../lib/harness");
 const { load } = require("../lib/gas");
 
 const LAYOUT = {
-  Courses: ["id", "nameTh", "nameEn", "organiser", "startDate", "endDate", "deleteAfter", "state", "createdBy", "createdAt"],
+  Courses: ["id", "nameTh", "nameEn", "organiser", "startDate", "endDate", "deleteAfter", "state", "createdBy", "createdAt", "regCode", "regOn", "regUntil"],
   Exams: ["id", "courseId", "kind", "titleTh", "titleEn", "introTh", "introEn", "minutes", "closeAt", "passRule", "showScore", "showAnswers",
     "shuffleQuestions", "shuffleOptions", "state", "openedAt", "copiedFrom", "sharedCode", "sharedOn", "updatedAt"],
   Sections: ["id", "examId", "order", "titleTh", "titleEn", "introTh", "introEn"],

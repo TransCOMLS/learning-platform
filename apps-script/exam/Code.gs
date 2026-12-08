@@ -12,7 +12,8 @@ var TZ_ = 'Asia/Bangkok';
 
 /** Sheet layout: one header row each. JSON columns hold JSON text; times are ms numbers. */
 var SHEETS = {
-  Courses: ['id', 'nameTh', 'nameEn', 'organiser', 'startDate', 'endDate', 'deleteAfter', 'state', 'createdBy', 'createdAt'],
+  Courses: ['id', 'nameTh', 'nameEn', 'organiser', 'startDate', 'endDate', 'deleteAfter', 'state', 'createdBy', 'createdAt',
+    'regCode', 'regOn', 'regUntil'],
   Exams: ['id', 'courseId', 'kind', 'titleTh', 'titleEn', 'introTh', 'introEn', 'minutes', 'closeAt', 'passRule', 'showScore', 'showAnswers',
     'shuffleQuestions', 'shuffleOptions', 'state', 'openedAt', 'copiedFrom', 'sharedCode', 'sharedOn', 'updatedAt'],
   Sections: ['id', 'examId', 'order', 'titleTh', 'titleEn', 'introTh', 'introEn'],
@@ -284,6 +285,7 @@ function purgeDueLocked_() {
     });
     var wasActive = course.state !== 'archived';
     if (wasActive) table_('Courses').update(course.id, { state: 'archived' });
+    if (str_(course.regCode) || bool_(course.regOn)) table_('Courses').update(course.id, { regCode: '', regOn: false });
     if (people || answers || reasons || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers, reasons: reasons });
   });
 }
@@ -512,7 +514,8 @@ function okId_(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test
 
 function courseObj_(r) {
   return { id: r.id, nameTh: str_(r.nameTh), nameEn: str_(r.nameEn), organiser: str_(r.organiser), startDate: day_(r.startDate),
-    endDate: day_(r.endDate), deleteAfter: day_(r.deleteAfter), state: r.state || 'active', createdBy: r.createdBy, createdAt: num_(r.createdAt) };
+    endDate: day_(r.endDate), deleteAfter: day_(r.deleteAfter), state: r.state || 'active', createdBy: r.createdBy, createdAt: num_(r.createdAt),
+    reg: { on: bool_(r.regOn), until: num_(r.regUntil), code: str_(r.regCode) ? prettyCode_(str_(r.regCode)) : '' } };
 }
 /** yyyy-MM-dd from text or a Date the sheet made. */
 function day_(v) {
@@ -932,7 +935,7 @@ function pepper_() {
 /** Invite code as typed or pasted → 8 alphabet characters (upper case; a pasted link gives its ?code=). */
 function normCode_(s) {
   s = String(s || '').toUpperCase();
-  var m = /CODE=([^&#\s]*)/.exec(s);
+  var m = /(?:CODE|REG)=([^&#\s]*)/.exec(s);
   if (m) s = m[1];
   s = s.split('').filter(function (ch) { return ALPHABET_.indexOf(ch) > -1; }).join('');
   return s.length > 8 ? s.slice(-8) : s;
@@ -1017,7 +1020,7 @@ ACTIONS.addCandidates = { staff: true, fn: function (p, ctx) {
 function newCode_() {
   for (var i = 0; i < 20; i++) {
     var c = randomCode_(8);
-    if (!findByCode_(c) && !findShared_(c, true)) return c;
+    if (!findByCode_(c) && !findShared_(c, true) && !findReg_(c)) return c;
   }
   fail_('server_busy');
 }
@@ -1374,6 +1377,7 @@ function byCode_(code, finder) {
   var who = (finder || findByCode_)(code);
   if (who) return who; // a valid code always works, even while wrong guesses are paused
   if (!finder && findShared_(code)) fail_('shared'); // an open exam's shared code: the page asks for name and email
+  if (!finder && findReg_(code)) fail_('reg'); // a course's registration code: the page opens the registration form
   var bad = Number(c.get(k)) || 0;
   if (bad >= 300) fail_('busy');
   {
@@ -1428,10 +1432,14 @@ function scoreView_(e, a) {
 
 ACTIONS.enter = { fn: function (p) {
   var cand = byCode_(p.code), course = table_('Courses').get(cand.courseId) || {};
-  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === cand.courseId && (e.state === 'open' || e.state === 'closed'); })
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === cand.courseId; })
     .map(examObj_).sort(function (a, b) { return a.kind === b.kind ? 0 : a.kind === 'pre' ? -1 : 1; });
   return { candidate: { name: str_(cand.name) }, course: { nameTh: str_(course.nameTh), nameEn: str_(course.nameEn) },
-    exams: exams.map(function (e) { return examPublic_(e, cand); }), serverNow: now_() };
+    exams: exams.map(function (e) {
+      // not opened yet: the waiting page shows its title only ("waiting for the exam to open")
+      if (e.state !== 'open' && e.state !== 'closed') return { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, state: 'waiting', canStart: false };
+      return examPublic_(e, cand);
+    }), serverNow: now_() };
 } };
 
 /** Plan ก.: someone with an exam's shared code signs themselves up and gets a personal code for the course. */
@@ -1444,15 +1452,112 @@ ACTIONS.enterShared = { fn: function (p) {
   if (regs >= 300) fail_('busy');
   var lock = lock_(30000);
   try {
-    // An email already in the course is accepted like any other (saying "exists" would tell anyone with the shared
-    // code who is on the list): the new row waits for staff, who confirm it or merge it into the earlier one.
+    // An email already in the course (owner 2026-12-08, option ก): "already registered" — the person types their own
+    // code or asks for a new one by email (resendCode). No second row.
     var C = table_('Candidates');
+    if (inCourse_(e.courseId, email)) return { exists: true };
     var code = newCode_();
     C.insert({ id: id_('P'), courseId: e.courseId, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
       codeLast4: code.slice(-4), sentAt: '', source: 'shared', confirmed: false, createdAt: t });
     cache.put(rk, String(regs + 1), 3700);
   } finally { lock.releaseLock(); }
   return { code: prettyCode_(code), examId: e.id };
+} };
+
+/* ------------------------------------------------- registration ahead of the day (owner 2026-12-08) */
+
+/** The course whose registration code this is (stored as text: the link is meant to be posted), or null. */
+function findReg_(code) {
+  var n = normCode_(code);
+  if (n.length !== 8) return null;
+  return table_('Courses').find(function (r) { return str_(r.regCode) === n; });
+}
+function regOpen_(course) {
+  var until = Number(course.regUntil) || 0;
+  return bool_(course.regOn) && course.state !== 'archived' && !(until && now_() >= until);
+}
+/** The person in a course with this email (an invited one first), or null. */
+function inCourse_(courseId, email) {
+  var mine = table_('Candidates').rows().filter(function (r) { return r.courseId === courseId && normEmail_(r.email) === email; });
+  return mine.filter(function (r) { return r.confirmed === '' || bool_(r.confirmed); })[0] || mine[0] || null;
+}
+function inExam_(candidateId) {
+  var t = now_();
+  return table_('Attempts').rows().some(function (a) { return a.candidateId === candidateId && a.state === 'in_progress' && t <= Number(a.dueAt) + GRACE_MS_; });
+}
+
+ACTIONS.regSettings = { staff: true, fn: function (p, ctx) {
+  var c = courseRow_(p.courseId);
+  need_(ctx, p.courseId);
+  var row = {};
+  if (p.on !== undefined) row.regOn = !!p.on;
+  if (Object.prototype.hasOwnProperty.call(p, 'until')) {
+    if (p.until === null || p.until === '') row.regUntil = '';
+    else if (typeof p.until === 'number' && isFinite(p.until)) row.regUntil = Math.round(p.until);
+    else fail_('bad_date');
+  }
+  locked_(function () {
+    var on = row.regOn !== undefined ? row.regOn : bool_(c.regOn);
+    if (p.renew || (on && !str_(c.regCode))) row.regCode = newCode_();
+    table_('Courses').update(c.id, row);
+  });
+  log_(ctx.email, 'regSettings', c.id, { on: row.regOn, until: row.regUntil, renew: !!p.renew });
+  return { reg: courseObj_(table_('Courses').get(c.id)).reg };
+} };
+
+ACTIONS.regInfo = { fn: function (p) {
+  var c = byCode_(p.reg, findReg_);
+  return { course: { nameTh: str_(c.nameTh), nameEn: str_(c.nameEn), startDate: day_(c.startDate), endDate: day_(c.endDate) }, open: regOpen_(c) };
+} };
+
+ACTIONS.register = { fn: function (p) {
+  var course = byCode_(p.reg, findReg_), t = now_();
+  if (!regOpen_(course)) fail_('reg_closed');
+  var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), email = normEmail_(p.email);
+  if (!name) fail_('bad_name');
+  if (!isEmail_(email)) fail_('bad_email');
+  var cache = CacheService.getScriptCache(), rk = 'reg:' + Math.floor(t / 3600000), regs = Number(cache.get(rk)) || 0;
+  if (regs >= 300) fail_('busy');
+  var person = null, code;
+  var lock = lock_(30000);
+  try {
+    // re-checked under the lock: two tabs registering one email make one row
+    if (inCourse_(course.id, email)) return { exists: true };
+    code = newCode_();
+    person = { id: id_('P'), courseId: course.id, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
+      codeLast4: code.slice(-4), sentAt: '', source: 'reg', confirmed: false, createdAt: t };
+    table_('Candidates').insert(person);
+    cache.put(rk, String(regs + 1), 3700);
+  } finally { lock.releaseLock(); }
+  // the code is on screen as well, so a mail that fails does not stop the registration
+  try { MailApp.sendEmail(inviteMail_(course, person, prettyCode_(code))); table_('Candidates').update(person.id, { sentAt: now_() }); }
+  catch (err) { /* shown on screen */ }
+  return { code: prettyCode_(code), exists: false };
+} };
+
+/** "Send me a new code": only by email, the old code stops. Same answer whether or not the email is listed. */
+ACTIONS.resendCode = { fn: function (p) {
+  var courseId;
+  if (p.reg) courseId = byCode_(p.reg, findReg_).id;
+  else courseId = byCode_(p.shared, function (c) { return findShared_(c); }).courseId;
+  var course = courseRow_(courseId);
+  if (course.state === 'archived') fail_('reg_closed');
+  var email = normEmail_(p.email);
+  if (!isEmail_(email)) fail_('bad_email');
+  var cache = CacheService.getScriptCache(), hr = Math.floor(now_() / 3600000);
+  var ak = 'rs:' + hr, ek = 'rse:' + hr + ':' + email;
+  var all = Number(cache.get(ak)) || 0, mine = Number(cache.get(ek)) || 0;
+  if (all >= 60 || mine >= 3) fail_('busy');
+  cache.put(ak, String(all + 1), 3700);
+  cache.put(ek, String(mine + 1), 3700);
+  var r = inCourse_(courseId, email);
+  if (!r) return { sent: true };
+  if (inExam_(r.id)) fail_('in_exam'); // a new code would stop the one they are using
+  var code = newCode_();
+  try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); }
+  catch (err) { fail_('mail_failed'); }
+  locked_(function () { table_('Candidates').update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() }); });
+  return { sent: true };
 } };
 
 function shuffled_(list) {

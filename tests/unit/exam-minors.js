@@ -67,17 +67,14 @@ check("3. the purge also clears grant reasons, grader notes and the reasons in t
   eq(ctx.table_("Log").rows().length, runs, "a second run changes nothing");
 });
 
-check("4. the shared-code form does not tell whether an email is on the list", () => {
+check("4. (reversed by the owner 2026-12-08, option ก) the shared-code form says a listed email is registered", () => {
   const s = ready(1);
   const code = s.call("examSettings", { id: s.examId, sharedOn: true }, s.admin).data.sharedCode;
   const r = s.call("enterShared", { code, name: "ใคร ก็ได้", email: "P0@example.com" });
-  eq(r.ok, true, "same answer as for a new email");
-  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(r.data.code), "a personal code");
-  const rows = s.g.ctx.table_("Candidates").rows();
-  eq(rows.length, 2); eq(rows[1].source, "shared"); eq(rows[1].confirmed, false, "waits for staff (confirm or merge)");
+  eq(r.ok, true); eq(r.data, { exists: true }, "no code, no second row");
+  eq(s.g.ctx.table_("Candidates").rows().length, 1);
   eq(s.call("enter", { code: s.codes[0] }).ok, true, "the invited person's own code still works");
 });
-
 check("5. moving the close time later (or clearing it) extends running attempts it had cut short; never shortens", () => {
   const s = ready(2);
   const t0 = s.g.ctx.now_();
