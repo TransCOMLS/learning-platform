@@ -32,6 +32,15 @@ check("index entries have path, type, id, level and unique ids", () => {
   });
 });
 
+/* owner 2026-12-08: aquatics content is either for one/some sports (`sports`) or shared by every sport (no tag) */
+function checkSports(x) {
+  if (x.sports === undefined) return;
+  assert(x.tracks.includes("aquatics"), x.id + ": sports only on aquatics content");
+  assert(Array.isArray(x.sports) && x.sports.length, x.id + ": sports must list at least one sport (leave it out = every sport)");
+  x.sports.forEach(k => assert(CFG.sports.includes(k) && ("sport." + k) in STR, x.id + ": unknown sport " + k));
+}
+function sharedAquatics(x) { return x.tracks.includes("aquatics") && !x.sports; }
+
 for (const f of idx.files.filter(f => f.type === "vocab")) {
   const set = JSON.parse(fs.readFileSync(path.join(ROOT, "content", f.path), "utf8"));
   check(`${f.id}: set fields match the index`, () => {
@@ -40,6 +49,7 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
     assert(THAI.test(set.title) && set.titleEn, "titles");
     assert(Array.isArray(set.tracks) && set.tracks.length, "tracks");
     set.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "unknown track " + t));
+    checkSports(set);
     assert(set.review && ["draft", "checked", "reviewed"].includes(set.review.status), "review.status");
     if (set.review.status !== "draft") assert(set.review.reviewer && set.review.date, "checked/reviewed sets need reviewer + date");
     assert(set.words.length >= 20 && set.words.length <= 30, "20–30 words per set (owner 2026-12-03; wider topics are split into sub-sets), has " + set.words.length);
@@ -52,6 +62,7 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
       assert(!ids.has(w.id), where + " duplicate id"); ids.add(w.id);
       assert(!ens.has(w.en.toLowerCase()), where + " duplicate word"); ens.add(w.en.toLowerCase());
       assert(POS.includes(w.pos) && ("pos." + w.pos) in STR, where + " pos " + w.pos);
+      if (w.sport) assert(sharedAquatics(set) && CFG.sports.includes(w.sport) && ("sport." + w.sport) in STR, where + " sport " + w.sport + " (only in shared aquatics sets)");
       assert(w.en && !THAI.test(w.en), where + " en");
       assert(THAI.test(w.th), where + " th");
       assert(w.ex && !THAI.test(w.ex) && /[.?!"]$/.test(w.ex.trim()), where + " ex must be an English sentence");
@@ -59,7 +70,7 @@ for (const f of idx.files.filter(f => f.type === "vocab")) {
       const token = (w.blank || w.en).toLowerCase();
       assert(w.ex.toLowerCase().includes(token), where + ` example must contain "${token}" (or set "blank")`);
       ["tip", "usuk"].forEach(k => { if (w[k] !== undefined) assert(typeof w[k] === "string" && w[k].length > 3, where + " " + k); });
-      const allowed = ["id", "en", "pos", "th", "ex", "exTh", "tip", "usuk", "blank"];
+      const allowed = ["id", "en", "pos", "th", "ex", "exTh", "tip", "usuk", "blank", "sport"];
       Object.keys(w).forEach(k => assert(allowed.includes(k), where + " unknown field " + k));
     });
   });
@@ -78,6 +89,7 @@ for (const f of idx.files.filter(f => f.type === "lesson")) {
     assert(CFG.levels.includes(L.level));
     assert(THAI.test(L.title) && L.titleEn && !THAI.test(L.titleEn), "titles");
     L.tracks.forEach(t => assert(CFG.tracks.includes(t) && ("track." + t) in STR, "track " + t));
+    checkSports(L);
     /* owner 2026-12-07: lessons may go live as "checked" (system tests + AI check) */
     assert(L.review && ["draft", "checked", "reviewed"].includes(L.review.status));
     if (L.review.status !== "draft") assert(L.review.reviewer && L.review.date, "checked/reviewed lessons need reviewer + date");
@@ -208,6 +220,19 @@ check("gate (js/content.js): reviewed shows; checked shows for vocab and lessons
   eq(await ids("", "lesson"), ["l1", "l2"]);
   eq(await ids("", "placement"), []);
   eq(await ids("?drafts=1", "vocab"), ["v1", "v2", "v3"]);
+});
+
+check("docs/aquatics-terms.md: owner's sport names, source named, no PDF in the repo", () => {
+  const md = fs.readFileSync(path.join(ROOT, "docs/aquatics-terms.md"), "utf8");
+  assert(md.includes("Competition Regulations Glossary"), "source named");
+  assert(/\| open water swimming \| ว่ายน้ำโอเพ่นวอเตอร์ \|/.test(md), "open water = ว่ายน้ำโอเพ่นวอเตอร์");
+  assert(/\| artistic swimming \| ว่ายน้ำลีลา \|/.test(md), "artistic swimming = ว่ายน้ำลีลา");
+  const pdfs = [];
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    if (e.name === ".git" || e.name === "node_modules") continue;
+    const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.pdf$/i.test(e.name)) pdfs.push(f);
+  } })(ROOT);
+  eq(pdfs, []);
 });
 
 run("unit/content").then(f => process.exit(f ? 1 : 0));

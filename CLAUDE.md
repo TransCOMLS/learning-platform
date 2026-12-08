@@ -157,7 +157,7 @@ interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}}
 
 ## Content format
 `content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
-date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?}]}` — `ex` must
+date, notes}, words:[{id, en, pos (noun|verb|adjective|adverb|phrase), th, ex, exTh, tip?, usuk?, blank?, sport?}]}` (+ `sports[]` on aquatics sets/lessons) — `ex` must
 contain `en` (or `blank`, the part blanked in quizzes); Thai meanings distinct within a set; **20–30 words** (owner 2026-12-03: a wider topic is split into sub-sets, e.g. shopping / travel / restaurant; the end-of-set quiz stays 10 questions). Listed in
 `content/index.json` `{path, type, id, level}`. `tests/unit/content.js` enforces all of this.
 `content/lessons/<id>.json`: `{schema:1, type:"lesson", id (syllabus code, e.g. a1-04), title, titleEn, level, tracks[],
@@ -188,6 +188,14 @@ not started): `docs/syllabus.md` "แผนขยายในอนาคต".
 Also planned (owner 2026-12-03, future): split each lesson into skill parts (vocab / listening / speaking / reading /
 writing, one at a time), more general (not track-specific) content in each part, and content per level ≈ 50–60 % of
 Cambridge's cumulative guided hours (many small quizzes).
+**Aquatics terms (owner 2026-12-08):** English terms follow `docs/aquatics-terms.md`, the term list taken from the World Aquatics
+*Competition Regulations Glossary* V1 (August 2024; UK spelling; the owner supplied the PDF — never commit it, the repo is public,
+and never copy its definitions). Thai renderings there are drafts for an aquatics reviewer; Open Water Swimming = ว่ายน้ำโอเพ่นวอเตอร์,
+Artistic Swimming = ว่ายน้ำลีลา (owner's terms). `tests/unit/content.js` checks the list's sports names.
+**Shared vs per-sport (owner 2026-12-08):** aquatics sets/lessons for one or some sports carry `sports: [ids]` (config `sports`:
+swimming, openwater, diving, highdiving, waterpolo, artistic, masters; names `sport.<id>`); no `sports` = every sport (chip
+"ทุกชนิดกีฬา"). A word in a shared set may carry `sport` (shown beside its part of speech). `UI.topicChips` / `UI.sportTag` draw them.
+Plan per lesson: `docs/syllabus.md` "บทเรียนกีฬาทางน้ำ: ใช้รวม และแยกตามชนิดกีฬา".
 All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
 focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
 statistics or claims. A1–A2 explained in Thai; B1 uses more English. Lesson template, exercise types and SRS rules:

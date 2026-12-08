@@ -12,7 +12,7 @@
     "status": "checked",
     "reviewer": "TransCOM (ระบบ)",
     "date": "2026-12-03",
-    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)\n[เพิ่มคำ 2026-12-03] คำเดิม 19 คำคนตรวจแล้ว · เพิ่ม 11 คำใหม่ (shallow end, deep end, wall, backstroke flags, false start rope, shower, locker, mixed zone, podium, water temperature, crowded): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ — เมื่อคนตรวจคำใหม่แล้วเปลี่ยนกลับเป็น reviewed · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): shallow end, deep end, backstroke flags, false start rope, mixed zone, water temperature"
+    "notes": "[เจ้าของตอบ 2026-12-02] PV-3 ใช้ได้ทั้ง starting block/platform · PV-5 บางงานเรียก marshalling area — ใส่เป็นข้อควรรู้แล้ว\n[ตรวจโดยคน 2026-12-03] ทุกคำและประโยคตัวอย่าง “ถูกต้อง” (spreadsheet ตรวจเนื้อหา)\n[เพิ่มคำ 2026-12-03] คำเดิม 19 คำคนตรวจแล้ว · เพิ่ม 11 คำใหม่ (shallow end, deep end, wall, backstroke flags, false start rope, shower, locker, mixed zone, podium, water temperature, crowded): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ — เมื่อคนตรวจคำใหม่แล้วเปลี่ยนกลับเป็น reviewed · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/วลี/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบ): shallow end, deep end, backstroke flags, false start rope, mixed zone, water temperature\n[อภิฐานศัพท์ 2026-12-08] เทียบกับ World Aquatics Competition Regulations Glossary (V1, สิงหาคม 2024) ตาม docs/aquatics-terms.md: call room, touchpad, false start, warm-up ตรงกับเอกสาร · เพิ่มข้อควรรู้ที่ starting block และ lane rope"
   },
   "words": [
     {
@@ -40,16 +40,18 @@
       "th": "ทุ่นกั้นลู่",
       "ex": "Please don't sit on the lane ropes.",
       "exTh": "กรุณาอย่านั่งบนทุ่นกั้นลู่",
+      "tip": "อภิฐานศัพท์ของ World Aquatics ใช้ทั้ง lane lines และ lane ropes",
       "usuk": "US มักเรียกว่า “lane line”"
     },
     {
       "id": "starting-block",
+      "sport": "swimming",
       "en": "starting block",
       "pos": "noun",
       "th": "แท่นออกตัว",
       "ex": "The swimmers are on the starting blocks.",
       "exTh": "นักว่ายน้ำอยู่บนแท่นออกตัวแล้ว",
-      "tip": "ในกติกาและหน้างานใช้ได้ทั้ง starting block และ starting platform"
+      "tip": "อภิฐานศัพท์ของ World Aquatics เรียกแท่นในสระว่า starting blocks · หน้างานอาจได้ยิน starting platform ด้วย (ในว่ายน้ำโอเพ่นวอเตอร์ starting platform คือแท่นหรือทุ่นลอยที่ใช้ปล่อยตัว)"
     },
     {
       "id": "pool-deck",
@@ -78,6 +80,7 @@
     },
     {
       "id": "diving-pool",
+      "sport": "diving",
       "en": "diving pool",
       "pos": "noun",
       "th": "สระกระโดดน้ำ",
@@ -112,6 +115,7 @@
     },
     {
       "id": "touchpad",
+      "sport": "swimming",
       "en": "touchpad",
       "pos": "noun",
       "th": "แผ่นสัมผัสจับเวลา",
@@ -203,6 +207,7 @@
     },
     {
       "id": "backstroke-flags",
+      "sport": "swimming",
       "en": "backstroke flags",
       "pos": "noun",
       "th": "ธงท่ากรรเชียง",
@@ -211,6 +216,7 @@
     },
     {
       "id": "false-start-rope",
+      "sport": "swimming",
       "en": "false start rope",
       "pos": "noun",
       "th": "เชือกฟาวล์ออกตัว",

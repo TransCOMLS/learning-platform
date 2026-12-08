@@ -47,5 +47,17 @@
       try { return document.execCommand("copy"); } catch (e) { return false; }
     }
   }
-  window.UI = { h: h, speakBtn: speakBtn, icon: icon, en: en, shuffle: shuffle, clear: clear, copy: copy };
+  /* chips for a set or lesson: its tracks (not core) and, for aquatics, which sport — or "every sport" */
+  function topicChips(x) {
+    var t = window.App.t, out = (x.tracks || []).filter(function (k) { return k !== "core"; })
+      .map(function (k) { return h("span", { class: "chip", text: t("track." + k) }); });
+    if ((x.tracks || []).indexOf("aquatics") !== -1) {
+      out = out.concat((x.sports && x.sports.length ? x.sports.map(function (k) { return t("sport." + k); }) : [t("sport.all")])
+        .map(function (s) { return h("span", { class: "chip chip-sport", text: s }); }));
+    }
+    return out;
+  }
+  /* the sport a word in a shared aquatics set belongs to */
+  function sportTag(w) { return w.sport ? h("span", { class: "word-sport", text: window.App.t("sport." + w.sport) }) : null; }
+  window.UI = { topicChips: topicChips, sportTag: sportTag, h: h, speakBtn: speakBtn, icon: icon, en: en, shuffle: shuffle, clear: clear, copy: copy };
 })();

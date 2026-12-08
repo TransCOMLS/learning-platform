@@ -421,6 +421,8 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .chip { display: inline-block; font-size: .8125rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); }
 .chip-level { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold-line); }
+.chip-sport { background: var(--surface); }
+.word-sport { font-size: .8125rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent-line); border-radius: 999px; padding: 0 8px; }
 .chip-new { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold-line); }
 .set-grid { display: grid; gap: 12px; }
 .set-card { margin: 0; padding: 0; overflow: hidden; }

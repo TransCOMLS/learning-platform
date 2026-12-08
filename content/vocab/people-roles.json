@@ -34,6 +34,7 @@
     },
     {
       "id": "diver",
+      "sport": "diving",
       "en": "diver",
       "pos": "noun",
       "th": "นักกีฬากระโดดน้ำ",
@@ -178,6 +179,7 @@
     },
     {
       "id": "inspector-of-turns",
+      "sport": "swimming",
       "en": "inspector of turns",
       "pos": "noun",
       "th": "กรรมการตรวจการกลับตัว",
@@ -186,6 +188,7 @@
     },
     {
       "id": "stroke-judge",
+      "sport": "swimming",
       "en": "stroke judge",
       "pos": "noun",
       "th": "กรรมการตรวจท่าว่าย",

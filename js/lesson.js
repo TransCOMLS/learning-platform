@@ -45,7 +45,7 @@
   }
   function chips(l) {
     return h("div", { class: "chips" }, [h("span", { class: "chip chip-level", text: levelName(l.level) })]
-      .concat((l.tracks || []).filter(function (x) { return x !== "core"; }).map(function (x) { return h("span", { class: "chip", text: t("track." + x) }); })));
+      .concat(UI.topicChips(l)));
   }
   /* stars for a practice score: every finished practice earns one; ≥ 50 % two; ≥ 80 % three */
   function starsFor(score, n) { var r = n ? score / n : 0; return r >= 0.8 ? 3 : r >= 0.5 ? 2 : 1; }
