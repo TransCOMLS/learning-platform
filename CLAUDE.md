@@ -120,7 +120,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   ref). Owner guide + proctor day sheet: `apps-script/exam/README.md` (Thai). `js/config.js` `examApi` = the Web App `/exec` URL
   ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
   code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
-  `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
+  `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; template `apps-script/exam/questions-template.csv`; the
+  editor appends the rows and Save stores them), `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
   grants; `Staff.addTab` for later tabs). Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in

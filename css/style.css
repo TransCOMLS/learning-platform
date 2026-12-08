@@ -949,6 +949,10 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .staff-dirty { margin: 0; color: var(--warn-text); font-weight: 600; flex: 1 1 160px; }
 .staff-dirty[hidden] { display: none; }
 .staff-msg { flex: 1 1 100%; min-width: 0; }
+.staff-import { display: grid; gap: 12px; margin-top: 12px; }
+.staff-import a.btn-link { display: inline-flex; align-items: center; }
+.staff-import-errors { margin: 8px 0 0; padding-left: 1.2em; }
+.staff-import-errors li + li { margin-top: 4px; }
 .staff-msg:empty { display: none; }
 .staff-error { margin: 0; }
 .staff-error p { margin: 0; }

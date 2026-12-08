@@ -148,4 +148,34 @@ check("uploadImage: over 5 MB → too_big; PNG → lh3 link, shared with link", 
   eq(s.call("uploadImage", { name: "b.png", type: "image/png", base64: "QUJD" }, s.admin).error, "sharing_blocked");
 });
 
+/* Imported questions (js/exam-import.js) appended to an exam the way the editor does it. */
+function withImport(s, examId) {
+  const X = require("../../js/exam-import.js");
+  const csv = require("fs").readFileSync(require("path").join(__dirname, "../../apps-script/exam/questions-template.csv"), "utf8").replace(/^\uFEFF/, "");
+  const tsv = csv.trim().split(/\r?\n/).map(l => l.replace(/"A,B"/, "A;B").split(",").join("\t")).join("\n");
+  const r = X.parse(tsv);
+  eq(r.errors, []);
+  const full = s.call("exam", { id: examId }, s.admin).data;
+  const secs = full.sections.concat([{ id: "imp1", titleTh: "ส่วนที่ 1 กติกา" }, { id: "imp2", titleTh: "ส่วนที่ 2 ท่า" }]);
+  const qs = full.questions.concat(r.items.map(i => Object.assign({ sectionId: i.section === "ส่วนที่ 2 ท่า" ? "imp2" : "imp1" }, i.q)));
+  return s.call("saveExam", { exam: full.exam, sections: secs, questions: qs }, s.admin);
+}
+
+check("import: every parsed type is accepted by saveExam and appended after the existing questions", () => {
+  const s = world();
+  const r = withImport(s, s.exam.exam.id);
+  eq(r.ok, true, JSON.stringify(r));
+  eq(r.data.questions.length, 9);
+  eq(r.data.questions.slice(3).map(q => q.type), ["choice", "truefalse", "multi", "number", "short", "written"]);
+  eq(r.data.questions.slice(3).map(q => q.key), ["b", "t", ["a", "b"], { value: 3, tol: 0.1 }, ["Barracuda", "บาราคูดา"], null]);
+  eq(r.data.sections.map(x => x.titleTh), ["ส่วนที่ 1", "ส่วนที่ 1 กติกา", "ส่วนที่ 2 ท่า"]);
+});
+
+check("import into an open exam is refused (not_draft) and changes nothing", () => {
+  const s = world();
+  s.call("setExamState", { id: s.exam.exam.id, state: "open" }, s.admin);
+  eq(withImport(s, s.exam.exam.id).error, "not_draft");
+  eq(s.call("exam", { id: s.exam.exam.id }, s.admin).data.questions.length, 3);
+});
+
 run("exam-author").then(f => process.exit(f ? 1 : 0));

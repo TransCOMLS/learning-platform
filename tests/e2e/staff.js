@@ -194,7 +194,7 @@ check("open exam blocks structure edits and allows key change with recalculation
   const { page } = t;
   await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
   await viewIs(page, "exam");
-  eq(await page.locator("#ed-add-section, [data-act=addQ], [data-act=removeQ], [data-f=textTh]").count(), 0, "no structure edits");
+  eq(await page.locator("#ed-add-section, [data-act=addQ], [data-act=removeQ], [data-f=textTh], #import-open").count(), 0, "no structure edits, no import");
   assert(await page.isVisible(".staff-locked"), "locked note");
   await card(page, 0).locator("[data-f=key][value=b]").check();
   await card(page, 0).locator("[data-f=points]").fill("3");
@@ -540,6 +540,73 @@ check("print view hides the app chrome and shows one person's answers", async ()
   await t.ctx.close();
 });
 
+check("re-saving an exam that already has a YouTube clip works (no bad_video)", async () => {
+  let c, ex;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); ex = exam(t, c.id); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
+  await page.waitForSelector(".staff-q");
+  await page.fill("#ed-titleTh", "ชื่อใหม่");
+  await page.click("#ed-save");
+  await page.waitForFunction(() => document.getElementById("staff-dirty").hidden || document.querySelector(".staff-error"), null, { timeout: 5000 });
+  eq(await page.locator(".staff-error").count(), 0, await page.locator(".staff-error").allTextContents());
+  eq(JSON.parse(t.s.g.ctx.table_("Questions").rows().find(q => q.examId === ex.exam.id && q.type === "number").media).video, "dQw4w9WgXcQ");
+  await t.ctx.close();
+});
+
+/* ---- import from an Excel paste ---- */
+const templateTsv = () => {
+  const csv = fs.readFileSync(path.join(__dirname, "../../apps-script/exam/questions-template.csv"), "utf8").replace(/^\uFEFF/, "");
+  return csv.trim().split(/\r?\n/).map(l => l.replace('"A,B"', "A;B").split(",").join("\t")).join("\n");
+};
+check("import: paste the template → preview 6 rows → add → save keeps 9 questions in 3 sections", async () => {
+  let c, ex;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); ex = exam(t, c.id); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
+  await page.waitForSelector(".staff-q");
+  const before = await page.locator(".staff-q").count();
+  await page.click("#import-open");
+  await page.fill("#import-paste", templateTsv());
+  await page.click("#import-check");
+  await page.waitForSelector("#import-go:not([hidden])");
+  eq(await page.locator("#import-result tbody tr").count(), 6);
+  eq((await page.textContent("#import-go")).trim(), "เพิ่ม 6 ข้อลงในชุดนี้");
+  await page.click("#import-go");
+  eq(await page.locator(".staff-q").count(), before + 6);
+  assert(await page.isVisible("#staff-dirty"), "unsaved notice");
+  await page.click("#ed-save");
+  await page.waitForFunction(() => !document.getElementById("staff-dirty") || document.getElementById("staff-dirty").hidden || document.querySelector(".staff-error"), null, { timeout: 5000 });
+  eq(await page.locator(".staff-error").count(), 0, await page.locator(".staff-error").allTextContents());
+  const qs = t.s.g.ctx.table_("Questions").rows().filter(q => q.examId === ex.exam.id);
+  eq(qs.length, before + 6);
+  const secs = t.s.g.ctx.table_("Sections").rows().filter(x => x.examId === ex.exam.id).map(x => x.titleTh);
+  assert(secs.includes("ส่วนที่ 1 กติกา") && secs.includes("ส่วนที่ 2 ท่า"), "new sections " + secs);
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("import: row errors listed with row numbers and nothing can be added", async () => {
+  let c, ex;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); ex = exam(t, c.id); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
+  await page.waitForSelector(".staff-q");
+  await page.click("#import-open");
+  const rows = templateTsv().split("\n");
+  rows[2] = rows[2].replace("truefalse", "ใช่หรือไม่");
+  rows[4] = rows[4].replace("3±0.1", "ราว ๆ 3");
+  await page.fill("#import-paste", rows.join("\n"));
+  await page.click("#import-check");
+  await page.waitForSelector("#import-errors");
+  const errs = (await page.locator("#import-errors li").allTextContents()).map(x => x.trim());
+  eq(errs.length, 2);
+  assert(/^แถว 3:.*ประเภทข้อ/.test(errs[0]) && /^แถว 5:.*คำตอบ/.test(errs[1]), errs.join(" / "));
+  assert(await page.isHidden("#import-go"), "add button hidden while errors remain");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 check("course page: pre/post comparison appears once there is a post-test", async () => {
   let c, pre, post;
   const t = await newPage({ as: OWNER, seed: t => { c = course(t); pre = exam(t, c.id, { open: true }); post = exam(t, c.id, { open: true, kind: "post" });
@@ -593,6 +660,10 @@ for (const width of [1366, 390, 320]) {
       await page.goto(srv.url + "#staff/exam/" + draft.exam.id);
       await viewIs(page, "exam");
       await page.waitForSelector(".staff-q");
+      await page.click("#import-open");
+      await page.fill("#import-paste", templateTsv().split("\n").slice(0, 3).join("\n") + "\nchoice\tผิด");
+      await page.click("#import-check");
+      await page.waitForSelector("#import-errors");
       await layout(page, "editor"); await shot("editor");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id);
       await viewIs(page, "exam");

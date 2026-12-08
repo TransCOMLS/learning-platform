@@ -312,7 +312,7 @@
     return q.key;
   }
   function qOut(q, secId) {
-    var o = { id: q.id, sectionId: secId, type: q.type, textTh: q.textTh, textEn: q.textEn, media: { image: q.media.image, video: q.media.video },
+    var o = { id: q.id, sectionId: secId, type: q.type, textTh: q.textTh, textEn: q.textEn, media: { image: q.media.image, video: ytId(q.media.video) || q.media.video },
       points: Number(q.points), key: keyOut(q), guide: q.guide || "", explainTh: q.explainTh || "", explainEn: q.explainEn || "" };
     if (q.type === "choice" || q.type === "multi") o.options = q.options.map(function (x) { return { id: x.id, th: x.th, en: x.en, image: x.image }; });
     return o;
@@ -387,6 +387,74 @@
   }
 
   /* draft: everything can change */
+  /* Paste from Excel / Google Sheets (js/exam-import.js) → preview with errors per row → append to the editor (saved with Save). */
+  function keyText(q) {
+    if (q.type === "choice") return q.key.toUpperCase();
+    if (q.type === "multi") return q.key.map(function (k) { return k.toUpperCase(); }).join(", ");
+    if (q.type === "truefalse") return q.key === "t" ? t("staff.imp.true") : t("staff.imp.false");
+    if (q.type === "number") return q.key.value + (q.key.tol ? " ± " + q.key.tol : "");
+    if (q.type === "short") return q.key.join(" | ");
+    return "—";
+  }
+  function importBox(m, added) {
+    var wrap = h("div", { class: "staff-import" });
+    var toggle = btn(t("staff.imp.open"), { id: "import-open", "aria-expanded": "false", "aria-controls": "import-box" }, "btn-outline");
+    var paste = h("textarea", { id: "import-paste", class: "exam-input staff-area", rows: "6", spellcheck: "false" });
+    var result = h("div", { id: "import-result", "aria-live": "polite" });
+    var parsed = null;
+    var check = btn(t("staff.imp.check"), { id: "import-check" }, "btn-outline");
+    var go = btn("", { id: "import-go", hidden: true });
+    var panel = h("div", { id: "import-box", class: "card staff-form", hidden: true }, [
+      h("h3", { text: t("staff.imp.title") }),
+      h("p", { class: "hint", text: t("staff.imp.how") }),
+      h("p", null, [h("a", { class: "btn-link", href: "apps-script/exam/questions-template.csv", download: "questions-template.csv", text: t("staff.imp.template") })]),
+      field(t("staff.imp.paste"), paste),
+      h("div", { class: "staff-row-end" }, [check]), result, h("div", { class: "staff-row-end" }, [go])]);
+    toggle.addEventListener("click", function () {
+      var on = panel.hidden;
+      panel.hidden = !on; toggle.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) paste.focus();
+    });
+    paste.addEventListener("input", function () { parsed = null; go.hidden = true; clear(result); });
+    check.addEventListener("click", function () {
+      clear(result);
+      parsed = window.ExamImport.parse(paste.value);
+      var items = parsed.items, errs = parsed.errors;
+      if (!items.length && !errs.length) { result.appendChild(h("p", { class: "notice", text: t("staff.imp.empty") })); go.hidden = true; return; }
+      if (errs.length) {
+        result.appendChild(h("div", { class: "notice notice-warn", role: "alert" }, [h("p", { text: t("staff.imp.hasErrors", { n: errs.length }) }),
+          h("ul", { id: "import-errors", class: "staff-import-errors" }, errs.map(function (e) {
+            return h("li", { text: t("staff.imp.row", { row: e.row }) + " " + t("staff.imp.why." + e.why) });
+          }))]));
+      }
+      if (items.length) {
+        result.appendChild(h("p", { class: "exam-meta", text: t("staff.imp.ready", { n: items.length }) }));
+        result.appendChild(h("div", { class: "report-people" }, [table([t("staff.imp.colRow"), t("staff.imp.colSection"), t("staff.rep.type"), t("staff.rep.text"), t("staff.imp.colAnswer"), t("staff.rep.score")],
+          items.map(function (it) { return [it.row, it.section || "—", t("staff.type." + it.q.type), it.q.textTh || it.q.textEn, keyText(it.q), it.q.points]; }))]));
+      }
+      go.hidden = !!errs.length || !items.length;
+      go.textContent = t("staff.imp.go", { n: items.length });
+    });
+    go.addEventListener("click", function () {
+      if (!parsed || parsed.errors.length) return;
+      var byName = function (name) {
+        return m.sections.filter(function (s) { return name && (String(s.titleTh).trim() === name || String(s.titleEn).trim() === name); })[0];
+      };
+      parsed.items.forEach(function (it) {
+        var sec = it.section ? byName(it.section) : m.sections[m.sections.length - 1];
+        if (!sec) { sec = { id: "n" + (++uid), titleTh: it.section, titleEn: "", introTh: "", introEn: "", qs: [] }; m.sections.push(sec); }
+        var q = qModel(it.q);
+        q.media.video = it.q.media.video || "";
+        sec.qs.push(q);
+      });
+      var n = parsed.items.length;
+      parsed = null; paste.value = ""; clear(result); go.hidden = true;
+      panel.hidden = true; toggle.setAttribute("aria-expanded", "false");
+      added(n);
+    });
+    wrap.appendChild(toggle); wrap.appendChild(panel);
+    return wrap;
+  }
   function editor(box, ed) {
     var m = ed.model, e = m.exam;
     var dirty = function () { setDirty(ed, true); };
@@ -456,6 +524,7 @@
     box.appendChild(btn(t("staff.addSection"), { id: "ed-add-section", onclick: function () {
       m.sections.push({ id: "n" + (++uid), titleTh: "", titleEn: "", introTh: "", introEn: "", qs: [] }); dirty(); redraw();
     } }, "btn-outline"));
+    box.appendChild(importBox(m, function (n) { dirty(); redraw(); App.toast(t("staff.imp.added", { n: n })); }));
     var msg = slot();
     var save = btn(t("staff.save"), { id: "ed-save" });
     var prev = btn(t("staff.preview"), { id: "ed-preview", "aria-expanded": "false" }, "btn-outline");
