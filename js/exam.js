@@ -1,14 +1,535 @@
-/* exam.js — examinee page #exam (filled in by the exam tasks). */
+/* exam.js — examinee page #exam: code → my exams → notice → taking the exam (timer, autosave, resume) → result.
+   Talks to the exam Web App through ExamApi (enter, start, save, submit, result). Texts are bilingual:
+   each key has a Thai string "exam.x" and an English "exam.x.en"; #exam-lang picks Thai, English or both.
+   window.Exam._state() is for tests. */
 (function () {
   "use strict";
-  var App = window.App, UI = window.UI;
-  function notice(root, key) {
-    root.textContent = "";
-    root.appendChild(UI.h("p", { class: "notice", text: App.t(key) }));
+  var App = window.App, UI = window.UI, Store = window.Store, STR = window.STR, Api = window.ExamApi;
+  var h = UI.h, t = App.t;
+  var SAVE_QUIET = 2000, RETRY = 5000;
+
+  var S = {
+    view: "code", code: "", info: null, exam: null, error: null,
+    attempt: null, paper: null, flat: [], answers: {}, pending: {}, leaves: 0, leavesDirty: false,
+    section: 0, offset: 0, saving: "saved", lang: "both", submitting: false, result: null
+  };
+  var root = null, saveTimer = null, inflight = false, tick = null, videoObs = null, imgDialog = null;
+
+  /* ---------- texts ---------- */
+  function has(k) { return Object.prototype.hasOwnProperty.call(STR, k); }
+  function bi(key, vars, tag, cls) {
+    var en = has(key + ".en") ? t(key + ".en", vars) : "";
+    return pair(t(key, vars), en, tag, cls);
   }
-  App.onRoute("exam", function () {
-    var root = document.getElementById("exam-root");
-    if (!window.ExamApi.ready()) return notice(root, "exam.notSetup");
-    notice(root, "exam.notSetup");
+  /* Thai + English for content and texts; a side that is empty is not hidden by the toggle */
+  function pair(th, en, tag, cls) {
+    th = th || ""; en = en || "";
+    var kids = [];
+    if (th && en) kids = [h("span", { class: "l-th", text: th }), h("span", { class: "l-en", lang: "en", text: en })];
+    else kids = [h("span", { text: th || en, lang: th ? null : "en" })];
+    return h(tag || "span", { class: "bi" + (cls ? " " + cls : "") }, kids);
+  }
+  /* one plain string in the chosen language(s), for dialogs and labels */
+  function plain(key, vars) {
+    var th = t(key, vars), en = has(key + ".en") ? t(key + ".en", vars) : "";
+    if (!en || S.lang === "th") return th;
+    if (S.lang === "en") return en;
+    return th + " / " + en;
+  }
+  function errKey(e) {
+    var code = e && e.code || "server";
+    if (code === "not_setup") return "exam.notSetup";
+    return has("exam.err." + code) ? "exam.err." + code : "exam.err.server";
+  }
+  function errorBox(e) {
+    var box = h("div", { class: "exam-error notice notice-warn", role: "alert" }, [bi(errKey(e), null, "p", "bi-block")]);
+    if (e && e.ref) box.appendChild(h("p", { class: "hint", text: t("exam.ref", { ref: e.ref }) }));
+    return box;
+  }
+  function fmtDate(ms) {
+    var d = new Date(Number(ms));
+    try {
+      return { th: d.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }), en: d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) };
+    } catch (e) { return { th: d.toString(), en: d.toString() }; }
+  }
+  function btn(key, attrs, cls) {
+    return h("button", Object.assign({ type: "button", class: "btn " + (cls || "btn-primary") }, attrs || {}), [bi(key)]);
+  }
+
+  /* ---------- layout ---------- */
+  function setLang(l) {
+    S.lang = l;
+    if (root) root.setAttribute("data-lang", l);
+    document.querySelectorAll("#exam-lang [data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === l)); });
+  }
+  function langToggle() {
+    var g = h("div", { id: "exam-lang", class: "exam-lang", role: "group", "aria-label": t("exam.langLabel") });
+    [["th", "exam.langTh"], ["en", "exam.langEn"], ["both", "exam.langBoth"]].forEach(function (x) {
+      g.appendChild(h("button", { type: "button", "data-lang": x[0], "aria-pressed": String(S.lang === x[0]), text: t(x[1]),
+        onclick: function () { setLang(x[0]); } }));
+    });
+    return g;
+  }
+  function headerTop() {
+    var hd = document.querySelector(".site-header");
+    if (root) root.style.setProperty("--exam-top", (hd ? hd.offsetHeight : 0) + "px");
+  }
+  function paint(kids, bar) {
+    root.textContent = "";
+    root.setAttribute("data-view", S.view);
+    root.appendChild(bar || h("div", { class: "exam-bar" }, [langToggle()]));
+    kids.forEach(function (k) { if (k) root.appendChild(k); });
+    headerTop();
+  }
+
+  /* ---------- code ---------- */
+  function codeView() {
+    S.view = "code"; stopTimer();
+    var input = h("input", { id: "exam-code", class: "exam-input exam-code-input", type: "text", autocomplete: "off", autocapitalize: "characters",
+      spellcheck: "false", maxlength: "200", "aria-describedby": "exam-code-hint", value: S.code || null });
+    var form = h("form", { class: "card exam-code-form", novalidate: true }, [
+      h("label", { for: "exam-code", class: "field-label" }, [bi("exam.codeLabel")]),
+      input,
+      h("p", { id: "exam-code-hint", class: "hint" }, [bi("exam.codeHint")]),
+      S.error ? errorBox(S.error) : null,
+      h("button", { type: "submit", id: "exam-enter", class: "btn btn-primary" }, [bi("exam.enter")])
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var v = input.value.trim();
+      if (!v) { input.focus(); return; }
+      enter(v);
+    });
+    paint([bi("exam.codeTitle", null, "h2", "bi-block"), form]);
+  }
+  function busyNote() { return h("p", { class: "hint exam-loading", role: "status" }, [bi("exam.loading")]); }
+
+  function enter(code) {
+    S.code = code; S.error = null;
+    paint([busyNote()]);
+    return Api.call("enter", { code: code }).then(function (r) {
+      S.info = r;
+      try {
+        var u = new URL(location.href);
+        if (u.searchParams.get("code") !== code) { u.searchParams.set("code", code); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+      } catch (e) { /* ignore */ }
+      listView();
+    }, function (e) { S.error = e; S.info = null; codeView(); var f = document.getElementById("exam-code"); if (f) f.focus(); });
+  }
+
+  /* ---------- my exams ---------- */
+  function resultLine(res) {
+    if (!res || !res.shown) return null;
+    var kids = [bi("exam.cardScore", { total: res.total, max: res.max })];
+    if (res.result) kids.push(h("span", { class: "exam-chip exam-res-" + res.result }, [bi("exam.res." + res.result)]));
+    return h("p", { class: "exam-card-result" }, kids);
+  }
+  function listView() {
+    S.view = "list"; stopTimer();
+    var info = S.info, kids = [];
+    kids.push(bi("exam.hello", { name: info.candidate.name }, "h2", "bi-block"));
+    kids.push(pair(info.course.nameTh, info.course.nameEn, "p", "exam-course"));
+    if (S.error) kids.push(errorBox(S.error));
+    if (!info.exams.length) kids.push(h("p", { class: "notice" }, [bi("exam.noExams")]));
+    info.exams.forEach(function (e) {
+      var a = e.attempt, status;
+      if (a && a.state === "in_progress") status = "inProgress";
+      else if (a && a.state === "submitted") status = "submitted";
+      else status = e.state === "open" ? "open" : "closed";
+      var meta = [h("span", { class: "exam-chip" }, [bi("exam.kind." + (e.kind === "post" ? "post" : "pre"))]),
+        h("span", { class: "exam-chip exam-st-" + status }, [bi("exam.st." + status)]),
+        h("span", { class: "exam-meta" }, [e.minutes ? bi("exam.minutes", { n: e.minutes }) : bi("exam.noLimit")])];
+      if (e.closeAt) { var d = fmtDate(e.closeAt); meta.push(h("span", { class: "exam-meta" }, [pair(t("exam.closeAt", { date: d.th }), t("exam.closeAt.en", { date: d.en }))])); }
+      var actions = [];
+      if (e.canStart) {
+        var k = a && a.state === "in_progress" ? "exam.resume" : a ? "exam.retake" : "exam.start";
+        actions.push(btn(k, { "data-start": e.id, onclick: function () { S.error = null; if (a && a.state === "in_progress") startExam(e); else noticeView(e); } }));
+      } else if (a && a.state === "submitted") {
+        actions.push(btn("exam.viewResult", { "data-result": e.id, onclick: function () { S.exam = e; resultView(); } }, "btn-outline"));
+      }
+      kids.push(h("article", { class: "card exam-card" }, [
+        pair(e.titleTh, e.titleEn, "h3", "exam-card-title"),
+        h("p", { class: "exam-card-meta" }, meta),
+        resultLine(e.result),
+        actions.length ? h("div", { class: "exam-actions" }, actions) : null
+      ]));
+    });
+    kids.push(h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.info = null; S.error = null; codeView(); } }, [bi("exam.otherCode")])]));
+    paint(kids);
+  }
+
+  /* ---------- notice ---------- */
+  function noticeView(e) {
+    S.view = "notice"; S.exam = e;
+    var rules = h("ul", { class: "exam-rules" }, [
+      h("li", {}, [e.minutes ? bi("exam.rule.time", { n: e.minutes }, "span", "bi-block") : bi("exam.rule.timeNone", null, "span", "bi-block")]),
+      h("li", {}, [bi("exam.rule.once", null, "span", "bi-block")]),
+      h("li", {}, [bi("exam.rule.save", null, "span", "bi-block")]),
+      h("li", {}, [bi("exam.rule.end", null, "span", "bi-block")]),
+      h("li", {}, [bi("exam.rule.leave", null, "span", "bi-block")])
+    ]);
+    var intro = (e.introTh || e.introEn) ? pair(e.introTh, e.introEn, "p", "bi-block exam-intro") : null;
+    var privacy = h("p", { class: "hint exam-privacy" }, [bi("exam.privacy", null, "span", "bi-block"),
+      h("a", { href: "#privacy", target: "_blank", rel: "noopener", class: "text-link" }, [bi("exam.privacyLink"), h("span", { class: "sr-only", text: " " + t("a11y.newTab") })])]);
+    paint([bi("exam.noticeTitle", null, "h2", "bi-block"), pair(e.titleTh, e.titleEn, "p", "exam-course"),
+      h("div", { class: "card" }, [intro, rules, privacy]),
+      h("div", { class: "exam-actions" }, [btn("exam.begin", { id: "exam-begin", onclick: function () { startExam(e); } }),
+        btn("exam.back", { onclick: listView }, "btn-outline")])]);
+    var first = document.getElementById("exam-begin"); if (first) first.focus();
+  }
+
+  /* ---------- taking the exam ---------- */
+  function startExam(e) {
+    S.exam = e; S.error = null;
+    paint([busyNote()]);
+    Api.call("start", { code: S.code, examId: e.id }).then(function (r) {
+      S.attempt = r.attempt; S.paper = r.paper; S.offset = r.serverNow - Date.now();
+      S.answers = Object.assign({}, r.attempt.answers || {}); S.pending = {}; S.leaves = 0; S.leavesDirty = false;
+      S.section = 0; S.submitting = false; S.saving = "saved";
+      var draft = Store.get("examDraft", null);
+      if (draft && draft.attemptId === r.attempt.id && draft.answers) {
+        Object.keys(draft.answers).forEach(function (k) {
+          if (JSON.stringify(draft.answers[k]) !== JSON.stringify(S.answers[k])) { S.answers[k] = draft.answers[k]; S.pending[k] = draft.answers[k]; }
+        });
+      }
+      S.flat = [];
+      S.paper.sections.forEach(function (s, si) { s.questions.forEach(function (q) { S.flat.push({ q: q, s: si, n: S.flat.length + 1 }); }); });
+      takeView();
+      if (Object.keys(S.pending).length) schedule(0);
+    }, function (err) {
+      S.error = err;
+      if (err.code === "bad_code" || err.code === "busy") { S.info = null; return codeView(); }
+      if (S.info) refreshList(); else codeView();
+    });
+  }
+  function refreshList() {
+    return Api.call("enter", { code: S.code }).then(function (r) { S.info = r; listView(); }, function () { listView(); });
+  }
+
+  function writeDraft() { Store.set("examDraft", { attemptId: S.attempt.id, answers: S.answers, at: Date.now() }); }
+  function isAnswered(v) { return v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length); }
+  function setAnswer(qid, v) {
+    if (!isAnswered(v)) { delete S.answers[qid]; S.pending[qid] = null; }
+    else { S.answers[qid] = v; S.pending[qid] = v; }
+    writeDraft();
+    markNav();
+    schedule(SAVE_QUIET);
+  }
+  function setSaving(s) {
+    S.saving = s;
+    var el = document.getElementById("exam-save");
+    if (!el) return;
+    el.setAttribute("data-state", s);
+    el.textContent = "";
+    el.appendChild(bi(s === "offline" ? "exam.saveOffline" : s === "saving" ? "exam.saving" : "exam.saved"));
+  }
+  function schedule(ms) {
+    clearTimeout(saveTimer);
+    if (S.saving !== "offline") setSaving("saving");
+    saveTimer = setTimeout(flush, ms);
+  }
+  /* sends what changed; resolves true once the server has everything */
+  function flush() {
+    clearTimeout(saveTimer);
+    if (!S.attempt) return Promise.resolve(false);
+    if (inflight) { saveTimer = setTimeout(flush, 300); return Promise.resolve(false); }
+    var snap = {}, keys = Object.keys(S.pending);
+    if (!keys.length && !S.leavesDirty) { setSaving("saved"); return Promise.resolve(true); }
+    keys.forEach(function (k) { snap[k] = S.pending[k]; });
+    inflight = true;
+    var id = S.attempt.id;
+    return Api.call("save", { code: S.code, attemptId: id, answers: snap, leaves: S.leaves }).then(function (r) {
+      inflight = false;
+      if (!S.attempt || S.attempt.id !== id) return false;
+      S.offset = r.serverNow - Date.now();
+      keys.forEach(function (k) { if (JSON.stringify(S.pending[k]) === JSON.stringify(snap[k])) delete S.pending[k]; });
+      S.leavesDirty = false;
+      if (r.submitted) { finished(); return false; }
+      if (Object.keys(S.pending).length) { schedule(SAVE_QUIET); return false; }
+      setSaving("saved");
+      return true;
+    }, function (e) {
+      inflight = false;
+      if (e.code === "done") { finished(); return false; }
+      if (e.code === "too_long" && e.detail && e.detail.qid) { delete S.pending[e.detail.qid]; App.toast(plain("exam.err.too_long")); }
+      setSaving("offline");
+      saveTimer = setTimeout(flush, RETRY);
+      return false;
+    });
+  }
+
+  function remaining() { return S.attempt ? S.attempt.dueAt - (Date.now() + S.offset) : 0; }
+  function clockText(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000)), hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+    var two = function (n) { return (n < 10 ? "0" : "") + n; };
+    return hh ? hh + ":" + two(mm) + ":" + two(ss) : mm + ":" + two(ss);
+  }
+  function renderTimer() {
+    var el = document.getElementById("exam-timer-val");
+    if (!el) return;
+    var ms = remaining();
+    el.textContent = clockText(ms);
+    var box = document.getElementById("exam-timer");
+    box.classList.toggle("is-low", ms <= 5 * 60000);
+    if (ms <= 0 && !S.submitting) submit(true);
+  }
+  function stopTimer() { clearInterval(tick); tick = null; }
+
+  function takeView() {
+    S.view = "take";
+    stopTimer();
+    var bar = h("div", { class: "exam-bar is-sticky" }, [
+      h("div", { id: "exam-timer", class: "exam-timer", role: "timer" }, [h("span", { class: "exam-timer-label" }, [bi("exam.timeLeft")]),
+        h("strong", { id: "exam-timer-val", class: "exam-timer-val" })]),
+      h("p", { id: "exam-save", class: "exam-save", "aria-live": "polite", "data-state": S.saving }),
+      langToggle()
+    ]);
+    var sec = S.paper.sections[S.section], n0 = 0;
+    for (var i = 0; i < S.section; i++) n0 += S.paper.sections[i].questions.length;
+    var qs = sec.questions.map(function (q, i) { return question(q, n0 + i + 1); });
+    var last = S.section === S.paper.sections.length - 1;
+    var steps = h("div", { class: "exam-actions exam-steps" }, [
+      S.section > 0 ? btn("exam.prev", { id: "exam-prev", onclick: function () { go(S.section - 1); } }, "btn-outline") : null,
+      last ? btn("exam.submit", { id: "exam-submit", onclick: function () { submit(false); } }) : btn("exam.next", { id: "exam-next", onclick: function () { go(S.section + 1); } })
+    ]);
+    paint([
+      pair(S.exam.titleTh, S.exam.titleEn, "h2", "bi-block exam-title"),
+      navBox(),
+      h("section", { class: "exam-section", "aria-labelledby": "exam-sec-title" }, [
+        h("p", { class: "exam-sec-count" }, [bi("exam.section", { n: S.section + 1, m: S.paper.sections.length })]),
+        pair(sec.titleTh, sec.titleEn, "h3", "bi-block", null),
+        (sec.introTh || sec.introEn) ? pair(sec.introTh, sec.introEn, "p", "bi-block exam-intro") : null
+      ].concat(qs)),
+      steps
+    ], bar);
+    var h3 = root.querySelector(".exam-section h3"); if (h3) h3.id = "exam-sec-title";
+    setSaving(S.saving);
+    markNav();
+    watchVideos();
+    renderTimer();
+    tick = setInterval(renderTimer, 1000);
+  }
+  function go(i, qid) {
+    S.section = i;
+    takeView();
+    var target = qid ? document.getElementById("qbox-" + qid) : root.querySelector(".exam-section");
+    if (target) {
+      if (target.scrollIntoView) target.scrollIntoView({ block: "start" });
+      var f = target.querySelector("input, textarea"); if (f && qid) f.focus({ preventScroll: true });
+    }
+  }
+  function navBox() {
+    var nav = h("nav", { id: "exam-nav", class: "exam-nav", "aria-label": t("exam.navLabel") });
+    S.flat.forEach(function (x) {
+      nav.appendChild(h("button", { type: "button", class: "exam-nav-btn" + (x.s === S.section ? " is-here" : ""), "data-q": x.q.id,
+        text: String(x.n), onclick: function () { go(x.s, x.q.id); } }));
+    });
+    return nav;
+  }
+  function markNav() {
+    S.flat.forEach(function (x) {
+      var b = document.querySelector('#exam-nav [data-q="' + x.q.id + '"]');
+      if (!b) return;
+      var done = isAnswered(S.answers[x.q.id]);
+      b.classList.toggle("is-answered", done);
+      b.setAttribute("aria-label", t(done ? "exam.navDone" : "exam.navTodo", { n: x.n }));
+    });
+  }
+
+  function media(q, n) {
+    var m = q.media || {}, out = [];
+    if (m.image) {
+      var alt = t("exam.imgAlt", { n: n }) + " / " + t("exam.imgAlt.en", { n: n });
+      out.push(h("button", { type: "button", class: "exam-img-btn", "aria-label": t("exam.enlarge", { n: n }), onclick: function () { enlarge(m.image, alt); } },
+        [h("img", { src: m.image, alt: alt, loading: "lazy", decoding: "async" })]));
+    }
+    if (m.video) out.push(h("div", { class: "exam-video", "data-video": m.video, "data-title": t("exam.video", { n: n }) + " / " + t("exam.video.en", { n: n }) }));
+    return out;
+  }
+  function watchVideos() {
+    if (videoObs) videoObs.disconnect();
+    var boxes = root.querySelectorAll(".exam-video[data-video]");
+    var load = function (box) {
+      if (box.firstChild) return;
+      box.appendChild(h("iframe", { src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(box.getAttribute("data-video")) + "?rel=0",
+        title: box.getAttribute("data-title"), allow: "fullscreen", allowfullscreen: true, loading: "lazy", referrerpolicy: "strict-origin-when-cross-origin" }));
+    };
+    if (!("IntersectionObserver" in window)) { boxes.forEach(load); return; }
+    videoObs = new IntersectionObserver(function (list) {
+      list.forEach(function (en) { if (en.isIntersecting) { load(en.target); videoObs.unobserve(en.target); } });
+    }, { rootMargin: "200px" });
+    boxes.forEach(function (b) { videoObs.observe(b); });
+  }
+  function enlarge(src, alt) {
+    if (!imgDialog) {
+      imgDialog = h("dialog", { class: "exam-img-dialog", "aria-label": t("exam.enlargeTitle") }, [
+        h("img", { alt: "" }),
+        h("button", { type: "button", class: "btn btn-outline", onclick: function () { imgDialog.close(); } }, [bi("exam.close")])
+      ]);
+      imgDialog.addEventListener("click", function (ev) { if (ev.target === imgDialog) imgDialog.close(); });
+      document.body.appendChild(imgDialog);
+    }
+    var img = imgDialog.querySelector("img");
+    img.src = src; img.alt = alt;
+    if (typeof imgDialog.showModal === "function") imgDialog.showModal(); else window.open(src, "_blank", "noopener");
+  }
+
+  function question(q, n) {
+    var id = "q-" + q.id, legendId = id + "-text", v = S.answers[q.id];
+    var kids = [h("legend", { id: legendId, class: "exam-q-legend" }, [
+      h("span", { class: "exam-q-head" }, [h("span", { class: "exam-q-num" }, [bi("exam.q", { n: n })]),
+        h("span", { class: "exam-q-pts" }, [bi("exam.points", { n: q.points })])]),
+      pair(q.textTh, q.textEn, "span", "bi-block exam-q-text")
+    ])].concat(media(q, n));
+    if (q.type === "choice" || q.type === "truefalse" || q.type === "multi") {
+      var multi = q.type === "multi", list = h("div", { class: "exam-options" });
+      if (multi) kids.push(h("p", { class: "hint" }, [bi("exam.multiHint")]));
+      q.options.forEach(function (o, i) {
+        var checked = multi ? Array.isArray(v) && v.indexOf(o.id) > -1 : v === o.id;
+        var input = h("input", { type: multi ? "checkbox" : "radio", name: id, value: o.id, checked: checked, onchange: function () {
+          if (!multi) return setAnswer(q.id, o.id);
+          var vals = [].map.call(list.querySelectorAll("input:checked"), function (x) { return x.value; });
+          setAnswer(q.id, vals.length ? vals : null);
+        } });
+        var label = [pair(o.th, o.en, "span", "exam-opt-text")];
+        if (o.image) label.push(h("img", { src: o.image, alt: t("exam.optAlt", { n: n, o: i + 1 }), loading: "lazy", class: "exam-opt-img" }));
+        list.appendChild(h("label", { class: "choice exam-option" }, [input, h("span", { class: "exam-opt-body" }, label)]));
+      });
+      kids.push(list);
+    } else if (q.type === "written") {
+      var count = h("p", { id: id + "-count", class: "hint exam-count", "aria-live": "polite" });
+      var showCount = function (len) { count.textContent = ""; count.appendChild(bi("exam.chars", { n: len, max: 3000 })); };
+      var ta = h("textarea", { id: id, class: "exam-input exam-textarea", rows: "7", maxlength: "3000", "aria-labelledby": legendId, "aria-describedby": id + "-count",
+        oninput: function () { showCount(ta.value.length); setAnswer(q.id, ta.value ? ta.value : null); } });
+      ta.value = typeof v === "string" ? v : "";
+      showCount(ta.value.length);
+      kids.push(ta, count);
+    } else {
+      var num = q.type === "number";
+      var inp = h("input", { id: id, class: "exam-input", type: "text", autocomplete: "off", spellcheck: "false", maxlength: num ? "40" : "200",
+        inputmode: num ? "decimal" : null, "aria-labelledby": legendId, "aria-describedby": num ? id + "-hint" : null,
+        oninput: function () { setAnswer(q.id, inp.value ? inp.value : null); } });
+      inp.value = v === undefined || v === null ? "" : String(v);
+      kids.push(inp);
+      if (num) kids.push(h("p", { id: id + "-hint", class: "hint" }, [bi("exam.numberHint")]));
+    }
+    return h("fieldset", { class: "card exam-q", id: "qbox-" + q.id }, kids);
+  }
+
+  /* ---------- submit ---------- */
+  function submit(auto) {
+    if (S.submitting) return;
+    if (auto) return send(true);
+    var miss = S.flat.filter(function (x) { return !isAnswered(S.answers[x.q.id]); }).map(function (x) { return x.n; });
+    var text = plain("exam.confirmText") + (miss.length ? "\n" + plain("exam.unanswered", { list: miss.join(", ") }) : "");
+    App.confirm({ title: plain("exam.confirmTitle"), text: text, ok: plain("exam.submit") }).then(function (ok) { if (ok) send(false); });
+  }
+  function send(auto) {
+    S.submitting = true;
+    if (auto) App.toast(plain("exam.timeUp"));
+    var sb = document.getElementById("exam-submit"); if (sb) sb.disabled = true;
+    var id = S.attempt.id;
+    flush().then(function (ok) {
+      if (S.view !== "take" || !S.attempt || S.attempt.id !== id) return;
+      if (!ok && Object.keys(S.pending).length) throw { code: "offline" };
+      return Api.call("submit", { code: S.code, attemptId: id }).then(finished);
+    }).catch(function (e) {
+      if (e && e.code === "done") return finished();
+      setSaving("offline");
+      if (auto || remaining() <= 0) { setTimeout(function () { S.submitting = false; if (S.view === "take") send(true); }, RETRY); return; }
+      S.submitting = false;
+      if (sb) sb.disabled = false;
+      App.toast(plain(errKey(e)));
+    });
+  }
+  function finished() {
+    if (S.view !== "take") return;
+    clearTimeout(saveTimer); stopTimer();
+    var d = Store.get("examDraft", null);
+    if (d && S.attempt && d.attemptId === S.attempt.id) Store.remove("examDraft");
+    S.pending = {}; S.submitting = false;
+    resultView();
+  }
+
+  /* ---------- result ---------- */
+  function shownAnswer(r, v) {
+    if (v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) return null;
+    var opt = function (id) { var o = (r.options || []).filter(function (x) { return x.id === id; })[0]; return o ? [o.th, o.en] : [id, ""]; };
+    if (r.type === "choice" || r.type === "truefalse") { var o = opt(v); return pair(o[0], o[1]); }
+    if (r.type === "multi") {
+      var list = (Array.isArray(v) ? v : [v]).map(opt);
+      return pair(list.map(function (x) { return x[0]; }).join(", "), list.every(function (x) { return x[1]; }) ? list.map(function (x) { return x[1]; }).join(", ") : "");
+    }
+    if (r.type === "number" && v && typeof v === "object") return h("span", { text: String(v.value) + (v.tol ? " ± " + v.tol : "") });
+    if (Array.isArray(v)) return h("span", { text: v.join(" / ") });
+    return h("span", { class: "exam-written", text: String(v) });
+  }
+  function reviewItem(r) {
+    var cls = r.correct === true ? "is-right" : r.correct === false ? "is-wrong" : "is-pending";
+    var mark = r.correct === true ? "✓" : r.correct === false ? "✗" : "…";
+    var mine = shownAnswer(r, r.answer), key = shownAnswer(r, r.key);
+    return h("li", { class: "card exam-review-item " + cls }, [
+      h("p", { class: "exam-q-head" }, [h("span", { class: "exam-mark", "aria-hidden": "true", text: mark }),
+        h("span", { class: "exam-q-num" }, [bi("exam.q", { n: r.n })]),
+        h("span", { class: "sr-only", text: t(r.correct === true ? "exam.isRight" : r.correct === false ? "exam.isWrong" : "exam.waitMark") })]),
+      pair(r.textTh, r.textEn, "p", "bi-block exam-q-text"),
+      h("p", { class: "exam-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.yourAnswer")]), mine || bi("exam.noAnswer")]),
+      key ? h("p", { class: "exam-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.correctAnswer")]), key]) :
+        h("p", { class: "exam-line" }, [bi("exam.waitMark")]),
+      (r.explainTh || r.explainEn) ? pair(r.explainTh, r.explainEn, "p", "bi-block exam-explain") : null
+    ]);
+  }
+  function resultView() {
+    S.view = "result"; stopTimer();
+    var e = S.exam;
+    paint([busyNote()]);
+    var back = h("div", { class: "exam-actions" }, [btn("exam.backList", { id: "exam-back", onclick: function () { S.attempt = null; refreshList(); } }, "btn-outline")]);
+    Api.call("result", { code: S.code, examId: e.id }).then(function (r) {
+      S.result = r;
+      var box = h("div", { class: "card exam-result" });
+      box.appendChild(pair(e.titleTh, e.titleEn, "p", "exam-course"));
+      if (!r.shown) box.appendChild(bi("exam.received", null, "p", "bi-block"));
+      else {
+        box.appendChild(h("p", { class: "exam-score-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.score")]),
+          h("strong", { id: "exam-score", class: "exam-score", text: r.total + " / " + r.max })]));
+        if (r.result) box.appendChild(h("p", {}, [h("span", { class: "exam-chip exam-res-" + r.result }, [bi("exam.res." + r.result)])]));
+        if (r.pending) box.appendChild(bi("exam.pendingNote", { n: r.pending }, "p", "bi-block hint"));
+      }
+      var kids = [bi("exam.resultTitle", null, "h2", "bi-block"), box];
+      if (r.review && r.review.length) {
+        kids.push(bi("exam.review", null, "h3", "bi-block"));
+        kids.push(h("ol", { class: "exam-review" }, r.review.map(reviewItem)));
+      }
+      kids.push(back);
+      paint(kids);
+    }, function (err) { paint([bi("exam.resultTitle", null, "h2", "bi-block"), errorBox(err), back]); });
+  }
+
+  /* ---------- page ---------- */
+  document.addEventListener("visibilitychange", function () {
+    if (S.view !== "take" || S.submitting) return;
+    if (document.visibilityState === "hidden") { S.leaves++; S.leavesDirty = true; schedule(SAVE_QUIET); }
+    else if (Object.keys(S.pending).length || S.leavesDirty) schedule(0);
   });
+  window.addEventListener("online", function () { if (S.view === "take" && S.saving === "offline") schedule(0); });
+  window.addEventListener("resize", headerTop);
+
+  function urlCode() {
+    try { return new URLSearchParams(location.search).get("code") || ""; } catch (e) { return ""; }
+  }
+
+  App.onRoute("exam", function () {
+    root = document.getElementById("exam-root");
+    root.setAttribute("data-lang", S.lang);
+    if (!Api.ready()) { root.textContent = ""; root.appendChild(h("div", { class: "notice" }, [bi("exam.notSetup", null, "p", "bi-block")])); return; }
+    if (S.view === "take" || S.view === "result" || S.view === "notice") return headerTop();
+    var c = urlCode();
+    if (S.view === "list" && S.info && (!c || c === S.code)) return listView();
+    if (c) { S.code = c; return enter(c); }
+    codeView();
+  });
+
+  window.Exam = { _state: function () {
+    return { view: S.view, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, dueAt: S.attempt ? S.attempt.dueAt : null };
+  } };
 })();

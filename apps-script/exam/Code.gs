@@ -1172,9 +1172,11 @@ ACTIONS.result = { fn: function (p) {
   var out = scoreView_(e, a);
   if (e.showAnswers) {
     var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
-    out.review = qs.map(function (q) {
+    out.review = qs.map(function (q, i) {
       var got = sc.per[q.id];
-      return { qid: q.id, answer: answers[q.id] === undefined ? null : answers[q.id], key: q.key,
+      return { qid: q.id, n: i + 1, type: q.type, textTh: q.textTh, textEn: q.textEn,
+        options: (q.options || []).map(function (o) { return { id: o.id, th: str_(o.th), en: str_(o.en) }; }),
+        answer: answers[q.id] === undefined ? null : answers[q.id], key: q.key,
         correct: got === undefined ? null : got >= q.points, explainTh: q.explainTh, explainEn: q.explainEn };
     });
   }

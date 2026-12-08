@@ -188,7 +188,9 @@ check("result: hidden / score / answers; pending while written ungraded", () => 
   s.call("examSettings", { id: s.examId, showAnswers: true }, s.admin);
   const r = s.call("result", { code: c, examId: s.examId }).data;
   eq(r.review.length, 3);
-  eq(r.review[0], { qid: s.q[0], answer: "b", key: "a", correct: false, explainTh: "", explainEn: "" });
+  const { options, ...first } = r.review[0];
+  eq(first, { qid: s.q[0], n: 1, type: "choice", textTh: "ข้อหนึ่ง", textEn: "One", answer: "b", key: "a", correct: false, explainTh: "", explainEn: "" });
+  eq(options.map(o => o.id), ["a", "b", "c"], "option names for showing the answers");
   eq(r.review[1].correct, true);
   eq(r.review[2].key, null); eq(r.review[2].correct, null, "written waits");
 });
