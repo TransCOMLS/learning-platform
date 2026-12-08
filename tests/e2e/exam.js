@@ -27,9 +27,9 @@ function seed(s, o = {}) {
   const list = s.call("candidates", { courseId: course.id }, admin).data;
   s.call("sendCodes", { courseId: course.id, ids: list.map(p => p.id) }, admin);
   const codes = people.map(p => /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(s.g.mails.find(m => m.to === p.email).body)[1]);
-  s.call("setExamState", { id: ex.data.exam.id, state: "open" }, admin);
+  if (!o.draft) s.call("setExamState", { id: ex.data.exam.id, state: "open" }, admin);
   const q = {}; ex.data.questions.forEach((x, i) => { q["q" + (i + 1)] = x.id; });
-  return { admin, codes, code: codes[0], examId: ex.data.exam.id, q, candidates: list };
+  return { admin, codes, code: codes[0], examId: ex.data.exam.id, courseId: course.id, q, candidates: list };
 }
 
 async function newPage(o = {}) {
@@ -347,7 +347,7 @@ check("retake after grant", async () => {
   await t.ctx.close();
 });
 
-check("shared code: name + email → personal code shown, then the exam starts; same email → another unconfirmed row", async () => {
+check("shared code: name + email → personal code shown, then the exam starts; same email → already registered", async () => {
   const t = await newPage({ width: 320 });
   const shared = t.s.call("examSettings", { id: t.examId, sharedOn: true }, t.admin).data.sharedCode;
   await t.page.goto(srv.url + "#exam");
@@ -379,13 +379,166 @@ check("shared code: name + email → personal code shown, then the exam starts; 
   await t.page.fill("#shared-name", "ผู้สอบ หน้างาน");
   await t.page.fill("#shared-email", "WalkIn@example.com");
   await t.page.click("#shared-go");
-  await view(t.page, "list");
-  const again = await t.page.textContent("#exam-mycode .exam-mycode-code");
-  assert(again !== mine, "a new personal code (no hint the email was already used)");
-  const rows = t.s.g.ctx.table_("Candidates").rows().filter(r => r.email.toLowerCase() === "walkin@example.com");
-  eq(rows.length, 2); eq(rows[1].confirmed, false, "staff confirm or merge it");
-  eq(t.s.g.ctx.table_("Attempts").rows().length, 1, "no new attempt yet");
+  await view(t.page, "exists");
+  assert((await t.page.textContent("#exam-root")).includes("อีเมลนี้ลงทะเบียนแล้ว"), "already registered (owner 2026-12-08, option ก)");
+  eq(t.s.g.ctx.table_("Candidates").rows().filter(r => r.email.toLowerCase() === "walkin@example.com").length, 1, "no second row");
   eq(t.page.errors.filter(e => !/status of 200|Failed to load/.test(e)), []);
+  await t.ctx.close();
+});
+
+/* ---------- registration ahead of the day, waiting page, pop-ups (owner 2026-12-08) ---------- */
+const CODE_RE = /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;
+function regLink(t) { return t.s.call("regSettings", { courseId: t.courseId, on: true }, t.admin).data.reg.code; }
+async function register(t, name, email) {
+  await t.page.goto(srv.url + "?reg=" + regLink(t) + "#exam");
+  await view(t.page, "reg");
+  await t.page.fill("#reg-name", name);
+  await t.page.fill("#reg-email", email);
+  await t.page.fill("#reg-org", "สโมสรสมมุติ");
+  await t.page.click("#reg-submit");
+}
+
+check("register ahead: code shown, waiting page says registered and the exam waits", async () => {
+  const t = await newPage({ draft: true, width: 320 });
+  await t.page.goto(srv.url + "?reg=" + regLink(t) + "#exam");
+  await view(t.page, "reg");
+  assert((await t.page.textContent("#exam-root")).includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา"), "course name");
+  await layout(t.page, "reg form");
+  await t.page.click("#reg-submit");
+  await t.page.waitForSelector(".exam-error");
+  await t.page.fill("#reg-name", "ผู้สอบ ล่วงหน้า");
+  await t.page.fill("#reg-email", "early@example.com");
+  await t.page.click("#reg-submit");
+  await view(t.page, "list");
+  const code = (await t.page.textContent("#reg-code")).trim();
+  assert(CODE_RE.test(code), "code on screen " + code);
+  const text = await t.page.textContent("#exam-root");
+  assert(text.includes("ลงทะเบียนเสร็จสิ้น") && text.includes("ผู้สอบ ล่วงหน้า"), "registered heading");
+  assert(text.includes("รอเปิดระบบสอบ"), "the exam waits");
+  eq(await t.page.locator(".exam-card [data-start]").count(), 0, "cannot start");
+  const row = t.s.g.ctx.table_("Candidates").rows().find(r => r.email === "early@example.com");
+  eq([row.source, row.confirmed], ["reg", false]);
+  await layout(t.page, "waiting page");
+  await t.page.screenshot({ path: path.join(SHOTS, "exam-320-light-waiting.png"), fullPage: true });
+  eq(t.page.errors.filter(e => !/status of 200|Failed to load/.test(e)), []);
+  await t.ctx.close();
+});
+
+check("pressing a waiting exam says the system is not open yet", async () => {
+  const t = await newPage({ draft: true });
+  await enter(t.page, t.code);
+  await t.page.click(".exam-card [data-wait]");
+  await t.page.waitForSelector(".exam-wait-note");
+  assert((await t.page.textContent(".exam-wait-note")).includes("ระบบสอบยังไม่เปิด"));
+  await t.ctx.close();
+});
+
+check("the waiting page notices the exam opening (every minute, and on 'check again')", async () => {
+  const t = await newPage({ draft: true, clock: true });
+  await enter(t.page, t.code);
+  t.s.call("setExamState", { id: t.examId, state: "open" }, t.admin);
+  await t.page.click("#exam-recheck");
+  await t.page.waitForSelector(".exam-card [data-start]");
+  const t2 = await newPage({ draft: true, clock: true });
+  await enter(t2.page, t2.code);
+  t2.s.call("setExamState", { id: t2.examId, state: "open" }, t2.admin);
+  await t2.page.clock.runFor(61000);
+  await t2.page.waitForSelector(".exam-card [data-start]");
+  await t.ctx.close(); await t2.ctx.close();
+});
+
+check("registering again with the same email asks for the code; resend mails a new one", async () => {
+  const t = await newPage({ draft: true });
+  await register(t, "สมชาย ใจดี", "P0@example.com");
+  await view(t.page, "exists");
+  assert((await t.page.textContent("#exam-root")).includes("อีเมลนี้ลงทะเบียนแล้ว"));
+  eq(await t.page.inputValue("#forgot-email"), "P0@example.com", "email carried over");
+  const before = t.s.g.mails.length;
+  await t.page.click("#resend-code");
+  await t.page.waitForSelector(".exam-sent");
+  eq(t.s.g.mails.length, before + 1, "mailed");
+  const fresh = /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(t.s.g.mails[t.s.g.mails.length - 1].body)[1];
+  await t.page.fill("#exam-code", t.code);
+  await t.page.click("#exam-enter");
+  await t.page.waitForSelector(".exam-error");
+  await t.page.fill("#exam-code", fresh);
+  await t.page.click("#exam-enter");
+  await view(t.page, "list");
+  eq(t.s.g.ctx.table_("Candidates").rows().length, 1, "still one person");
+  await t.ctx.close();
+});
+
+check("forgot code from a registration link; registration closed shows a message", async () => {
+  const t = await newPage({ draft: true });
+  const reg = regLink(t);
+  await t.page.goto(srv.url + "?reg=" + reg + "#exam");
+  await view(t.page, "reg");
+  await t.page.click("#reg-have-code");
+  await view(t.page, "code");
+  await t.page.click("#forgot-code");
+  await t.page.fill("#forgot-email", "p0@example.com");
+  await t.page.click("#resend-code");
+  await t.page.waitForSelector(".exam-sent");
+  t.s.call("regSettings", { courseId: t.courseId, on: false }, t.admin);
+  await t.page.goto("about:blank"); // a fresh open of the link, not a same-page hash change
+  await t.page.goto(srv.url + "?reg=" + reg + "#exam");
+  await t.page.waitForSelector(".exam-reg-closed");
+  assert((await t.page.textContent(".exam-reg-closed")).includes("ปิดรับลงทะเบียน"));
+  eq(await t.page.locator("#reg-name").count(), 0, "no form");
+  await t.page.goto(srv.url + "#exam");
+  await t.page.waitForSelector("#exam-code");
+  eq(await t.page.locator("#forgot-code").count(), 0, "no 'forgot' without a course link");
+  await t.ctx.close();
+});
+
+async function slowSubmit(ctx, how) {
+  await ctx.route(API, async r => {
+    const body = r.request().postData() || "";
+    if (!/"action":"submit"/.test(body)) return r.fallback();
+    if (how === "offline") return r.abort();
+    await new Promise(x => setTimeout(x, 1200));
+    return r.fallback();
+  });
+}
+check("submit shows the do-not-close pop-up, then the tick, then the result", async () => {
+  const t = await newPage();
+  await enter(t.page, t.code);
+  await begin(t.page);
+  await t.page.check(`input[name="q-${t.q.q1}"][value="a"]`);
+  await waitSaved(t.page);
+  await slowSubmit(t.ctx);
+  await t.page.click("#exam-next");
+  await t.page.click("#exam-submit");
+  await t.page.click("#confirm-ok");
+  await t.page.waitForSelector("#busy-dialog[open]");
+  assert((await t.page.textContent("#busy-title")).trim().startsWith("กำลังอัปโหลดคำตอบ…"), "title: กำลังอัปโหลดคำตอบ…");
+  assert((await t.page.textContent("#busy-text")).includes("อย่าปิดหน้าต่างนี้จนกว่าระบบจะแจ้งว่าอัปโหลดคำตอบสำเร็จ"));
+  await t.page.waitForSelector("#busy-dialog.is-done");
+  assert((await t.page.textContent("#busy-title")).trim().startsWith("อัปโหลดคำตอบสำเร็จ"), "title: อัปโหลดคำตอบสำเร็จ");
+  await view(t.page, "result");
+  await t.page.waitForFunction(() => !document.querySelector("#busy-dialog").open, null, { timeout: 4000 });
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("submit offline shows the cross and keeps the paper", async () => {
+  const t = await newPage();
+  await enter(t.page, t.code);
+  await begin(t.page);
+  await t.page.check(`input[name="q-${t.q.q1}"][value="a"]`);
+  await waitSaved(t.page);
+  await slowSubmit(t.ctx, "offline");
+  await t.page.click("#exam-next");
+  await t.page.click("#exam-submit");
+  await t.page.click("#confirm-ok");
+  await t.page.waitForSelector("#busy-dialog.is-failed");
+  assert((await t.page.textContent("#busy-title")).trim().startsWith("ยังส่งไม่สำเร็จ"), "title: ยังส่งไม่สำเร็จ");
+  assert((await t.page.textContent("#busy-text")).includes("คำตอบยังอยู่ในเครื่องนี้"));
+  await t.page.click("#busy-ok");
+  await t.page.waitForFunction(() => !document.querySelector("#busy-dialog").open);
+  eq((await state(t.page)).view, "take", "paper still open");
+  eq(await t.page.isDisabled("#exam-submit"), false, "can send again");
+  eq(t.s.g.ctx.table_("Attempts").rows()[0].state, "in_progress");
   await t.ctx.close();
 });
 
