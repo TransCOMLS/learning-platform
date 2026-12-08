@@ -754,6 +754,233 @@
     }), fresh(function (e) { clear(body); body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") })); body.appendChild(msg); fail(msg, e); done("staff"); }));
   }
 
+  /* ---------- candidates tab (#staff/exam/<id>/people): course list, invite codes, retake / extra time ---------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function fmtTime(ms) {
+    if (!ms) return "";
+    try { return new Date(ms).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  /* Excel paste: one person per line, cells name ⇥ email ⇥ org (commas when there is no tab) */
+  function parsePaste(text, have) {
+    var seen = Object.assign({}, have);
+    return String(text || "").split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (line, i) {
+      var c = (line.indexOf("\t") > -1 ? line.split("\t") : line.split(",")).map(function (x) { return x.trim(); });
+      var r = { row: i + 1, name: (c[0] || "").replace(/\s+/g, " "), email: (c[1] || "").toLowerCase(), org: c[2] || "" };
+      if (!r.name) r.reason = "bad_name";
+      else if (!EMAIL_RE.test(r.email)) r.reason = "bad_email";
+      else if (seen[r.email]) r.reason = "duplicate";
+      else seen[r.email] = 1;
+      return r;
+    });
+  }
+  function attemptText(a) {
+    if (!a) return t("staff.cand.notStarted");
+    if (a.state === "in_progress") return t("exam.st.inProgress");
+    var s = t("exam.st.submitted");
+    if (a.max) s += " " + t("staff.cand.score", { total: a.total, max: a.max });
+    if (a.result === "pass" || a.result === "fail" || a.result === "pending") s += " · " + t("exam.res." + a.result);
+    if (a.attempts > 1) s += " · " + t("staff.cand.attempts", { n: a.attempts });
+    return s;
+  }
+  function grantText(g) {
+    var s = g.kind === "extra_time" ? t("staff.grant.extraIs", { n: g.minutes }) : t("staff.grant.retakeIs");
+    if (g.reason) s += " — " + g.reason;
+    if (g.kind === "retake" && g.used) s += " " + t("staff.grant.used");
+    return s;
+  }
+  function peopleTab(box, full) {
+    var ex = full.exam, courseId = ex.courseId, people = [], exams = [], pick = null;
+    var msg = slot();
+    var quota = h("p", { id: "cand-quota", class: "hint", hidden: true });
+    function showQuota() {
+      var q = S.me && S.me.mailQuota;
+      quota.hidden = typeof q !== "number";
+      if (!quota.hidden) quota.textContent = t("staff.cand.quota", { n: q });
+    }
+    var all = h("input", { type: "checkbox", id: "cand-all" });
+    var sendB = btn(t("staff.cand.send"), { id: "cand-send" });
+    var resendB = btn(t("staff.cand.resend"), { id: "cand-resend" }, "btn-outline");
+    var listBox = h("div", { id: "cand-list", class: "staff-cand-list" });
+    var count = h("h3", { text: t("staff.cand.title") });
+
+    function chosen() {
+      return [].slice.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]:checked")).map(function (c) { return c.closest("tr").getAttribute("data-cand"); });
+    }
+    function drawList() {
+      clear(listBox);
+      count.textContent = t("staff.cand.titleN", { n: people.length });
+      all.checked = false;
+      if (!people.length) { listBox.appendChild(h("p", { class: "muted", text: t("staff.cand.none") })); return; }
+      var cols = [t("staff.cand.pick"), t("staff.cand.name"), t("staff.email"), t("staff.cand.code"), t("staff.cand.sent")]
+        .concat(exams.map(function (e) { return kindText(e.kind) + (e.id === ex.id ? " " + t("staff.cand.thisExam") : ""); }))
+        .concat([t("staff.cand.grants"), t("staff.cand.actions")]);
+      var rows = people.map(function (p) {
+        var cells = [
+          h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
+          h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null]),
+          h("span", { class: "staff-cand-email", text: p.email }),
+          h("span", { class: "staff-code", text: p.codeLast4 ? "••••-" + p.codeLast4 : t("staff.cand.noCode") }),
+          fmtTime(p.sentAt) || "—"
+        ].concat(exams.map(function (e) { return attemptText(p.exams && p.exams[e.id]); }));
+        var gs = (p.grants || []).filter(function (g) { return g.examId === ex.id; });
+        cells.push(gs.length ? h("ul", { class: "staff-grants" }, gs.map(function (g) { return h("li", { text: grantText(g) }); })) : "—");
+        var acts = h("div", { class: "staff-row-end" }, [
+          btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm")
+        ]);
+        var hasAtt = p.exams && Object.keys(p.exams).length;
+        if (!hasAtt) acts.appendChild(btn(t("staff.remove"), { "data-act": "remove", "aria-label": t("staff.cand.removeOne", { name: p.name }) }, "btn-outline btn-sm btn-danger"));
+        acts.addEventListener("click", function (ev) {
+          var b = ev.target.closest("button");
+          if (!b) return;
+          if (b.getAttribute("data-act") === "grant") return openGrant(p);
+          App.confirm({ title: t("staff.cand.removeOne", { name: p.name }), text: t("staff.cand.removeText"), ok: t("staff.remove"), danger: true }).then(function (ok) {
+            if (!ok) return;
+            Api.call("removeCandidate", { id: p.id }).then(fresh(function () { App.toast(t("staff.cand.removed")); load(); }), function (e) { fail(msg, e); });
+          });
+        });
+        cells.push(acts);
+        return { id: p.id, cells: cells };
+      });
+      var head = h("tr", null, cols.map(function (c) { return h("th", { scope: "col", text: c }); }));
+      var body = rows.map(function (r) { return h("tr", { class: "staff-cand", "data-cand": r.id }, r.cells.map(function (c) { return h("td", null, [typeof c === "object" ? c : String(c)]); })); });
+      listBox.appendChild(h("div", { class: "staff-table-wrap", tabindex: "0", role: "region", "aria-label": t("staff.cand.title") },
+        [h("table", { class: "staff-table" }, [h("thead", null, [head]), h("tbody", null, body)])]));
+    }
+    function load() {
+      return Promise.all([Api.call("candidates", { courseId: courseId }), Api.call("courses")]).then(fresh(function (r) {
+        people = r[0] || [];
+        var c = (r[1] || []).filter(function (x) { return x.id === courseId; })[0];
+        exams = c ? c.exams.filter(function (e) { return e.state !== "draft" || e.id === ex.id; }) : [ex];
+        drawList();
+      }), function (e) { fail(msg, e); });
+    }
+    function send(resend) {
+      var ids = chosen();
+      clear(msg);
+      if (!ids.length) return showError(msg, { code: "pick_people" });
+      var go = function () {
+        busy(sendB, true); busy(resendB, true);
+        Api.call("sendCodes", { courseId: courseId, ids: ids, resend: resend }).then(fresh(function (r) {
+          busy(sendB, false); busy(resendB, false);
+          var parts = [t("staff.cand.sentN", { n: r.sent })];
+          if (r.skipped) parts.push(t("staff.cand.skippedSent", { n: r.skipped }));
+          if (r.failed) parts.push(t("staff.cand.failedN", { n: r.failed }));
+          clear(msg).appendChild(h("p", { class: "notice" + (r.failed ? " notice-warn" : ""), role: "status", text: parts.join(" · ") }));
+          Api.call("me").then(function (me) { S.me = me; showQuota(); }, function () {});
+          load();
+        }), function (e) { busy(sendB, false); busy(resendB, false); fail(msg, e); });
+      };
+      if (!resend) return go();
+      App.confirm({ title: t("staff.cand.resend"), text: t("staff.cand.resendText", { n: ids.length }), ok: t("staff.cand.resendOk") }).then(function (ok) { if (ok) go(); });
+    }
+    sendB.addEventListener("click", function () { send(false); });
+    resendB.addEventListener("click", function () { send(true); });
+    all.addEventListener("change", function () {
+      [].forEach.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]"), function (c) { c.checked = all.checked; });
+    });
+
+    /* grant: retake or extra time for this exam, with a reason */
+    var grantBox = h("section", { id: "grant-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
+    function openGrant(p) {
+      pick = p;
+      clear(grantBox);
+      grantBox.hidden = false;
+      var kind = h("select", { id: "grant-kind", class: "exam-input" }, [
+        h("option", { value: "retake", text: t("staff.grant.retake") }), h("option", { value: "extra_time", text: t("staff.grant.extra") })]);
+      var mins = input({ id: "grant-minutes", type: "number", min: "1", max: "600", inputmode: "numeric", value: "10" });
+      var minsField = field(t("staff.grant.minutes"), mins);
+      var reason = area({ id: "grant-reason" });
+      var gmsg = slot();
+      var save = btn(t("staff.grant.save"), { id: "grant-save" });
+      var cancel = btn(t("staff.cancel"), { id: "grant-cancel" }, "btn-outline");
+      var sync = function () { minsField.hidden = kind.value !== "extra_time"; };
+      kind.addEventListener("change", sync); sync();
+      cancel.addEventListener("click", function () { grantBox.hidden = true; pick = null; });
+      save.addEventListener("click", function () {
+        clear(gmsg);
+        var m = Number(mins.value);
+        if (kind.value === "extra_time" && !(m >= 1 && m <= 600)) return showError(gmsg, { code: "bad_minutes" });
+        if (!reason.value.trim()) return showError(gmsg, { code: "bad_reason" });
+        busy(save, true);
+        Api.call("grant", { candidateId: p.id, examId: ex.id, kind: kind.value, minutes: kind.value === "extra_time" ? m : undefined, reason: reason.value.trim() })
+          .then(fresh(function (r) {
+            grantBox.hidden = true; pick = null;
+            App.toast(kind.value === "extra_time" ? (r.used ? t("staff.grant.extraNow", { n: m }) : t("staff.grant.extraLater", { n: m })) : t("staff.grant.retakeOk"));
+            load();
+          }), function (e) { busy(save, false); fail(gmsg, e); });
+      });
+      grantBox.appendChild(h("h3", { text: t("staff.grant.title", { name: p.name }) }));
+      grantBox.appendChild(h("p", { class: "hint", text: t("staff.grant.hint", { exam: ex.titleTh || ex.titleEn || t("staff.untitled") }) }));
+      [field(t("staff.grant.kind"), kind), minsField, field(t("staff.grant.reason"), reason, t("staff.grant.reasonHint")), gmsg,
+        h("div", { class: "staff-row-end" }, [save, cancel])].forEach(function (x) { grantBox.appendChild(x); });
+      kind.focus();
+      grantBox.scrollIntoView({ block: "nearest" });
+    }
+
+    /* add people: paste from Excel → check → add */
+    var paste = area({ id: "cand-paste", rows: "5", spellcheck: "false" });
+    var checkB = btn(t("staff.cand.check"), { id: "cand-check" }, "btn-outline");
+    var preview = h("div", { class: "staff-cand-preview-box" });
+    var amsg = slot();
+    var rows = [];
+    function drawPreview() {
+      clear(preview);
+      if (!rows.length) return;
+      var ok = rows.filter(function (r) { return !r.reason; }).length;
+      var tbl = table([t("staff.cand.row"), t("staff.cand.name"), t("staff.email"), t("staff.organiser"), t("staff.cand.check.result")], rows.map(function (r) {
+        return [r.row, r.name, r.email, r.org, r.reason ? h("span", { class: "staff-bad", text: t("staff.reason." + r.reason) }) : t("staff.cand.okRow")];
+      }));
+      tbl.classList.add("staff-cand-preview");
+      preview.appendChild(tbl);
+      var add = btn(t("staff.cand.addN", { n: ok }), { id: "cand-add", disabled: !ok });
+      add.addEventListener("click", function () {
+        busy(add, true);
+        Api.call("addCandidates", { courseId: courseId, rows: rows.map(function (r) { return { name: r.name, email: r.email, org: r.org }; }) }).then(fresh(function (res) {
+          var kids = [h("p", { text: t("staff.cand.addedN", { n: res.added }) })];
+          if (res.skipped && res.skipped.length) {
+            kids.push(h("p", { text: t("staff.cand.skippedN", { n: res.skipped.length }) }));
+            kids.push(h("ul", null, res.skipped.map(function (s) {
+              return h("li", { text: t("staff.cand.skipRow", { row: s.row, why: t(has("staff.reason." + s.reason) ? "staff.reason." + s.reason : "staff.reason.bad_name") }) });
+            })));
+          }
+          clear(amsg).appendChild(h("div", { class: "notice staff-cand-result", role: "status" }, kids));
+          paste.value = ""; rows = []; drawPreview();
+          load();
+        }), function (e) { busy(add, false); fail(amsg, e); });
+      });
+      preview.appendChild(h("div", { class: "staff-row-end" }, [add]));
+    }
+    checkB.addEventListener("click", function () {
+      clear(amsg);
+      var have = {};
+      people.forEach(function (p) { have[p.email.toLowerCase()] = 1; });
+      rows = parsePaste(paste.value, have);
+      if (!rows.length) { drawPreview(); return showError(amsg, { code: "empty_paste" }); }
+      if (rows.length > 500) { rows = []; drawPreview(); return showError(amsg, { code: "too_many_rows" }); }
+      drawPreview();
+    });
+    paste.addEventListener("input", function () { if (rows.length) { rows = []; drawPreview(); } });
+
+    showQuota();
+    box.appendChild(h("section", { class: "card staff-form" }, [
+      h("div", { class: "staff-head" }, [count]),
+      h("p", { class: "hint", text: t("staff.cand.hint") }),
+      quota,
+      h("div", { class: "staff-row-end" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), sendB, resendB]),
+      msg, listBox
+    ]));
+    box.appendChild(grantBox);
+    box.appendChild(h("section", { class: "card staff-form" }, [
+      h("h3", { text: t("staff.cand.addTitle") }),
+      field(t("staff.cand.paste"), paste, t("staff.cand.pasteHint")),
+      h("div", { class: "staff-row-end" }, [checkB]), amsg, preview
+    ]));
+    listBox.appendChild(h("p", { class: "muted", text: t("exam.loading") }));
+    load();
+  }
+  extraTabs.push({ id: "people", label: "staff.tab.people", render: peopleTab });
+
   /* ---------- start ---------- */
   window.addEventListener("beforeunload", function (ev) {
     var dirty = Object.keys(S.edits).some(function (k) { return S.edits[k].dirty; });

@@ -1,6 +1,6 @@
 /* Browser tests of the staff page #staff against the mocked backend: sign-in with the mailed code, courses,
    the exam editor (6 question types, picture upload, YouTube link, save + reload, preview), the open-exam key
-   editor, settings (answers_locked), a proctor's view, copying an exam, and the layout in both themes. */
+   editor, settings (answers_locked), a proctor's view, copying an exam, candidates (paste, codes, resend, extra time), and the layout in both themes. */
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -297,6 +297,130 @@ check("copy exam to post", async () => {
   await t.ctx.close();
 });
 
+/* ---- candidates tab (#staff/exam/<id>/people) ---- */
+const CODE_RE = /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/;
+const codeFor = (t, email) => CODE_RE.exec(t.s.g.mails.filter(m => m.to === email).pop().body)[1];
+async function peopleTab(t, examId) {
+  await t.page.goto(srv.url + "#staff/exam/" + examId + "/people");
+  await t.page.waitForSelector("#cand-paste");
+}
+async function examinee(t, code) {
+  const p = await t.ctx.newPage();
+  await p.goto(srv.url + "?code=" + encodeURIComponent(code) + "#exam");
+  await p.waitForFunction(() => window.Exam && ["list", "code"].includes(window.Exam._state().view));
+  return p;
+}
+
+check("paste 3 rows (1 bad email) → 2 added, 1 skipped shown", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); } });
+  await peopleTab(t, e.exam.id);
+  await t.page.fill("#cand-paste", "สมชาย ใจดี\tsomchai@example.com\tสมาคมสมมุติ\nสมหญิง รักน้ำ\tsomying@example.com\t\nคนที่สาม\tnot-an-email\tทีมสมมุติ");
+  await t.page.click("#cand-check");
+  await t.page.waitForSelector(".staff-cand-preview");
+  eq(await t.page.locator(".staff-cand-preview tbody tr").count(), 3, "preview shows every row");
+  assert(/อีเมลไม่ถูกต้อง/.test(await t.page.textContent(".staff-cand-preview")), "reason shown before adding");
+  await t.page.click("#cand-add");
+  await t.page.waitForSelector(".staff-cand-result");
+  const res = await t.page.textContent(".staff-cand-result");
+  assert(/เพิ่มแล้ว 2 คน/.test(res) && /ข้ามไป 1 แถว/.test(res) && /แถวที่ 3/.test(res), res);
+  eq(await t.page.locator(".staff-cand").count(), 2);
+  eq(t.s.g.ctx.table_("Candidates").rows().length, 2);
+  assert((await t.page.textContent("#cand-list")).includes("สมาคมสมมุติ"), "org shown");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("send codes → 2 mails; code from mail enters on #exam in a second page", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }, { name: "สมหญิง รักน้ำ", email: "b@example.com" }] }, t.admin);
+  } });
+  await peopleTab(t, e.exam.id);
+  assert(await t.page.isVisible("#cand-quota"), "mail quota shown to admins");
+  const before = t.s.g.mails.length;
+  await t.page.check("#cand-all");
+  await t.page.click("#cand-send");
+  await t.page.waitForFunction(() => /ส่งโค้ดแล้ว 2 คน/.test(document.body.textContent));
+  eq(t.s.g.mails.length - before, 2, "two mails");
+  const code = codeFor(t, "a@example.com");
+  assert((await t.page.textContent("#cand-list")).includes("••••-" + code.slice(-4)), "masked code in the table");
+  const p = await examinee(t, code);
+  await p.waitForFunction(() => window.Exam._state().view === "list");
+  assert((await p.textContent("#exam-root")).includes("สมชาย ใจดี"));
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("resend invalidates old", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+  } });
+  const old = codeFor(t, "a@example.com");
+  await peopleTab(t, e.exam.id);
+  let confirmText = "";
+  t.page.removeAllListeners("dialog");
+  await t.page.check(`[data-cand="${ids[0]}"] input[type=checkbox]`);
+  await t.page.click("#cand-resend");
+  await t.page.waitForSelector("#confirm-dialog[open]");
+  confirmText = await t.page.textContent("#confirm-text");
+  assert(/โค้ดเดิมจะใช้ไม่ได้/.test(confirmText), confirmText);
+  await t.page.click("#confirm-ok");
+  await t.page.waitForFunction(() => /ส่งโค้ดแล้ว 1 คน/.test(document.body.textContent));
+  const fresh = codeFor(t, "a@example.com");
+  assert(fresh !== old, "a new code");
+  const p = await examinee(t, old);
+  await p.waitForSelector(".exam-error:not([hidden])");
+  eq((await p.evaluate(() => window.Exam._state().view)), "code", "the old code no longer enters");
+  const p2 = await examinee(t, fresh);
+  await p2.waitForFunction(() => window.Exam._state().view === "list");
+  await t.ctx.close();
+});
+
+check("grant extra time shows on the examinee timer after reload", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true, minutes: 30 });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+  } });
+  const p = await examinee(t, codeFor(t, "a@example.com"));
+  await p.click(".exam-card [data-start]");
+  if ((await p.evaluate(() => window.Exam._state().view)) === "notice") await p.click("#exam-begin");
+  await p.waitForFunction(() => window.Exam._state().view === "take");
+  const due1 = await p.evaluate(() => window.Exam._state().dueAt);
+  await peopleTab(t, e.exam.id);
+  await t.page.waitForSelector(`[data-cand="${ids[0]}"] [data-act=grant]`);
+  assert(/กำลังทำ/.test(await t.page.textContent(`[data-cand="${ids[0]}"]`)), "state shown in the row");
+  await t.page.click(`[data-cand="${ids[0]}"] [data-act=grant]`);
+  await t.page.waitForSelector("#grant-kind");
+  await t.page.selectOption("#grant-kind", "extra_time");
+  await t.page.fill("#grant-minutes", "10");
+  await t.page.click("#grant-save");
+  await t.page.waitForSelector("#grant-form .staff-error");
+  await t.page.fill("#grant-reason", "ไฟดับระหว่างสอบ");
+  await t.page.click("#grant-save");
+  await t.page.waitForFunction(() => /ไฟดับระหว่างสอบ/.test(document.getElementById("cand-list").textContent));
+  await p.reload();
+  await p.waitForFunction(() => window.Exam && ["list", "take"].includes(window.Exam._state().view));
+  if ((await p.evaluate(() => window.Exam._state().view)) === "list") {
+    await p.click(".exam-card [data-start]");
+    await p.waitForFunction(() => window.Exam._state().view === "take");
+  }
+  const due2 = await p.evaluate(() => window.Exam._state().dueAt);
+  eq(due2 - due1, 10 * 60000, "ten more minutes");
+  const g = t.s.g.ctx.table_("Grants").rows()[0];
+  eq([g.kind, g.reason], ["extra_time", "ไฟดับระหว่างสอบ"]);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
@@ -317,7 +441,8 @@ for (const width of [1366, 390, 320]) {
   for (const scheme of ["light", "dark"]) {
     check(`${width}px ${scheme}: sign-in, courses, course, editor, keys, settings, staff fit; taps ≥ 44; no errors`, async () => {
       let c, draft, open;
-      const t = await newPage({ width, scheme, seed: t => { c = course(t); draft = exam(t, c.id); open = exam(t, c.id, { open: true, kind: "post" }); } });
+      const t = await newPage({ width, scheme, seed: t => { c = course(t); draft = exam(t, c.id); open = exam(t, c.id, { open: true, kind: "post" });
+        t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดีมากมายหลายคำ", email: "somchai.long.address@example.com", org: "สมาคมกีฬาทางน้ำสมมุติแห่งประเทศไทย" }] }, t.admin); } });
       const { page } = t;
       const shot = name => page.screenshot({ path: path.join(SHOTS, `staff-${width}-${scheme}-${name}.png`), fullPage: true });
       await page.goto(srv.url + "#staff");
@@ -341,6 +466,9 @@ for (const width of [1366, 390, 320]) {
       await page.goto(srv.url + "#staff/exam/" + draft.exam.id + "/settings");
       await page.waitForSelector("#set-minutes");
       await layout(page, "settings"); await shot("settings");
+      await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
+      await page.waitForSelector(".staff-cand");
+      await layout(page, "people"); await shot("people");
       await page.goto(srv.url + "#staff/staff");
       await viewIs(page, "staff");
       await layout(page, "staff"); await shot("staff");
