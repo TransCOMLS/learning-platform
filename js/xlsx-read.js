@@ -86,12 +86,14 @@
         cells[at] = val;
       }
       while (cells.length && cells[cells.length - 1] === "") cells.pop();
+      cells.row = Number(attr(rm[0].slice(0, rm[0].indexOf(">") + 1), "r")) || (rows.length ? rows[rows.length - 1].row + 1 : 1);
       if (cells.some(function (c) { return String(c).trim() !== ""; })) rows.push(cells);
     }
     return rows;
   }
 
-  /** bytes (Uint8Array of an .xlsx) → Promise of the first sheet's rows (arrays of text); blank rows are left out. */
+  /** bytes (Uint8Array of an .xlsx) → Promise of the first sheet's rows (arrays of text, each with .row = its number
+   *  in the sheet); blank rows are left out. */
   function rows(bytes) {
     var b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), list;
     try { list = entries(b); } catch (e) { return Promise.reject(bad()); }
@@ -115,9 +117,10 @@
       });
   }
 
-  /** CSV text → rows (quotes, "" inside quotes, new lines in quotes, a BOM, CRLF); blank lines are left out. */
+  /** CSV text → rows (quotes, "" inside quotes, new lines in quotes, a BOM, CRLF; .row = record number, as a
+   *  spreadsheet counts it); blank lines are left out. */
   function csv(text) {
-    var s = String(text || "").replace(/^﻿/, ""), out = [], row = [], cell = "", q = false;
+    var s = String(text || "").replace(/^﻿/, ""), out = [], row = [], cell = "", q = false, n = 1;
     for (var i = 0; i < s.length; i++) {
       var ch = s.charAt(i);
       if (q) {
@@ -128,33 +131,63 @@
       else if (ch === "\n" || ch === "\r") {
         if (ch === "\r" && s.charAt(i + 1) === "\n") i++;
         row.push(cell); cell = "";
+        row.row = n++;
         if (row.some(function (c) { return c.trim() !== ""; })) out.push(row);
         row = [];
       } else cell += ch;
     }
     row.push(cell);
+    row.row = n;
     if (row.some(function (c) { return c.trim() !== ""; })) out.push(row);
     return out;
   }
 
+  /** rows → tab-separated text as Excel puts it on the clipboard (a cell with a tab, line break or " is quoted, "" inside);
+   *  rows with .row numbers get blank lines for the sheet's gaps, so row numbers in messages match the sheet. */
+  function tsv(rows) {
+    var out = [];
+    (rows || []).forEach(function (r) {
+      while (r.row && out.length < r.row - 1) out.push("");
+      out.push(r.map(function (c) {
+        c = String(c == null ? "" : c);
+        return /[\t\r\n"]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c;
+      }).join("\t"));
+    });
+    return out.join("\n");
+  }
+
   var HEAD = {
     email: /อีเมล|e-?mail/i,
+    full: /ชื่อ\s*[-–\/]?\s*(และ\s*)?(นาม)?สกุล|full\s*name/i,
+    last: /สกุล|last\s*name|surname|family\s*name/i,
+    first: /^ชื่อ(ต้น|จริง)?(\s|\/|$)|first\s*name|given\s*name|forename/i,
+    prefix: /คำนำหน้า|prefix|salutation|^title\.?$/i,
     name: /ชื่อ|name/i,
     org: /หน่วยงาน|องค์กร|สังกัด|สโมสร|บริษัท|org|company|club|agency|affiliation/i
   };
+  var THAI = /[\u0E00-\u0E7F]/;
   function clean(c) { return String(c == null ? "" : c).replace(/\s+/g, " ").trim(); }
+  /** "นาย" + "สมชาย" → "นายสมชาย" (Thai titles join the name); "Mr." + "Tom" → "Mr. Tom". */
+  function withPrefix(p, n) { return !p ? n : !n ? p : p + (THAI.test(p.slice(-1)) || /\.$/.test(p) && THAI.test(n.charAt(0)) ? "" : " ") + n; }
 
-  /** table (rows of cells) → [{name, email, org}]: columns found by their headings (Thai or English, any order), or,
-   *  with no heading row, the column holding emails plus the others in order (name, then organisation). */
+  /** table (rows of cells) → [{name, email, org}]: columns found by their headings (Thai or English, any order; a name may
+   *  come as one column or as prefix + first + last; No. / phone columns are ignored), or, with no heading row, the column
+   *  holding emails plus the others in order (name, then organisation). */
   function people(table) {
     var t = (table || []).map(function (r) { return (r || []).map(clean); }).filter(function (r) { return r.some(Boolean); });
     if (!t.length) return [];
-    var head = t[0], col = { name: -1, email: -1, org: -1 };
+    var head = t[0], col = { name: -1, email: -1, org: -1, first: -1, last: -1, prefix: -1 };
     var isHead = !head.some(function (c) { return c.indexOf("@") > -1; }) && head.some(function (c) { return HEAD.email.test(c); });
     if (isHead) {
-      head.forEach(function (c, i) { if (col.email < 0 && HEAD.email.test(c)) col.email = i; });
-      head.forEach(function (c, i) { if (i !== col.email && col.org < 0 && HEAD.org.test(c)) col.org = i; });
-      head.forEach(function (c, i) { if (i !== col.email && i !== col.org && col.name < 0 && HEAD.name.test(c)) col.name = i; });
+      var taken = function (i) { return Object.keys(col).some(function (k) { return col[k] === i; }); };
+      var find = function (key, re) { head.forEach(function (c, i) { if (col[key] < 0 && !taken(i) && re.test(c)) col[key] = i; }); };
+      find("email", HEAD.email);
+      find("name", HEAD.full);
+      if (col.name < 0) { find("last", HEAD.last); find("first", HEAD.first); }
+      find("prefix", HEAD.prefix);
+      find("org", HEAD.org);
+      if (col.name < 0 && col.first < 0) find("name", HEAD.name);
+      if (col.first < 0 && col.last >= 0) { col.name = col.name < 0 ? col.last : col.name; col.last = -1; }
       t = t.slice(1);
     } else {
       var width = Math.max.apply(null, t.map(function (r) { return r.length; })), best = 1, most = -1;
@@ -168,14 +201,16 @@
     for (var j = 0; j < Math.max.apply(null, t.map(function (r) { return r.length; }).concat([3])); j++) {
       if (j !== col.email && j !== col.name && j !== col.org) rest.push(j);
     }
-    if (col.name < 0) col.name = rest.shift();
+    if (col.name < 0 && col.first < 0) col.name = rest.shift();
     if (col.org < 0 && !isHead) col.org = rest.shift();
+    var cell = function (r, i) { return i >= 0 ? r[i] || "" : ""; };
     return t.map(function (r) {
-      return { name: r[col.name] || "", email: r[col.email] || "", org: col.org >= 0 ? r[col.org] || "" : "" };
+      var name = col.first >= 0 ? [cell(r, col.first), cell(r, col.last)].filter(Boolean).join(" ") : cell(r, col.name);
+      return { name: withPrefix(cell(r, col.prefix), name), email: cell(r, col.email), org: cell(r, col.org) };
     });
   }
 
-  var XlsxRead = { rows: rows, csv: csv, people: people };
+  var XlsxRead = { rows: rows, csv: csv, tsv: tsv, people: people };
   if (typeof module !== "undefined" && module.exports) module.exports = XlsxRead;
   else root.XlsxRead = XlsxRead;
 })(typeof window !== "undefined" ? window : this);

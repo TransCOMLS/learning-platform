@@ -790,6 +790,46 @@ check("import: row errors listed with row numbers and nothing can be added", asy
   await t.ctx.close();
 });
 
+check("import: the .xlsx template is served; choosing it fills the box and checks it (6 rows ready)", async () => {
+  let c, ex;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); ex = exam(t, c.id); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
+  await page.waitForSelector(".staff-q");
+  await page.click("#import-open");
+  const tpl = await page.getAttribute("#import-template", "href");
+  assert(/templates\/questions-template\.xlsx$/.test(tpl), "template link " + tpl);
+  eq((await page.request.get(srv.url + tpl)).status(), 200, "template is served");
+  await page.setInputFiles("#import-file", path.join(__dirname, "../../templates/questions-template.xlsx"));
+  await page.waitForSelector("#import-go:not([hidden])");
+  eq(await page.locator("#import-result tbody tr").count(), 6);
+  assert(/questions-template\.xlsx/.test(await page.textContent("#import-file-note")), "file name shown");
+  assert((await page.inputValue("#import-paste")).startsWith("section\ttype"), "paste box filled");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("import: a CSV file's errors give the sheet's row numbers (blank rows counted); a broken file says so", async () => {
+  let c, ex;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); ex = exam(t, c.id); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
+  await page.waitForSelector(".staff-q");
+  await page.click("#import-open");
+  await page.setInputFiles("#import-file", { name: "q.csv", mimeType: "text/csv",
+    buffer: Buffer.from("\uFEFFsection,type,question_th\r\nส่วน ก,written,อธิบาย\r\n,,\r\nส่วน ก,แบบอื่น,ข้อ\r\n") });
+  await page.waitForSelector("#import-errors");
+  const errs = (await page.locator("#import-errors li").allTextContents()).map(x => x.trim());
+  eq(errs.length, 1);
+  assert(/^แถว 4:.*ประเภทข้อ/.test(errs[0]), errs[0]);
+  await page.setInputFiles("#import-file", { name: "bad.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("not a zip") });
+  await page.waitForSelector("#import-result .staff-error");
+  assert(/อ่านไฟล์ไม่ได้/.test(await page.textContent("#import-result .staff-error")), "bad file message");
+  assert(await page.isHidden("#import-go"), "nothing to add");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 check("course page: pre/post comparison appears once there is a post-test", async () => {
   let c, pre, post;
   const t = await newPage({ as: OWNER, seed: t => { c = course(t); pre = exam(t, c.id, { open: true }); post = exam(t, c.id, { open: true, kind: "post" });

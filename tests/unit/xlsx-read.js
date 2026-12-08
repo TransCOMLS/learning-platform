@@ -23,8 +23,29 @@ check("reads inline strings, rich text, formulas' values, stored entries and the
   ]);
 });
 
-check("the template: the first sheet holds only the header row", async () => {
-  eq(await X.rows(bytes("templates/people-template.xlsx")), [["ชื่อ-นามสกุล", "อีเมล", "หน่วยงาน (ไม่บังคับ)"]]);
+check("the template: the first sheet holds only the header row, and it reads back as people columns", async () => {
+  const rows = await X.rows(bytes("templates/people-template.xlsx"));
+  eq(rows, [["ลำดับ / No.", "คำนำหน้า / Prefix", "ชื่อ / First name", "นามสกุล / Last name", "อีเมล / E-mail", "หน่วยงาน / Organisation (ไม่บังคับ)"]]);
+  eq(X.people(rows.concat([["1", "นาย", "สมมุติ", "ทดสอบ", "a@example.com", "สโมสรสมมุติ"]])),
+    [{ name: "นายสมมุติ ทดสอบ", email: "a@example.com", org: "สโมสรสมมุติ" }]);
+});
+
+check("people: a participant form (No. · Prefix · First Name · Last Name · E-mail · Phone) → prefix + first + last; No. and phone ignored", async () => {
+  eq(X.people(await X.rows(bytes("tests/fixtures/participants.xlsx"))), [
+    { name: "Ms. Jane Sample", email: "jane@example.com", org: "" },
+    { name: "Mr. Tom Example", email: "tom@example.com", org: "" },
+    { name: "นางสาวสมใจ สมมุติ", email: "somjai@example.com", org: "" },
+    { name: "Ken Noprefix", email: "ken@example.com", org: "" }
+  ]);
+});
+
+check("people: Thai split-name headings, a full-name column wins over split ones, and an organisation column still counts", () => {
+  eq(X.people([["คำนำหน้า", "ชื่อ", "นามสกุล", "อีเมล", "สังกัด"], ["ดร.", "สมชาย", "ตัวอย่าง", "s@example.com", "ชมรม"]]),
+    [{ name: "ดร.สมชาย ตัวอย่าง", email: "s@example.com", org: "ชมรม" }]);
+  eq(X.people([["Title", "Given name", "Surname", "Email"], ["Dr", "Ann", "Lee", "a@example.com"]]),
+    [{ name: "Dr Ann Lee", email: "a@example.com", org: "" }]);
+  eq(X.people([["ลำดับ", "ชื่อ-นามสกุล", "อีเมล", "เบอร์โทร"], ["1", "ก ข", "a@example.com", "0800000000"]]),
+    [{ name: "ก ข", email: "a@example.com", org: "" }]);
 });
 
 check("a file that is not a workbook is refused with code bad_file", async () => {
@@ -59,6 +80,37 @@ check("people: an email in the first column without headings is still found", ()
   eq(X.people([["a@example.com", "Ann"], ["b@example.com", "Ben", "Org"]]), [
     { name: "Ann", email: "a@example.com", org: "" }, { name: "Ben", email: "b@example.com", org: "Org" }
   ]);
+});
+
+check("rows keep their sheet row numbers (blank rows skipped, numbers kept); csv lines too", async () => {
+  eq((await X.rows(bytes("tests/fixtures/inline.xlsx"))).map(r => r.row), [1, 3, 4]);
+  eq((await X.rows(bytes("tests/fixtures/people.xlsx"))).map(r => r.row), [1, 2, 3, 5]);
+  eq(X.csv("a,b\n\n\"x\ny\",z\nq\n").map(r => r.row), [1, 3, 4]);  // a line break inside quotes stays in one row
+});
+
+check("tsv: rows → text as Excel copies it (tabs, quoted cells), blank lines where the sheet had gaps", () => {
+  const rows = [["section", "type"], ["s", 'say "hi"', "a\tb", "two\nlines"]];
+  rows[0].row = 1; rows[1].row = 3;
+  eq(X.tsv(rows), 'section\ttype\n\ns\t"say ""hi"""\t"a\tb"\t"two\nlines"');
+  eq(X.tsv([["a"], ["b"]]), "a\nb");
+});
+
+check("the question template (.xlsx) reads back into the same questions as the CSV template", async () => {
+  const I = require("../../js/exam-import.js");
+  const rows = await X.rows(bytes("templates/questions-template.xlsx"));
+  eq(rows[0].slice(0, 4), ["section", "type", "question_th", "question_en"]);
+  const fromX = I.parse(X.tsv(rows));
+  const fromCsv = I.parse(X.tsv(X.csv(fs.readFileSync(path.resolve(__dirname, "../../apps-script/exam/questions-template.csv"), "utf8"))));
+  eq(fromX.errors, []);
+  eq(fromX.items.length, 6);
+  eq(fromX, fromCsv);
+});
+
+check("an Excel cell typed as TRUE / a number still imports (true/false answer, points)", () => {
+  const I = require("../../js/exam-import.js");
+  const r = I.parse(X.tsv([["ส่วน ก", "truefalse", "ข้อความ", "", "", "", "", "", "", "", "", "", "", "", "", "", "TRUE", "2"]]));
+  eq(r.errors, []);
+  eq([r.items[0].q.key, r.items[0].q.points], ["t", 2]);
 });
 
 run("unit/xlsx-read");

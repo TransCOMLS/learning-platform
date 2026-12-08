@@ -124,8 +124,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   ref). Owner guide + proctor day sheet: `apps-script/exam/README.md` (Thai). `js/config.js` `examApi` = the Web App `/exec` URL
   ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
   code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
-  `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; template `apps-script/exam/questions-template.csv`; the
-  editor appends the rows and Save stores them), `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
+  `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; templates `templates/questions-template.xlsx` (made by
+  `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; header = the English column codes,
+  Thai help in header comments + a "วิธีกรอก" sheet, type dropdown) and the CSV; the editor's `#import-file` reads .xlsx/.csv with XlsxRead,
+  pads rows to the header width and turns them into paste text with `XlsxRead.tsv` (rows keep `.row`, so error row numbers match the file);
+  the editor appends the rows and Save stores them), `js/staff.js` (`#staff`: emailed 6-digit sign-in, courses, exam editor, settings + open/close, people tab = candidates, invite codes,
   grants; `Staff.addTab` for later tabs). Shared code (plan ก.): settings `sharedOn` shows a code once (hash only in Exams `sharedCode`);
   `enter` with it → `shared` → name/email form → `enterShared` (candidate `source:"shared"`, `confirmed:false`, personal code shown on the list; a listed email gets a new row too — never
   says the email exists; staff see the chip `staff.cand.sameEmail` and merge preselects that person);
@@ -145,9 +148,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   course gets `{exists:true}` from `register` and `enterShared` (fix #4 reversed) → exam.js "อีเมลนี้ลงทะเบียนแล้ว" + `#resend-code`.
   `enter` lists draft exams as `state:"waiting"` → lobby "ลงทะเบียนเสร็จสิ้น", chip "รอเปิดระบบสอบ", re-checks every 60 s (`#exam-recheck`).
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
-  Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, people}: own zip reader +
-  `DecompressionStream("deflate-raw")`, columns found by Thai/English headings) into the paste box; template `templates/people-template.xlsx`
-  (made by `tools/make-people-template.py`, openpyxl; test fixtures `tests/fixtures/people.xlsx`, `inline.xlsx`); `#cand-send-now` (ticked) sends
+  Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
+  `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
+  participant form No. · Prefix · First Name · Last Name · E-mail · Phone Number reads as-is; No. and phone are ignored, phones never stored; Thai prefixes
+  join the name: นายสมชาย) into the paste box; template `templates/people-template.xlsx`
+  (ลำดับ / คำนำหน้า / ชื่อ / นามสกุล / อีเมล / หน่วยงาน, bilingual headings; made by `tools/make-people-template.py`, openpyxl; test fixtures
+  `tests/fixtures/people.xlsx`, `inline.xlsx`, `participants.xlsx` (made-up people)); `#cand-send-now` (ticked) sends
   codes right after `addCandidates` (returns `ids`) in chunks of 40 under a guarded `App.busy`. Mails (`requestCode`, invites) are HTML in the main
   site's email layout (`mailLayout_`, `inviteMail_`, plain `body` kept); footer `CONTACT_` in Code.gs must match `js/config.js` `contact`
   (test `tests/unit/exam-mail.js`).

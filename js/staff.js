@@ -484,18 +484,45 @@
     var parsed = null;
     var check = btn(t("staff.imp.check"), { id: "import-check" }, "btn-outline");
     var go = btn("", { id: "import-go", hidden: true });
+    var file = h("input", { type: "file", id: "import-file", class: "staff-file",
+      accept: ".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var fileNote = h("p", { id: "import-file-note", class: "hint", "aria-live": "polite" });
+    var template = h("a", { id: "import-template", class: "btn btn-outline btn-sm", href: "templates/questions-template.xlsx", download: "", text: t("staff.imp.template") });
     var panel = h("div", { id: "import-box", class: "card staff-form", hidden: true }, [
       h("h3", { text: t("staff.imp.title") }),
       h("p", { class: "hint", text: t("staff.imp.how") }),
-      h("p", null, [h("a", { class: "btn-link", href: "apps-script/exam/questions-template.csv", download: "questions-template.csv", text: t("staff.imp.template") })]),
+      field(t("staff.imp.file"), file, t("staff.imp.fileHint")),
+      h("div", { class: "staff-row-end" }, [template]),
+      fileNote,
       field(t("staff.imp.paste"), paste),
       h("div", { class: "staff-row-end" }, [check]), result, h("div", { class: "staff-row-end" }, [go])]);
+    /* or a file: .xlsx (first sheet) or .csv → the paste box as Excel would copy it (row numbers kept) → check */
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      fileNote.textContent = "";
+      if (!f) return;
+      var isCsv = /\.csv$/i.test(f.name) || /csv/.test(f.type);
+      var read = window.XlsxRead ? (isCsv ? f.text().then(XlsxRead.csv) : f.arrayBuffer().then(XlsxRead.rows)) : Promise.reject({ code: "bad_file" });
+      read.then(function (table) {
+        file.value = "";
+        /* Excel leaves out empty cells at the end of a row: pad to the header's width so a short row is not "wrong columns" */
+        var w = Math.max(4, table.length ? table[0].length : 0);
+        table.forEach(function (r) { while (r.length < w) r.push(""); });
+        paste.value = XlsxRead.tsv(table);
+        parsed = null; go.hidden = true; clear(result);
+        fileNote.textContent = t("staff.imp.fileRead", { file: f.name });
+        check.click();
+      }, function () {
+        file.value = ""; parsed = null; go.hidden = true; clear(result);
+        showError(result, { code: "bad_file_q" });
+      });
+    });
     toggle.addEventListener("click", function () {
       var on = panel.hidden;
       panel.hidden = !on; toggle.setAttribute("aria-expanded", on ? "true" : "false");
       if (on) paste.focus();
     });
-    paste.addEventListener("input", function () { parsed = null; go.hidden = true; clear(result); });
+    paste.addEventListener("input", function () { parsed = null; go.hidden = true; clear(result); fileNote.textContent = ""; });
     check.addEventListener("click", function () {
       clear(result);
       parsed = window.ExamImport.parse(paste.value);

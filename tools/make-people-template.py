@@ -7,7 +7,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAVY, GOLD = "01417B", "C9A040"
-HEAD = ["ชื่อ-นามสกุล", "อีเมล", "หน่วยงาน (ไม่บังคับ)"]
+HEAD = ["ลำดับ / No.", "คำนำหน้า / Prefix", "ชื่อ / First name", "นามสกุล / Last name", "อีเมล / E-mail", "หน่วยงาน / Organisation (ไม่บังคับ)"]
 
 def template():
     wb = Workbook()
@@ -19,14 +19,14 @@ def template():
         c.fill = PatternFill("solid", fgColor=NAVY)
         c.alignment = Alignment(vertical="center")
     ws.row_dimensions[1].height = 28
-    for col, w in zip("ABC", (32, 36, 36)):
+    for col, w in zip("ABCDEF", (12, 20, 24, 24, 36, 36)):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "A2"
-    dv = DataValidation(type="custom", formula1='ISNUMBER(SEARCH("@",B2))', allow_blank=True,
+    dv = DataValidation(type="custom", formula1='ISNUMBER(SEARCH("@",E2))', allow_blank=True,
                         showErrorMessage=True, errorTitle="อีเมลไม่ถูกต้อง", error="อีเมลต้องมีเครื่องหมาย @ เช่น name@example.com")
     ws.add_data_validation(dv)
-    dv.add("B2:B1000")
-    for row in ws.iter_rows(min_row=2, max_row=501, max_col=3):
+    dv.add("E2:E1000")
+    for row in ws.iter_rows(min_row=2, max_row=501, max_col=6):
         for c in row:
             c.font = Font(name="TH Sarabun New", size=16)
             c.number_format = "@"
@@ -35,7 +35,9 @@ def template():
     lines = [
         ("วิธีกรอกรายชื่อผู้เข้าสอบ", True),
         ("1. กรอกในแผ่นงาน \"รายชื่อ\" หนึ่งคนต่อหนึ่งแถว เริ่มที่แถวที่ 2 (อย่าลบแถวหัวตาราง)", False),
-        ("2. ชื่อ-นามสกุล และอีเมล ต้องกรอกทุกคน ส่วนหน่วยงานกรอกหรือไม่ก็ได้", False),
+        ("2. ชื่อ นามสกุล และอีเมล ต้องกรอกทุกคน ส่วนลำดับ คำนำหน้า และหน่วยงานกรอกหรือไม่ก็ได้", False),
+        ("   ระบบรวมคำนำหน้า + ชื่อ + นามสกุลเป็นชื่อเดียว (เช่น นายสมมุติ ทดสอบ); ใช้แบบฟอร์มของตัวเองก็ได้ ถ้ามีหัวคอลัมน์ชื่อและอีเมล", False),
+        ("   คอลัมน์อื่น เช่น เบอร์โทร ระบบจะไม่อ่านและไม่เก็บ", False),
         ("3. อีเมลหนึ่งใช้ได้กับคนเดียวในหลักสูตร ถ้าซ้ำ ระบบจะข้ามแถวที่ซ้ำ", False),
         ("4. ไม่เกิน 500 คนต่อไฟล์", False),
         ("5. บันทึกเป็น .xlsx (หรือ .csv แบบ UTF-8) แล้วไปที่หน้าผู้ดูแลการสอบ > ชุดสอบ > แท็บผู้เข้าสอบ > \"เลือกไฟล์ Excel\"", False),
@@ -50,13 +52,12 @@ def template():
     for c in hw[hw.max_row]:
         c.font = Font(name="TH Sarabun New", bold=True, size=16, color="FFFFFF")
         c.fill = PatternFill("solid", fgColor=NAVY)
-    for r in (["สมหญิง ตัวอย่าง", "somying@example.com", "ชมรมว่ายน้ำสมมุติ"], ["John Example", "john@example.com", ""]):
+    for r in ([1, "นางสาว", "สมหญิง", "ตัวอย่าง", "somying@example.com", "ชมรมว่ายน้ำสมมุติ"], [2, "Mr.", "John", "Example", "john@example.com", ""]):
         hw.append(r)
         for c in hw[hw.max_row]:
             c.font = Font(name="TH Sarabun New", size=16, color="566072")
-    hw.column_dimensions["A"].width = 40
-    hw.column_dimensions["B"].width = 30
-    hw.column_dimensions["C"].width = 26
+    for col, w in zip("ABCDEF", (40, 18, 18, 18, 30, 26)):
+        hw.column_dimensions[col].width = w
     wb.save(os.path.join(ROOT, "templates", "people-template.xlsx"))
 
 def fixture_openpyxl():
@@ -71,6 +72,18 @@ def fixture_openpyxl():
     ws.append(["c@example.com", 12345, "x"])
     wb.create_sheet("Other").append(["not", "this", "sheet"])
     wb.save(os.path.join(ROOT, "tests", "fixtures", "people.xlsx"))
+
+def fixture_participants():
+    """The layout of a real participant form (No. · Prefix · First Name · Last Name · E-mail · Phone Number), made-up people."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Participants (EN)"
+    ws.append(["No.", "Prefix", "First Name", "Last Name", "E-mail", "Phone Number"])
+    ws.append([1, "Ms.", "Jane", "Sample", "jane@example.com", "080-000-0001"])
+    ws.append([2, "Mr.", "Tom", "Example", "tom@example.com", "080-000-0002"])
+    ws.append([3, "นางสาว", "สมใจ", "สมมุติ", "somjai@example.com", "080-000-0003"])
+    ws.append([4, None, "Ken", "Noprefix", "ken@example.com", None])
+    wb.save(os.path.join(ROOT, "tests", "fixtures", "participants.xlsx"))
 
 def fixture_inline():
     """A hand-made workbook: inline strings, a stored (uncompressed) entry, the sheet listed second in the zip, gaps in columns."""
@@ -94,4 +107,5 @@ def fixture_inline():
 template()
 fixture_openpyxl()
 fixture_inline()
+fixture_participants()
 print("ok")
