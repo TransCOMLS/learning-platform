@@ -89,4 +89,22 @@ check("clear removes everything incl. meta", () => {
   eq(s.keys(), []); eq(ls._map.size, 0);
 });
 
+
+check("exam keys stay out of backups and survive restore and reset", () => {
+  const ls = fakeStorage(); const s = createStore(ls, () => 1000);
+  s.set("srs", { a: 1 });
+  s.set("examDraft", { A1: { q1: "a" } });
+  s.set("staffToken", "tok");
+  const out = s.exportData();
+  eq(Object.keys(out.data), ["srs"]);
+  assert(!("examDraft" in out.meta) && !("staffToken" in out.meta), "no meta for private keys");
+  eq(s.importData({ app: APP_ID, schema: 1, data: { days: ["2026-12-01"], examDraft: { X: 1 } } }).ok, true);
+  eq(s.get("examDraft"), { A1: { q1: "a" } }, "existing draft kept, backup's ignored");
+  eq(s.get("staffToken"), "tok");
+  eq(s.get("days"), ["2026-12-01"]);
+  s.clear();
+  eq(s.get("examDraft"), { A1: { q1: "a" } }, "reset of learning data keeps the exam draft");
+  eq(s.keys().sort(), ["examDraft", "staffToken"]);
+});
+
 run("unit/store").then(f => process.exit(f ? 1 : 0));

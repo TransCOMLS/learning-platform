@@ -11,7 +11,7 @@ const server = require("../lib/server");
 const SHOTS = path.join(__dirname, "../screenshots");
 const WIDTHS = [390, 320, 768, 1366];
 const THEMES = ["light", "dark"];
-const ROUTES = ["home", "lessons", "vocab", "placement", "progress", "settings", "about", "privacy"];
+const ROUTES = ["home", "lessons", "vocab", "placement", "progress", "settings", "about", "privacy", "exam", "staff"];
 let srv, browser;
 
 async function newPage(opts = {}) {
@@ -281,6 +281,46 @@ check("new release: old version is replaced and the learner is told to reload", 
   await page.click("#update-btn");
   await page.waitForSelector('[data-route="home"]:not([hidden])');
   srv.clear();
+  await ctx.close();
+});
+
+
+check("exam: the menus link to it; exam scripts are not loaded on #home", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await go(page, "home");
+  const scripts = await page.evaluate(() => [...document.scripts].map(s => s.src).filter(s => /exam|staff/.test(s)));
+  eq(scripts, []);
+  await page.click("#more-btn");
+  assert(await page.isVisible('#more-menu a[href="#exam"]'), "more menu link");
+  assert(await page.locator('.footer-legal a[href="#staff"]').count() === 1, "footer staff link");
+  await ctx.close();
+  const pc = await newPage({ width: 1366 });
+  await go(pc.page, "home");
+  assert(await pc.page.isVisible('.top-nav a[href="#exam"]'), "PC top nav link");
+  await pc.ctx.close();
+});
+
+check("exam with no examApi set: the not-set-up text, no errors; scripts load once", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await go(page, "exam");
+  await page.waitForSelector("#exam-root .notice");
+  const txt = await page.textContent("#exam-root");
+  const want = await page.evaluate(() => App.t("exam.notSetup"));
+  assert(txt.includes(want), txt);
+  await go(page, "staff");
+  await page.waitForSelector("#staff-root .notice");
+  await go(page, "exam");
+  const n = await page.evaluate(() => [...document.scripts].filter(s => /exam-api\.js/.test(s.src)).length);
+  eq(n, 1, "exam-api.js once");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("?code= stays in the address while on #exam", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await page.goto(srv.url + "?code=AB2C-3D4E#exam");
+  await page.waitForSelector("#exam-root .notice");
+  assert(page.url().includes("code=AB2C-3D4E"), page.url());
   await ctx.close();
 });
 

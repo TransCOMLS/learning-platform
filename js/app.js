@@ -16,7 +16,7 @@
   /* ---------- text ---------- */
   function t(key, vars) {
     var s = Object.prototype.hasOwnProperty.call(STR, key) ? STR[key] : key;
-    var all = { appName: STR["app.name"], appShort: STR["app.short"], version: VERSION };
+    var all = { appName: STR["app.name"], appShort: STR["app.short"], version: VERSION, email: (CFG.contact || {}).email || "" };
     if (vars) Object.keys(vars).forEach(function (k) { all[k] = vars[k]; });
     return String(s).replace(/\{(\w+)\}/g, function (m, name) {
       return Object.prototype.hasOwnProperty.call(all, name) ? all[name] : m;
@@ -84,6 +84,25 @@
     applyTheme();
   }
 
+  /* ---------- scripts loaded on demand (exam pages) ---------- */
+  var loading = {};
+  function loadScript(src) {
+    if (!loading[src]) loading[src] = new Promise(function (resolve, reject) {
+      var s = doc.createElement("script");
+      s.src = src + (src.indexOf("?") === -1 ? "?v=" + VERSION : "");
+      s.onload = function () { resolve(); };
+      s.onerror = function () { delete loading[src]; s.remove(); reject(new Error("load " + src)); };
+      doc.body.appendChild(s);
+    });
+    return loading[src];
+  }
+  var LAZY = { exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/staff.js"] };
+  function loadPage(name) {
+    var list = LAZY[name];
+    list.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve())
+      .catch(function () { var root = $("#" + name + "-root"); if (root && !root.firstChild) { root.innerHTML = ""; var p = doc.createElement("p"); p.className = "notice"; p.textContent = t("exam.offline"); root.appendChild(p); } });
+  }
+
   /* ---------- routes ---------- */
   var routeHooks = {};
   var current = null;
@@ -105,6 +124,10 @@
     doc.title = titleKey ? t("title.page", { page: t(titleKey) }) : t("title.home");
     closeMenu();
     current = r;
+    if (r.name !== "exam" && /[?&]code=/.test(location.search) && history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.hash); /* the exam code stays only while on #exam */
+    }
+    if (LAZY[r.name]) loadPage(r.name);
     if (r.name === "progress") renderProgress();
     if (r.name === "home") renderBackupInfo();
     if (routeHooks[r.name]) routeHooks[r.name].forEach(function (fn) { try { fn(r.param, panel); } catch (e) { console.error(e); } });
@@ -473,6 +496,7 @@
     },
     toast: toast,
     confirm: confirmBox,
+    loadScript: loadScript,
     interests: { picker: interestPicker, chosen: chosenTracks, asked: interestsAsked, label: interestLabel, save: saveInterests },
     counts: counts,
     refresh: refreshAll

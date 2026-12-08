@@ -13,6 +13,9 @@
   var PREFIX = "tl.";
   var META = "_meta";
   var KEY_RE = /^[a-z][a-zA-Z0-9._-]{0,63}$/;
+  /* exam data on this device: never in a backup file, kept when learning data is restored or reset */
+  var PRIVATE_KEYS = ["examDraft", "staffToken"];
+  function isPrivate(k) { return PRIVATE_KEYS.indexOf(k) !== -1; }
 
   function createStore(backend, now) {
     now = now || function () { return Date.now(); };
@@ -104,16 +107,17 @@
       keys: keys,
       changedAt: function (k) { return meta()[k] || 0; },
       clear: function () {
-        keys().forEach(rawRemove);
+        keys().forEach(function (k) { if (!isPrivate(k)) rawRemove(k); });
         rawRemove(META);
         emit({ type: "clear" });
       },
       onChange: function (fn) { listeners.push(fn); },
 
       exportData: function () {
-        var data = {};
-        keys().forEach(function (k) { data[k] = rawRead(k); });
-        return { app: APP_ID, schema: SCHEMA, exportedAt: new Date(now()).toISOString(), data: data, meta: meta() };
+        var data = {}, m = {}, all = meta();
+        keys().forEach(function (k) { if (!isPrivate(k)) data[k] = rawRead(k); });
+        Object.keys(all).forEach(function (k) { if (!isPrivate(k)) m[k] = all[k]; });
+        return { app: APP_ID, schema: SCHEMA, exportedAt: new Date(now()).toISOString(), data: data, meta: m };
       },
       /* returns { ok: true } or { ok: false, error: "invalid" | "newer" } — nothing is changed unless ok */
       validate: function (obj) {
@@ -132,6 +136,7 @@
         var m = {};
         var srcMeta = obj.meta && typeof obj.meta === "object" ? obj.meta : {};
         Object.keys(obj.data).forEach(function (k) {
+          if (isPrivate(k)) return;
           rawWrite(k, obj.data[k]);
           m[k] = typeof srcMeta[k] === "number" ? srcMeta[k] : now();
         });
@@ -146,7 +151,7 @@
   function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { createStore: createStore, APP_ID: APP_ID, SCHEMA: SCHEMA, PREFIX: PREFIX };
+    module.exports = { createStore: createStore, PRIVATE_KEYS: PRIVATE_KEYS, APP_ID: APP_ID, SCHEMA: SCHEMA, PREFIX: PREFIX };
   } else {
     var backend = null;
     try { backend = root.localStorage; } catch (e) { backend = null; }
