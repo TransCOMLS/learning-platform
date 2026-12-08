@@ -188,6 +188,10 @@ not started): `docs/syllabus.md` "แผนขยายในอนาคต".
 Also planned (owner 2026-12-03, future): split each lesson into skill parts (vocab / listening / speaking / reading /
 writing, one at a time), more general (not track-specific) content in each part, and content per level ≈ 50–60 % of
 Cambridge's cumulative guided hours (many small quizzes).
+**Aquatics terms (owner 2026-12-08):** English terms follow `docs/aquatics-terms.md`, the term list taken from the World Aquatics
+*Competition Regulations Glossary* V1 (August 2024; UK spelling; the owner supplied the PDF — never commit it, the repo is public,
+and never copy its definitions). Thai renderings there are drafts for an aquatics reviewer; Open Water Swimming = ว่ายน้ำโอเพ่นวอเตอร์,
+Artistic Swimming = ว่ายน้ำลีลา (owner's terms). `tests/unit/content.js` checks the list's sports names.
 All content written new (never copied from books/apps/sites); CEFR A1–B1; natural English; mark US/UK differences;
 focus on Thai learners' mistakes (final sounds, tense, a/an/the, literal translation from Thai). No invented reviews,
 statistics or claims. A1–A2 explained in Thai; B1 uses more English. Lesson template, exercise types and SRS rules:

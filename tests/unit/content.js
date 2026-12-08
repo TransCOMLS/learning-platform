@@ -210,4 +210,17 @@ check("gate (js/content.js): reviewed shows; checked shows for vocab and lessons
   eq(await ids("?drafts=1", "vocab"), ["v1", "v2", "v3"]);
 });
 
+check("docs/aquatics-terms.md: owner's sport names, source named, no PDF in the repo", () => {
+  const md = fs.readFileSync(path.join(ROOT, "docs/aquatics-terms.md"), "utf8");
+  assert(md.includes("Competition Regulations Glossary"), "source named");
+  assert(/\| open water swimming \| ว่ายน้ำโอเพ่นวอเตอร์ \|/.test(md), "open water = ว่ายน้ำโอเพ่นวอเตอร์");
+  assert(/\| artistic swimming \| ว่ายน้ำลีลา \|/.test(md), "artistic swimming = ว่ายน้ำลีลา");
+  const pdfs = [];
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    if (e.name === ".git" || e.name === "node_modules") continue;
+    const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.pdf$/i.test(e.name)) pdfs.push(f);
+  } })(ROOT);
+  eq(pdfs, []);
+});
+
 run("unit/content").then(f => process.exit(f ? 1 : 0));

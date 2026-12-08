@@ -41,7 +41,7 @@ Pop culture, songs, series or video; academic study skills; speaking tests score
 4. Explanations: "explain" and every "why" are accurate, clear and short. Flag any explanation that is wrong, misleading, or teaches a rule that has common exceptions without saying so.
 5. Level: each item fits the stated CEFR level. In the placement test, each band (S, A1, A2, B1, B2) should be harder than the one before it.
 6. US/UK notes and pronunciation tips: accurate. Thai-script pronunciation hints should be reasonable approximations.
-7. Aquatic sports terms and situations: realistic and current. If you are not sure about a term, say so instead of guessing.
+7. Aquatic sports terms and situations: realistic and current. English terms must match `docs/aquatics-terms.md` (taken from the World Aquatics Competition Regulations Glossary, V1 August 2024, UK spelling); flag any term that differs from it. If you are not sure about a term, say so instead of guessing.
 8. Anything else a careful teacher would fix: inconsistent names in one dialogue, numbers or dates that do not match, cultural problems, unclear instructions.
 
 ## How to report
