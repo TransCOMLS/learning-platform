@@ -234,9 +234,12 @@
       S.answers = Object.assign({}, r.attempt.answers || {}); S.pending = {}; S.leaves = 0; S.leavesDirty = false;
       S.section = 0; S.submitting = false; S.saving = "saved";
       var draft = Store.get("examDraft", null);
-      if (draft && draft.attemptId === r.attempt.id && draft.answers) {
-        Object.keys(draft.answers).forEach(function (k) {
-          if (JSON.stringify(draft.answers[k]) !== JSON.stringify(S.answers[k])) { S.answers[k] = draft.answers[k]; S.pending[k] = draft.answers[k]; }
+      /* the draft holds only answers the server had not got (null = cleared), so anything saved since, from any device, wins */
+      if (draft && draft.attemptId === r.attempt.id && draft.pending) {
+        Object.keys(draft.pending).forEach(function (k) {
+          var v = draft.pending[k];
+          if (v === null) delete S.answers[k]; else S.answers[k] = v;
+          S.pending[k] = v;
         });
       }
       S.flat = [];
@@ -253,7 +256,11 @@
     return Api.call("enter", { code: S.code }).then(function (r) { S.info = r; listView(); }, function () { listView(); });
   }
 
-  function writeDraft() { Store.set("examDraft", { attemptId: S.attempt.id, answers: S.answers, at: Date.now() }); }
+  function writeDraft() {
+    if (!S.attempt) return;
+    if (!Object.keys(S.pending).length) { var d = Store.get("examDraft", null); if (d && d.attemptId === S.attempt.id) Store.remove("examDraft"); return; }
+    Store.set("examDraft", { attemptId: S.attempt.id, pending: S.pending, at: Date.now() });
+  }
   function isAnswered(v) { return v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length); }
   function setAnswer(qid, v) {
     if (S.view !== "take") return; /* a staff preview: nothing is kept */
@@ -291,6 +298,7 @@
       if (!S.attempt || S.attempt.id !== id) return false;
       S.offset = r.serverNow - Date.now();
       keys.forEach(function (k) { if (JSON.stringify(S.pending[k]) === JSON.stringify(snap[k])) delete S.pending[k]; });
+      writeDraft();
       S.leavesDirty = false;
       if (r.submitted) { finished(); return false; }
       if (Object.keys(S.pending).length) { schedule(SAVE_QUIET); return false; }
@@ -301,7 +309,7 @@
       if (e.code === "done") { finished(); return false; }
       if (codeGone(e)) return false;
       if (e.code === "too_long") {
-        if (e.detail && e.detail.qid) delete S.pending[e.detail.qid];
+        if (e.detail && e.detail.qid) { delete S.pending[e.detail.qid]; writeDraft(); }
         App.toast(plain("exam.err.too_long"));
         if (!(e.detail && e.detail.qid)) { setSaving("offline"); return false; } // all answers together too long: wait for the next change
       }
@@ -553,7 +561,7 @@
       var box = h("div", { class: "card exam-result" });
       box.appendChild(pair(e.titleTh, e.titleEn, "p", "exam-course"));
       if (!r.shown) box.appendChild(bi("exam.received", null, "p", "bi-block"));
-      else {
+      else if (r.total !== undefined) {
         box.appendChild(h("p", { class: "exam-score-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.score")]),
           h("strong", { id: "exam-score", class: "exam-score", text: r.total + " / " + r.max })]));
         if (r.result) box.appendChild(h("p", {}, [h("span", { class: "exam-chip exam-res-" + r.result }, [bi("exam.res." + r.result)])]));

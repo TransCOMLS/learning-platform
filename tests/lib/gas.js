@@ -8,6 +8,19 @@ const CODE = path.resolve(__dirname, "../../apps-script/exam/Code.gs");
 const signed = buf => Array.from(buf).map(b => (b > 127 ? b - 256 : b));
 const bytesOf = v => (typeof v === "string" ? Buffer.from(v, "utf8") : Buffer.from(v.map(x => x & 255)));
 
+/* What Sheets does with a typed string: a leading ' keeps it as text (and is dropped); otherwise number-like text
+   (also 2E45), TRUE/FALSE and date-like text ("12/3", "3 Mar", "Mar 3") become a number, a boolean or a Date. */
+const MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";
+function sheetsParse(x) {
+  if (typeof x !== "string") return x;
+  if (x[0] === "'") return x.slice(1);
+  const s = x.trim();
+  if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?%?$/i.test(s)) return Number(s.replace("%", "")) / (s.endsWith("%") ? 100 : 1);
+  if (/^(true|false)$/i.test(s)) return /^true$/i.test(s);
+  if (/^\d{1,4}[\/.-]\d{1,2}([\/.-]\d{1,4})?$/.test(s) || new RegExp("^(\\d{1,2}\\s*(" + MONTHS + ")[a-z]*|(" + MONTHS + ")[a-z]*\\s*\\d{1,2})(,?\\s*\\d{2,4})?$", "i").test(s)) return new Date(2026, 0, 1);
+  return x;
+}
+
 function load(opts) {
   const triggers = [];
   const writes = []; // every setValues: {sheet, r, c, nr, nc}
@@ -25,7 +38,7 @@ function load(opts) {
     getLastColumn() { return this.data.reduce((m, r) => Math.max(m, r.length), 0); },
     getMaxRows() { return 1000; }, getMaxColumns() { return this.maxCols; },
     insertColumnsAfter(after, n) { this.maxCols += n; },
-    appendRow(r) { this.maxCols = Math.max(this.maxCols, r.length); this.data.push(r.map(v => (typeof v === "string" && v[0] === "'" ? v.slice(1) : v))); },
+    appendRow(r) { this.maxCols = Math.max(this.maxCols, r.length); this.data.push(r.map(sheetsParse)); },
     deleteRow(n) { this.data.splice(n - 1, 1); },
     hideSheet() { this.hidden = true; }, setFrozenRows() {}, setColumnWidth() {}, clear() { this.data = []; },
     getRange(r, c, nr = 1, nc = 1) {
@@ -47,7 +60,7 @@ function load(opts) {
             while (sh.data.length < r + i) sh.data.push([]);
             for (let j = 0; j < nc; j++) {
               let x = v[i][j];
-              if (typeof x === "string" && x[0] === "'") x = x.slice(1);
+              x = sheetsParse(x);
               sh.data[r - 1 + i][c - 1 + j] = x;
             }
           }

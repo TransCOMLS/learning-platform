@@ -42,6 +42,12 @@
   }
   function btn(text, attrs, cls) { return h("button", Object.assign({ type: "button", class: "btn " + (cls || "btn-primary"), text: text }, attrs || {})); }
   function busy(b, on) { b.disabled = !!on; if (on) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); }
+  /* local calendar day n days from today, yyyy-mm-dd */
+  function dayKey(n) {
+    var d = new Date(); d.setDate(d.getDate() + n);
+    var two = function (x) { return (x < 10 ? "0" : "") + x; };
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
   function fmtDay(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
     if (!m) return "";
@@ -236,13 +242,24 @@
   function keepCard(c) {
     var msg = slot();
     if (c.state === "archived") return h("div", { id: "course-keep", class: "notice" }, [h("p", { text: t("staff.keep.archived", { date: fmtDay(c.deleteAfter) }) })]);
-    var date = input({ id: "course-deleteAfter", type: "date", value: c.deleteAfter || "", min: c.endDate || "" });
+    var today = dayKey(0), soon = dayKey(7);
+    var date = input({ id: "course-deleteAfter", type: "date", value: c.deleteAfter || "", min: c.endDate && c.endDate > today ? c.endDate : today });
     var save = btn(t("staff.keep.save"), { id: "course-deleteAfter-save" }, "btn-outline");
-    save.addEventListener("click", function () {
+    function go() {
       busy(save, true); clear(msg);
       Api.call("saveCourse", { course: { id: c.id, nameTh: c.nameTh, nameEn: c.nameEn, organiser: c.organiser, startDate: c.startDate, endDate: c.endDate, deleteAfter: date.value } })
         .then(function (r) { busy(save, false); c.deleteAfter = r.deleteAfter; date.value = r.deleteAfter; App.toast(t("staff.keep.saved", { date: fmtDay(r.deleteAfter) })); },
           function (e) { busy(save, false); fail(msg, e); });
+    }
+    save.addEventListener("click", function () {
+      clear(msg);
+      var v = date.value;
+      /* data goes the night after this day: a date within a week (and not before today — the server refuses that) asks first */
+      if (v && v !== c.deleteAfter && v >= today && v <= soon) {
+        return App.confirm({ title: t("staff.keep.soonTitle"), text: t("staff.keep.soonText", { date: fmtDay(v) }), ok: t("staff.keep.soonOk"), danger: true })
+          .then(function (ok) { if (ok) go(); });
+      }
+      go();
     });
     return h("div", { id: "course-keep", class: "card staff-form" }, [
       h("h3", { text: t("staff.keep.title") }),
@@ -947,7 +964,8 @@
         var cells = [
           h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
           h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
-            p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending")]),
+            p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending"),
+            p.confirmed || !sameEmail(p) ? null : chip(t("staff.cand.sameEmail"), "staff-same-email")]),
           h("span", { class: "staff-cand-email", text: p.email }),
           h("span", { class: "staff-code", text: p.codeLast4 ? "••••-" + p.codeLast4 : t("staff.cand.noCode") }),
           fmtTime(p.sentAt) || "—"
@@ -1021,12 +1039,20 @@
     });
 
     /* merge: a self-registered person is someone already on the list → their attempts move there */
+    /* the person on the list with the same email (confirmed first): the walk-in form never says an email is taken, so staff see it here */
+    function sameEmail(p) {
+      var em = String(p.email || "").toLowerCase();
+      var hits = people.filter(function (o) { return o.id !== p.id && String(o.email || "").toLowerCase() === em; });
+      return hits.filter(function (o) { return o.confirmed; })[0] || hits[0] || null;
+    }
     var mergeBox = h("section", { id: "merge-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
     function openMerge(p) {
       clear(mergeBox);
       mergeBox.hidden = false;
       var others = people.filter(function (o) { return o.id !== p.id; });
       var into = h("select", { id: "merge-into", class: "exam-input" }, others.map(function (o) { return h("option", { value: o.id, text: o.name + " · " + o.email }); }));
+      var same = sameEmail(p);
+      if (same) into.value = same.id;
       var mmsg = slot();
       var save = btn(t("staff.cand.mergeGo"), { id: "merge-save" });
       var cancel = btn(t("staff.cancel"), { id: "merge-cancel" }, "btn-outline");

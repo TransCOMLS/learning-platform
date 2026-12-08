@@ -230,14 +230,15 @@ check("self-register and start", () => {
   eq(s.call("enter", { code: again }).error, "shared", "enter with a live shared code asks for name and email");
 });
 
-check("same email refused", () => {
+check("same email: a new unconfirmed row (no hint the email is listed); staff merge it", () => {
   const s = ready(1);
   const code = shared(s);
-  eq(s.call("enterShared", { code, name: "ซ้ำ รายชื่อ", email: "P0@example.com" }).error, "exists", "already on the list");
+  eq(s.call("enterShared", { code, name: "ซ้ำ รายชื่อ", email: "P0@example.com" }).ok, true, "same answer as a new email");
   const r = s.call("enterShared", { code, name: "คน ใหม่", email: "n@example.com" });
   s.call("start", { code: r.data.code, examId: s.examId });
-  eq(s.call("enterShared", { code, name: "คน ใหม่", email: "n@example.com" }).error, "exists");
-  eq(s.g.ctx.table_("Candidates").rows().length, 2);
+  eq(s.call("enterShared", { code, name: "คน ใหม่", email: "n@example.com" }).ok, true);
+  eq(s.g.ctx.table_("Candidates").rows().length, 4);
+  eq(s.g.ctx.table_("Candidates").rows().filter(c => c.source === "shared").every(c => c.confirmed === false), true, "all wait for staff");
   eq(s.g.ctx.table_("Attempts").rows().length, 1, "no new attempt");
   s.call("setExamState", { id: s.examId, state: "closed" }, s.admin);
   eq(s.call("enterShared", { code, name: "ปิด แล้ว", email: "c@example.com" }).error, "bad_code", "closed exam");

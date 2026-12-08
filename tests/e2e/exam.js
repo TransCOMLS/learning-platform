@@ -152,7 +152,7 @@ check("offline shows offline; back online saves; reload resumes with answers", a
   await ctx.route(API, cut);
   await page.check(`input[name="q-${q.q2}"][value="f"]`);
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("tl.examDraft")));
-  eq(draft.answers[q.q2], "f");
+  eq(draft.pending, { [q.q2]: "f" }, "the draft holds only what the server has not got");
   eq(serverAnswers(t.s)[q.q2], undefined);
   await ctx.unroute(API, cut);
   await page.reload();
@@ -163,6 +163,26 @@ check("offline shows offline; back online saves; reload resumes with answers", a
   assert(await page.isChecked(`input[name="q-${q.q2}"][value="f"]`), "shown checked");
   await waitSaved(page);
   eq(serverAnswers(t.s)[q.q2], "f", "draft sent after resume");
+  await t.ctx.close();
+});
+
+check("an answer saved from another device wins over this device's old (already saved) draft", async () => {
+  const t = await newPage();
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  await page.check(`input[name="q-${q.q1}"][value="b"]`);
+  await waitSaved(page);
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("tl.examDraft")));
+  assert(!draft || !Object.keys(draft.pending || {}).length, "nothing waiting: " + JSON.stringify(draft));
+  const row = t.s.g.ctx.table_("Attempts").rows()[0];
+  t.s.g.ctx.table_("Attempts").update(row.id, { answers: JSON.stringify({ [q.q1]: "c" }) });
+  await page.reload();
+  await view(page, "list");
+  await page.click(".exam-card [data-start]");
+  await view(page, "take");
+  eq((await state(page)).answers, { [q.q1]: "c" }, "server answer shown");
+  assert(await page.isChecked(`input[name="q-${q.q1}"][value="c"]`));
   await t.ctx.close();
 });
 
@@ -178,7 +198,7 @@ check("code changed mid-exam: saving stops (no endless retry), the draft stays, 
   await view(page, "code");
   assert(/เปลี่ยน/.test(await page.textContent(".exam-error")), "explains the code changed");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("tl.examDraft")));
-  eq(draft.answers[q.q1], "b", "answer kept on the device");
+  eq(draft.pending[q.q1], "b", "answer kept on the device");
   await page.waitForTimeout(6000);
   assert(saves <= 1, "no retries: " + saves);
   await t.ctx.close();
@@ -259,6 +279,20 @@ check("result hidden: received message only", async () => {
   await t.ctx.close();
 });
 
+check("answers shown but score hidden: review list, no score anywhere", async () => {
+  const t = await newPage({ showScore: false, showAnswers: true });
+  doneByBackend(t, t.code);
+  await enter(t.page, t.code);
+  assert(!/\/ 12/.test(await t.page.textContent(".exam-card")), "no score on the card");
+  await t.page.click(".exam-card [data-result]");
+  await view(t.page, "result");
+  eq(await t.page.locator("#exam-score").count(), 0, "no score line");
+  assert(!/undefined/.test(await t.page.textContent("#exam-root")), "no 'undefined'");
+  assert(await t.page.locator(".exam-review li").count() > 0, "answers listed");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("result with score: total / max and pending", async () => {
   const t = await newPage();
   doneByBackend(t, t.code);
@@ -313,7 +347,7 @@ check("retake after grant", async () => {
   await t.ctx.close();
 });
 
-check("shared code: name + email → personal code shown, then the exam starts; same email → exists", async () => {
+check("shared code: name + email → personal code shown, then the exam starts; same email → another unconfirmed row", async () => {
   const t = await newPage({ width: 320 });
   const shared = t.s.call("examSettings", { id: t.examId, sharedOn: true }, t.admin).data.sharedCode;
   await t.page.goto(srv.url + "#exam");
@@ -345,9 +379,12 @@ check("shared code: name + email → personal code shown, then the exam starts; 
   await t.page.fill("#shared-name", "ผู้สอบ หน้างาน");
   await t.page.fill("#shared-email", "WalkIn@example.com");
   await t.page.click("#shared-go");
-  await t.page.waitForSelector(".exam-error");
-  assert(/ลงทะเบียนในหลักสูตรนี้แล้ว/.test(await t.page.textContent(".exam-error")), "exists message");
-  eq(t.s.g.ctx.table_("Attempts").rows().length, 1, "no new attempt");
+  await view(t.page, "list");
+  const again = await t.page.textContent("#exam-mycode .exam-mycode-code");
+  assert(again !== mine, "a new personal code (no hint the email was already used)");
+  const rows = t.s.g.ctx.table_("Candidates").rows().filter(r => r.email.toLowerCase() === "walkin@example.com");
+  eq(rows.length, 2); eq(rows[1].confirmed, false, "staff confirm or merge it");
+  eq(t.s.g.ctx.table_("Attempts").rows().length, 1, "no new attempt yet");
   eq(t.page.errors.filter(e => !/status of 200|Failed to load/.test(e)), []);
   await t.ctx.close();
 });

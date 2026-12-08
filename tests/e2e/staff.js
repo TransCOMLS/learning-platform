@@ -674,6 +674,65 @@ check("course page: delete-after date shown and editable; too early refused", as
   await t.ctx.close();
 });
 
+check("course page: delete-after cannot go before today; a date within a week asks first", async () => {
+  let c;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = t.s.call("saveCourse", { course: { nameTh: "หลักสูตรเก่า", nameEn: "Old course", organiser: "สมาคมสมมุติ",
+      startDate: "2026-01-05", endDate: "2026-01-09" } }, t.admin).data;
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.waitForSelector("#course-deleteAfter");
+  const day = n => page.evaluate(n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }, n);
+  const today = await day(0);
+  eq(await page.getAttribute("#course-deleteAfter", "min"), today, "the picker starts at today, not the past end date");
+  const stored = () => String(t.s.g.ctx.table_("Courses").get(c.id).deleteAfter).slice(0, 10);
+  await page.fill("#course-deleteAfter", await day(-1));
+  await page.click("#course-deleteAfter-save");
+  await page.locator("#course-keep .staff-error").waitFor();
+  assert(/ก่อนวันนี้/.test(await page.textContent("#course-keep .staff-error")), "explains: not before today");
+  eq(stored(), "2027-01-09", "unchanged");
+  await page.fill("#course-deleteAfter", await day(2));
+  await page.click("#course-deleteAfter-save");
+  await page.waitForSelector("#confirm-dialog[open]");
+  assert(/ลบ/.test(await page.textContent("#confirm-dialog")), "warns that data goes soon");
+  await page.click("#confirm-cancel");
+  await page.waitForTimeout(300);
+  eq(stored(), "2027-01-09", "cancel keeps the old date");
+  await page.click("#course-deleteAfter-save");
+  await page.waitForSelector("#confirm-dialog[open]");
+  await page.click("#confirm-ok");
+  for (let i = 0; i < 20 && stored() !== await day(2); i++) await page.waitForTimeout(100);
+  eq(stored(), await day(2));
+  await page.fill("#course-deleteAfter", "2027-06-30");
+  await page.click("#course-deleteAfter-save");
+  for (let i = 0; i < 20 && stored() !== "2027-06-30"; i++) await page.waitForTimeout(100);
+  eq(stored(), "2027-06-30", "a later date saves without asking");
+  eq(await page.locator("#confirm-dialog[open]").count(), 0);
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("shared code: someone using a listed email is flagged and merge picks that person", async () => {
+  let c, e, listed;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }, { name: "สมหญิง ดีใจ", email: "b@example.com" }] }, t.admin);
+    listed = t.s.call("candidates", { courseId: c.id }, t.admin).data.find(p => p.email === "a@example.com").id;
+    const code = t.s.call("examSettings", { id: e.exam.id, sharedOn: true }, t.admin).data.sharedCode;
+    t.s.call("enterShared", { code, name: "สมชาย (หน้างาน)", email: "A@example.com" });
+  } });
+  await peopleTab(t, e.exam.id);
+  const dup = t.s.call("candidates", { courseId: c.id }, t.admin).data.find(p => p.email.toLowerCase() === "a@example.com" && p.id !== listed).id;
+  await t.page.waitForSelector(`[data-cand="${dup}"] .staff-same-email`);
+  eq(await t.page.locator(".staff-same-email").count(), 1, "only the new row is flagged");
+  await t.page.click(`[data-cand="${dup}"] [data-act=merge]`);
+  await t.page.waitForSelector("#merge-into");
+  eq(await t.page.inputValue("#merge-into"), listed, "merge target preselected");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 /* ---- import from an Excel paste ---- */
 const templateTsv = () => {
   const csv = fs.readFileSync(path.join(__dirname, "../../apps-script/exam/questions-template.csv"), "utf8").replace(/^\uFEFF/, "");

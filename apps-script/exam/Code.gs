@@ -106,13 +106,14 @@ function esc_(v) {
   return /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 
-/** What goes into a cell: formula-escaped text; digit/date-like text kept as text (no lost leading zeros, no dates). */
+/** What goes into a cell: text that Sheets could read as a formula, a number (also "2E45"), TRUE/FALSE or a date
+ *  ("12/3", "Mar 5") gets a leading ' so it stays exactly as typed. Any text with a digit counts: simpler than
+ *  copying Sheets' rules, and the ' is never shown or read back. */
 function cell_(v) {
   if (v === undefined || v === null) return '';
   if (typeof v === 'boolean' || typeof v === 'number') return v;
-  if (typeof v === 'object') return JSON.stringify(v);
-  var s = String(v);
-  if (/^[=+\-@]/.test(s) || /^[\d\s.,:\/-]+$/.test(s) && /\d/.test(s)) return "'" + s;
+  var s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  if (/^[=+\-@]/.test(s) || /\d/.test(s) || /^\s*(true|false)\s*$/i.test(s)) return "'" + s;
   return s;
 }
 
@@ -238,7 +239,7 @@ function setup() {
 /* ================================================================ retention */
 
 /** Daily (trigger made by setup): for every course past its delete-after day, blank each person's name, email, org and
- *  code, and the short and written answers in their attempts; scores, results and choice/number answers stay for the
+ *  code, the short and written answers in their attempts, grader notes, grant reasons (also in the Log); scores, results and choice/number answers stay for the
  *  statistics. The course becomes archived. Safe to run again: a run with nothing left to clear changes nothing. */
 function purgeDue() { return locked_(purgeDueLocked_); }
 function purgeDueLocked_() {
@@ -247,7 +248,7 @@ function purgeDueLocked_() {
   table_('Courses').rows().forEach(function (course) {
     var until = day_(course.deleteAfter);
     if (!until || today <= until) return;
-    var people = 0, answers = 0;
+    var people = 0, answers = 0, reasons = 0;
     var cands = C.rows().filter(function (c) { return c.courseId === course.id; });
     var ids = {};
     cands.forEach(function (c) {
@@ -262,6 +263,7 @@ function purgeDueLocked_() {
       var qs = qsOf[a.examId] || (qsOf[a.examId] = examQuestions_(a.examId)), types = {};
       qs.forEach(function (q) { types[q.id] = q.type; });
       var ans = json_(a.answers, {}) || {}, manual = json_(a.manual, {}) || {}, sc = scoreAttempt_(qs, a), changed = false;
+      Object.keys(manual).forEach(function (k) { if (manual[k] && manual[k].note) { manual[k].note = ''; changed = true; } });
       Object.keys(ans).forEach(function (k) {
         var ty = types[k];
         if ((ty === 'short' || ty === 'written' || !ty) && !blank_(ans[k])) {
@@ -272,9 +274,17 @@ function purgeDueLocked_() {
       });
       if (changed) { A.update(a.id, { answers: JSON.stringify(ans), manual: JSON.stringify(manual) }); answers++; }
     });
+    var G = table_('Grants');
+    G.rows().forEach(function (g) { if (ids[g.candidateId] && str_(g.reason)) { G.update(g, { reason: '' }); reasons++; } });
+    var L = table_('Log');
+    L.rows().forEach(function (l) {
+      if (l.action !== 'grant' || !ids[l.target]) return;
+      var d = json_(l.detail, null);
+      if (d && d.reason) { delete d.reason; L.update(l, { detail: JSON.stringify(d) }); reasons++; }
+    });
     var wasActive = course.state !== 'archived';
     if (wasActive) table_('Courses').update(course.id, { state: 'archived' });
-    if (people || answers || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers });
+    if (people || answers || reasons || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers, reasons: reasons });
   });
 }
 
@@ -697,7 +707,13 @@ ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
     startDate: str_(c.startDate, 10), endDate: str_(c.endDate, 10) };
   if (!row.nameTh && !row.nameEn) fail_('bad_name');
   if (!re.test(row.startDate) || !re.test(row.endDate) || row.endDate < row.startDate) fail_('bad_date');
-  if (c.deleteAfter) { if (!re.test(c.deleteAfter) || c.deleteAfter < row.endDate) fail_('bad_date'); row.deleteAfter = c.deleteAfter; }
+  if (c.deleteAfter) {
+    if (!re.test(c.deleteAfter) || c.deleteAfter < row.endDate) fail_('bad_date');
+    // a date already past would delete everything that night: refused unless it is the date already saved
+    var old = isNew ? '' : day_(t.get(c.id).deleteAfter);
+    if (c.deleteAfter !== old && c.deleteAfter < Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd')) fail_('bad_delete');
+    row.deleteAfter = c.deleteAfter;
+  }
   else row.deleteAfter = (Number(row.endDate.slice(0, 4)) + 1) + row.endDate.slice(4);
   if (c.state !== undefined) { if (['active', 'archived'].indexOf(c.state) < 0) fail_('bad_state'); row.state = c.state; }
   var id;
@@ -824,6 +840,25 @@ ACTIONS.setExamState = { staff: true, fn: function (p, ctx) {
   return examObj_(examRow_(p.id));
 } };
 
+/** After the close time moves later (or is cleared): running attempts that the old close time cut short get their
+ *  full time back (start + minutes + extra time granted for that attempt), up to the new close time. Never shortens. */
+function extendToClose_(e) {
+  locked_(function () {
+    var A = table_('Attempts'), G = table_('Grants').rows(), all = A.rows();
+    all.forEach(function (a) {
+      if (a.examId !== e.id || a.state !== 'in_progress') return;
+      var prev = all.filter(function (b) { return b.candidateId === a.candidateId && b.examId === e.id && Number(b.n) === Number(a.n) - 1; })[0];
+      var since = prev ? Number(prev.startedAt) : 0, extra = 0;
+      G.forEach(function (g) {
+        if (g.candidateId === a.candidateId && g.examId === e.id && g.kind === 'extra_time' && bool_(g.used) && Number(g.at) > since) extra += Number(g.minutes) || 0;
+      });
+      var full = Number(a.startedAt) + (e.minutes ? e.minutes * 60000 : 24 * 3600000) + extra * 60000;
+      if (e.closeAt) full = Math.min(full, Number(e.closeAt));
+      if (full > Number(a.dueAt)) A.update(a, { dueAt: full });
+    });
+  });
+}
+
 /** A course's post-test that is not closed yet: the pre-test's answers stay hidden until then (spec). */
 function postOpen_(courseId) {
   return table_('Exams').rows().some(function (e) { return e.courseId === courseId && e.kind === 'post' && (e.state || 'draft') !== 'closed'; });
@@ -846,6 +881,7 @@ ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
   }
   patch.updatedAt = now_();
   table_('Exams').update(p.id, patch);
+  if (patch.closeAt !== undefined && String(patch.closeAt) !== String(r.closeAt)) extendToClose_(examObj_(table_('Exams').get(p.id)));
   var n = rescoreExam_(p.id);
   var logged = Object.assign({}, patch);
   if (logged.sharedCode) logged.sharedCode = 'new';
@@ -1408,8 +1444,9 @@ ACTIONS.enterShared = { fn: function (p) {
   if (regs >= 300) fail_('busy');
   var lock = lock_(30000);
   try {
+    // An email already in the course is accepted like any other (saying "exists" would tell anyone with the shared
+    // code who is on the list): the new row waits for staff, who confirm it or merge it into the earlier one.
     var C = table_('Candidates');
-    if (C.find(function (r) { return r.courseId === e.courseId && normEmail_(r.email) === email; })) fail_('exists');
     var code = newCode_();
     C.insert({ id: id_('P'), courseId: e.courseId, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
       codeLast4: code.slice(-4), sentAt: '', source: 'shared', confirmed: false, createdAt: t });
@@ -1544,6 +1581,7 @@ ACTIONS.result = { fn: function (p) {
   var answers = e.showAnswers && !(e.kind === 'pre' && postOpen_(e.courseId));
   if (!a || !(e.showScore || answers)) return { shown: false };
   var out = scoreView_(e, a);
+  if (!e.showScore) out = { shown: true }; // answers only: the score stays hidden
   if (answers) {
     var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
     out.review = qs.map(function (q, i) {
