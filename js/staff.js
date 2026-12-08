@@ -1004,6 +1004,7 @@
           busy(sendB, false); busy(resendB, false);
           var parts = [t("staff.cand.sentN", { n: r.sent })];
           if (r.skipped) parts.push(t("staff.cand.skippedSent", { n: r.skipped }));
+          if (r.inExam) parts.push(t("staff.cand.inExamN", { n: r.inExam }));
           if (r.failed) parts.push(t("staff.cand.failedN", { n: r.failed }));
           clear(msg).appendChild(h("p", { class: "notice" + (r.failed ? " notice-warn" : ""), role: "status", text: parts.join(" · ") }));
           Api.call("me").then(function (me) { S.me = me; showQuota(); }, function () {});

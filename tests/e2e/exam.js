@@ -166,6 +166,24 @@ check("offline shows offline; back online saves; reload resumes with answers", a
   await t.ctx.close();
 });
 
+check("code changed mid-exam: saving stops (no endless retry), the draft stays, the code page explains", async () => {
+  const t = await newPage();
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  t.s.g.ctx.table_("Candidates").update(t.candidates[0].id, { codeHash: "changed" });
+  let saves = 0;
+  page.on("request", r => { if (r.url().startsWith(API) && /"save"/.test(r.postData() || "")) saves++; });
+  await page.check(`input[name="q-${q.q1}"][value="b"]`);
+  await view(page, "code");
+  assert(/เปลี่ยน/.test(await page.textContent(".exam-error")), "explains the code changed");
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("tl.examDraft")));
+  eq(draft.answers[q.q1], "b", "answer kept on the device");
+  await page.waitForTimeout(6000);
+  assert(saves <= 1, "no retries: " + saves);
+  await t.ctx.close();
+});
+
 check("leaving the page counts and is sent with the next save", async () => {
   const t = await newPage();
   await enter(t.page, t.code);

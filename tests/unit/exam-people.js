@@ -33,7 +33,7 @@ check("addCandidates skips a bad email and a duplicate email in the course", () 
 check("sendCodes mails each person once; the sheet keeps only hash + last 4", () => {
   const s = withPeople();
   const r = s.call("sendCodes", { courseId: s.courseId, ids: s.people.map(p => p.id) }, s.admin).data;
-  eq(r, { sent: 2, failed: 0, skipped: 0 });
+  eq(r, { sent: 2, failed: 0, skipped: 0, inExam: 0 });
   eq(s.g.mails.length - 1, 2, "one mail each (plus the sign-in mail)");
   const m = s.g.mails.find(x => x.to === "somchai@example.com");
   const code = codeIn(m);
@@ -48,7 +48,7 @@ check("sendCodes mails each person once; the sheet keeps only hash + last 4", ()
   const p = s.call("candidates", { courseId: s.courseId }, s.admin).data.find(x => x.email === "somchai@example.com");
   eq(p.codeLast4, code.slice(-4)); assert(p.sentAt > 0);
   eq(s.g.ctx.findByCode_(code).id, p.id);
-  eq(s.call("sendCodes", { courseId: s.courseId, ids: [p.id] }, s.admin).data, { sent: 0, failed: 0, skipped: 1 }, "already sent → needs resend");
+  eq(s.call("sendCodes", { courseId: s.courseId, ids: [p.id] }, s.admin).data, { sent: 0, failed: 0, skipped: 1, inExam: 0 }, "already sent → needs resend");
 });
 
 check("resend makes the old code stop working and the new one work", () => {

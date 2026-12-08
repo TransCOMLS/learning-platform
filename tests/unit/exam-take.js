@@ -45,12 +45,13 @@ check("enter hides draft exams", () => {
   eq(s.call("start", { code: s.codes[0], examId: s.examId }).error, "not_open");
 });
 
-check("guess limit: 300 failures in the hour → busy, even for a valid code", () => {
+check("guess limit: 300 failures in the hour → wrong codes get busy (valid ones still work)", () => {
   const s = ready(1);
   for (let i = 0; i < 300; i++) s.call("enter", { code: "ZZZZ-ZZZ" + "ABCDEFGH"[i % 8] });
-  eq(s.call("enter", { code: s.codes[0] }).error, "busy");
+  eq(s.call("enter", { code: "ZZZZ-ZZZZ" }).error, "busy");
+  eq(s.call("enter", { code: s.codes[0] }).ok, true, "valid code");
   s.g.tick(3600 * 1000);
-  eq(s.call("enter", { code: s.codes[0] }).ok, true, "next hour");
+  eq(s.call("enter", { code: "ZZZZ-ZZZZ" }).error, "bad_code", "next hour");
 });
 
 check("start returns the paper without key, guide or explanations", () => {

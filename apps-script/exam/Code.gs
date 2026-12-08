@@ -116,6 +116,19 @@ function cell_(v) {
   return s;
 }
 
+/** The script lock, taken once per execution: a nested call (e.g. settle_ inside start) reuses it. */
+var LOCK_DEPTH_ = 0;
+function lock_(ms) {
+  var l = null;
+  if (!LOCK_DEPTH_) { l = LockService.getScriptLock(); l.waitLock(ms || 30000); }
+  LOCK_DEPTH_++;
+  return { releaseLock: function () { if (--LOCK_DEPTH_ === 0 && l) l.releaseLock(); } };
+}
+function locked_(fn) {
+  var l = lock_();
+  try { return fn(); } finally { l.releaseLock(); }
+}
+
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(name);
@@ -156,12 +169,24 @@ function table_(name) {
       sh.appendRow(head().map(function (k) { return cell_(obj[k]); }));
       return obj;
     },
+    /** Writes only the patched cells (runs of neighbouring columns together), so a write never puts back
+     *  another column read earlier. `id` may be a row object read under the same lock (saves a re-read). */
     update: function (id, patch) {
-      var r = rowOf(id);
+      var r = id && typeof id === 'object' && id._row ? id : rowOf(id);
       if (!r) return null;
-      var h = head();
-      Object.keys(patch).forEach(function (k) { r[k] = patch[k]; });
-      sh.getRange(r._row, 1, 1, h.length).setValues([h.map(function (k) { return cell_(r[k]); })]);
+      var h = head(), cols = [];
+      Object.keys(patch).forEach(function (k) {
+        r[k] = patch[k];
+        var j = h.indexOf(k);
+        if (j > -1) cols.push(j);
+      });
+      cols.sort(function (a, b) { return a - b; });
+      for (var i = 0; i < cols.length;) {
+        var j0 = i;
+        while (i + 1 < cols.length && cols[i + 1] === cols[i] + 1) i++;
+        sh.getRange(r._row, cols[j0] + 1, 1, i - j0 + 1).setValues([cols.slice(j0, i + 1).map(function (j) { return cell_(r[h[j]]); })]);
+        i++;
+      }
       return r;
     },
     remove: function (id) {
@@ -215,7 +240,8 @@ function setup() {
 /** Daily (trigger made by setup): for every course past its delete-after day, blank each person's name, email, org and
  *  code, and the short and written answers in their attempts; scores, results and choice/number answers stay for the
  *  statistics. The course becomes archived. Safe to run again: a run with nothing left to clear changes nothing. */
-function purgeDue() {
+function purgeDue() { return locked_(purgeDueLocked_); }
+function purgeDueLocked_() {
   var today = Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd');
   var C = table_('Candidates'), A = table_('Attempts');
   table_('Courses').rows().forEach(function (course) {
@@ -634,14 +660,16 @@ function courseOfExam_(examId) { return examRow_(examId).courseId; }
 
 /** Recomputes every submitted attempt of an exam (after a key, points or pass-rule change). */
 function rescoreExam_(examId) {
-  var e = examObj_(examRow_(examId)), qs = examQuestions_(examId), t = table_('Attempts'), n = 0;
-  t.rows().forEach(function (a) {
-    if (a.examId !== examId || a.state !== 'submitted') return;
-    var sc = scoreAttempt_(qs, a);
-    t.update(a.id, { auto: sc.auto, total: sc.total, max: sc.max, result: passOf_(e.passRule, sc, qs) });
-    n++;
+  return locked_(function () { // a grade or a late submit must not interleave with the rescore
+    var e = examObj_(examRow_(examId)), qs = examQuestions_(examId), t = table_('Attempts'), n = 0;
+    t.rows().forEach(function (a) {
+      if (a.examId !== examId || a.state !== 'submitted') return;
+      var sc = scoreAttempt_(qs, a);
+      t.update(a, { auto: sc.auto, total: sc.total, max: sc.max, result: passOf_(e.passRule, sc, qs) });
+      n++;
+    });
+    return n;
   });
-  return n;
 }
 
 ACTIONS.courses = { staff: true, fn: function (p, ctx) {
@@ -727,8 +755,7 @@ ACTIONS.saveExam = { staff: true, fn: function (p, ctx) {
     orderIn[sec] = (orderIn[sec] || 0) + 1;
     return Object.assign({ id: keep ? q.id : id_('Q'), examId: examId, sectionId: sec, order: orderIn[sec] }, c);
   });
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  var lock = lock_(20000);
   try {
     if (isNew) E.insert(Object.assign(row, { id: examId, courseId: ex.courseId, state: 'draft', openedAt: '', copiedFrom: '', sharedCode: '', sharedOn: false }));
     else E.update(examId, row);
@@ -797,14 +824,16 @@ ACTIONS.setExamState = { staff: true, fn: function (p, ctx) {
   return examObj_(examRow_(p.id));
 } };
 
+/** A course's post-test that is not closed yet: the pre-test's answers stay hidden until then (spec). */
+function postOpen_(courseId) {
+  return table_('Exams').rows().some(function (e) { return e.courseId === courseId && e.kind === 'post' && (e.state || 'draft') !== 'closed'; });
+}
+
 ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
   var r = examRow_(p.id);
   need_(ctx, r.courseId);
   var patch = cleanSettings_(p, r);
-  if (patch.showAnswers && r.kind === 'pre') {
-    var openPost = table_('Exams').rows().some(function (e) { return e.courseId === r.courseId && e.kind === 'post' && (e.state || 'draft') !== 'closed'; });
-    if (openPost) fail_('answers_locked');
-  }
+  if (patch.showAnswers && r.kind === 'pre' && postOpen_(r.courseId)) fail_('answers_locked');
   var sharedCode;
   if (p.sharedOn !== undefined) {
     patch.sharedOn = !!p.sharedOn;
@@ -988,28 +1017,30 @@ ACTIONS.sendCodes = { staff: true, fn: function (p, ctx) {
   var t = table_('Candidates');
   var ids = Array.isArray(p.ids) ? p.ids.map(String) : null;
   var list = t.rows().filter(function (r) { return r.courseId === p.courseId && (!ids || ids.indexOf(r.id) > -1); });
-  var sent = 0, failed = 0, skipped = 0;
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  try {
-    list.forEach(function (r) {
-      if (r.sentAt && !p.resend) { skipped++; return; }
-      var code = newCode_();
-      try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); }
-      catch (e) { failed++; return; }
-      t.update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() });
-      sent++;
-    });
-  } finally { lock.releaseLock(); }
-  log_(ctx.email, 'sendCodes', p.courseId, { sent: sent, failed: failed, resend: !!p.resend });
-  return { sent: sent, failed: failed, skipped: skipped };
+  var sent = 0, failed = 0, skipped = 0, inExam = 0, busy = {}, t0 = now_();
+  // a new code would stop the old one at once: never for someone in the middle of an exam
+  table_('Attempts').rows().forEach(function (a) { if (a.state === 'in_progress' && t0 <= Number(a.dueAt) + GRACE_MS_) busy[a.candidateId] = true; });
+  list.forEach(function (r) {
+    // anyone who already has a code (emailed, or a walk-in's shown on screen) keeps it unless staff ask to resend
+    if (!p.resend && (r.sentAt || str_(r.codeHash))) { skipped++; return; }
+    if (busy[r.id]) { inExam++; return; }
+    var code = newCode_();
+    try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); } // outside the lock: mail is slow
+    catch (e) { failed++; return; }
+    locked_(function () { t.update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() }); });
+    sent++;
+  });
+  log_(ctx.email, 'sendCodes', p.courseId, { sent: sent, failed: failed, inExam: inExam, resend: !!p.resend });
+  return { sent: sent, failed: failed, skipped: skipped, inExam: inExam };
 } };
 
 ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
   var r = candidateRow_(p.id);
   need_(ctx, r.courseId);
-  if (table_('Attempts').find(function (a) { return a.candidateId === r.id; })) fail_('has_attempts');
-  table_('Candidates').remove(r.id);
+  locked_(function () {
+    if (table_('Attempts').find(function (a) { return a.candidateId === r.id; })) fail_('has_attempts');
+    table_('Candidates').remove(r.id);
+  });
   log_(ctx.email, 'removeCandidate', r.id, { course: r.courseId });
   return {};
 } };
@@ -1026,8 +1057,7 @@ ACTIONS.confirmCandidate = { staff: true, fn: function (p, ctx) {
   }
   var into = C.get(String(p.mergeInto));
   if (!into || into.id === r.id || into.courseId !== r.courseId) fail_('bad_merge');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lock_(30000);
   try {
     var A = table_('Attempts'), mine = A.rows().filter(function (a) { return a.candidateId === r.id; }).map(settle_);
     if (mine.some(function (a) { return a.state === 'in_progress'; })) fail_('in_progress');
@@ -1055,12 +1085,14 @@ ACTIONS.grant = { staff: true, fn: function (p, ctx) {
     minutes = Math.round(minutes);
   }
   var g = { id: id_('G'), candidateId: c.id, examId: e.id, kind: kind, minutes: minutes, by: ctx.email, at: now_(), reason: str_(p.reason, 300).trim(), used: false };
-  if (kind === 'extra_time') {
-    var A = table_('Attempts');
-    var open = A.find(function (a) { return a.candidateId === c.id && a.examId === e.id && a.state === 'in_progress'; });
-    if (open) { A.update(open.id, { dueAt: Number(open.dueAt) + minutes * 60000 }); g.used = true; }
-  }
-  table_('Grants').insert(g);
+  locked_(function () { // an autosave or start must not interleave with the extra time
+    if (kind === 'extra_time') {
+      var A = table_('Attempts');
+      var open = A.find(function (a) { return a.candidateId === c.id && a.examId === e.id && a.state === 'in_progress'; });
+      if (open) { A.update(open, { dueAt: Number(open.dueAt) + minutes * 60000 }); g.used = true; }
+    }
+    table_('Grants').insert(g);
+  });
   log_(ctx.email, 'grant', c.id, { exam: e.id, kind: kind, minutes: minutes, reason: g.reason });
   return { id: g.id, used: g.used };
 } };
@@ -1138,8 +1170,7 @@ ACTIONS.grade = { staff: true, fn: function (p, ctx) {
     if (!isFinite(pts) || pts < 0 || pts > max + 1e-9) fail_('bad_points');
     pts = Math.round(pts * 100) / 100;
   }
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lock_(30000);
   try {
     a = A.get(a.id);
     var manual = json_(a.manual, {}) || {}, before = manual[q.id] ? manual[q.id].points : null;
@@ -1301,14 +1332,15 @@ function findShared_(code, any) {
   });
 }
 
-/** The candidate for a code, or fail_ bad_code / busy (≥ 300 wrong codes this hour overall). */
+/** The candidate for a code, or fail_ bad_code / busy (wrong codes only, once ≥ 300 wrong codes this hour overall). */
 function byCode_(code, finder) {
   var c = CacheService.getScriptCache(), k = 'bad:' + Math.floor(now_() / 3600000);
+  var who = (finder || findByCode_)(code);
+  if (who) return who; // a valid code always works, even while wrong guesses are paused
+  if (!finder && findShared_(code)) fail_('shared'); // an open exam's shared code: the page asks for name and email
   var bad = Number(c.get(k)) || 0;
   if (bad >= 300) fail_('busy');
-  var who = (finder || findByCode_)(code);
-  if (!who && !finder && findShared_(code)) fail_('shared'); // an open exam's shared code: the page asks for name and email
-  if (!who) {
+  {
     c.put(k, String(bad + 1), 3700);
     Utilities.sleep(300);
     fail_('bad_code');
@@ -1334,14 +1366,19 @@ function finish_(a) {
 }
 /** An open attempt past its deadline + grace is submitted now. Returns the (fresh) row. */
 function settle_(a) {
-  if (a && a.state === 'in_progress' && now_() > Number(a.dueAt) + GRACE_MS_) return finish_(a);
-  return a;
+  var late = function (x) { return x && x.state === 'in_progress' && now_() > Number(x.dueAt) + GRACE_MS_; };
+  if (!late(a)) return a;
+  return locked_(function () { // re-read under the lock: a save may have just finished
+    var fresh = table_('Attempts').get(a.id);
+    return late(fresh) ? finish_(fresh) : fresh;
+  });
 }
 
 function examPublic_(e, cand) {
   var atts = attemptsOf_(cand.id, e.id).map(settle_), last = atts[atts.length - 1] || null;
   var t = now_(), closed = e.state !== 'open' || (e.closeAt && t >= Number(e.closeAt));
-  var canStart = !closed && (!last || last.state === 'in_progress' || unusedGrants_(cand.id, e.id, 'retake').length > 0);
+  // someone mid-attempt can always resume (a proctor may close the exam by hand while they work)
+  var canStart = !!last && last.state === 'in_progress' || !closed && (!last || unusedGrants_(cand.id, e.id, 'retake').length > 0);
   var o = { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn, minutes: e.minutes,
     closeAt: e.closeAt, state: closed ? 'closed' : 'open', canStart: canStart,
     attempt: last ? { id: last.id, state: last.state, dueAt: num_(last.dueAt), submittedAt: num_(last.submittedAt) } : null };
@@ -1369,8 +1406,7 @@ ACTIONS.enterShared = { fn: function (p) {
   if (!isEmail_(email)) fail_('bad_email');
   var cache = CacheService.getScriptCache(), rk = 'reg:' + Math.floor(t / 3600000), regs = Number(cache.get(rk)) || 0;
   if (regs >= 300) fail_('busy');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lock_(30000);
   try {
     var C = table_('Candidates');
     if (C.find(function (r) { return r.courseId === e.courseId && normEmail_(r.email) === email; })) fail_('exists');
@@ -1420,8 +1456,7 @@ ACTIONS.start = { fn: function (p) {
   var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
   if (!row || row.courseId !== cand.courseId || row.state === 'draft') fail_('not_open');
   var e = examObj_(row), t = now_();
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lock_(30000);
   try {
     var atts = attemptsOf_(cand.id, e.id).map(settle_), last = atts[atts.length - 1];
     if (last && last.state === 'in_progress') return started_(last, e);
@@ -1468,8 +1503,7 @@ function cleanAnswer_(q, v) {
 
 ACTIONS.save = { fn: function (p) {
   var cand = byCode_(p.code);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lock_(30000);
   try {
     var a = myAttempt_(cand, p.attemptId);
     if (a.state !== 'in_progress') fail_('done');
@@ -1485,15 +1519,14 @@ ACTIONS.save = { fn: function (p) {
     var text = JSON.stringify(answers);
     if (text.length > 45000) fail_('too_long');
     var leaves = Math.max(Number(a.leaves) || 0, Math.min(Number(p.leaves) || 0, 10000));
-    table_('Attempts').update(a.id, { answers: text, leaves: leaves });
+    table_('Attempts').update(a, { answers: text, leaves: leaves }); // a was read under this lock
     return { savedAt: now_(), serverNow: now_() };
   } finally { lock.releaseLock(); }
 } };
 
 ACTIONS.submit = { fn: function (p) {
   var cand = byCode_(p.code);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  var lock = lock_(30000);
   try {
     var a = myAttempt_(cand, p.attemptId);
     if (a.state !== 'in_progress') fail_('done');
@@ -1507,9 +1540,11 @@ ACTIONS.result = { fn: function (p) {
   var e = examObj_(row);
   var done = attemptsOf_(cand.id, e.id).map(settle_).filter(function (a) { return a.state === 'submitted'; });
   var a = done[done.length - 1];
-  if (!a || !(e.showScore || e.showAnswers)) return { shown: false };
+  // checked here too: the setting may have been on before a post-test was made or reopened
+  var answers = e.showAnswers && !(e.kind === 'pre' && postOpen_(e.courseId));
+  if (!a || !(e.showScore || answers)) return { shown: false };
   var out = scoreView_(e, a);
-  if (e.showAnswers) {
+  if (answers) {
     var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
     out.review = qs.map(function (q, i) {
       var got = sc.per[q.id];

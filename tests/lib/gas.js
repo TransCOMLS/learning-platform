@@ -10,6 +10,8 @@ const bytesOf = v => (typeof v === "string" ? Buffer.from(v, "utf8") : Buffer.fr
 
 function load(opts) {
   const triggers = [];
+  const writes = []; // every setValues: {sheet, r, c, nr, nc}
+  const lock = { held: false, taken: 0, nested: 0 }; // script lock: taken = acquisitions, nested = waitLock while already held
   opts = opts || {};
   const owner = opts.owner || "owner@example.com";
   let clock = null;
@@ -40,6 +42,7 @@ function load(opts) {
           return out;
         },
         setValues(v) {
+          writes.push({ sheet: sh.name, r, c, nr, nc });
           for (let i = 0; i < nr; i++) {
             while (sh.data.length < r + i) sh.data.push([]);
             for (let j = 0; j < nc; j++) {
@@ -104,7 +107,12 @@ function load(opts) {
       setProperty: (k, v) => { props[k] = String(v); },
       deleteProperty: k => { delete props[k]; }
     }) },
-    LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({
+      waitLock() { if (lock.held) lock.nested++; lock.held = true; lock.taken++; },
+      tryLock() { this.waitLock(); return true; },
+      hasLock: () => lock.held,
+      releaseLock() { lock.held = false; }
+    }) },
     Utilities: {
       getUuid: () => crypto.randomUUID(),
       DigestAlgorithm: { SHA_256: "sha256" }, Charset: { UTF_8: "utf8" },
@@ -140,7 +148,7 @@ function load(opts) {
   ctx.now_ = () => nowMs();
 
   const g = {
-    ctx, sheets, mails, props, cache, drive, triggers,
+    ctx, sheets, mails, props, cache, drive, triggers, writes, lock,
     now(ms) { clock = ms; },
     tick(ms) { clock = nowMs() + ms; },
     sheet: n => sheets[n] || null,

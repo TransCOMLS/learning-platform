@@ -299,7 +299,12 @@
     }, function (e) {
       inflight = false;
       if (e.code === "done") { finished(); return false; }
-      if (e.code === "too_long" && e.detail && e.detail.qid) { delete S.pending[e.detail.qid]; App.toast(plain("exam.err.too_long")); }
+      if (codeGone(e)) return false;
+      if (e.code === "too_long") {
+        if (e.detail && e.detail.qid) delete S.pending[e.detail.qid];
+        App.toast(plain("exam.err.too_long"));
+        if (!(e.detail && e.detail.qid)) { setSaving("offline"); return false; } // all answers together too long: wait for the next change
+      }
       setSaving("offline");
       saveTimer = setTimeout(flush, RETRY);
       return false;
@@ -483,12 +488,23 @@
       return Api.call("submit", { code: S.code, attemptId: id }).then(finished);
     }).catch(function (e) {
       if (e && e.code === "done") return finished();
+      if (codeGone(e)) return;
       setSaving("offline");
       if (auto || remaining() <= 0) { setTimeout(function () { S.submitting = false; if (S.view === "take") send(true); }, RETRY); return; }
       S.submitting = false;
       if (sb) sb.disabled = false;
       App.toast(plain(errKey(e)));
     });
+  }
+  /* The code no longer works (staff sent a new one): stop saving — retrying a wrong code would pause everyone's codes —
+     keep the device copy and go back to the code page; entering the new code resumes the attempt with these answers. */
+  function codeGone(e) {
+    if (!e || (e.code !== "bad_code" && e.code !== "busy")) return false;
+    clearTimeout(saveTimer); stopTimer();
+    S.submitting = false; S.attempt = null; S.info = null;
+    S.error = { code: "code_changed" };
+    codeView();
+    return true;
   }
   function finished() {
     if (S.view !== "take") return;
