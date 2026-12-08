@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "aquatic-sports",
+  "title": "ชนิดกีฬาทางน้ำและการแข่งขัน",
+  "titleEn": "Aquatic sports and competitions",
+  "level": "A1",
+  "tracks": [
+    "aquatics"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจด้วยระบบ 2026-12-08] ชุดใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · ศัพท์กีฬาตาม docs/aquatics-terms.md (อภิฐานศัพท์ World Aquatics V1 2024) · ชุดใช้รวมทุกชนิดกีฬา คำเฉพาะกีฬามีช่อง sport · คำใหม่ที่ไม่มีใน WordNet 3.0 (คำประสม/ศัพท์เฉพาะ ตรวจความหมายจากคำประกอบและอภิฐานศัพท์): aquatics, open water swimming, high diving, artistic swimming, masters, swimming cap · [EXPERT] ให้ผู้ที่ทำงานด้านกีฬาทางน้ำยืนยันคำแปลไทย"
+  },
+  "words": [
+    {
+      "id": "aquatics",
+      "en": "aquatics",
+      "pos": "noun",
+      "th": "กีฬาทางน้ำ",
+      "ex": "Aquatics includes swimming, diving and water polo.",
+      "exTh": "กีฬาทางน้ำรวมถึงว่ายน้ำ กระโดดน้ำ และโปโลน้ำ",
+      "tip": "aquatics centre = ศูนย์กีฬาทางน้ำ",
+      "usuk": "US สะกด center"
+    },
+    {
+      "id": "swimming",
+      "sport": "swimming",
+      "en": "swimming",
+      "pos": "noun",
+      "th": "ว่ายน้ำ (ชนิดกีฬา)",
+      "ex": "Swimming starts on Monday.",
+      "exTh": "การแข่งขันว่ายน้ำเริ่มวันจันทร์"
+    },
+    {
+      "id": "open-water-swimming",
+      "sport": "openwater",
+      "en": "open water swimming",
+      "pos": "noun",
+      "th": "ว่ายน้ำโอเพ่นวอเตอร์",
+      "ex": "Open water swimming is in the sea or a lake.",
+      "exTh": "ว่ายน้ำโอเพ่นวอเตอร์แข่งในทะเลหรือทะเลสาบ"
+    },
+    {
+      "id": "diving",
+      "sport": "diving",
+      "en": "diving",
+      "pos": "noun",
+      "th": "กระโดดน้ำ",
+      "ex": "Diving is in the diving pool.",
+      "exTh": "กระโดดน้ำแข่งที่สระกระโดดน้ำ"
+    },
+    {
+      "id": "high-diving",
+      "sport": "highdiving",
+      "en": "high diving",
+      "pos": "noun",
+      "th": "กระโดดน้ำสูง",
+      "ex": "In high diving, women dive from 20 metres and men from 27 metres.",
+      "exTh": "ในกีฬากระโดดน้ำสูง ผู้หญิงกระโดดจากความสูง 20 เมตร และผู้ชาย 27 เมตร"
+    },
+    {
+      "id": "water-polo",
+      "sport": "waterpolo",
+      "en": "water polo",
+      "pos": "noun",
+      "th": "โปโลน้ำ",
+      "ex": "Water polo is a team sport with a ball.",
+      "exTh": "โปโลน้ำเป็นกีฬาประเภททีมที่ใช้ลูกบอล",
+      "tip": "ลำดับคำ: water polo ไม่ใช่ polo water · ใช้กริยา play: play water polo"
+    },
+    {
+      "id": "artistic-swimming",
+      "sport": "artistic",
+      "en": "artistic swimming",
+      "pos": "noun",
+      "th": "ว่ายน้ำลีลา",
+      "ex": "Artistic swimming is a sport with music.",
+      "exTh": "ว่ายน้ำลีลาเป็นกีฬาที่แสดงประกอบเพลง",
+      "tip": "ชื่อเดิมคือ synchronised swimming",
+      "usuk": "US สะกด synchronized"
+    },
+    {
+      "id": "masters",
+      "sport": "masters",
+      "en": "masters",
+      "pos": "noun",
+      "th": "มาสเตอร์ส (รุ่นอายุผู้ใหญ่)",
+      "ex": "My father swims in masters competitions.",
+      "exTh": "พ่อของฉันแข่งว่ายน้ำรุ่นมาสเตอร์ส",
+      "tip": "การแข่งขันสำหรับนักกีฬาผู้ใหญ่ แบ่งรุ่นตามช่วงอายุ"
+    },
+    {
+      "id": "freestyle",
+      "sport": "swimming",
+      "en": "freestyle",
+      "pos": "noun",
+      "th": "ฟรีสไตล์",
+      "ex": "She swims the 50 metres freestyle.",
+      "exTh": "เธอแข่งรายการ 50 เมตร ฟรีสไตล์"
+    },
+    {
+      "id": "backstroke",
+      "sport": "swimming",
+      "en": "backstroke",
+      "pos": "noun",
+      "th": "ท่ากรรเชียง",
+      "ex": "In backstroke, you swim on your back.",
+      "exTh": "ท่ากรรเชียงว่ายในท่านอนหงาย"
+    },
+    {
+      "id": "breaststroke",
+      "sport": "swimming",
+      "en": "breaststroke",
+      "pos": "noun",
+      "th": "ท่ากบ",
+      "ex": "Breaststroke is my favourite stroke.",
+      "exTh": "ท่ากบเป็นท่าว่ายที่ฉันชอบที่สุด",
+      "tip": "breast ออกเสียงว่า เบรสท์ (/brest/)"
+    },
+    {
+      "id": "butterfly",
+      "sport": "swimming",
+      "en": "butterfly",
+      "pos": "noun",
+      "th": "ท่าผีเสื้อ",
+      "ex": "Butterfly is a very hard stroke.",
+      "exTh": "ท่าผีเสื้อเป็นท่าว่ายที่ยากมาก"
+    },
+    {
+      "id": "relay",
+      "sport": "swimming",
+      "en": "relay",
+      "pos": "noun",
+      "th": "ว่ายผลัด",
+      "ex": "Our team is in the relay final.",
+      "exTh": "ทีมของเราเข้ารอบชิงชนะเลิศว่ายผลัด",
+      "tip": "ทีมละ 4 คน ว่ายคนละช่วง · ออกเสียง REE-lay"
+    },
+    {
+      "id": "heat",
+      "sport": "swimming",
+      "en": "heat",
+      "pos": "noun",
+      "th": "รอบคัดเลือก (ฮีต)",
+      "ex": "She swims in heat three.",
+      "exTh": "เธอว่ายในฮีตที่ 3",
+      "tip": "รอบคัดเลือกมีหลายฮีต จึงมักพูดว่า the heats · ผู้ที่เร็วที่สุดได้เข้ารอบต่อไป"
+    },
+    {
+      "id": "race",
+      "en": "race",
+      "pos": "noun",
+      "th": "การแข่งหนึ่งรายการ (เช่น 50 ม. ฟรีสไตล์)",
+      "ex": "The next race starts in five minutes.",
+      "exTh": "รายการถัดไปจะเริ่มในอีก 5 นาที"
+    },
+    {
+      "id": "final",
+      "en": "final",
+      "pos": "noun",
+      "th": "รอบชิงชนะเลิศ",
+      "ex": "The final is at seven o'clock tonight.",
+      "exTh": "รอบชิงชนะเลิศแข่งคืนนี้เวลาหนึ่งทุ่ม"
+    },
+    {
+      "id": "springboard",
+      "sport": "diving",
+      "en": "springboard",
+      "pos": "noun",
+      "th": "สปริงบอร์ด (กระดานสปริง)",
+      "ex": "The springboard is three metres high.",
+      "exTh": "สปริงบอร์ดสูง 3 เมตร"
+    },
+    {
+      "id": "platform",
+      "sport": "diving",
+      "en": "platform",
+      "pos": "noun",
+      "th": "แพลตฟอร์ม (หอกระโดด)",
+      "ex": "She dives from the ten-metre platform.",
+      "exTh": "เธอกระโดดจากแพลตฟอร์มสูง 10 เมตร",
+      "tip": "ที่สถานีรถไฟ platform แปลว่า ชานชาลา"
+    },
+    {
+      "id": "match",
+      "sport": "waterpolo",
+      "en": "match",
+      "pos": "noun",
+      "th": "การแข่งขันหนึ่งนัด",
+      "ex": "The water polo match starts at three.",
+      "exTh": "โปโลน้ำนัดนี้เริ่มบ่ายสามโมง"
+    },
+    {
+      "id": "player",
+      "sport": "waterpolo",
+      "en": "player",
+      "pos": "noun",
+      "th": "ผู้เล่น",
+      "ex": "Each team has seven players in the water.",
+      "exTh": "แต่ละทีมมีผู้เล่นในน้ำ 7 คน"
+    },
+    {
+      "id": "goalkeeper",
+      "sport": "waterpolo",
+      "en": "goalkeeper",
+      "pos": "noun",
+      "th": "ผู้รักษาประตู",
+      "ex": "The goalkeeper wears a red cap.",
+      "exTh": "ผู้รักษาประตูสวมหมวกสีแดง"
+    },
+    {
+      "id": "goal",
+      "sport": "waterpolo",
+      "en": "goal",
+      "pos": "noun",
+      "th": "ประตู (ที่ทำได้)",
+      "ex": "She scored three goals.",
+      "exTh": "เธอทำได้ 3 ประตู",
+      "tip": "score a goal = ทำประตู"
+    },
+    {
+      "id": "score",
+      "en": "score",
+      "pos": "noun",
+      "th": "คะแนน",
+      "ex": "What's the score?",
+      "exTh": "ตอนนี้คะแนนเท่าไร"
+    },
+    {
+      "id": "routine",
+      "sport": "artistic",
+      "en": "routine",
+      "pos": "noun",
+      "th": "ชุดท่าแสดง (รูทีน)",
+      "ex": "Their team routine has beautiful music.",
+      "exTh": "ชุดท่าแสดงประเภททีมของพวกเขามีเพลงไพเราะ",
+      "tip": "ในชีวิตประจำวัน routine แปลว่า กิจวัตร"
+    },
+    {
+      "id": "duet",
+      "sport": "artistic",
+      "en": "duet",
+      "pos": "noun",
+      "th": "ประเภทคู่",
+      "ex": "Mai and Fern swim in the duet.",
+      "exTh": "ใหม่กับเฟิร์นแข่งประเภทคู่"
+    },
+    {
+      "id": "medal",
+      "en": "medal",
+      "pos": "noun",
+      "th": "เหรียญรางวัล",
+      "ex": "He won a gold medal.",
+      "exTh": "เขาได้เหรียญทอง"
+    },
+    {
+      "id": "competition",
+      "en": "competition",
+      "pos": "noun",
+      "th": "การแข่งขัน (ทั้งรายการ)",
+      "ex": "The competition is from 5 to 10 May.",
+      "exTh": "การแข่งขันจัดวันที่ 5–10 พฤษภาคม"
+    },
+    {
+      "id": "swimming-cap",
+      "en": "swimming cap",
+      "pos": "noun",
+      "th": "หมวกว่ายน้ำ",
+      "ex": "Please wear a swimming cap in the pool.",
+      "exTh": "กรุณาสวมหมวกว่ายน้ำในสระ",
+      "usuk": "US มักพูด swim cap"
+    },
+    {
+      "id": "goggles",
+      "en": "goggles",
+      "pos": "noun",
+      "th": "แว่นตาว่ายน้ำ",
+      "ex": "Don't forget your goggles.",
+      "exTh": "อย่าลืมแว่นตาว่ายน้ำ",
+      "tip": "ใช้รูปพหูพจน์เสมอ: my goggles · หนึ่งอัน = a pair of goggles"
+    },
+    {
+      "id": "swimsuit",
+      "en": "swimsuit",
+      "pos": "noun",
+      "th": "ชุดว่ายน้ำ",
+      "ex": "My swimsuit is in my bag.",
+      "exTh": "ชุดว่ายน้ำของฉันอยู่ในกระเป๋า",
+      "tip": "UK พูด swimming costume ได้ด้วย · กติกาใช้คำรวมว่า swimwear"
+    }
+  ]
+}

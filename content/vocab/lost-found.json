@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "lost-found",
+  "title": "ของหายและการบรรยายสิ่งของ",
+  "titleEn": "Lost property and describing things",
+  "level": "A2",
+  "tracks": [
+    "core",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจด้วยระบบ 2026-12-08] ชุดใหม่: ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (วลี ตรวจความหมายจากคำประกอบ): look for, belong to, lost and found, police station"
+  },
+  "words": [
+    {
+      "id": "wallet",
+      "en": "wallet",
+      "pos": "noun",
+      "th": "กระเป๋าสตางค์",
+      "ex": "I can't find my wallet.",
+      "exTh": "ฉันหากระเป๋าสตางค์ไม่เจอ",
+      "usuk": "UK ใช้ purse กับกระเป๋าสตางค์ของผู้หญิงได้ด้วย · ส่วน US ใช้ purse หมายถึงกระเป๋าถือ"
+    },
+    {
+      "id": "handbag",
+      "en": "handbag",
+      "pos": "noun",
+      "th": "กระเป๋าถือ",
+      "ex": "She left her handbag on the chair.",
+      "exTh": "เธอลืมกระเป๋าถือไว้บนเก้าอี้",
+      "usuk": "US มักพูด purse"
+    },
+    {
+      "id": "backpack",
+      "en": "backpack",
+      "pos": "noun",
+      "th": "กระเป๋าเป้",
+      "ex": "My backpack is dark blue.",
+      "exTh": "กระเป๋าเป้ของฉันสีน้ำเงินเข้ม",
+      "usuk": "UK เรียก rucksack ได้ด้วย"
+    },
+    {
+      "id": "suitcase",
+      "en": "suitcase",
+      "pos": "noun",
+      "th": "กระเป๋าเดินทาง",
+      "ex": "Is this your suitcase?",
+      "exTh": "นี่กระเป๋าเดินทางของคุณใช่ไหม"
+    },
+    {
+      "id": "earphones",
+      "en": "earphones",
+      "pos": "noun",
+      "th": "หูฟัง",
+      "ex": "I lost my earphones on the train.",
+      "exTh": "ฉันทำหูฟังหายบนรถไฟ"
+    },
+    {
+      "id": "glasses",
+      "en": "glasses",
+      "pos": "noun",
+      "th": "แว่นตา",
+      "ex": "Have you seen my glasses?",
+      "exTh": "คุณเห็นแว่นตาของฉันไหม",
+      "tip": "ใช้รูปพหูพจน์เสมอ: my glasses · หนึ่งอัน = a pair of glasses"
+    },
+    {
+      "id": "sunglasses",
+      "en": "sunglasses",
+      "pos": "noun",
+      "th": "แว่นกันแดด",
+      "ex": "These sunglasses were on the table.",
+      "exTh": "แว่นกันแดดอันนี้วางอยู่บนโต๊ะ"
+    },
+    {
+      "id": "jacket",
+      "en": "jacket",
+      "pos": "noun",
+      "th": "เสื้อแจ็กเก็ต",
+      "ex": "I left my jacket in the meeting room.",
+      "exTh": "ฉันลืมเสื้อแจ็กเก็ตไว้ในห้องประชุม"
+    },
+    {
+      "id": "lose",
+      "en": "lose",
+      "pos": "verb",
+      "th": "ทำหาย",
+      "ex": "Don't lose your room key.",
+      "exTh": "อย่าทำกุญแจห้องหาย",
+      "tip": "lose – lost – lost · lost ใช้เป็นคำคุณศัพท์ได้ เช่น I'm lost. = ฉันหลงทาง"
+    },
+    {
+      "id": "leave",
+      "en": "leave",
+      "pos": "verb",
+      "th": "ลืมไว้ หรือทิ้งไว้ (ที่ใดที่หนึ่ง)",
+      "ex": "Did you leave your phone in the taxi?",
+      "exTh": "คุณลืมโทรศัพท์ไว้ในแท็กซี่หรือเปล่า",
+      "tip": "ลืมของไว้ที่ใดใช้ leave: I left it on the bus. (ไม่ใช่ I forgot it on the bus.) · leave – left – left"
+    },
+    {
+      "id": "drop",
+      "en": "drop",
+      "pos": "verb",
+      "th": "ทำตก",
+      "ex": "I think I dropped my key card here.",
+      "exTh": "ฉันคิดว่าทำคีย์การ์ดตกไว้ตรงนี้",
+      "tip": "drop – dropped – dropped"
+    },
+    {
+      "id": "look-for",
+      "en": "look for",
+      "pos": "phrase",
+      "th": "มองหา ตามหา",
+      "ex": "I'm looking for my sunglasses.",
+      "exTh": "ฉันกำลังหาแว่นกันแดดอยู่",
+      "blank": "looking for",
+      "tip": "look for = กำลังหา · find = หาเจอ"
+    },
+    {
+      "id": "describe",
+      "en": "describe",
+      "pos": "verb",
+      "th": "บรรยายลักษณะ",
+      "ex": "Can you describe your bag?",
+      "exTh": "ช่วยบรรยายลักษณะกระเป๋าของคุณได้ไหม"
+    },
+    {
+      "id": "material",
+      "en": "material",
+      "pos": "noun",
+      "th": "วัสดุ",
+      "ex": "What material is it?",
+      "exTh": "ทำจากวัสดุอะไร"
+    },
+    {
+      "id": "leather",
+      "en": "leather",
+      "pos": "noun",
+      "th": "หนัง (วัสดุ)",
+      "ex": "It's a leather bag.",
+      "exTh": "เป็นกระเป๋าหนัง"
+    },
+    {
+      "id": "plastic",
+      "en": "plastic",
+      "pos": "noun",
+      "th": "พลาสติก",
+      "ex": "The case is made of plastic.",
+      "exTh": "เคสทำจากพลาสติก"
+    },
+    {
+      "id": "metal",
+      "en": "metal",
+      "pos": "noun",
+      "th": "โลหะ",
+      "ex": "It's a metal water bottle.",
+      "exTh": "เป็นขวดน้ำโลหะ"
+    },
+    {
+      "id": "cotton",
+      "en": "cotton",
+      "pos": "noun",
+      "th": "ผ้าฝ้าย",
+      "ex": "This T-shirt is made of cotton.",
+      "exTh": "เสื้อยืดตัวนี้ทำจากผ้าฝ้าย"
+    },
+    {
+      "id": "striped",
+      "en": "striped",
+      "pos": "adjective",
+      "th": "ลายทาง",
+      "ex": "He has a striped umbrella.",
+      "exTh": "เขามีร่มลายทาง"
+    },
+    {
+      "id": "dark",
+      "en": "dark",
+      "pos": "adjective",
+      "th": "(สี) เข้ม",
+      "ex": "It's dark green.",
+      "exTh": "เป็นสีเขียวเข้ม"
+    },
+    {
+      "id": "light",
+      "en": "light",
+      "pos": "adjective",
+      "th": "(สี) อ่อน",
+      "ex": "She wore a light blue jacket.",
+      "exTh": "เธอใส่เสื้อแจ็กเก็ตสีฟ้าอ่อน",
+      "tip": "light ที่เป็นคำนามแปลว่า ไฟ เช่น turn on the light"
+    },
+    {
+      "id": "large",
+      "en": "large",
+      "pos": "adjective",
+      "th": "ใหญ่",
+      "ex": "It's a large black suitcase.",
+      "exTh": "เป็นกระเป๋าเดินทางสีดำใบใหญ่",
+      "tip": "large ใช้บอกขนาดในงานบริการและบนป้าย · พูดทั่วไปใช้ big ได้"
+    },
+    {
+      "id": "small",
+      "en": "small",
+      "pos": "adjective",
+      "th": "เล็ก",
+      "ex": "It's a small key.",
+      "exTh": "เป็นกุญแจดอกเล็ก"
+    },
+    {
+      "id": "brand",
+      "en": "brand",
+      "pos": "noun",
+      "th": "ยี่ห้อ",
+      "ex": "What brand is your phone?",
+      "exTh": "โทรศัพท์ของคุณยี่ห้ออะไร"
+    },
+    {
+      "id": "inside",
+      "en": "inside",
+      "pos": "adverb",
+      "th": "ข้างใน",
+      "ex": "What's inside?",
+      "exTh": "ข้างในมีอะไรบ้าง"
+    },
+    {
+      "id": "belong-to",
+      "en": "belong to",
+      "pos": "phrase",
+      "th": "เป็นของ (ใคร)",
+      "ex": "Does this belong to you?",
+      "exTh": "ของชิ้นนี้เป็นของคุณใช่ไหม"
+    },
+    {
+      "id": "collect",
+      "en": "collect",
+      "pos": "verb",
+      "th": "มารับ (ของ)",
+      "ex": "You can collect it at the front desk.",
+      "exTh": "คุณมารับได้ที่เคาน์เตอร์ด้านหน้า"
+    },
+    {
+      "id": "lost-and-found",
+      "en": "lost and found",
+      "pos": "phrase",
+      "th": "แผนกรับแจ้งของหาย",
+      "ex": "Ask at the lost and found.",
+      "exTh": "สอบถามได้ที่แผนกรับแจ้งของหาย",
+      "usuk": "UK มักใช้ lost property (office)"
+    },
+    {
+      "id": "police-station",
+      "en": "police station",
+      "pos": "noun",
+      "th": "สถานีตำรวจ",
+      "ex": "Where is the nearest police station?",
+      "exTh": "สถานีตำรวจที่ใกล้ที่สุดอยู่ที่ไหน"
+    },
+    {
+      "id": "pocket",
+      "en": "pocket",
+      "pos": "noun",
+      "th": "กระเป๋าเสื้อหรือกางเกง (ช่องใส่ของ)",
+      "ex": "My keys are in my pocket.",
+      "exTh": "กุญแจอยู่ในกระเป๋ากางเกงของฉัน"
+    }
+  ]
+}

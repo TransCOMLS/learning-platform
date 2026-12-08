@@ -1,0 +1,319 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-07",
+  "title": "คำกริยาที่ใช้ทุกวันและการขอให้ช่วย",
+  "titleEn": "Everyday actions and asking for help",
+  "level": "S",
+  "tracks": [
+    "core"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจโดยระบบ 2026-12-08] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "ใช้คำกริยาพื้นฐานที่ใช้ทุกวันได้ เช่น come, give, use, send",
+    "ขอให้ช่วย และขออนุญาตอย่างสุภาพด้วย Can you…? / Can I…?",
+    "พูดสิ่งที่ต้องการด้วย want to และ need"
+  ],
+  "vocab": [
+    "everyday-actions",
+    "visitors-directions"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ประโยคสั้น ๆ อย่าง Please sit down. หรือ Can you help me? ใช้ได้ทุกวันทั้งที่ทำงานและนอกงาน บทนี้ฝึกคำกริยาพื้นฐาน การเชิญ การขอให้ช่วย และการขออนุญาตอย่างสุภาพ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Please come in.",
+          "th": "เชิญเข้ามาค่ะ / ครับ"
+        },
+        {
+          "en": "Please sit down.",
+          "th": "เชิญนั่งค่ะ / ครับ"
+        },
+        {
+          "en": "Can you help me, please?",
+          "th": "ช่วยฉันหน่อยได้ไหม"
+        },
+        {
+          "en": "Can I use your phone?",
+          "th": "ขอใช้โทรศัพท์ของคุณได้ไหม",
+          "note": "Can I…? = ขออนุญาตทำ"
+        },
+        {
+          "en": "Please give this to Mr Lee.",
+          "th": "กรุณาส่งสิ่งนี้ให้คุณลี"
+        },
+        {
+          "en": "I need a pen.",
+          "th": "ฉันต้องการปากกา"
+        },
+        {
+          "en": "I want to send an email.",
+          "th": "ฉันอยากส่งอีเมล"
+        },
+        {
+          "en": "Sorry, I don't understand.",
+          "th": "ขอโทษ ฉันไม่เข้าใจ"
+        },
+        {
+          "en": "Please come with me.",
+          "th": "เชิญตามฉันมาค่ะ / ครับ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "Please + กริยา · Can you / Can I · want to",
+      "text": "ขอให้ทำอะไรใช้ Please + กริยารูปปกติ (Please sit down.) ขอให้คนอื่นช่วยใช้ Can you + กริยา? ขออนุญาตทำเองใช้ Can I + กริยา? อยากทำอะไรใช้ want to + กริยา ส่วน need ตามด้วยของได้เลย (I need a pen.) หรือ need to + กริยา",
+      "compare": [
+        {
+          "wrong": "Please to sit down.",
+          "right": "Please sit down.",
+          "why": "หลัง Please ใช้กริยาได้เลย ไม่ต้องมี to"
+        },
+        {
+          "wrong": "You can help me?",
+          "right": "Can you help me?",
+          "why": "คำถามต้องย้าย can ขึ้นหน้าประโยค ไม่ใช่แค่ขึ้นเสียงท้ายแบบภาษาไทย"
+        },
+        {
+          "wrong": "I want go home.",
+          "right": "I want to go home.",
+          "why": "want ตามด้วยกริยาต้องมี to คั่น: want to go"
+        },
+        {
+          "wrong": "I need to a pen.",
+          "right": "I need a pen.",
+          "why": "need ตามด้วยของได้เลย ใช้ need to เฉพาะเมื่อตามด้วยกริยา เช่น I need to go."
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: เสียงท้ายคำกริยา",
+      "text": "ออกเสียงท้ายคำกริยาให้ชัด และขึ้นเสียงสูงท้ายคำถาม Yes/No",
+      "items": [
+        {
+          "en": "help",
+          "note": "มีเสียง p ท้ายเบา ๆ: เฮลพ์"
+        },
+        {
+          "en": "need",
+          "note": "เสียง d ท้าย: นีด"
+        },
+        {
+          "en": "ask",
+          "note": "เสียง s และ k ท้าย: อาสก์"
+        },
+        {
+          "en": "look",
+          "note": "เสียง k ท้ายสั้น ๆ"
+        },
+        {
+          "en": "give",
+          "note": "เสียง v ท้าย กัดริมฝีปากล่างเบา ๆ"
+        },
+        {
+          "en": "Can you help me?",
+          "note": "คำถาม Yes/No ขึ้นเสียงสูงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ที่เคาน์เตอร์ต้อนรับ",
+      "lines": [
+        {
+          "who": "Tom",
+          "en": "Hello. Can you help me, please?",
+          "th": "สวัสดีครับ ช่วยผมหน่อยได้ไหมครับ"
+        },
+        {
+          "who": "Mai",
+          "en": "Of course. How can I help?",
+          "th": "ได้ค่ะ ให้ช่วยอะไรคะ"
+        },
+        {
+          "who": "Tom",
+          "en": "I have a meeting with Mr Lee at ten.",
+          "th": "ผมมีนัดประชุมกับคุณลีตอนสิบโมง"
+        },
+        {
+          "who": "Mai",
+          "en": "OK. Please write your name here.",
+          "th": "ค่ะ กรุณาเขียนชื่อตรงนี้ค่ะ"
+        },
+        {
+          "who": "Tom",
+          "en": "Can I use your pen?",
+          "th": "ขอใช้ปากกาของคุณได้ไหมครับ"
+        },
+        {
+          "who": "Mai",
+          "en": "Sure. Here you are.",
+          "th": "ได้ค่ะ นี่ค่ะ"
+        },
+        {
+          "who": "Tom",
+          "en": "Thank you.",
+          "th": "ขอบคุณครับ"
+        },
+        {
+          "who": "Mai",
+          "en": "Please sit down and wait. Mr Lee is coming.",
+          "th": "เชิญนั่งรอสักครู่นะคะ คุณลีกำลังมาค่ะ"
+        }
+      ],
+      "note": {
+        "text": "How can I help? เป็นคำถามสุภาพที่พนักงานใช้ทักลูกค้าหรือผู้มาติดต่อ ส่วน Mr Lee is coming. หมายถึงคุณลีกำลังเดินมา · UK เขียน Mr ไม่มีจุด ส่วน US เขียน Mr. มีจุด"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่คำกริยากับความหมาย",
+          "pairs": [
+            [
+              "give",
+              "ให้"
+            ],
+            [
+              "bring",
+              "นำมา"
+            ],
+            [
+              "send",
+              "ส่ง"
+            ],
+            [
+              "tell",
+              "บอก"
+            ],
+            [
+              "ask",
+              "ถาม"
+            ]
+          ],
+          "explain": "คำกริยาเหล่านี้ใช้บ่อยมากในที่ทำงาน เช่น send an email, ask a question, bring your ID card"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อใดใช้เชิญแขกนั่งได้ถูกต้อง",
+          "options": [
+            {
+              "text": "Please sit down."
+            },
+            {
+              "text": "Please to sit down.",
+              "why": "หลัง Please ไม่ต้องมี to"
+            },
+            {
+              "text": "Please sitting down.",
+              "why": "หลัง Please ใช้กริยารูปปกติ ไม่เติม -ing"
+            }
+          ],
+          "answer": 0,
+          "explain": "Please + กริยารูปปกติ เช่น Please sit down. Please come in."
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันอยากส่งอีเมลฉบับนี้",
+          "sentence": "I want ___ send this email.",
+          "answers": [
+            "to"
+          ],
+          "explain": "want ตามด้วยกริยาต้องมี to เช่น want to send, want to go"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นคำถามขอให้ช่วย",
+          "answer": "Can you help me",
+          "explain": "คำถามขอให้ช่วยขึ้นต้นด้วย Can you … ? และขึ้นเสียงสูงท้ายประโยค"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "เชิญตามฉันมา"
+            },
+            {
+              "text": "เชิญเข้ามา",
+              "why": "เชิญเข้ามาคือ Please come in."
+            },
+            {
+              "text": "กรุณารอสักครู่",
+              "why": "กรุณารอสักครู่คือ Please wait a moment."
+            }
+          ],
+          "answer": 0,
+          "explain": "Please come with me. = เชิญตามฉันมา ใช้ตอนพาแขกไปห้องประชุมหรือไปพบคน",
+          "say": "Please come with me."
+        },
+        {
+          "type": "choice",
+          "q": "ชงกาแฟ ใช้กริยาคำใด",
+          "options": [
+            {
+              "text": "make coffee"
+            },
+            {
+              "text": "do coffee",
+              "why": "do ใช้กับงานหรือกิจกรรม เช่น do the work"
+            },
+            {
+              "text": "cook coffee",
+              "why": "cook ใช้กับการทำอาหารด้วยความร้อน ไม่ใช้กับการชงเครื่องดื่ม"
+            }
+          ],
+          "answer": 0,
+          "explain": "ชงกาแฟหรือชงชาใช้ make: make coffee, make tea"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ขอใช้คอมพิวเตอร์เครื่องนี้ได้ไหม",
+          "sentence": "Can I ___ this computer?",
+          "answers": [
+            "use"
+          ],
+          "explain": "ขออนุญาตใช้ของใช้ Can I use …? เช่น Can I use your phone?"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ขอให้ช่วยและเชิญแขก",
+      "prompt": "เขียนประโยค 4 ประโยคที่คุณจะใช้ในที่ทำงาน: เชิญแขกเข้ามา เชิญนั่ง ขอให้เพื่อนร่วมงานช่วย และขออนุญาตใช้ของของคนอื่น",
+      "model": [
+        "Please come in.",
+        "Please sit down.",
+        "Can you help me, please?",
+        "Can I use your printer?"
+      ],
+      "checklist": [
+        "หลัง Please ใช้กริยาได้เลย ไม่มี to",
+        "คำถามขึ้นต้นด้วย Can you หรือ Can I",
+        "ใส่ please ให้สุภาพ",
+        "ใช้ want to หรือ need ถูกต้อง (ถ้ามี)"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner (CEFR pre-A1). Play a visitor at my office reception. Ask me for help with simple things, one at a time. I will answer with short polite sentences like 'Please sit down.' or 'Can I help you?'. Correct my mistakes and explain them in Thai."
+    }
+  ]
+}

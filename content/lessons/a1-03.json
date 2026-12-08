@@ -1,0 +1,329 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-03",
+  "title": "โลกของกีฬาทางน้ำ",
+  "titleEn": "The world of aquatics",
+  "level": "A1",
+  "tracks": [
+    "aquatics"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-08",
+    "notes": "[ตรวจโดยระบบ 2026-12-08] เจ้าของอนุมัติให้บทเรียนขึ้นแบบ checked (7 ธ.ค. 2569): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed · ศัพท์กีฬาตาม docs/aquatics-terms.md · บทใช้รวมทุกชนิดกีฬา (ไม่มี sports) · [EXPERT] ให้ผู้ที่ทำงานด้านกีฬาทางน้ำยืนยันคำแปลไทยของชื่อรายการ"
+  },
+  "goals": [
+    "เรียกชื่อกีฬาทางน้ำทั้ง 7 ประเภทเป็นภาษาอังกฤษได้",
+    "บอกเวลาและสถานที่แข่งขันของแต่ละรายการให้ผู้มาเยือนได้",
+    "รู้ชื่อท่าว่ายน้ำ รอบการแข่งขัน และอุปกรณ์พื้นฐาน"
+  ],
+  "vocab": [
+    "aquatic-sports",
+    "pool-venue",
+    "people-roles"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "ในงานแข่งขันกีฬาทางน้ำ ผู้ชม นักกีฬา และสื่อจากต่างประเทศมักถามว่ามีกีฬาอะไรบ้าง แข่งที่ไหน เมื่อไร บทนี้ฝึกชื่อกีฬาทางน้ำ ท่าว่าย รอบการแข่งขัน และการตอบคำถามที่จุดประชาสัมพันธ์ ใช้ได้กับทุกชนิดกีฬา"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "What sports are on today?",
+          "th": "วันนี้มีแข่งกีฬาอะไรบ้าง"
+        },
+        {
+          "en": "Swimming is in the main pool.",
+          "th": "ว่ายน้ำแข่งที่สระหลัก"
+        },
+        {
+          "en": "Diving starts at two o'clock.",
+          "th": "กระโดดน้ำเริ่มบ่ายสองโมง"
+        },
+        {
+          "en": "The heats are this morning.",
+          "th": "รอบคัดเลือกแข่งเช้านี้"
+        },
+        {
+          "en": "The final is tonight.",
+          "th": "รอบชิงชนะเลิศแข่งคืนนี้"
+        },
+        {
+          "en": "The water polo match starts at three.",
+          "th": "โปโลน้ำนัดนี้เริ่มบ่ายสามโมง"
+        },
+        {
+          "en": "Open water swimming is at the beach.",
+          "th": "ว่ายน้ำโอเพ่นวอเตอร์แข่งที่ชายหาด"
+        },
+        {
+          "en": "Is there a ticket for the final?",
+          "th": "มีตั๋วรอบชิงชนะเลิศไหม"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ชื่อกีฬาและกริยาที่ใช้คู่กัน",
+      "text": "ชื่อกีฬาไม่ใช้ a หรือ the (Diving starts at two.) กีฬาที่เป็นเกมใช้ play (play water polo) แต่กีฬาที่ลงท้าย -ing มักใช้กริยาของมันเอง (I swim. / I dive.) หรือ do (do artistic swimming) อุปกรณ์ที่มีสองข้าง เช่น goggles ใช้รูปพหูพจน์เสมอ",
+      "compare": [
+        {
+          "wrong": "Polo water starts at three.",
+          "right": "Water polo starts at three.",
+          "why": "ชื่อกีฬาคือ water polo ลำดับคำกลับจากที่คนไทยมักพูด"
+        },
+        {
+          "wrong": "I play swimming.",
+          "right": "I swim.",
+          "why": "play ใช้กับกีฬาที่เป็นเกมมีลูกบอล เช่น play water polo ส่วนว่ายน้ำใช้กริยา swim"
+        },
+        {
+          "wrong": "I work in the diving.",
+          "right": "I work in diving.",
+          "why": "ชื่อกีฬาไม่ใส่ the"
+        },
+        {
+          "wrong": "I have a goggles.",
+          "right": "I have a pair of goggles.",
+          "why": "goggles เป็นพหูพจน์เสมอ นับเป็นอันใช้ a pair of goggles หรือพูดว่า my goggles"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: ชื่อกีฬาและท่าว่าย",
+      "text": "เน้นพยางค์ที่ตัวหนังสือใหญ่ในหมายเหตุ และออกเสียงท้ายคำให้ชัด",
+      "items": [
+        {
+          "en": "water polo",
+          "note": "WA-ter PO-lo · เน้นพยางค์แรกของทั้งสองคำ"
+        },
+        {
+          "en": "artistic swimming",
+          "note": "ar-TIS-tic · เน้นพยางค์กลาง"
+        },
+        {
+          "en": "breaststroke",
+          "note": "breast ออกเสียง เบรสท์ ไม่ใช่ บรีสท์"
+        },
+        {
+          "en": "butterfly",
+          "note": "BUT-ter-fly · เน้นพยางค์แรก"
+        },
+        {
+          "en": "relay",
+          "note": "REE-lay · เน้นพยางค์แรก"
+        },
+        {
+          "en": "goggles",
+          "note": "มีเสียง z ท้าย: ก็อกเกิลซ์"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ที่จุดประชาสัมพันธ์ของงานแข่งขัน",
+      "lines": [
+        {
+          "who": "Anna",
+          "en": "Hi. What sports are on this week?",
+          "th": "สวัสดีค่ะ สัปดาห์นี้มีแข่งกีฬาอะไรบ้างคะ"
+        },
+        {
+          "who": "Pim",
+          "en": "Swimming, diving, water polo and artistic swimming.",
+          "th": "ว่ายน้ำ กระโดดน้ำ โปโลน้ำ และว่ายน้ำลีลาค่ะ"
+        },
+        {
+          "who": "Anna",
+          "en": "Great. When is the water polo match today?",
+          "th": "ดีจัง วันนี้โปโลน้ำแข่งกี่โมงคะ"
+        },
+        {
+          "who": "Pim",
+          "en": "At three o'clock in the main pool.",
+          "th": "บ่ายสามโมงที่สระหลักค่ะ"
+        },
+        {
+          "who": "Anna",
+          "en": "And swimming?",
+          "th": "แล้วว่ายน้ำล่ะคะ"
+        },
+        {
+          "who": "Pim",
+          "en": "The relay heats are this morning, and the final is tonight at seven.",
+          "th": "รอบคัดเลือกว่ายผลัดแข่งเช้านี้ และรอบชิงชนะเลิศคืนนี้หนึ่งทุ่มค่ะ"
+        },
+        {
+          "who": "Anna",
+          "en": "Can I buy a ticket for the final here?",
+          "th": "ซื้อตั๋วรอบชิงชนะเลิศที่นี่ได้ไหมคะ"
+        },
+        {
+          "who": "Pim",
+          "en": "Yes, you can. Here's a schedule, too.",
+          "th": "ได้ค่ะ นี่ตารางการแข่งขันด้วยนะคะ"
+        }
+      ],
+      "note": {
+        "text": "schedule = ตารางการแข่งขัน · UK ออกเสียง เชด-ยูล ส่วน US ออกเสียง สเกจ-ยูล ทั้งสองแบบถูก"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่ชื่อกีฬากับความหมาย",
+          "pairs": [
+            [
+              "diving",
+              "กระโดดน้ำ"
+            ],
+            [
+              "high diving",
+              "กระโดดน้ำสูง"
+            ],
+            [
+              "water polo",
+              "โปโลน้ำ"
+            ],
+            [
+              "artistic swimming",
+              "ว่ายน้ำลีลา"
+            ],
+            [
+              "open water swimming",
+              "ว่ายน้ำโอเพ่นวอเตอร์"
+            ],
+            [
+              "masters",
+              "รุ่นอายุผู้ใหญ่ (มาสเตอร์ส)"
+            ]
+          ],
+          "explain": "กีฬาทางน้ำมีหลายชนิด รู้ชื่อภาษาอังกฤษทั้งหมดช่วยให้ตอบคำถามผู้มาเยือนได้ถูกจุด"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อใดเขียนชื่อกีฬา โปโลน้ำ ถูกต้อง",
+          "options": [
+            {
+              "text": "water polo"
+            },
+            {
+              "text": "polo water",
+              "why": "ลำดับคำผิด คำว่า water ต้องอยู่หน้า"
+            },
+            {
+              "text": "waterpolo",
+              "why": "ในกติกาและชื่อทางการเขียนแยกเป็นสองคำ"
+            }
+          ],
+          "answer": 0,
+          "explain": "ชื่อที่ถูกคือ water polo สองคำ water อยู่หน้า"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อใดถูกต้อง",
+          "options": [
+            {
+              "text": "She swims in the relay."
+            },
+            {
+              "text": "She plays swimming in the relay.",
+              "why": "play ไม่ใช้กับว่ายน้ำ ใช้กับกีฬาที่เป็นเกม"
+            },
+            {
+              "text": "She does swims in the relay.",
+              "why": "does กับ swims ใช้ซ้อนกันไม่ได้"
+            }
+          ],
+          "answer": 0,
+          "explain": "ว่ายน้ำใช้กริยา swim: She swims. ส่วน play ใช้กับ water polo"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: อย่าลืมแว่นตาว่ายน้ำ",
+          "sentence": "Don't forget your ___.",
+          "answers": [
+            "goggles"
+          ],
+          "explain": "แว่นตาว่ายน้ำคือ goggles ใช้รูปพหูพจน์เสมอ"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำ: รอบชิงชนะเลิศว่ายผลัดแข่งคืนนี้",
+          "answer": "The relay final is tonight",
+          "explain": "ประโยคบอกเวลาแข่ง: The + รายการ + is + เวลา เช่น The relay final is tonight."
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "กระโดดน้ำเริ่มบ่ายสองโมงที่สระกระโดดน้ำ"
+            },
+            {
+              "text": "ว่ายน้ำเริ่มบ่ายสองโมงที่สระหลัก",
+              "why": "ได้ยินคำว่า diving ไม่ใช่ swimming"
+            },
+            {
+              "text": "กระโดดน้ำเริ่มบ่ายสามโมงที่สระกระโดดน้ำ",
+              "why": "ได้ยิน two o'clock คือบ่ายสองโมง ไม่ใช่สามโมง"
+            }
+          ],
+          "answer": 0,
+          "explain": "Diving starts at two o'clock in the diving pool. = กระโดดน้ำเริ่มบ่ายสองโมงที่สระกระโดดน้ำ",
+          "say": "Diving starts at two o'clock in the diving pool."
+        },
+        {
+          "type": "choice",
+          "q": "ท่า backstroke คือท่าใด",
+          "options": [
+            {
+              "text": "ท่ากรรเชียง (ว่ายหงาย)"
+            },
+            {
+              "text": "ท่ากบ",
+              "why": "ท่ากบคือ breaststroke"
+            },
+            {
+              "text": "ท่าผีเสื้อ",
+              "why": "ท่าผีเสื้อคือ butterfly"
+            }
+          ],
+          "answer": 0,
+          "explain": "backstroke = ท่ากรรเชียง ว่ายในท่านอนหงาย (back = หลัง)"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ตอบคำถามผู้มาเยือน",
+      "prompt": "สมมติว่าคุณประจำจุดประชาสัมพันธ์ของงานแข่งขัน เขียนคำตอบภาษาอังกฤษสำหรับคำถาม: วันนี้มีกีฬาอะไร โปโลน้ำแข่งกี่โมงที่ไหน และรอบชิงชนะเลิศว่ายน้ำแข่งเมื่อไร (ใช้ข้อมูลสมมติ)",
+      "model": [
+        "Today we have swimming, diving and water polo.",
+        "The water polo match is at four o'clock in the main pool.",
+        "The swimming final is tonight at seven.",
+        "Here's a schedule."
+      ],
+      "checklist": [
+        "ชื่อกีฬาไม่ใส่ a หรือ the",
+        "เขียน water polo ลำดับถูก",
+        "บอกเวลาด้วย at และสถานที่ด้วย in the …",
+        "ใช้ final และ heats ถูกความหมาย"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai A1 learner who works at an aquatics competition (swimming, diving, water polo, artistic swimming, open water swimming). Play a visitor at the information desk and ask me simple questions about sports, times and places, one at a time. Use made-up times. Correct my English and explain mistakes in Thai."
+    }
+  ]
+}

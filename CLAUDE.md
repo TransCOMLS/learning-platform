@@ -246,7 +246,10 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       2026-12-07 (owner: "more lessons, more variety, graded by level" + "more interactive and fun" + "TH Sarabun New as the main
       font"): 12 new lessons live as `checked` — S: s-01, s-02, s-04, s-05 · A1: a1-02, a1-06, a1-07, a1-08, a1-09 (shopping),
       a1-10 (restaurant) · A2: a2-07 (travel), a2-09 (IT problems) → 16 lessons; interactive lesson parts (see `js/lesson.js`);
-      TH Sarabun New main font. Aquatics lessons a1-03, a1-05, a2-02… still to write.
+      TH Sarabun New main font.
+      2026-12-08 (owner: "more variety — 4 lessons, 120 words: S 2 + 60, A1 1 + 30, A2 1 + 30"): vocab everyday-things,
+      everyday-actions (S), aquatic-sports (A1, shared, words tagged `sport`), lost-found (A2) + lessons s-06, s-07, a1-03 (shared
+      aquatics), a2-10 (lost property), all `checked` → 20 lessons, 18 sets, 516 words. Aquatics lessons a1-05, a2-02… still to write.
       **The system is complete; what remains is content** (the other lessons and vocab sets in `docs/syllabus.md`) and review.
 - [x] Vocab review as multiple choice (noted by the owner 2026-12-03, built 2026-12-07): see `js/vocab.js`; grade set from the answer.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
