@@ -217,6 +217,7 @@ a { color: var(--accent); }
 :root[data-theme-pref="auto"] .theme-btn .ic-auto,
 :root[data-theme-pref="light"] .theme-btn .ic-light,
 :root[data-theme-pref="dark"] .theme-btn .ic-dark { display: block; }
+.lang-btn { font-weight: 700; font-size: 1rem; line-height: 1; padding: 0 .35rem; min-width: 44px; }
 .more-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
 
 .top-nav { display: none; }

@@ -54,7 +54,7 @@
   function fmtDay(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
     if (!m) return "";
-    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }); }
+    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(App.locale(), { day: "numeric", month: "short", year: "numeric" }); }
     catch (e) { return s; }
   }
   function kindText(k) { return k === "pre" || k === "post" ? t("exam.kind." + k) : t("staff.kind.other"); }
@@ -1035,7 +1035,7 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function fmtTime(ms) {
     if (!ms) return "";
-    try { return new Date(ms).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(ms).toLocaleString(App.locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return ""; }
   }
   /* Excel paste: one person per line, cells name ⇥ email ⇥ org (commas when there is no tab) */

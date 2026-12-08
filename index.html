@@ -23,7 +23,7 @@
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
   <meta property="og:image:alt" content="TransCOM Learning Platform">
   <link rel="preload" href="css/fonts/th-sarabun-new-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261208o">
+  <link rel="stylesheet" href="css/style.css?v=20261208p">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -31,24 +31,26 @@
       try { pref = JSON.parse(localStorage.getItem("tl.theme")) || "auto"; } catch (e) { /* storage blocked */ }
       var dark = pref === "dark" || (pref !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      try { if (JSON.parse(localStorage.getItem("tl.lang")) === "en" || /[?&]lang=en\b/.test(location.search)) document.documentElement.lang = "en"; } catch (e) { /* storage blocked */ }
     })();
   </script>
-  <script src="js/config.js?v=20261208o" defer></script>
-  <script src="js/strings.js?v=20261208o" defer></script>
-  <script src="js/store.js?v=20261208o" defer></script>
-  <script src="js/stats.js?v=20261208o" defer></script>
-  <script src="js/srs.js?v=20261208o" defer></script>
-  <script src="js/speech.js?v=20261208o" defer></script>
-  <script src="js/content.js?v=20261208o" defer></script>
-  <script src="js/check.js?v=20261208o" defer></script>
-  <script src="js/levels.js?v=20261208o" defer></script>
-  <script src="js/app.js?v=20261208o" defer></script>
-  <script src="js/ui.js?v=20261208o" defer></script>
-  <script src="js/vocab.js?v=20261208o" defer></script>
-  <script src="js/lesson.js?v=20261208o" defer></script>
-  <script src="js/placement.js?v=20261208o" defer></script>
-  <script src="js/progress.js?v=20261208o" defer></script>
-  <script src="js/home.js?v=20261208o" defer></script>
+  <script src="js/config.js?v=20261208p" defer></script>
+  <script src="js/strings.js?v=20261208p" defer></script>
+  <script src="js/strings-en.js?v=20261208p" defer></script>
+  <script src="js/store.js?v=20261208p" defer></script>
+  <script src="js/stats.js?v=20261208p" defer></script>
+  <script src="js/srs.js?v=20261208p" defer></script>
+  <script src="js/speech.js?v=20261208p" defer></script>
+  <script src="js/content.js?v=20261208p" defer></script>
+  <script src="js/check.js?v=20261208p" defer></script>
+  <script src="js/levels.js?v=20261208p" defer></script>
+  <script src="js/app.js?v=20261208p" defer></script>
+  <script src="js/ui.js?v=20261208p" defer></script>
+  <script src="js/vocab.js?v=20261208p" defer></script>
+  <script src="js/lesson.js?v=20261208p" defer></script>
+  <script src="js/placement.js?v=20261208p" defer></script>
+  <script src="js/progress.js?v=20261208p" defer></script>
+  <script src="js/home.js?v=20261208p" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -68,6 +70,7 @@
         <a class="top-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a>
       </nav>
       <div class="header-actions">
+        <button type="button" class="icon-btn lang-btn" id="lang-btn" lang="en" data-t="lang.btn" data-t-aria="lang.btnLabel"></button>
         <button type="button" class="icon-btn theme-btn" id="theme-btn">
           <svg class="ic ic-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
           <svg class="ic ic-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -230,6 +233,16 @@
             <label><input type="radio" name="theme" value="dark"><span data-t="theme.dark"></span></label>
           </div>
           <p class="hint" data-t="theme.autoHint"></p>
+        </fieldset>
+      </div>
+      <div class="card">
+        <fieldset class="field">
+          <legend data-t="lang.label"></legend>
+          <div class="seg" id="lang-seg">
+            <label><input type="radio" name="lang" value="th"><span lang="th" data-t="lang.th"></span></label>
+            <label><input type="radio" name="lang" value="en"><span lang="en" data-t="lang.en"></span></label>
+          </div>
+          <p class="hint" data-t="lang.hint"></p>
         </fieldset>
       </div>
       <div class="card" id="interest-card">

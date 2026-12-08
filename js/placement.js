@@ -62,7 +62,7 @@
     var last = Store.get("placement", null);
     if (last && last.level) {
       el.appendChild(h("div", { class: "card last-result" }, [
-        h("p", { class: "muted", text: t("placement.last", { date: new Date(last.at || Date.now()).toLocaleDateString("th-TH", { dateStyle: "long" }) }) }),
+        h("p", { class: "muted", text: t("placement.last", { date: new Date(last.at || Date.now()).toLocaleDateString(App.locale(), { dateStyle: "long" }) }) }),
         h("p", { class: "level-line" }, [h("span", { class: "level-badge", text: last.level === "S" ? t("level.S") : last.level }), " ", levelShow(last.level)]),
         h("p", { text: t("placement.startAt", { level: last.start === "S" ? t("level.S") : last.start }) })
       ]));

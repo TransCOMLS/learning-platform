@@ -5,13 +5,16 @@
 (function () {
   "use strict";
   var App = window.App, UI = window.UI, Store = window.Store, STR = window.STR, Api = window.ExamApi;
-  var h = UI.h, t = App.t;
+  var h = UI.h;
+  /* A key with an ".en" twin is the Thai side of a pair (bi / plain show both), so it stays Thai whatever the site
+     language; a key without one follows the site language (App.t). */
+  function t(k, v) { return App.t(k, v, Object.prototype.hasOwnProperty.call(STR, k + ".en") ? "th" : null); }
   var SAVE_QUIET = 2000, RETRY = 5000;
 
   var S = {
     view: "code", code: "", info: null, exam: null, error: null,
     attempt: null, paper: null, flat: [], answers: {}, pending: {}, leaves: 0, leavesDirty: false,
-    section: 0, offset: 0, saving: "saved", lang: "both", submitting: false, result: null
+    section: 0, offset: 0, saving: "saved", lang: App.lang && App.lang() === "en" ? "en" : "both", langPicked: false, submitting: false, result: null
   };
   var root = null, saveTimer = null, inflight = false, tick = null, videoObs = null, imgDialog = null, waitTimer = null;
   var WAIT_CHECK = 60000;
@@ -67,7 +70,7 @@
     var g = h("div", { id: "exam-lang", class: "exam-lang", role: "group", "aria-label": t("exam.langLabel") });
     [["th", "exam.langTh"], ["en", "exam.langEn"], ["both", "exam.langBoth"]].forEach(function (x) {
       g.appendChild(h("button", { type: "button", "data-lang": x[0], "aria-pressed": String(S.lang === x[0]), text: t(x[1]),
-        onclick: function () { setLang(x[0]); } }));
+        onclick: function () { S.langPicked = true; setLang(x[0]); } }));
     });
     return g;
   }
@@ -716,6 +719,9 @@
   function urlReg() {
     try { return new URLSearchParams(location.search).get("reg") || ""; } catch (e) { return ""; }
   }
+
+  /* the site language switch moves the exam language too, until the examinee picks one here */
+  document.addEventListener("langchange", function (ev) { if (!S.langPicked) setLang(ev.detail.lang === "en" ? "en" : "both"); });
 
   App.onRoute("exam", function () {
     root = document.getElementById("exam-root");

@@ -92,4 +92,24 @@ check("bump-version picks the next letter or a new day", () => {
   eq(next("20261201c", "20261205"), "20261205a");
 });
 
+/* English interface (owner 2026-12-08): js/strings-en.js covers every Thai key that has no ".en" twin, nothing more */
+const enCtx = { window: {} }; vm.runInNewContext(read("js/strings-en.js"), enCtx);
+const EN = enCtx.window.STR_EN;
+const toks = s => [...new Set([...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join(",");
+check("strings-en.js has English for every Thai key without an .en twin", () => {
+  const missing = Object.keys(STR).filter(k => !/\.en$/.test(k) && !((k + ".en") in STR) && !(k in EN));
+  eq(missing.join(" "), "", "missing in strings-en.js");
+});
+check("strings-en.js has no unknown keys and the same {tokens}", () => {
+  Object.keys(EN).forEach(k => {
+    assert(k in STR, "unknown key " + k);
+    assert(!((k + ".en") in STR), k + " already has an .en twin in strings.js");
+    eq(toks(EN[k]), toks(STR[k]), "tokens in " + k);
+  });
+});
+check("English texts contain no Thai, except the language names", () => {
+  const thaiOk = ["lang.btn", "lang.th", "lang.btnLabel", "lang.label", "exam.langTh", "exam.langBoth"];
+  Object.keys(EN).forEach(k => { if (!thaiOk.includes(k)) assert(!/[฀-๿]/.test(EN[k]), "Thai text in " + k); });
+});
+
 run("unit/site").then(f => process.exit(f ? 1 : 0));

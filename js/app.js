@@ -4,8 +4,9 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261208o"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261208p"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
+  var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
   var Store = window.Store;
   var Stats = window.Stats;
@@ -14,9 +15,26 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); };
 
   /* ---------- text ---------- */
-  function t(key, vars) {
-    var s = Object.prototype.hasOwnProperty.call(STR, key) ? STR[key] : key;
-    var all = { appName: STR["app.name"], appShort: STR["app.short"], version: VERSION, email: (CFG.contact || {}).email || "" };
+  /* Language of the interface (owner 2026-12-08: trainers and users are sometimes foreign): "th" | "en", Store key "lang".
+     English: STR_EN[key], else the key's ".en" twin in STR (exam texts), else Thai. forceLang "th" = always Thai. */
+  var LANGS = ["th", "en"];
+  var hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  function lang() {
+    var l = Store && Store.get("lang", "th");
+    return LANGS.indexOf(l) === -1 ? "th" : l;
+  }
+  function locale() { return lang() === "en" ? "en-GB" : "th-TH"; }
+  function lookup(key, l) {
+    if (l === "en") {
+      if (hasOwn(STR_EN, key)) return STR_EN[key];
+      if (hasOwn(STR, key + ".en")) return STR[key + ".en"];
+    }
+    return hasOwn(STR, key) ? STR[key] : key;
+  }
+  function t(key, vars, forceLang) {
+    var l = forceLang || lang();
+    var s = lookup(key, l);
+    var all = { appName: lookup("app.name", l), appShort: lookup("app.short", l), version: VERSION, email: (CFG.contact || {}).email || "" };
     if (vars) Object.keys(vars).forEach(function (k) { all[k] = vars[k]; });
     return String(s).replace(/\{(\w+)\}/g, function (m, name) {
       return Object.prototype.hasOwnProperty.call(all, name) ? all[name] : m;
@@ -223,6 +241,30 @@
     applyTheme();
   }
 
+  /* ---------- language ---------- */
+  function saveLang(l) {
+    if (l === "th") Store.remove("lang"); else Store.set("lang", l);
+  }
+  function applyLang() {
+    var l = lang();
+    doc.documentElement.setAttribute("lang", l);
+    var btn = $("#lang-btn");
+    if (btn) { btn.textContent = t("lang.btn"); btn.setAttribute("aria-label", t("lang.btnLabel")); btn.setAttribute("lang", l === "en" ? "th" : "en"); }
+    $$('#lang-seg input').forEach(function (r) { r.checked = r.value === l; });
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) === -1 || l === lang()) return;
+    saveLang(l);
+    applyLang();
+    applyStrings(doc);
+    applyTheme();
+    initFooter();
+    var ver = $("#about-version"); if (ver) ver.textContent = t("about.version");
+    renderTracks(); renderVoice(); renderNewPerDay();
+    doc.dispatchEvent(new CustomEvent("langchange", { detail: { lang: l } }));
+    show(true); /* the open page draws itself again in the new language */
+  }
+
   /* ---------- scripts loaded on demand (exam pages) ---------- */
   var loading = {};
   function loadScript(src) {
@@ -359,7 +401,7 @@
   function renderBackupInfo() {
     var last = Store.get("lastBackup", 0);
     var el = $("#backup-last");
-    if (el) el.textContent = last ? t("backup.last", { date: new Date(last).toLocaleDateString("th-TH", { dateStyle: "long" }) }) : t("backup.never");
+    if (el) el.textContent = last ? t("backup.last", { date: new Date(last).toLocaleDateString(locale(), { dateStyle: "long" }) }) : t("backup.never");
     var card = $("#backup-remind");
     if (card) card.hidden = !backupDue();
   }
@@ -373,7 +415,7 @@
       var check = Store.validate(obj);
       if (!check.ok) { setMsg(t(check.error === "newer" ? "backup.newer" : "backup.invalid"), "error"); return; }
       var when = new Date(obj.exportedAt);
-      var dateText = isNaN(when) ? "-" : when.toLocaleString("th-TH", { dateStyle: "long", timeStyle: "short" });
+      var dateText = isNaN(when) ? "-" : when.toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" });
       confirmBox({ title: t("backup.confirmTitle"), text: t("backup.confirm", { date: dateText }), ok: t("backup.confirmBtn") })
         .then(function (yes) {
           if (!yes) return;
@@ -507,6 +549,9 @@
     $$('#theme-seg input').forEach(function (r) {
       r.addEventListener("change", function () { if (r.checked) setTheme(r.value); });
     });
+    $$('#lang-seg input').forEach(function (r) {
+      r.addEventListener("change", function () { if (r.checked) setLang(r.value); });
+    });
     $$('#accent-seg input').forEach(function (r) {
       r.addEventListener("change", function () { if (r.checked) { Store.set("accent", r.value); renderVoice(); toast(t("settings.saved")); } });
     });
@@ -577,7 +622,7 @@
   function initFooter() {
     var c = CFG.contact || {};
     var href = { line: c.lineUrl, phone: c.phoneTel ? "tel:" + c.phoneTel : "", email: c.email ? "mailto:" + c.email : "" };
-    var text = { line: c.lineId, phone: c.phoneDisplay, email: c.email, hours: c.hours };
+    var text = { line: c.lineId, phone: c.phoneDisplay, email: c.email, hours: lang() === "en" && c.hoursEn ? c.hoursEn : c.hours };
     $$("[data-contact]").forEach(function (a) {
       var k = a.getAttribute("data-contact");
       if (href[k]) a.href = href[k]; else a.closest("li").hidden = true;
@@ -588,11 +633,13 @@
     });
     if (c.showLine === false) $$('[data-contact-item="line"]').forEach(function (li) { li.hidden = true; });
     var rights = $("#footer-rights");
-    if (rights) rights.textContent = t("footer.rights", { year: new Date().getFullYear() + 543 });
+    if (rights) rights.textContent = t("footer.rights", { year: new Date().getFullYear() + (lang() === "en" ? 0 : 543) });
   }
 
   /* ---------- start ---------- */
   function init() {
+    try { var q = new URLSearchParams(location.search).get("lang"); if (LANGS.indexOf(q) !== -1) saveLang(q); } catch (e) { /* old browser */ }
+    applyLang();
     applyStrings(doc);
     $$("[data-main-site]").forEach(function (a) { a.href = CFG.mainSiteUrl; });
     $$("[data-contact-link]").forEach(function (a) { a.href = CFG.contactUrl; });
@@ -609,6 +656,7 @@
       setTheme(next);
       toast(t("theme.label") + ": " + t("theme." + next));
     });
+    $("#lang-btn").addEventListener("click", function () { setLang(lang() === "en" ? "th" : "en"); });
     $(".skip-link").addEventListener("click", function (e) { e.preventDefault(); $("#main").focus(); });
     if (!Store.persistent) $("#storage-warn").hidden = false;
     Store.onChange(function (ev) { if (ev.type === "storage-failed") $("#storage-warn").hidden = false; });
@@ -626,6 +674,9 @@
     config: CFG,
     store: Store,
     t: t,
+    lang: lang,
+    locale: locale,
+    setLang: setLang,
     applyStrings: applyStrings,
     go: go,
     route: function () { return current; },

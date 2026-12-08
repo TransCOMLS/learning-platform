@@ -427,6 +427,54 @@ check("busy guard is dropped once done; the confirm dialog fades out; reduced mo
   await b.ctx.close();
 });
 
+check("language: EN button switches the whole interface, stays after reload, Settings and ?lang= agree", async () => {
+  const { ctx, page } = await newPage({ width: 1366 });
+  await go(page, "home");
+  eq(await page.getAttribute("html", "lang"), "th");
+  eq((await page.textContent("#lang-btn")).trim(), "EN");
+  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "บทเรียน");
+  await page.click("#lang-btn");
+  eq(await page.getAttribute("html", "lang"), "en");
+  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "Lessons");
+  eq((await page.textContent("#lang-btn")).trim(), "ไทย");
+  assert((await page.textContent("#footer-rights")).includes(String(new Date().getFullYear())), "footer year in CE");
+  assert(!/[฀-๿]/.test(await page.textContent("#page-home h1")), "home heading in English");
+  await page.reload();
+  await page.waitForFunction(() => window.App && document.documentElement.lang === "en");
+  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "Lessons");
+  await go(page, "settings");
+  assert(await page.isChecked('#lang-seg input[value="en"]'), "settings shows English");
+  assert((await page.title()).startsWith("Settings"), "page title in English: " + await page.title());
+  await go(page, "staff");
+  await page.waitForSelector("#staff-root input");
+  assert(!/[฀-๿]/.test(await page.textContent("#staff-root")), "staff sign-in has no Thai");
+  await go(page, "exam");
+  await page.waitForSelector("#exam-root[data-lang]");
+  eq(await page.getAttribute("#exam-root", "data-lang"), "en", "exam follows the site language");
+  await go(page, "settings");
+  await page.click('#lang-seg label:has(input[value="th"])');
+  eq(await page.getAttribute("html", "lang"), "th");
+  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "บทเรียน");
+  await page.goto(srv.url + "?lang=en#home");
+  await page.waitForFunction(() => window.App && document.documentElement.lang === "en");
+  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "Lessons");
+  eq(page.errors.join("\n"), "");
+  await ctx.close();
+});
+for (const width of [320, 390]) {
+  check(`language: English pages fit at ${width}px, no sideways scroll`, async () => {
+    const { ctx, page } = await newPage({ width, init: () => { try { localStorage.setItem("tl.lang", '"en"'); } catch (e) { /* */ } } });
+    for (const r of ROUTES) {
+      await go(page, r);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert(over <= 0, `${r}: horizontal overflow ${over}px`);
+      if (width === 390) await page.screenshot({ path: path.join(SHOTS, `en-${r}-${width}.png`), fullPage: true });
+    }
+    eq(page.errors.join("\n"), "");
+    await ctx.close();
+  });
+}
+
 check("close", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/shell").then(f => process.exit(f ? 1 : 0));

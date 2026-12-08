@@ -41,6 +41,15 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - `js/strings.js` — `window.STR`, every on-screen text (Thai, formal but concise; years in พ.ศ.). Bind with
   `data-t`, `data-t-aria`, `data-t-title`; in JS `App.t(key, vars)`. Tokens `{appName}` `{appShort}` `{version}` + vars.
   No literal UI text in HTML/JS (test).
+- `js/strings-en.js` — `window.STR_EN` (owner 2026-12-08: trainers and users are sometimes foreign → the whole interface
+  switches Thai ↔ English): English for every STR key that has no `.en` twin (exam keys keep their twins); unit test: no key
+  missing / unknown, same `{tokens}`, no Thai except language names. **Every new string goes in both files.** `App.t(key, vars,
+  forceLang)` in English: STR_EN → STR `key.en` → Thai. `App.lang()` "th"|"en" (Store `lang`, removed for Thai), `App.locale()`
+  ("th-TH"|"en-GB" — use it for every date), `App.setLang(l)` (applyStrings, footer (CE year in English, `contact.hoursEn`),
+  settings, fires `langchange`, re-runs the open page's route hooks). Header `#lang-btn` ("EN" / "ไทย"), Settings `#lang-seg`,
+  `?lang=en|th` in the address; the `<head>` script sets `<html lang>` early. Lesson/vocab/placement content stays Thai.
+  exam.js: keys with an `.en` twin stay Thai (they are the Thai side of a pair); its `#exam-lang` starts at "en" when the site is
+  English and follows `langchange` until the examinee picks one.
 - `js/config.js` — `window.APP_CONFIG`: main site / contact URLs, `levels` (S = ปูพื้น, A1–B2), `tracks` (every tag
   content may use), `trackChoices` (what Settings offers — only tracks with content: aquatics, office, daily), `maxTracks` 2,
   `newPerDay` 10 + `newPerDayChoices`, `quizLength` 10, backup size limit.
@@ -195,7 +204,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - `tools/bump-version.js` — release version.
 
 ## Data shapes (learner data in Store)
-`theme` "light"|"dark" · `tracks` [≤ 2 of trackChoices] · `accent` "US"|"UK" · `rate` "normal"|"slow" · `newPerDay` n ·
+`theme` "light"|"dark" · `lang` "en" (absent = Thai) · `tracks` [≤ 2 of trackChoices] · `accent` "US"|"UK" · `rate` "normal"|"slow" · `newPerDay` n ·
 `days` ["YYYY-MM-DD"] · `srs` {"<setId>.<wordId>": {reps, interval (days), ease, lapses, due (ms), last}} — "remembered" =
 interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}} · `lessons` {lessonId: {done, score, …}} ·
 `placement` {level, start, gap, beyond, correct, answered, strong[], weak[], day, at} · `placementLog` [{level, day}] (≤ 10) ·
