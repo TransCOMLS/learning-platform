@@ -978,3 +978,205 @@ ACTIONS.grant = { staff: true, fn: function (p, ctx) {
   log_(ctx.email, 'grant', c.id, { exam: e.id, kind: kind, minutes: minutes, reason: g.reason });
   return { id: g.id, used: g.used };
 } };
+
+/* =================================================================== take */
+
+var GRACE_MS_ = 30000;
+var CAP_ = { written: 3000, short: 200 };
+
+/** The candidate for a code, or fail_ bad_code / busy (≥ 300 wrong codes this hour overall). */
+function byCode_(code) {
+  var c = CacheService.getScriptCache(), k = 'bad:' + Math.floor(now_() / 3600000);
+  var bad = Number(c.get(k)) || 0;
+  if (bad >= 300) fail_('busy');
+  var who = findByCode_(code);
+  if (!who) {
+    c.put(k, String(bad + 1), 3700);
+    Utilities.sleep(300);
+    fail_('bad_code');
+  }
+  return who;
+}
+
+function attemptsOf_(candidateId, examId) {
+  return table_('Attempts').rows().filter(function (a) { return a.candidateId === candidateId && a.examId === examId; })
+    .sort(function (a, b) { return Number(a.n) - Number(b.n); });
+}
+function unusedGrants_(candidateId, examId, kind) {
+  return table_('Grants').rows().filter(function (g) { return g.candidateId === candidateId && g.examId === examId && g.kind === kind && !bool_(g.used); });
+}
+
+/** Scores an attempt and marks it submitted (caller holds the lock). */
+function finish_(a) {
+  var e = examObj_(examRow_(a.examId)), qs = examQuestions_(a.examId);
+  var sc = scoreAttempt_(qs, a), result = passOf_(e.passRule, sc, qs);
+  var at = now_();
+  table_('Attempts').update(a.id, { state: 'submitted', submittedAt: Math.min(at, Number(a.dueAt) + GRACE_MS_), auto: sc.auto, total: sc.total, max: sc.max, result: result });
+  return table_('Attempts').get(a.id);
+}
+/** An open attempt past its deadline + grace is submitted now. Returns the (fresh) row. */
+function settle_(a) {
+  if (a && a.state === 'in_progress' && now_() > Number(a.dueAt) + GRACE_MS_) return finish_(a);
+  return a;
+}
+
+function examPublic_(e, cand) {
+  var atts = attemptsOf_(cand.id, e.id).map(settle_), last = atts[atts.length - 1] || null;
+  var t = now_(), closed = e.state !== 'open' || (e.closeAt && t >= Number(e.closeAt));
+  var canStart = !closed && (!last || last.state === 'in_progress' || unusedGrants_(cand.id, e.id, 'retake').length > 0);
+  var o = { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn, minutes: e.minutes,
+    closeAt: e.closeAt, state: closed ? 'closed' : 'open', canStart: canStart,
+    attempt: last ? { id: last.id, state: last.state, dueAt: num_(last.dueAt), submittedAt: num_(last.submittedAt) } : null };
+  if (last && last.state === 'submitted' && e.showScore) o.result = scoreView_(e, last);
+  return o;
+}
+function scoreView_(e, a) {
+  var sc = scoreAttempt_(examQuestions_(e.id), a);
+  return { shown: true, total: sc.total, max: sc.max, result: str_(a.result), pending: sc.pendingCount };
+}
+
+ACTIONS.enter = { fn: function (p) {
+  var cand = byCode_(p.code), course = table_('Courses').get(cand.courseId) || {};
+  var exams = table_('Exams').rows().filter(function (e) { return e.courseId === cand.courseId && (e.state === 'open' || e.state === 'closed'); })
+    .map(examObj_).sort(function (a, b) { return a.kind === b.kind ? 0 : a.kind === 'pre' ? -1 : 1; });
+  return { candidate: { name: str_(cand.name) }, course: { nameTh: str_(course.nameTh), nameEn: str_(course.nameEn) },
+    exams: exams.map(function (e) { return examPublic_(e, cand); }), serverNow: now_() };
+} };
+
+function shuffled_(list) {
+  var a = list.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+  return a;
+}
+
+/** The paper for an attempt: sections and questions in the stored order, without keys, guides or explanations. */
+function paper_(examId, order) {
+  var full = examFull_(examId), pos = {};
+  (order.questions || []).forEach(function (id, i) { pos[id] = i; });
+  return { sections: full.sections.map(function (s) {
+    var qs = full.questions.filter(function (q) { return q.sectionId === s.id; })
+      .sort(function (a, b) { return (pos[a.id] === undefined ? 1e9 : pos[a.id]) - (pos[b.id] === undefined ? 1e9 : pos[b.id]); });
+    return { titleTh: s.titleTh, titleEn: s.titleEn, introTh: s.introTh, introEn: s.introEn, questions: qs.map(function (q) {
+      var opts = q.options || [], want = (order.options || {})[q.id];
+      if (want) opts = want.map(function (id) { return opts.filter(function (o) { return o.id === id; })[0]; }).filter(Boolean);
+      return { id: q.id, type: q.type, textTh: q.textTh, textEn: q.textEn, media: q.media, points: q.points,
+        options: opts.map(function (o) { return { id: o.id, th: str_(o.th), en: str_(o.en), image: str_(o.image) }; }) };
+    }) };
+  }) };
+}
+
+function newOrder_(e) {
+  var full = examFull_(e.id), qids = [], opts = {};
+  full.sections.forEach(function (s) {
+    var ids = full.questions.filter(function (q) { return q.sectionId === s.id; }).map(function (q) { return q.id; });
+    qids = qids.concat(e.shuffleQuestions ? shuffled_(ids) : ids);
+  });
+  if (e.shuffleOptions) full.questions.forEach(function (q) {
+    if ((q.type === 'choice' || q.type === 'multi') && q.options.length) opts[q.id] = shuffled_(q.options.map(function (o) { return o.id; }));
+  });
+  return { questions: qids, options: opts };
+}
+
+ACTIONS.start = { fn: function (p) {
+  var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
+  if (!row || row.courseId !== cand.courseId || row.state === 'draft') fail_('not_open');
+  var e = examObj_(row), t = now_();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var atts = attemptsOf_(cand.id, e.id).map(settle_), last = atts[atts.length - 1];
+    if (last && last.state === 'in_progress') return started_(last, e);
+    if (e.state !== 'open' || (e.closeAt && t >= Number(e.closeAt))) fail_('closed');
+    var retake = false, G = table_('Grants');
+    if (last) {
+      var rg = unusedGrants_(cand.id, e.id, 'retake')[0];
+      if (!rg) fail_('done');
+      G.update(rg.id, { used: true });
+      retake = true;
+    }
+    var extra = 0;
+    unusedGrants_(cand.id, e.id, 'extra_time').forEach(function (g) { extra += Number(g.minutes) || 0; G.update(g.id, { used: true }); });
+    var due = t + (e.minutes || 0) * 60000 + extra * 60000;
+    if (!e.minutes) due = e.closeAt ? Number(e.closeAt) : t + 24 * 3600000;
+    if (e.closeAt) due = Math.min(due, Number(e.closeAt));
+    var a = { id: id_('A'), candidateId: cand.id, examId: e.id, n: atts.length + 1, startedAt: t, dueAt: due, submittedAt: '', answers: '{}',
+      order: JSON.stringify(newOrder_(e)), auto: '{}', manual: '{}', total: '', max: '', result: '', state: 'in_progress', leaves: 0, retake: retake };
+    table_('Attempts').insert(a);
+    return started_(table_('Attempts').get(a.id), e);
+  } finally { lock.releaseLock(); }
+} };
+function started_(a, e) {
+  return { attempt: { id: a.id, dueAt: Number(a.dueAt), answers: json_(a.answers, {}) || {} }, paper: paper_(e.id, json_(a.order, {}) || {}), serverNow: now_() };
+}
+
+/** The candidate's own attempt, or not_found. */
+function myAttempt_(cand, id) {
+  var a = table_('Attempts').get(String(id || ''));
+  if (!a || a.candidateId !== cand.id) fail_('not_found');
+  return a;
+}
+
+/** One answer cleaned for its question type, or fail_ too_long. */
+function cleanAnswer_(q, v) {
+  if (v === null || v === undefined) return null;
+  if (q.type === 'multi') return (Array.isArray(v) ? v : [v]).map(function (x) { return String(x).slice(0, 40); }).slice(0, 20);
+  if (q.type === 'number') return typeof v === 'number' ? v : String(v).slice(0, 40);
+  var s = String(v);
+  var cap = CAP_[q.type] || 40;
+  if (s.length > cap) fail_('too_long', { qid: q.id, max: cap });
+  return s;
+}
+
+ACTIONS.save = { fn: function (p) {
+  var cand = byCode_(p.code);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var a = myAttempt_(cand, p.attemptId);
+    if (a.state !== 'in_progress') fail_('done');
+    if (now_() > Number(a.dueAt) + GRACE_MS_) { finish_(a); return { submitted: true, serverNow: now_() }; }
+    var qs = {}, answers = json_(a.answers, {}) || {};
+    examQuestions_(a.examId).forEach(function (q) { qs[q.id] = q; });
+    var given = p.answers && typeof p.answers === 'object' ? p.answers : {};
+    Object.keys(given).forEach(function (qid) {
+      if (!qs[qid]) return;
+      var v = cleanAnswer_(qs[qid], given[qid]);
+      if (v === null) delete answers[qid]; else answers[qid] = v;
+    });
+    var text = JSON.stringify(answers);
+    if (text.length > 45000) fail_('too_long');
+    var leaves = Math.max(Number(a.leaves) || 0, Math.min(Number(p.leaves) || 0, 10000));
+    table_('Attempts').update(a.id, { answers: text, leaves: leaves });
+    return { savedAt: now_(), serverNow: now_() };
+  } finally { lock.releaseLock(); }
+} };
+
+ACTIONS.submit = { fn: function (p) {
+  var cand = byCode_(p.code);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var a = myAttempt_(cand, p.attemptId);
+    if (a.state !== 'in_progress') fail_('done');
+    return { result: str_(finish_(a).result) };
+  } finally { lock.releaseLock(); }
+} };
+
+ACTIONS.result = { fn: function (p) {
+  var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
+  if (!row || row.courseId !== cand.courseId) fail_('not_found');
+  var e = examObj_(row);
+  var done = attemptsOf_(cand.id, e.id).map(settle_).filter(function (a) { return a.state === 'submitted'; });
+  var a = done[done.length - 1];
+  if (!a || !(e.showScore || e.showAnswers)) return { shown: false };
+  var out = scoreView_(e, a);
+  if (e.showAnswers) {
+    var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
+    out.review = qs.map(function (q) {
+      var got = sc.per[q.id];
+      return { qid: q.id, answer: answers[q.id] === undefined ? null : answers[q.id], key: q.key,
+        correct: got === undefined ? null : got >= q.points, explainTh: q.explainTh, explainEn: q.explainEn };
+    });
+  }
+  return out;
+} };
