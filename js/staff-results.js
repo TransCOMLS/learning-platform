@@ -272,7 +272,7 @@
     var Api = window.ExamApi, S = window.Staff.h, h = UI.h, t = App.t;
     var msg = S.slot(), body = h("div", { class: "report-body", "aria-busy": "true" }, [h("p", { class: "hint", text: t("exam.loading") })]);
     box.appendChild(msg); box.appendChild(body);
-    Api.call("report", { examId: full.exam.id }).then(function (r) { body.removeAttribute("aria-busy"); draw(r); },
+    App.busy.wrap(Api.call("report", { examId: full.exam.id }), { inline: function () { return true; } }).then(function (r) { body.removeAttribute("aria-busy"); draw(r); },
       function (e) { body.removeAttribute("aria-busy"); S.clear(body); S.fail(msg, e); });
 
     function histogram(r) {

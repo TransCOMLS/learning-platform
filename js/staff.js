@@ -28,6 +28,8 @@
     if (code === "not_setup") return t("exam.notSetup");
     return t(has("staff.err." + code) ? "staff.err." + code : "staff.err.server");
   }
+  /* the loading pop-up for slow calls; errors stay on the page next to where they happened */
+  function slow(p, title) { return App.busy.wrap(p, { title: title, inline: function () { return true; } }); }
   function slot() { return h("div", { class: "staff-msg", "aria-live": "polite" }); }
   function showError(box, e) {
     clear(box);
@@ -174,7 +176,7 @@
   function coursesView() {
     var body = frame(); loading(body);
     var msg = slot();
-    Api.call("courses").then(fresh(function (list) {
+    slow(Api.call("courses")).then(fresh(function (list) {
       clear(body);
       var admin = S.me.role === "admin";
       var head = h("div", { class: "staff-head" }, [h("h2", { text: t("staff.courses") })]);
@@ -220,7 +222,7 @@
   function courseView(id) {
     var body = frame(); loading(body);
     var msg = slot();
-    Api.call("courses").then(fresh(function (list) {
+    slow(Api.call("courses")).then(fresh(function (list) {
       clear(body);
       var c = list.filter(function (x) { return x.id === id; })[0];
       body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
@@ -228,6 +230,7 @@
       body.appendChild(h("h2", { text: c.nameTh || c.nameEn }));
       body.appendChild(h("p", { class: "exam-meta", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + (c.organiser ? " · " + c.organiser : "") }));
       body.appendChild(msg);
+      body.appendChild(regCard(c));
       body.appendChild(keepCard(c));
       var listBox = h("div", { class: "staff-list" });
       if (!c.exams.length) listBox.appendChild(h("p", { class: "notice", text: t("staff.noExams") }));
@@ -237,6 +240,47 @@
       (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); body.appendChild(box); fn(box, c); });
       done("course", id);
     }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
+  }
+  /* Registration ahead (owner 2026-12-08): one public link per course; people register once and keep their own code. */
+  function regLink(code) { return location.origin + location.pathname + "?reg=" + encodeURIComponent(code) + "#exam"; }
+  function regCard(c) {
+    var msg = slot();
+    var reg = c.reg || { on: false, until: "", code: "" };
+    var box = h("div", { id: "reg-card", class: "card staff-form" });
+    if (c.state === "archived") return box;
+    function call(payload, okText) {
+      clear(msg);
+      return App.busy.wrap(Api.call("regSettings", Object.assign({ courseId: c.id }, payload)), { title: t("staff.reg.saving") })
+        .then(function (r) { c.reg = reg = r.reg; draw(); if (okText) App.toast(okText); }, function (e) { draw(); fail(msg, e); });
+    }
+    function draw() {
+      clear(box);
+      box.appendChild(h("h3", { text: t("staff.reg.title") }));
+      box.appendChild(h("p", { class: "hint", text: t("staff.reg.hint") }));
+      var onBox = check("reg-on", t("staff.reg.on"), reg.on), on = onBox.querySelector("input");
+      on.addEventListener("change", function () { call({ on: on.checked }, on.checked ? t("staff.reg.turnedOn") : t("staff.reg.turnedOff")); });
+      box.appendChild(onBox);
+      if (reg.on && reg.code) {
+        var link = regLink(reg.code);
+        var linkBox = h("input", { type: "text", id: "reg-link", class: "exam-input", readonly: true, value: link, "aria-label": t("staff.reg.link") });
+        box.appendChild(field(t("staff.reg.link"), linkBox));
+        var until = input({ id: "reg-until", type: "datetime-local", value: localDT(reg.until) || null });
+        var saveUntil = btn(t("staff.reg.saveUntil"), { id: "reg-until-save" }, "btn-outline");
+        saveUntil.addEventListener("click", function () {
+          call({ until: until.value ? new Date(until.value).getTime() : null }, t("staff.reg.untilSaved"));
+        });
+        box.appendChild(h("div", { class: "staff-row staff-row-end" }, [field(t("staff.reg.until"), until, t("staff.reg.untilHint")), saveUntil]));
+        box.appendChild(h("div", { class: "staff-row" }, [
+          btn(t("staff.reg.copy"), { id: "reg-copy", onclick: function () { UI.copy(link, linkBox); App.toast(t("staff.reg.copied")); } }, "btn-primary"),
+          btn(t("staff.reg.renew"), { id: "reg-renew", onclick: function () {
+            App.confirm({ title: t("staff.reg.renewTitle"), text: t("staff.reg.renewText"), ok: t("staff.reg.renewOk"), danger: true })
+              .then(function (ok) { if (ok) call({ renew: true }, t("staff.reg.renewed")); });
+          } }, "btn-outline")]));
+      }
+      box.appendChild(msg);
+    }
+    draw();
+    return box;
   }
   /* Retention: after this day the daily job removes names, emails, orgs, codes and typed answers (scores stay). */
   function keepCard(c) {
@@ -570,7 +614,7 @@
       var bad = localCheck(m);
       if (bad) return showError(msg, bad);
       busy(save, true);
-      Api.call("saveExam", examOut(m)).then(function (full) {
+      slow(Api.call("saveExam", examOut(m)), t("staff.reg.saving")).then(function (full) {
         S.edits[ed.id] = editOf(full);
         App.toast(t("staff.saved"));
         renderExam(box.parentNode, ed.id, "edit");
@@ -849,7 +893,7 @@
   function staffView() {
     var body = frame(); loading(body);
     var msg = slot();
-    Promise.all([Api.call("staffList"), Api.call("courses")]).then(fresh(function (r) {
+    slow(Promise.all([Api.call("staffList"), Api.call("courses")])).then(fresh(function (r) {
       clear(body);
       var people = r[0], courses = r[1];
       var cname = {};
@@ -964,6 +1008,7 @@
         var cells = [
           h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
           h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
+            p.source === "reg" ? chip(t("staff.cand.fromReg"), "staff-from-reg") : null,
             p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending"),
             p.confirmed || !sameEmail(p) ? null : chip(t("staff.cand.sameEmail"), "staff-same-email")]),
           h("span", { class: "staff-cand-email", text: p.email }),
@@ -1005,7 +1050,7 @@
         [h("table", { class: "staff-table" }, [h("thead", null, [head]), h("tbody", null, body)])]));
     }
     function load() {
-      return Promise.all([Api.call("candidates", { courseId: courseId }), Api.call("courses")]).then(fresh(function (r) {
+      return slow(Promise.all([Api.call("candidates", { courseId: courseId }), Api.call("courses")])).then(fresh(function (r) {
         people = r[0] || [];
         var c = (r[1] || []).filter(function (x) { return x.id === courseId; })[0];
         exams = c ? c.exams.filter(function (e) { return e.state !== "draft" || e.id === ex.id; }) : [ex];
@@ -1018,7 +1063,7 @@
       if (!ids.length) return showError(msg, { code: "pick_people" });
       var go = function () {
         busy(sendB, true); busy(resendB, true);
-        Api.call("sendCodes", { courseId: courseId, ids: ids, resend: resend }).then(fresh(function (r) {
+        slow(Api.call("sendCodes", { courseId: courseId, ids: ids, resend: resend }), t("staff.busy.sending")).then(fresh(function (r) {
           busy(sendB, false); busy(resendB, false);
           var parts = [t("staff.cand.sentN", { n: r.sent })];
           if (r.skipped) parts.push(t("staff.cand.skippedSent", { n: r.skipped }));

@@ -713,14 +713,15 @@ check("course page: delete-after cannot go before today; a date within a week as
   await t.ctx.close();
 });
 
-check("shared code: someone using a listed email is flagged and merge picks that person", async () => {
+check("shared code: a same-email row made before option ก is flagged and merge picks that person", async () => {
   let c, e, listed;
   const t = await newPage({ as: OWNER, seed: t => {
     c = course(t); e = exam(t, c.id, { open: true });
     t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }, { name: "สมหญิง ดีใจ", email: "b@example.com" }] }, t.admin);
     listed = t.s.call("candidates", { courseId: c.id }, t.admin).data.find(p => p.email === "a@example.com").id;
-    const code = t.s.call("examSettings", { id: e.exam.id, sharedOn: true }, t.admin).data.sharedCode;
-    t.s.call("enterShared", { code, name: "สมชาย (หน้างาน)", email: "A@example.com" });
+    // since option ก (2026-12-08) the form refuses a second row; rows made before that still exist in sheets
+    t.s.g.ctx.table_("Candidates").insert({ id: "P-OLD", courseId: c.id, name: "สมชาย (หน้างาน)", email: "a@example.com", org: "",
+      codeHash: "", codeLast4: "", sentAt: "", source: "shared", confirmed: false, createdAt: Date.now() });
   } });
   await peopleTab(t, e.exam.id);
   const dup = t.s.call("candidates", { courseId: c.id }, t.admin).data.find(p => p.email.toLowerCase() === "a@example.com" && p.id !== listed).id;
@@ -875,6 +876,55 @@ for (const width of [1366, 390, 320]) {
     });
   }
 }
+
+
+check("course page: registration on gives a link; a new link asks first and stops the old one", async () => {
+  let c;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.waitForSelector("#reg-on");
+  eq(await page.locator("#reg-link").count(), 0, "no link while off");
+  await page.check("#reg-on");
+  await page.waitForSelector("#reg-link");
+  const link = await page.inputValue("#reg-link");
+  const m = /\?reg=([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})#exam$/.exec(link);
+  assert(m, "link " + link);
+  eq(t.s.call("regInfo", { reg: m[1] }).data.open, true, "the link works");
+  await page.fill("#reg-until", "2026-12-10T17:00");
+  await page.click("#reg-until-save");
+  for (let i = 0; i < 20 && !t.s.call("courses", {}, t.admin).data[0].reg.until; i++) await page.waitForTimeout(100);
+  eq(t.s.call("courses", {}, t.admin).data[0].reg.until, await page.evaluate(() => new Date("2026-12-10T17:00").getTime()), "closing time saved");
+  await page.click("#reg-renew");
+  await page.waitForSelector("#confirm-dialog[open]");
+  assert(/ใช้ไม่ได้/.test(await page.textContent("#confirm-dialog")), "warns the old link stops");
+  await page.click("#confirm-ok");
+  await page.waitForFunction(old => document.getElementById("reg-link") && document.getElementById("reg-link").value !== old, link);
+  eq(t.s.call("regInfo", { reg: m[1] }).error, "bad_code", "old link stopped");
+  await page.uncheck("#reg-on");
+  await page.waitForFunction(() => !document.getElementById("reg-link"));
+  eq(t.s.call("courses", {}, t.admin).data[0].reg.on, false);
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("people tab marks self-registered people", async () => {
+  let e;
+  const t = await newPage({ as: OWNER, seed: t => {
+    const c = course(t); e = exam(t, c.id);
+    const reg = t.s.call("regSettings", { courseId: c.id, on: true }, t.admin).data.reg;
+    t.s.call("register", { reg: reg.code, name: "สมหญิง ใจดี", email: "som@example.com", org: "สโมสรสมมุติ" });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "คน รายชื่อ", email: "list@example.com" }] }, t.admin);
+  } });
+  await peopleTab(t, e.exam.id);
+  await t.page.waitForSelector(".staff-cand-name");
+  const row = name => t.page.locator("tr", { hasText: name });
+  eq(await row("สมหญิง ใจดี").locator(".staff-from-reg").count(), 1, "registered chip");
+  assert(/ลงทะเบียนเอง/.test(await row("สมหญิง ใจดี").textContent()), "chip text");
+  eq(await row("คน รายชื่อ").locator(".staff-from-reg").count(), 0, "listed person: no chip");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
 
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
