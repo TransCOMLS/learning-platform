@@ -58,7 +58,7 @@ function doPost(e) {
     var data = a.fn(payload, ctx, req);
     return out_({ ok: true, data: data === undefined ? null : data });
   } catch (err) {
-    if (err && err.code) return out_({ ok: false, error: String(err.code) });
+    if (err && err.code) return out_(err.detail ? { ok: false, error: String(err.code), detail: err.detail } : { ok: false, error: String(err.code) });
     return out_({ ok: false, error: 'server', ref: logError_(name, err) });
   }
 }
@@ -67,10 +67,11 @@ function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Throw an error the client is told about by name. */
-function fail_(code) {
+/** Throw an error the client is told about by name (detail: a small object the page may show, e.g. which question). */
+function fail_(code, detail) {
   var e = new Error(code);
   e.code = code;
+  if (detail) e.detail = detail;
   throw e;
 }
 
@@ -111,7 +112,7 @@ function cell_(v) {
   if (typeof v === 'boolean' || typeof v === 'number') return v;
   if (typeof v === 'object') return JSON.stringify(v);
   var s = String(v);
-  if (/^[=+\-@]/.test(s) || /^[\d\s.,:\/]+$/.test(s) && /\d/.test(s)) return "'" + s;
+  if (/^[=+\-@]/.test(s) || /^[\d\s.,:\/-]+$/.test(s) && /\d/.test(s)) return "'" + s;
   return s;
 }
 
@@ -203,6 +204,7 @@ function setup() {
     if (sh.getMaxColumns() < have.length + missing.length) sh.insertColumnsAfter(sh.getMaxColumns(), have.length + missing.length - sh.getMaxColumns());
     sh.getRange(1, start, 1, missing.length).setValues([missing]);
   });
+  imagesFolder_();
 }
 
 /* ===================================================================== auth */
@@ -350,3 +352,441 @@ function hash_(s) {
 function hex_(bytes) {
   return bytes.map(function (b) { var x = (b & 255).toString(16); return x.length < 2 ? '0' + x : x; }).join('');
 }
+
+/* ==================================================================== score */
+
+var TYPES_ = ['choice', 'truefalse', 'multi', 'number', 'short', 'written'];
+var AUTO_ = ['choice', 'truefalse', 'multi', 'number', 'short'];
+
+/** Short answers: lower case, trimmed, single spaces, no final . ! ? 。 */
+function normShort_(s) {
+  return String(s === undefined || s === null ? '' : s).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?。]+$/, '').trim();
+}
+
+function blank_(a) {
+  return a === undefined || a === null || a === '' || (Array.isArray(a) && !a.length);
+}
+
+/** {points, max}: points null = waits for a person (only a written answer that is not blank). */
+function scoreQuestion_(q, a) {
+  var max = Number(q.points) || 0, key = q.key, ok = false;
+  if (q.type === 'written') return { points: blank_(a) ? 0 : null, max: max };
+  if (blank_(a)) return { points: 0, max: max };
+  if (q.type === 'choice' || q.type === 'truefalse') ok = String(a) === String(key);
+  else if (q.type === 'multi') {
+    if (Array.isArray(a) && Array.isArray(key)) {
+      var x = a.map(String).sort(), y = key.map(String).sort();
+      ok = x.length === y.length && x.every(function (v, i) { return v === y[i]; });
+    }
+  } else if (q.type === 'number') {
+    var n = typeof a === 'number' ? a : Number(String(a).replace(',', '.'));
+    ok = isFinite(n) && key && Math.abs(n - Number(key.value)) <= (Number(key.tol) || 0) + 1e-9;
+  } else if (q.type === 'short') {
+    var want = (key || []).map(normShort_);
+    ok = want.indexOf(normShort_(a)) > -1;
+  }
+  return { points: ok ? max : 0, max: max };
+}
+
+/** {auto, per, total, max, pendingCount}; manual[qid].points overrides auto for that question. */
+function scoreAttempt_(questions, attempt) {
+  var answers = json_(attempt.answers, {}) || {}, manual = json_(attempt.manual, {}) || {};
+  var auto = {}, per = {}, total = 0, max = 0, pending = 0;
+  questions.forEach(function (q) {
+    var sc = scoreQuestion_(q, answers[q.id]);
+    auto[q.id] = sc.points;
+    max += sc.max;
+    var m = manual[q.id];
+    var p = m && typeof m.points === 'number' ? m.points : sc.points;
+    if (p === null) pending++;
+    else { per[q.id] = p; total += p; }
+  });
+  return { auto: auto, per: per, total: Math.round(total * 100) / 100, max: max, pendingCount: pending };
+}
+
+/** pass | fail | pending | none. */
+function passOf_(rule, sc, questions) {
+  if (!rule || !rule.type || rule.type === 'none') return 'none';
+  if (sc.pendingCount > 0) return 'pending';
+  var v = Number(rule.value) || 0, ok;
+  if (rule.type === 'score') ok = sc.total >= v - 1e-9;
+  else if (rule.type === 'percent') ok = sc.max > 0 && sc.total * 100 / sc.max >= v - 1e-9;
+  else if (rule.type === 'count') {
+    var full = (questions || []).filter(function (q) { return sc.per[q.id] !== undefined && sc.per[q.id] >= Number(q.points); }).length;
+    ok = full >= v;
+  } else return 'none';
+  return ok ? 'pass' : 'fail';
+}
+
+/* =================================================================== author */
+
+function bool_(v) { return v === true || v === 'TRUE' || v === 'true'; }
+function num_(v) { return v === '' || v === null || v === undefined ? '' : Number(v); }
+function str_(v, max) { return String(v === undefined || v === null ? '' : v).slice(0, max || 3000); }
+function okId_(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v); }
+
+function courseObj_(r) {
+  return { id: r.id, nameTh: str_(r.nameTh), nameEn: str_(r.nameEn), organiser: str_(r.organiser), startDate: day_(r.startDate),
+    endDate: day_(r.endDate), deleteAfter: day_(r.deleteAfter), state: r.state || 'active', createdBy: r.createdBy, createdAt: num_(r.createdAt) };
+}
+/** yyyy-MM-dd from text or a Date the sheet made. */
+function day_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ_, 'yyyy-MM-dd');
+  return str_(v, 10);
+}
+function examObj_(r) {
+  return { id: r.id, courseId: r.courseId, kind: r.kind, titleTh: str_(r.titleTh), titleEn: str_(r.titleEn), introTh: str_(r.introTh),
+    introEn: str_(r.introEn), minutes: Number(r.minutes) || 0, closeAt: num_(r.closeAt), passRule: json_(r.passRule, { type: 'none' }),
+    showScore: bool_(r.showScore), showAnswers: bool_(r.showAnswers), shuffleQuestions: bool_(r.shuffleQuestions),
+    shuffleOptions: bool_(r.shuffleOptions), state: r.state || 'draft', openedAt: num_(r.openedAt), copiedFrom: str_(r.copiedFrom),
+    sharedOn: bool_(r.sharedOn), hasShared: !!r.sharedCode, updatedAt: num_(r.updatedAt) };
+}
+function sectionObj_(r) {
+  return { id: r.id, examId: r.examId, order: Number(r.order) || 0, titleTh: str_(r.titleTh), titleEn: str_(r.titleEn), introTh: str_(r.introTh), introEn: str_(r.introEn) };
+}
+function questionObj_(r) {
+  return { id: r.id, examId: r.examId, sectionId: r.sectionId, order: Number(r.order) || 0, type: r.type, textTh: str_(r.textTh), textEn: str_(r.textEn),
+    media: json_(r.media, {}) || {}, options: json_(r.options, []) || [], key: json_(r.key, null), points: Number(r.points) || 0,
+    guide: str_(r.guide), explainTh: str_(r.explainTh), explainEn: str_(r.explainEn) };
+}
+/** A question as it goes into the sheet: the key always as JSON text (a bare "a" would not read back). */
+function qRow_(q) { return Object.assign({}, q, { key: JSON.stringify(q.key === undefined ? null : q.key) }); }
+function byOrder_(a, b) { return a.order - b.order; }
+
+function examRow_(id) {
+  var r = table_('Exams').get(id);
+  if (!r) fail_('not_found');
+  return r;
+}
+/** Exam + sections + questions (with keys) in order. */
+function examFull_(id) {
+  var e = examObj_(examRow_(id));
+  return {
+    exam: e,
+    sections: table_('Sections').rows().filter(function (r) { return r.examId === id; }).map(sectionObj_).sort(byOrder_),
+    questions: examQuestions_(id)
+  };
+}
+function examQuestions_(id) {
+  var secs = {};
+  table_('Sections').rows().forEach(function (r) { if (r.examId === id) secs[r.id] = Number(r.order) || 0; });
+  return table_('Questions').rows().filter(function (r) { return r.examId === id; }).map(questionObj_)
+    .sort(function (a, b) { return (secs[a.sectionId] || 0) - (secs[b.sectionId] || 0) || a.order - b.order; });
+}
+
+/** A YouTube link or id → the 11-character id; '' stays ''; anything else → bad_video. */
+function youtubeId_(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+  var m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&#\/].*)?$/.exec(v);
+  if (!m) fail_('bad_video');
+  return m[1];
+}
+function imageUrl_(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (!/^https:\/\/[^\s"'<>]+$/.test(v) || v.length > 500) fail_('bad_image');
+  return v;
+}
+function media_(m) {
+  m = m && typeof m === 'object' ? m : {};
+  var out = {}, img = imageUrl_(m.image), vid = youtubeId_(m.video);
+  if (img) out.image = img;
+  if (vid) out.video = vid;
+  return out;
+}
+
+/** Checks a key for a question's type and options; returns the clean key or throws bad_question. */
+function cleanKey_(type, key, options, n) {
+  var ids = (options || []).map(function (o) { return o.id; });
+  var bad = function (why) { fail_('bad_question', { n: n, why: why }); };
+  if (type === 'written') return null;
+  if (type === 'choice' || type === 'truefalse') {
+    if (ids.indexOf(String(key)) < 0) bad('key');
+    return String(key);
+  }
+  if (type === 'multi') {
+    if (!Array.isArray(key) || !key.length) bad('key');
+    var k = key.map(String).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    if (k.some(function (x) { return ids.indexOf(x) < 0; })) bad('key');
+    return k;
+  }
+  if (type === 'number') {
+    var v = key && typeof key === 'object' ? Number(key.value) : Number(key);
+    var tol = key && typeof key === 'object' && key.tol !== undefined && key.tol !== '' ? Number(key.tol) : 0;
+    if (!isFinite(v) || !isFinite(tol) || tol < 0) bad('key');
+    return { value: v, tol: tol };
+  }
+  if (type === 'short') {
+    var list = (Array.isArray(key) ? key : [key]).map(function (x) { return str_(x, 200).trim(); }).filter(function (x) { return x; });
+    if (!list.length || list.length > 30) bad('key');
+    return list;
+  }
+  bad('type');
+}
+
+var TF_OPTIONS_ = [{ id: 't', th: 'ถูก', en: 'True' }, { id: 'f', th: 'ผิด', en: 'False' }];
+
+/** A clean question from what the page sent (n = its number, for error messages). */
+function cleanQuestion_(q, n) {
+  var bad = function (why) { fail_('bad_question', { n: n, why: why }); };
+  if (!q || typeof q !== 'object') bad('shape');
+  var type = String(q.type || '');
+  if (TYPES_.indexOf(type) < 0) bad('type');
+  var textTh = str_(q.textTh).trim(), textEn = str_(q.textEn).trim();
+  var media = media_(q.media);
+  if (!textTh && !textEn && !media.image && !media.video) bad('text');
+  var options = [];
+  if (type === 'truefalse') options = TF_OPTIONS_;
+  else if (type === 'choice' || type === 'multi') {
+    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) bad('options');
+    var seen = {};
+    options = q.options.map(function (o) {
+      var id = String(o && o.id || '');
+      if (!/^[a-z0-9]{1,8}$/.test(id) || seen[id]) bad('options');
+      seen[id] = 1;
+      var opt = { id: id, th: str_(o.th, 500).trim(), en: str_(o.en, 500).trim() };
+      var img = imageUrl_(o.image);
+      if (img) opt.image = img;
+      if (!opt.th && !opt.en && !opt.image) bad('options');
+      return opt;
+    });
+  }
+  var points = Number(q.points);
+  if (!isFinite(points) || points <= 0 || points > 1000) bad('points');
+  return { type: type, textTh: textTh, textEn: textEn, media: media, options: options, key: cleanKey_(type, q.key, options, n),
+    points: points, guide: str_(q.guide).trim(), explainTh: str_(q.explainTh).trim(), explainEn: str_(q.explainEn).trim() };
+}
+
+function cleanSettings_(p, e) {
+  var out = {};
+  if (p.minutes !== undefined) {
+    var m = Number(p.minutes);
+    if (!isFinite(m) || m < 1 || m > 600) fail_('bad_minutes');
+    out.minutes = Math.round(m);
+  }
+  if (p.closeAt !== undefined) {
+    if (p.closeAt === '' || p.closeAt === null) out.closeAt = '';
+    else { var c = Number(p.closeAt); if (!isFinite(c) || c <= 0) fail_('bad_close'); out.closeAt = c; }
+  }
+  if (p.passRule !== undefined) {
+    var r = p.passRule || { type: 'none' }, t = String(r.type || 'none');
+    if (['none', 'score', 'count', 'percent'].indexOf(t) < 0) fail_('bad_rule');
+    var v = Number(r.value);
+    if (t !== 'none' && (!isFinite(v) || v < 0 || (t === 'percent' && v > 100))) fail_('bad_rule');
+    out.passRule = t === 'none' ? { type: 'none' } : { type: t, value: v };
+  }
+  ['showScore', 'showAnswers', 'shuffleQuestions', 'shuffleOptions'].forEach(function (k) { if (p[k] !== undefined) out[k] = !!p[k]; });
+  return out;
+}
+
+function courseOfExam_(examId) { return examRow_(examId).courseId; }
+
+/** Recomputes every submitted attempt of an exam (after a key, points or pass-rule change). */
+function rescoreExam_(examId) {
+  var e = examObj_(examRow_(examId)), qs = examQuestions_(examId), t = table_('Attempts'), n = 0;
+  t.rows().forEach(function (a) {
+    if (a.examId !== examId || a.state !== 'submitted') return;
+    var sc = scoreAttempt_(qs, a);
+    t.update(a.id, { auto: sc.auto, total: sc.total, max: sc.max, result: passOf_(e.passRule, sc, qs) });
+    n++;
+  });
+  return n;
+}
+
+ACTIONS.courses = { staff: true, fn: function (p, ctx) {
+  var exams = table_('Exams').rows(), atts = table_('Attempts').rows(), qs = table_('Questions').rows();
+  return table_('Courses').rows().filter(function (c) { return ctx.role === 'admin' || ctx.courses.indexOf(String(c.id)) > -1; }).map(function (c) {
+    var o = courseObj_(c);
+    o.exams = exams.filter(function (e) { return e.courseId === c.id; }).map(function (e) {
+      return { id: e.id, kind: e.kind, titleTh: str_(e.titleTh), titleEn: str_(e.titleEn), state: e.state || 'draft', minutes: Number(e.minutes) || 0,
+        counts: { questions: qs.filter(function (q) { return q.examId === e.id; }).length,
+          started: atts.filter(function (a) { return a.examId === e.id; }).length,
+          submitted: atts.filter(function (a) { return a.examId === e.id && a.state === 'submitted'; }).length } };
+    });
+    return o;
+  });
+} };
+
+ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
+  var c = p.course || {};
+  var t = table_('Courses');
+  var isNew = !c.id;
+  if (isNew) { if (ctx.role !== 'admin') fail_('forbidden'); }
+  else { if (!t.get(c.id)) fail_('not_found'); need_(ctx, c.id); }
+  var re = /^\d{4}-\d{2}-\d{2}$/;
+  var row = { nameTh: str_(c.nameTh, 200).trim(), nameEn: str_(c.nameEn, 200).trim(), organiser: str_(c.organiser, 200).trim(),
+    startDate: str_(c.startDate, 10), endDate: str_(c.endDate, 10) };
+  if (!row.nameTh && !row.nameEn) fail_('bad_name');
+  if (!re.test(row.startDate) || !re.test(row.endDate) || row.endDate < row.startDate) fail_('bad_date');
+  if (c.deleteAfter) { if (!re.test(c.deleteAfter) || c.deleteAfter < row.endDate) fail_('bad_date'); row.deleteAfter = c.deleteAfter; }
+  else row.deleteAfter = (Number(row.endDate.slice(0, 4)) + 1) + row.endDate.slice(4);
+  if (c.state !== undefined) { if (['active', 'archived'].indexOf(c.state) < 0) fail_('bad_state'); row.state = c.state; }
+  var id;
+  if (isNew) { id = id_('C'); t.insert(Object.assign(row, { id: id, state: row.state || 'active', createdBy: ctx.email, createdAt: now_() })); }
+  else { id = c.id; t.update(id, row); }
+  log_(ctx.email, 'saveCourse', id, { name: row.nameTh || row.nameEn });
+  return courseObj_(t.get(id));
+} };
+
+ACTIONS.exam = { staff: true, fn: function (p, ctx) {
+  need_(ctx, courseOfExam_(p.id));
+  return examFull_(p.id);
+} };
+
+ACTIONS.saveExam = { staff: true, fn: function (p, ctx) {
+  var ex = p.exam || {};
+  var E = table_('Exams'), S = table_('Sections'), Q = table_('Questions');
+  var isNew = !ex.id, examId, old;
+  if (isNew) {
+    if (!okId_(ex.courseId) || !table_('Courses').get(ex.courseId)) fail_('not_found');
+    need_(ctx, ex.courseId);
+  } else {
+    old = examRow_(ex.id);
+    need_(ctx, old.courseId);
+    if ((old.state || 'draft') !== 'draft') fail_('not_draft');
+  }
+  var kind = String(ex.kind || 'other');
+  if (['pre', 'post', 'other'].indexOf(kind) < 0) fail_('bad_kind');
+  var row = Object.assign({ kind: kind, titleTh: str_(ex.titleTh, 200).trim(), titleEn: str_(ex.titleEn, 200).trim(),
+    introTh: str_(ex.introTh).trim(), introEn: str_(ex.introEn).trim(), updatedAt: now_() },
+    cleanSettings_({ minutes: ex.minutes === undefined ? 30 : ex.minutes, closeAt: ex.closeAt === undefined ? '' : ex.closeAt,
+      passRule: ex.passRule, showScore: !!ex.showScore, showAnswers: !!ex.showAnswers, shuffleQuestions: !!ex.shuffleQuestions, shuffleOptions: !!ex.shuffleOptions }));
+  if (!row.titleTh && !row.titleEn) fail_('bad_name');
+  var secsIn = Array.isArray(p.sections) ? p.sections : [], qsIn = Array.isArray(p.questions) ? p.questions : [];
+  if (secsIn.length > 50 || qsIn.length > 300) fail_('too_many');
+  if (!secsIn.length) secsIn = [{ id: 'main', order: 1, titleTh: '', titleEn: '' }];
+  // check everything before writing anything
+  var clean = qsIn.map(function (q, i) { return cleanQuestion_(q, i + 1); });
+  examId = isNew ? id_('E') : ex.id;
+  var oldSecs = isNew ? [] : S.rows().filter(function (r) { return r.examId === examId; });
+  var oldQs = isNew ? [] : Q.rows().filter(function (r) { return r.examId === examId; });
+  var secMap = {};
+  var secRows = secsIn.map(function (s, i) {
+    var keep = !isNew && okId_(s.id) && oldSecs.some(function (r) { return r.id === s.id; });
+    var id = keep ? s.id : id_('S');
+    if (s.id !== undefined) secMap[String(s.id)] = id;
+    return { id: id, examId: examId, order: i + 1, titleTh: str_(s.titleTh, 200).trim(), titleEn: str_(s.titleEn, 200).trim(),
+      introTh: str_(s.introTh).trim(), introEn: str_(s.introEn).trim() };
+  });
+  var orderIn = {};
+  var qRows = clean.map(function (c, i) {
+    var q = qsIn[i];
+    var keep = !isNew && okId_(q.id) && oldQs.some(function (r) { return r.id === q.id; });
+    var sec = secMap[String(q.sectionId)] || secRows[0].id;
+    orderIn[sec] = (orderIn[sec] || 0) + 1;
+    return Object.assign({ id: keep ? q.id : id_('Q'), examId: examId, sectionId: sec, order: orderIn[sec] }, c);
+  });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (isNew) E.insert(Object.assign(row, { id: examId, courseId: ex.courseId, state: 'draft', openedAt: '', copiedFrom: '', sharedCode: '', sharedOn: false }));
+    else E.update(examId, row);
+    var keepS = secRows.map(function (r) { return r.id; }), keepQ = qRows.map(function (r) { return r.id; });
+    oldSecs.forEach(function (r) { if (keepS.indexOf(r.id) < 0) S.remove(r.id); });
+    oldQs.forEach(function (r) { if (keepQ.indexOf(r.id) < 0) Q.remove(r.id); });
+    secRows.forEach(function (r) { if (S.get(r.id)) S.update(r.id, r); else S.insert(r); });
+    qRows.forEach(function (r) { if (Q.get(r.id)) Q.update(r.id, qRow_(r)); else Q.insert(qRow_(r)); });
+  } finally { lock.releaseLock(); }
+  log_(ctx.email, 'saveExam', examId, { questions: qRows.length });
+  return examFull_(examId);
+} };
+
+ACTIONS.saveKeys = { staff: true, fn: function (p, ctx) {
+  var e = examRow_(p.examId);
+  need_(ctx, e.courseId);
+  var Q = table_('Questions');
+  var list = Array.isArray(p.questions) ? p.questions : [];
+  var changes = list.map(function (x, i) {
+    var r = Q.get(x.id);
+    if (!r || r.examId !== p.examId) fail_('not_found');
+    var q = questionObj_(r);
+    var points = x.points === undefined ? q.points : Number(x.points);
+    if (!isFinite(points) || points <= 0 || points > 1000) fail_('bad_question', { n: i + 1, why: 'points' });
+    return { id: q.id, key: x.key === undefined ? q.key : cleanKey_(q.type, x.key, q.options, i + 1), points: points, before: { key: q.key, points: q.points } };
+  });
+  changes.forEach(function (c) { Q.update(c.id, { key: JSON.stringify(c.key), points: c.points }); });
+  var n = rescoreExam_(p.examId);
+  log_(ctx.email, 'saveKeys', p.examId, { changes: changes.map(function (c) { return { id: c.id, before: c.before, key: c.key, points: c.points }; }), rescored: n });
+  return { rescored: n, exam: examFull_(p.examId) };
+} };
+
+ACTIONS.copyExam = { staff: true, fn: function (p, ctx) {
+  var src = examFull_(p.id);
+  need_(ctx, src.exam.courseId);
+  var kind = ['pre', 'post', 'other'].indexOf(p.kind) > -1 ? p.kind : src.exam.kind;
+  var e = src.exam, newId = id_('E'), secMap = {};
+  table_('Exams').insert({ id: newId, courseId: e.courseId, kind: kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn,
+    minutes: e.minutes, closeAt: '', passRule: e.passRule, showScore: e.showScore, showAnswers: false, shuffleQuestions: e.shuffleQuestions,
+    shuffleOptions: e.shuffleOptions, state: 'draft', openedAt: '', copiedFrom: e.id, sharedCode: '', sharedOn: false, updatedAt: now_() });
+  var S = table_('Sections'), Q = table_('Questions');
+  src.sections.forEach(function (s) {
+    secMap[s.id] = id_('S');
+    S.insert(Object.assign({}, s, { id: secMap[s.id], examId: newId }));
+  });
+  src.questions.forEach(function (q) {
+    Q.insert(qRow_(Object.assign({}, q, { id: id_('Q'), examId: newId, sectionId: secMap[q.sectionId] || q.sectionId })));
+  });
+  log_(ctx.email, 'copyExam', newId, { from: e.id, kind: kind });
+  return examFull_(newId);
+} };
+
+ACTIONS.setExamState = { staff: true, fn: function (p, ctx) {
+  var r = examRow_(p.id);
+  need_(ctx, r.courseId);
+  var from = r.state || 'draft', to = String(p.state || '');
+  var ok = (from === 'draft' && to === 'open') || (from === 'open' && to === 'closed') || (from === 'closed' && to === 'open');
+  if (!ok) fail_('bad_state');
+  var patch = { state: to, updatedAt: now_() };
+  if (to === 'open') {
+    if (!examQuestions_(p.id).length) fail_('no_questions');
+    if (!r.openedAt) patch.openedAt = now_();
+  }
+  table_('Exams').update(p.id, patch);
+  log_(ctx.email, 'setExamState', p.id, { from: from, to: to });
+  return examObj_(examRow_(p.id));
+} };
+
+ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
+  var r = examRow_(p.id);
+  need_(ctx, r.courseId);
+  var patch = cleanSettings_(p, r);
+  if (patch.showAnswers && r.kind === 'pre') {
+    var openPost = table_('Exams').rows().some(function (e) { return e.courseId === r.courseId && e.kind === 'post' && (e.state || 'draft') !== 'closed'; });
+    if (openPost) fail_('answers_locked');
+  }
+  patch.updatedAt = now_();
+  table_('Exams').update(p.id, patch);
+  var n = rescoreExam_(p.id);
+  log_(ctx.email, 'examSettings', p.id, patch);
+  return { exam: examObj_(examRow_(p.id)), rescored: n };
+} };
+
+var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+var IMAGE_MAX_ = 5 * 1024 * 1024;
+
+function imagesFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('EXAM_IMAGES_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* made again below */ } }
+  var f = DriveApp.createFolder('TransCOM – ระบบสอบ (รูปประกอบข้อสอบ)');
+  p.setProperty('EXAM_IMAGES_FOLDER_ID', f.getId());
+  return f;
+}
+
+ACTIONS.uploadImage = { staff: true, fn: function (p, ctx) {
+  var type = String(p.type || '');
+  if (!IMAGE_TYPES_[type]) fail_('bad_type');
+  var b64 = String(p.base64 || '');
+  if (b64.length > Math.ceil(IMAGE_MAX_ / 3) * 4 + 8) fail_('too_big');
+  var bytes;
+  try { bytes = Utilities.base64Decode(b64); } catch (e) { fail_('bad_type'); }
+  if (!bytes.length) fail_('bad_type');
+  if (bytes.length > IMAGE_MAX_) fail_('too_big');
+  var name = str_(p.name, 80).replace(/[^\w.\-ก-๙ ]/g, '_') || ('image.' + IMAGE_TYPES_[type]);
+  var file = imagesFolder_().createFile(Utilities.newBlob(bytes, type, name));
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (e) { file.setTrashed(true); fail_('sharing_blocked'); }
+  log_(ctx.email, 'uploadImage', file.getId(), { name: name });
+  return { url: 'https://lh3.googleusercontent.com/d/' + file.getId() };
+} };

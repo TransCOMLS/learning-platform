@@ -142,6 +142,15 @@ function load(opts) {
   };
   const call = (action, payload, token) =>
     JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ action, payload, token }) } }).getContent());
-  return { g, call };
+  /* Signs an email in (it must be staff or an admin) and moves the clock past the 60 s code pause. */
+  function signIn(email) {
+    const r = call("requestCode", { email });
+    if (!r.ok) throw new Error("requestCode: " + r.error);
+    const v = call("verifyCode", { email, code: g.lastCode() });
+    if (!v.ok) throw new Error("verifyCode: " + v.error);
+    g.tick(61000);
+    return v.data.token;
+  }
+  return { g, call, signIn };
 }
 module.exports = { load };
