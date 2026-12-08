@@ -96,7 +96,7 @@
     });
     return loading[src];
   }
-  var LAZY = { exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/staff.js"] };
+  var LAZY = { exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/staff.js"] };
   function loadPage(name) {
     var list = LAZY[name];
     list.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve())

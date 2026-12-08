@@ -209,6 +209,7 @@
   function writeDraft() { Store.set("examDraft", { attemptId: S.attempt.id, answers: S.answers, at: Date.now() }); }
   function isAnswered(v) { return v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length); }
   function setAnswer(qid, v) {
+    if (S.view !== "take") return; /* a staff preview: nothing is kept */
     if (!isAnswered(v)) { delete S.answers[qid]; S.pending[qid] = null; }
     else { S.answers[qid] = v; S.pending[qid] = v; }
     writeDraft();
@@ -346,9 +347,9 @@
     if (m.video) out.push(h("div", { class: "exam-video", "data-video": m.video, "data-title": t("exam.video", { n: n }) + " / " + t("exam.video.en", { n: n }) }));
     return out;
   }
-  function watchVideos() {
+  function watchVideos(box) {
     if (videoObs) videoObs.disconnect();
-    var boxes = root.querySelectorAll(".exam-video[data-video]");
+    var boxes = (box || root).querySelectorAll(".exam-video[data-video]");
     var load = function (box) {
       if (box.firstChild) return;
       box.appendChild(h("iframe", { src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(box.getAttribute("data-video")) + "?rel=0",
@@ -529,7 +530,24 @@
     codeView();
   });
 
-  window.Exam = { _state: function () {
+  /* The paper as examinees see it, for the staff preview: no timer, nothing saved. */
+  function renderPaper(paper, box) {
+    box.textContent = "";
+    box.classList.add("exam-paper");
+    box.setAttribute("data-lang", "both");
+    var n = 0, keep = S.answers;
+    S.answers = {};
+    (paper.sections || []).forEach(function (sec) {
+      var part = h("section", { class: "exam-section" }, [pair(sec.titleTh, sec.titleEn, "h3", "bi-block"),
+        (sec.introTh || sec.introEn) ? pair(sec.introTh, sec.introEn, "p", "bi-block exam-intro") : null]);
+      (sec.questions || []).forEach(function (q) { n++; part.appendChild(question(q, n)); });
+      box.appendChild(part);
+    });
+    S.answers = keep;
+    watchVideos(box);
+  }
+
+  window.Exam = { renderPaper: renderPaper, _state: function () {
     return { view: S.view, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, dueAt: S.attempt ? S.attempt.dueAt : null };
   } };
 })();
