@@ -23,7 +23,7 @@
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
   <meta property="og:image:alt" content="TransCOM Learning Platform">
   <link rel="preload" href="css/fonts/th-sarabun-new-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261209j">
+  <link rel="stylesheet" href="css/style.css?v=20261209k">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -34,23 +34,23 @@
       try { if (JSON.parse(localStorage.getItem("tl.lang")) === "en" || /[?&]lang=en\b/.test(location.search)) document.documentElement.lang = "en"; } catch (e) { /* storage blocked */ }
     })();
   </script>
-  <script src="js/config.js?v=20261209j" defer></script>
-  <script src="js/strings.js?v=20261209j" defer></script>
-  <script src="js/strings-en.js?v=20261209j" defer></script>
-  <script src="js/store.js?v=20261209j" defer></script>
-  <script src="js/stats.js?v=20261209j" defer></script>
-  <script src="js/srs.js?v=20261209j" defer></script>
-  <script src="js/speech.js?v=20261209j" defer></script>
-  <script src="js/content.js?v=20261209j" defer></script>
-  <script src="js/check.js?v=20261209j" defer></script>
-  <script src="js/levels.js?v=20261209j" defer></script>
-  <script src="js/app.js?v=20261209j" defer></script>
-  <script src="js/ui.js?v=20261209j" defer></script>
-  <script src="js/vocab.js?v=20261209j" defer></script>
-  <script src="js/lesson.js?v=20261209j" defer></script>
-  <script src="js/placement.js?v=20261209j" defer></script>
-  <script src="js/progress.js?v=20261209j" defer></script>
-  <script src="js/home.js?v=20261209j" defer></script>
+  <script src="js/config.js?v=20261209k" defer></script>
+  <script src="js/strings.js?v=20261209k" defer></script>
+  <script src="js/strings-en.js?v=20261209k" defer></script>
+  <script src="js/store.js?v=20261209k" defer></script>
+  <script src="js/stats.js?v=20261209k" defer></script>
+  <script src="js/srs.js?v=20261209k" defer></script>
+  <script src="js/speech.js?v=20261209k" defer></script>
+  <script src="js/content.js?v=20261209k" defer></script>
+  <script src="js/check.js?v=20261209k" defer></script>
+  <script src="js/levels.js?v=20261209k" defer></script>
+  <script src="js/app.js?v=20261209k" defer></script>
+  <script src="js/ui.js?v=20261209k" defer></script>
+  <script src="js/vocab.js?v=20261209k" defer></script>
+  <script src="js/lesson.js?v=20261209k" defer></script>
+  <script src="js/placement.js?v=20261209k" defer></script>
+  <script src="js/progress.js?v=20261209k" defer></script>
+  <script src="js/home.js?v=20261209k" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -64,30 +64,30 @@
       <nav class="top-nav" data-t-aria="a11y.nav">
         <a class="top-link" href="#home" data-route-link="home" data-t="nav.home"></a>
         <div class="nav-group">
-          <button type="button" class="top-link nav-group-btn" id="nav-btn-learn" aria-expanded="false" aria-controls="nav-drop-learn"><span data-t="nav.group.learn"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="top-link nav-group-btn" id="nav-btn-learn" aria-expanded="false" aria-controls="nav-drop-learn"><span class="nav-ic-sm" data-icon="g-learn"></span><span data-t="nav.group.learn"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <ul class="nav-drop" id="nav-drop-learn" hidden>
-            <li><a class="drop-link" href="#lessons" data-route-link="lessons" data-t="nav.lessons"></a></li>
-            <li><a class="drop-link" href="#vocab" data-route-link="vocab" data-t="nav.vocab"></a></li>
-            <li><a class="drop-link" href="#placement" data-route-link="placement" data-t="nav.placement"></a></li>
-            <li><a class="drop-link" href="#progress" data-route-link="progress" data-t="nav.progress"></a></li>
+            <li><a class="drop-link nav-item" href="#lessons" data-route-link="lessons"><span class="nav-ic" data-icon="lessons"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.lessons"></span></span><span class="nav-desc" data-t="nav.desc.lessons"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#vocab" data-route-link="vocab"><span class="nav-ic" data-icon="vocab"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.vocab"></span></span><span class="nav-desc" data-t="nav.desc.vocab"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#placement" data-route-link="placement"><span class="nav-ic" data-icon="placement"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.placement"></span></span><span class="nav-desc" data-t="nav.desc.placement"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#progress" data-route-link="progress"><span class="nav-ic" data-icon="progress"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.progress"></span></span><span class="nav-desc" data-t="nav.desc.progress"></span></span></a></li>
           </ul>
         </div>
         <div class="nav-group">
-          <button type="button" class="top-link nav-group-btn" id="nav-btn-exam" aria-expanded="false" aria-controls="nav-drop-exam"><span data-t="nav.group.exam"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="top-link nav-group-btn" id="nav-btn-exam" aria-expanded="false" aria-controls="nav-drop-exam"><span class="nav-ic-sm" data-icon="g-exam"></span><span data-t="nav.group.exam"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <ul class="nav-drop" id="nav-drop-exam" hidden>
-            <li><a class="drop-link" href="#login" data-route-link="login" data-t="nav.login"></a></li>
-            <li><a class="drop-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a></li>
-            <li><a class="drop-link" href="#staff" data-route-link="staff" data-t="nav.staff"></a></li>
-            <li><a class="drop-link" href="docs/manual/exam-manual.pdf" data-t-href="nav.manualHref" target="_blank" rel="noopener"><span data-t="nav.manual"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+            <li><a class="drop-link nav-item" href="#login" data-route-link="login"><span class="nav-ic" data-icon="login"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.login"></span></span><span class="nav-desc" data-t="nav.desc.login"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#exam" data-route-link="exam"><span class="nav-ic" data-icon="exam"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.exam"></span></span><span class="nav-desc" data-t="nav.desc.exam"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#staff" data-route-link="staff"><span class="nav-ic" data-icon="staff"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.staff"></span></span><span class="nav-desc" data-t="nav.desc.staff"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="docs/manual/exam-manual.pdf" data-t-href="nav.manualHref" target="_blank" rel="noopener"><span class="nav-ic" data-icon="manual"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.manual"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-desc" data-t="nav.desc.manual"></span></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
           </ul>
         </div>
         <div class="nav-group">
-          <button type="button" class="top-link nav-group-btn" id="nav-btn-help" aria-expanded="false" aria-controls="nav-drop-help"><span data-t="nav.group.help"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="top-link nav-group-btn" id="nav-btn-help" aria-expanded="false" aria-controls="nav-drop-help"><span class="nav-ic-sm" data-icon="g-help"></span><span data-t="nav.group.help"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <ul class="nav-drop" id="nav-drop-help" hidden>
-            <li><a class="drop-link" href="#settings" data-route-link="settings" data-t="nav.settings"></a></li>
-            <li><a class="drop-link" href="#about" data-route-link="about" data-t="nav.about"></a></li>
-            <li><a class="drop-link" href="#privacy" data-route-link="privacy" data-t="nav.privacy"></a></li>
-            <li><a class="drop-link" data-main-site target="_blank" rel="noopener"><span data-t="nav.mainSite"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+            <li><a class="drop-link nav-item" href="#settings" data-route-link="settings"><span class="nav-ic" data-icon="settings"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.settings"></span></span><span class="nav-desc" data-t="nav.desc.settings"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#about" data-route-link="about"><span class="nav-ic" data-icon="about"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.about"></span></span><span class="nav-desc" data-t="nav.desc.about"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#privacy" data-route-link="privacy"><span class="nav-ic" data-icon="privacy"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.privacy"></span></span><span class="nav-desc" data-t="nav.desc.privacy"></span></span></a></li>
+            <li><a class="drop-link nav-item" data-main-site target="_blank" rel="noopener"><span class="nav-ic" data-icon="mainSite"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.mainSite"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-desc" data-t="nav.desc.mainSite"></span></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
           </ul>
         </div>
       </nav>
@@ -104,23 +104,23 @@
       </div>
     </div>
     <div class="more-menu" id="more-menu" hidden>
-      <p class="more-head" data-t="nav.group.learn"></p>
+      <p class="more-head"><span class="nav-ic-sm" data-icon="g-learn"></span><span data-t="nav.group.learn"></span></p>
       <ul>
-        <li><a class="more-link" href="#placement" data-route-link="placement" data-t="nav.placement"></a></li>
+        <li><a class="more-link nav-item" href="#placement" data-route-link="placement"><span class="nav-ic" data-icon="placement"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.placement"></span></span><span class="nav-desc" data-t="nav.desc.placement"></span></span></a></li>
       </ul>
-      <p class="more-head" data-t="nav.group.exam"></p>
+      <p class="more-head"><span class="nav-ic-sm" data-icon="g-exam"></span><span data-t="nav.group.exam"></span></p>
       <ul>
-        <li><a class="more-link" href="#login" data-route-link="login" data-t="nav.login"></a></li>
-        <li><a class="more-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a></li>
-        <li><a class="more-link" href="#staff" data-route-link="staff" data-t="nav.staff"></a></li>
-        <li><a class="more-link" href="docs/manual/exam-manual.pdf" data-t-href="nav.manualHref" target="_blank" rel="noopener"><span data-t="nav.manual"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+        <li><a class="more-link nav-item" href="#login" data-route-link="login"><span class="nav-ic" data-icon="login"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.login"></span></span><span class="nav-desc" data-t="nav.desc.login"></span></span></a></li>
+        <li><a class="more-link nav-item" href="#exam" data-route-link="exam"><span class="nav-ic" data-icon="exam"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.exam"></span></span><span class="nav-desc" data-t="nav.desc.exam"></span></span></a></li>
+        <li><a class="more-link nav-item" href="#staff" data-route-link="staff"><span class="nav-ic" data-icon="staff"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.staff"></span></span><span class="nav-desc" data-t="nav.desc.staff"></span></span></a></li>
+        <li><a class="more-link nav-item" href="docs/manual/exam-manual.pdf" data-t-href="nav.manualHref" target="_blank" rel="noopener"><span class="nav-ic" data-icon="manual"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.manual"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-desc" data-t="nav.desc.manual"></span></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
       </ul>
-      <p class="more-head" data-t="nav.group.help"></p>
+      <p class="more-head"><span class="nav-ic-sm" data-icon="g-help"></span><span data-t="nav.group.help"></span></p>
       <ul>
-        <li><a class="more-link" href="#settings" data-route-link="settings" data-t="nav.settings"></a></li>
-        <li><a class="more-link" href="#about" data-route-link="about" data-t="nav.about"></a></li>
-        <li><a class="more-link" href="#privacy" data-route-link="privacy" data-t="nav.privacy"></a></li>
-        <li><a class="more-link" data-main-site target="_blank" rel="noopener"><span data-t="nav.mainSite"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only" data-t="a11y.newTab"></span></a></li>
+        <li><a class="more-link nav-item" href="#settings" data-route-link="settings"><span class="nav-ic" data-icon="settings"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.settings"></span></span><span class="nav-desc" data-t="nav.desc.settings"></span></span></a></li>
+        <li><a class="more-link nav-item" href="#about" data-route-link="about"><span class="nav-ic" data-icon="about"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.about"></span></span><span class="nav-desc" data-t="nav.desc.about"></span></span></a></li>
+        <li><a class="more-link nav-item" href="#privacy" data-route-link="privacy"><span class="nav-ic" data-icon="privacy"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.privacy"></span></span><span class="nav-desc" data-t="nav.desc.privacy"></span></span></a></li>
+        <li><a class="more-link nav-item" data-main-site target="_blank" rel="noopener"><span class="nav-ic" data-icon="mainSite"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.mainSite"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-desc" data-t="nav.desc.mainSite"></span></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
       </ul>
     </div>
   </header>

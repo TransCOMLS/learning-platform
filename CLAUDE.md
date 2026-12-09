@@ -186,6 +186,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   submitting); code page links to `#login` (`#exam-to-login`). Staff page `#staff/staff`: `.staff-pending` "รออนุมัติ (n)" (make
   proctor / admin fills the form; remove); courses page `#staff-to-exam` for staff who are also examinees.
   Tests: `tests/unit/exam-accounts.js`, `tests/e2e/login.js`, exam/staff e2e.
+- Menu icons (owner 2026-12-09: "icons that show what is what"): line icons in `js/ui.js` `ICONS` (24 × 24, stroke = currentColor;
+  `UI.icon(name)`, `UI.navIcon(name, cls)`, `UI.fillIcons(root)` fills every empty `[data-icon]` — ui.js runs it on load for index.html).
+  PC drop-downs and the ☰ menu: `a.nav-item` = `.nav-ic` tile (navy on `--gold-soft`, navy filled when current) + `.nav-name` + `.nav-desc`
+  (strings `nav.desc.<key>`); group buttons and `.more-head` carry `.nav-ic-sm` (`g-learn`, `g-exam`, `g-help`). The help drop-down opens
+  leftwards. Staff sidebar links: `.dash-ic` + `.dash-link-text` (tile ≥1024px, small icon in the chip row).
 - My details (owner 2026-12-09: an admin's name showed the association, typed at sign-up): action `updateProfile {name, org}` (`user:true`,
   any signed-in person; Accounts row updated or made with source `profile`; a staff member's Staff `name` follows; returns `meOf_`); `me` now
   returns the Accounts name/org first. Pages: staff sidebar `#staff-profile-link` → `#staff/profile` (`#prof-name`, `#prof-org`, `#prof-save`);

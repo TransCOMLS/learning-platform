@@ -1311,6 +1311,8 @@ check("dashboard: admin sidebar has overview, courses, system (pending count), a
   await viewIs(page, "courses");
   await page.waitForSelector("#dash-n-courses");
   eq(await page.locator(".dash-group-title").allTextContents(), ["หลักสูตร", "จัดการระบบ", "บัญชีของฉัน"], "no title over the single overview link");
+  { const links = await page.$$eval("#dash-nav .dash-link", (as) => as.map((a) => !!a.querySelector(".dash-ic svg")));
+    assert(links.length >= 7 && links.every(Boolean), "every sidebar link has an icon"); }
   eq(await page.textContent("#dash-n-courses .dash-stat-n"), "1");
   eq(await page.textContent("#dash-n-open .dash-stat-n"), "1");
   eq(await page.textContent("#dash-n-examinees .dash-stat-n"), "2");
