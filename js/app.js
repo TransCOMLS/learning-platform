@@ -727,5 +727,11 @@
     refresh: refreshAll
   };
 
+  /* #privacy/exam and #privacy/learn open the policy at that part (owner 2026-12-09: learning vs exams/training) */
+  window.App.onRoute("privacy", function (param) {
+    var el = param && doc.getElementById("privacy-" + param);
+    if (el) requestAnimationFrame(function () { el.scrollIntoView(); });
+  });
+
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
 })();

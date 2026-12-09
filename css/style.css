@@ -338,6 +338,14 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
 :root[data-theme="dark"] .about-crest { background: var(--crest-plate); border-radius: 50%; }
 .prose p, .prose li { color: var(--text-soft); }
 .prose ul { padding-left: 1.3em; }
+.privacy-cards { display: grid; gap: 12px; margin: 16px 0 8px; }
+@media (min-width: 640px) { .privacy-cards { grid-template-columns: 1fr 1fr; } }
+.privacy-card { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; }
+.privacy-card-exam { border-top-color: var(--gold); }
+.privacy-card h2 { margin: 0 0 6px; font-size: 1.0625rem; }
+.privacy-card ul { margin: 0; }
+.prose .privacy-part { margin-top: 1.8em; padding-bottom: 6px; border-bottom: 2px solid var(--gold-line); scroll-margin-top: 80px; }
+.prose h3 { margin: 1.1em 0 .3em; font-size: 1.0625rem; }
 
 /* ---------- footer (layout like the main site; the learning platform's crest and name; no DBD badge) ---------- */
 .site-footer { background: var(--footer-bg); color: var(--on-footer); margin-top: 32px; border-top: 4px solid var(--hero-line);

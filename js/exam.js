@@ -262,7 +262,7 @@
     var org = field("reg-org", "exam.shared.org", { autocomplete: "organization", maxlength: "150" }, "exam.shared.orgHint");
     var go = h("button", { type: "submit", id: "reg-submit", class: "btn btn-primary" }, [bi("exam.reg.go")]);
     var privacy = h("p", { class: "hint exam-privacy" }, [bi("exam.shared.privacy", null, "span", "bi-block"),
-      h("a", { href: "#privacy", target: "_blank", rel: "noopener", class: "text-link" }, [bi("exam.privacyLink"), h("span", { class: "sr-only", text: " " + t("a11y.newTab") })])]);
+      h("a", { href: "#privacy/exam", target: "_blank", rel: "noopener", class: "text-link" }, [bi("exam.privacyLink"), h("span", { class: "sr-only", text: " " + t("a11y.newTab") })])]);
     var form = h("form", { class: "card exam-code-form", novalidate: true }, [
       h("p", {}, [bi("exam.reg.intro")]), nm.el, em.el, org.el, privacy, S.error ? errorBox(S.error) : null, go]);
     var keep = function () { S.draft = { name: nm.input.value, org: org.input.value, email: em.input.value }; };
@@ -417,7 +417,7 @@
     ]);
     var intro = (e.introTh || e.introEn) ? pair(e.introTh, e.introEn, "p", "bi-block exam-intro") : null;
     var privacy = h("p", { class: "hint exam-privacy" }, [bi("exam.privacy", null, "span", "bi-block"),
-      h("a", { href: "#privacy", target: "_blank", rel: "noopener", class: "text-link" }, [bi("exam.privacyLink"), h("span", { class: "sr-only", text: " " + t("a11y.newTab") })])]);
+      h("a", { href: "#privacy/exam", target: "_blank", rel: "noopener", class: "text-link" }, [bi("exam.privacyLink"), h("span", { class: "sr-only", text: " " + t("a11y.newTab") })])]);
     paint([bi("exam.noticeTitle", null, "h2", "bi-block"), pair(e.titleTh, e.titleEn, "p", "exam-course"),
       h("div", { class: "card" }, [intro, rules, privacy]),
       h("div", { class: "exam-actions" }, [btn("exam.begin", { id: "exam-begin", onclick: function () { startExam(e); } }),

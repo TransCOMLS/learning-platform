@@ -120,6 +120,21 @@ check("bottom tabs (phone) and header links (PC) switch pages and mark the curre
   await ctx.close();
 });
 
+check("privacy policy: learning and exam parts; #privacy/exam opens at the exam part", async () => {
+  const { ctx, page } = await newPage({ width: 1366 });
+  await go(page, "home");
+  await page.evaluate(() => { location.hash = "#privacy/exam"; });
+  await page.waitForFunction(() => !document.querySelector('[data-route="privacy"]').hidden);
+  await page.waitForTimeout(300);
+  const top = await page.evaluate(() => document.getElementById("privacy-exam").getBoundingClientRect().top);
+  assert(top >= 0 && top < 200, "exam part at the top, got " + top);
+  assert(await page.isVisible(".privacy-card-learn") && await page.isVisible(".privacy-card-exam"), "two summary cards");
+  assert((await page.textContent("#privacy-learn")).includes("การเรียน"), "learning part heading");
+  for (const k of ["e2d", "e6a", "e7"]) assert((await page.textContent('[data-t="privacy.' + k + '"]')).length > 40, k);
+  eq(page.errors, []);
+  await ctx.close();
+});
+
 check("PC menu: groups open one at a time, close with Escape / outside click / a link; group marks the current page", async () => {
   const { ctx, page } = await newPage({ width: 1366 });
   await go(page, "home");

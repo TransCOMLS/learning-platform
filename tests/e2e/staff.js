@@ -1061,7 +1061,7 @@ check("import: the .xlsx template is served; choosing it fills the box and check
   await page.waitForSelector("#import-go:not([hidden])");
   eq(await page.locator("#import-result tbody tr").count(), 6);
   assert(/questions-template\.xlsx/.test(await page.textContent("#import-file-note")), "file name shown");
-  assert((await page.inputValue("#import-paste")).startsWith("section\ttype"), "paste box filled");
+  assert((await page.inputValue("#import-paste")).startsWith("section · ส่วน / Part\ttype · ประเภท / Type"), "paste box filled");
   eq(page.errors, []);
   await t.ctx.close();
 });
