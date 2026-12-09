@@ -26,6 +26,7 @@ window.STR = {
   "nav.more": "เพิ่มเติม",
   "nav.exam": "เข้าสอบ",
   "nav.staff": "สำหรับผู้คุมสอบ",
+  "nav.manual": "คู่มือระบบสอบ (PDF)",
   "nav.login": "เข้าสู่ระบบ",
   "login.title": "เข้าสู่ระบบสอบ",
   "login.pwTitle": "เข้าด้วยอีเมลและรหัสผ่าน",
