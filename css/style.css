@@ -1031,6 +1031,15 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .staff-msg:empty { display: none; }
 .staff-error { margin: 0; }
 .staff-error p { margin: 0; }
+/* #login (js/login.js) */
+.login-msg:empty { display: none; }
+.login-error { margin: 0; }
+.login-error p { margin: 0; }
+.login-invite { max-width: 520px; margin-top: 16px; }
+#login-pending { margin: 0 0 16px; }
+#login-pending p { margin: 0; }
+.login-pending-title { font-weight: 700; }
+#login-who { overflow-wrap: anywhere; }
 .staff-locked { margin: 0; }
 .staff-preview { min-width: 0; }
 .staff-preview[hidden] { display: none; }

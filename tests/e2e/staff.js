@@ -59,57 +59,57 @@ check("static server + chromium start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("owner signs in with the mailed code, sets a password, then signs in with email + password (no mail)", async () => {
+check("owner signs in on #login with the mailed code, sets a password there, returns to #staff, then changes it here", async () => {
   const t = await newPage();
-  await t.page.goto(srv.url + "#staff");
-  await t.page.waitForSelector("#staff-password");
-  await t.page.click("#staff-use-code");
-  await t.page.fill("#staff-email", OWNER);
-  await t.page.click("#staff-send");
-  await t.page.waitForSelector("#staff-code");
+  await t.page.goto(srv.url + "#staff/staff");
+  await t.page.waitForFunction(() => location.hash === "#login");
+  await t.page.click("#login-new");
+  await t.page.fill("#login-email", OWNER);
+  await t.page.click("#login-send");
+  await t.page.waitForSelector("#login-code");
   const mail = t.s.g.mails[t.s.g.mails.length - 1];
   eq(mail.to, OWNER);
   const code = /(\d{6})/.exec(mail.subject)[1];
-  await t.page.fill("#staff-code", "000000");
-  await t.page.click("#staff-verify");
-  await t.page.waitForSelector(".staff-error");
-  await t.page.fill("#staff-code", code);
-  await t.page.click("#staff-verify");
-  await viewIs(t.page, "password");
-  eq(await t.page.locator("#pw-current").count(), 0, "no current password after a code sign-in");
-  eq(await t.page.inputValue("#pw-user"), OWNER);
-  await t.page.fill("#pw-new", "correct horse 1");
-  await t.page.fill("#pw-confirm", "correct horse 2");
-  await t.page.click("#pw-save");
-  assert(/ไม่ตรงกัน/.test(await t.page.textContent(".staff-error")), "mismatch shown");
-  await t.page.fill("#pw-confirm", "correct horse 1");
-  await t.page.click("#pw-save");
-  await viewIs(t.page, "courses");
-  assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
+  await t.page.fill("#login-code", "000000");
+  await t.page.click("#login-verify");
+  await t.page.waitForSelector(".login-error");
+  await t.page.fill("#login-code", code);
+  await t.page.click("#login-verify");
+  await t.page.fill("#acct-name", "เจ้าของ ทดสอบ");
+  await t.page.fill("#acct-pw", "correct horse 1");
+  await t.page.fill("#acct-pw2", "correct horse 1");
+  await t.page.click("#acct-save");
+  await viewIs(t.page, "staff");
+  eq(await t.page.evaluate(() => location.hash), "#staff/staff", "back to the page that sent them");
   eq(await t.page.textContent("#staff-pw-link"), "เปลี่ยนรหัสผ่าน");
   const tok = await t.page.evaluate(() => JSON.parse(localStorage.getItem("tl.staffToken")));
   assert(typeof tok === "string" && tok.length > 20, "token kept");
+  await t.page.goto(srv.url + "#staff");
+  await viewIs(t.page, "courses");
+  assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
   await t.page.reload();
   await viewIs(t.page, "courses");
-  await t.page.click("#staff-logout");
-  await viewIs(t.page, "signin");
-  eq(await t.page.evaluate(() => localStorage.getItem("tl.staffToken")), null);
-  const mails = t.s.g.mails.length;
-  await t.page.fill("#staff-email", OWNER);
-  await t.page.fill("#staff-password", "wrong pass 9");
-  await t.page.click("#staff-login");
-  await t.page.waitForSelector(".staff-error");
-  assert(/รหัสผ่านไม่ถูกต้อง/.test(await t.page.textContent(".staff-error")), "generic error");
-  await t.page.fill("#staff-password", "correct horse 1");
-  await t.page.click("#staff-login");
-  await viewIs(t.page, "courses");
-  eq(t.s.g.mails.length, mails, "password sign-in sends no mail");
-  // change it: the current password is asked now
+  // change it: the current password is asked
   await t.page.click("#staff-pw-link");
   await viewIs(t.page, "password");
   assert(await t.page.isVisible("#pw-current"), "current password asked");
-  await t.page.click("#pw-skip");
+  await t.page.fill("#pw-current", "correct horse 1");
+  await t.page.fill("#pw-new", "correct horse 2");
+  await t.page.fill("#pw-confirm", "correct horse 3");
+  await t.page.click("#pw-save");
+  assert(/ไม่ตรงกัน/.test(await t.page.textContent(".staff-error")), "mismatch shown");
+  await t.page.fill("#pw-confirm", "correct horse 2");
+  await t.page.click("#pw-save");
   await viewIs(t.page, "courses");
+  await t.page.click("#staff-logout");
+  await t.page.waitForSelector("#login-password");
+  eq(await t.page.evaluate(() => localStorage.getItem("tl.staffToken")), null);
+  const mails = t.s.g.mails.length;
+  await t.page.fill("#login-email", OWNER);
+  await t.page.fill("#login-password", "correct horse 2");
+  await t.page.click("#login-go");
+  await viewIs(t.page, "courses");
+  eq(t.s.g.mails.length, mails, "password sign-in sends no mail");
   eq(t.page.errors, []);
   await t.ctx.close();
 });
@@ -876,7 +876,7 @@ async function layout(page, label) {
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
   const small = await page.evaluate(() => {
     const bad = [];
-    document.querySelectorAll("#page-staff a, #page-staff button, #page-staff select, #page-staff .choice, #page-staff input:not([type=radio]):not([type=checkbox]):not([type=file]), #page-staff textarea").forEach(el => {
+    document.querySelectorAll(".panel:not([hidden]) a, .panel:not([hidden]) button, .panel:not([hidden]) select, .panel:not([hidden]) .choice, .panel:not([hidden]) input:not([type=radio]):not([type=checkbox]):not([type=file]), .panel:not([hidden]) textarea").forEach(el => {
       if (el.closest("[hidden]")) return;
       const b = el.getBoundingClientRect();
       if (b.width === 0 && b.height === 0) return;
@@ -899,9 +899,10 @@ for (const width of [1366, 390, 320]) {
       const { page } = t;
       const shot = name => page.screenshot({ path: path.join(SHOTS, `staff-${width}-${scheme}-${name}.png`), fullPage: true });
       await page.goto(srv.url + "#staff");
-      await page.waitForSelector("#staff-email");
+      await page.waitForSelector("#login-email");
       await layout(page, "signin"); await shot("signin");
       await page.evaluate(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), t.admin);
+      await page.goto(srv.url + "#staff");
       await page.reload();
       await viewIs(page, "courses");
       await layout(page, "courses"); await shot("courses");

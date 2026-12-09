@@ -75,6 +75,7 @@
         <div class="nav-group">
           <button type="button" class="top-link nav-group-btn" id="nav-btn-exam" aria-expanded="false" aria-controls="nav-drop-exam"><span data-t="nav.group.exam"></span><svg class="ic-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <ul class="nav-drop" id="nav-drop-exam" hidden>
+            <li><a class="drop-link" href="#login" data-route-link="login" data-t="nav.login"></a></li>
             <li><a class="drop-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a></li>
             <li><a class="drop-link" href="#staff" data-route-link="staff" data-t="nav.staff"></a></li>
           </ul>
@@ -108,6 +109,7 @@
       </ul>
       <p class="more-head" data-t="nav.group.exam"></p>
       <ul>
+        <li><a class="more-link" href="#login" data-route-link="login" data-t="nav.login"></a></li>
         <li><a class="more-link" href="#exam" data-route-link="exam" data-t="nav.exam"></a></li>
         <li><a class="more-link" href="#staff" data-route-link="staff" data-t="nav.staff"></a></li>
       </ul>
@@ -192,6 +194,12 @@
       <h1 data-t="placement.title"></h1>
       <p class="lead" data-t="placement.lead"></p>
       <div id="placement-root"></div>
+    </section>
+
+    <!-- ===== Sign-in for the exam system: one account for staff and examinees ===== -->
+    <section class="panel" id="page-login" data-route="login" data-title="nav.login" hidden>
+      <h1 data-t="login.title"></h1>
+      <div id="login-root"></div>
     </section>
 
     <!-- ===== Exams (examinees enter with an invite code; scripts load on demand) ===== -->

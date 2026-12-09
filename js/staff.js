@@ -1,8 +1,7 @@
 /* staff.js — staff page #staff for proctors and admins of the exam system (apps-script/exam/Code.gs).
    Routes: #staff (courses) · #staff/course/<id> · #staff/exam/<id>[/<tab>] (tabs: edit, settings + those added
-   with Staff.addTab) · #staff/staff (admins: who may sign in) · #staff/password. Sign-in = e-mail + password, or e-mail → 6-digit code
-   (first time / forgot password; then the password page opens) → token in the
-   Store (ExamApi). The editor keeps unsaved work per exam in memory and warns before the page is left.
+   with Staff.addTab) · #staff/staff (admins: who may sign in) · #staff/password (change it). Sign-in is the shared page
+   #login (js/login.js): no token, or a lost session → #login, which returns here → token in the Store (ExamApi). The editor keeps unsaved work per exam in memory and warns before the page is left.
    Texts are Thai only (staff.*). window.Staff = { open, addTab, h: {table, field, tabs}, _state }. */
 (function () {
   "use strict";
@@ -12,7 +11,7 @@
   var LETTERS = "abcdef";
   var TF = [{ id: "t", th: "ถูก", en: "True" }, { id: "f", th: "ผิด", en: "False" }];
 
-  var S = { view: "signin", param: "", me: null, email: "", codeSent: false, useCode: false, fresh: false, next: "", edits: {}, seq: 0, preview: false };
+  var S = { view: "signin", param: "", me: null, fresh: false, next: "", edits: {}, seq: 0, preview: false };
   var root = null, extraTabs = [], uid = 0;
 
   /* ---------- small helpers ---------- */
@@ -40,7 +39,7 @@
   }
   /* an error while signed in: a lost session goes back to sign-in, the rest are shown in the box */
   function fail(box, e) {
-    if (e && (e.code === "signin")) { Api.setStaffToken(null); S.me = null; return signinView(); }
+    if (e && (e.code === "signin")) return toLogin(); /* #login drops the token if it is no longer valid */
     showError(box, e);
   }
   function btn(text, attrs, cls) { return h("button", Object.assign({ type: "button", class: "btn " + (cls || "btn-primary"), text: text }, attrs || {})); }
@@ -105,64 +104,12 @@
   function loading(body) { body.appendChild(h("p", { class: "hint", text: t("exam.loading") })); }
   function done(view, param) { S.view = view; S.param = param || ""; }
 
-  /* ---------- sign in ---------- */
-  function signinView() {
-    var body = frame();
-    var msg = slot();
-    var email;
-    if (!S.useCode) {
-      /* email + password: no mail is sent (saves the daily mail quota for invites) */
-      email = input({ id: "staff-email", type: "email", autocomplete: "username", inputmode: "email", required: true });
-      email.value = S.email;
-      var pw = input({ id: "staff-password", type: "password", autocomplete: "current-password", required: true });
-      var go = h("button", { type: "submit", id: "staff-login", class: "btn btn-primary", text: t("staff.verify") });
-      body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
-        ev.preventDefault();
-        S.email = email.value.trim();
-        busy(go, true);
-        Api.call("login", { email: S.email, password: pw.value }).then(function (r) {
-          Api.setStaffToken(r.token);
-          S.me = r.me; S.fresh = false;
-          route(currentParam());
-        }, function (e) { busy(go, false); showError(msg, e); pw.select(); });
-      } }, [h("h2", { text: t("staff.signinTitle") }), h("p", { class: "hint", text: t("staff.pwSigninHint") }),
-        field(t("staff.email"), email), field(t("staff.pw.label"), pw), msg,
-        h("div", { class: "exam-actions" }, [go]),
-        h("p", { class: "staff-alt" }, [h("span", { class: "hint", text: t("staff.pw.noneYet") + " " }),
-          btn(t("staff.pw.useCode"), { id: "staff-use-code", onclick: function () { S.email = email.value.trim(); S.useCode = true; S.codeSent = false; signinView(); } }, "btn-link")])]));
-    } else if (!S.codeSent) {
-      email = input({ id: "staff-email", type: "email", autocomplete: "email", inputmode: "email", required: true });
-      email.value = S.email;
-      var send = h("button", { type: "submit", id: "staff-send", class: "btn btn-primary", text: t("staff.sendCode") });
-      body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
-        ev.preventDefault();
-        S.email = email.value.trim();
-        busy(send, true);
-        Api.call("requestCode", { email: S.email }).then(function () { S.codeSent = true; signinView(); var c = document.getElementById("staff-code"); if (c) c.focus(); },
-          function (e) { busy(send, false); showError(msg, e); });
-      } }, [h("h2", { text: t("staff.codeSigninTitle") }), h("p", { class: "hint", text: t("staff.signinHint") }),
-        field(t("staff.email"), email), msg,
-        h("div", { class: "exam-actions" }, [send,
-          btn(t("staff.pw.usePassword"), { id: "staff-use-password", onclick: function () { S.email = email.value.trim(); S.useCode = false; signinView(); } }, "btn-link")])]));
-    } else {
-      var code = input({ id: "staff-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", class: "exam-input exam-code-input" });
-      var verify = h("button", { type: "submit", id: "staff-verify", class: "btn btn-primary", text: t("staff.verify") });
-      body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
-        ev.preventDefault();
-        busy(verify, true);
-        Api.call("verifyCode", { email: S.email, code: code.value }).then(function (r) {
-          Api.setStaffToken(r.token);
-          S.me = r.me; S.codeSent = false; S.useCode = false; S.fresh = true;
-          /* signed in with a code: set (or reset) the password now so the next sign-in needs no mail */
-          S.next = currentParam() === "password" ? "" : currentParam();
-          if (currentParam() === "password") route("password"); else nav("password");
-        }, function (e) { busy(verify, false); showError(msg, e); code.select(); });
-      } }, [h("h2", { text: t("staff.codeTitle") }), h("p", { class: "hint", text: t("staff.codeHint", { email: S.email }) }),
-        field(t("staff.code"), code), msg,
-        h("div", { class: "exam-actions" }, [verify,
-          btn(t("staff.otherEmail"), { onclick: function () { S.codeSent = false; signinView(); } }, "btn-link")])]));
-    }
-    done("signin");
+  /* ---------- sign in: the shared page #login (js/login.js) brings people back here ---------- */
+  function toLogin() {
+    var p = currentParam();
+    App.loginNext = "staff" + (p ? "/" + p : "");
+    S.me = null; S.view = "signin";
+    location.hash = "#login";
   }
 
   /* #staff/password: set a first password (after a code sign-in) or change it */
@@ -198,8 +145,8 @@
   function logout() {
     Api.call("logout").catch(function () { /* the token is dropped here anyway */ });
     Api.setStaffToken(null);
-    S.me = null; S.edits = {}; S.codeSent = false; S.useCode = false; S.fresh = false;
-    signinView();
+    S.me = null; S.edits = {}; S.fresh = false; S.view = "signin";
+    location.hash = "#login";
   }
   function currentParam() { var m = /^#staff\/?(.*)$/.exec(location.hash || ""); return m ? m[1].split("/").map(decodeURIComponent).join("/") : ""; }
 
@@ -214,7 +161,7 @@
   }
   function route(param) {
     var r = parse(param);
-    if (!Api.staffToken()) return signinView();
+    if (!Api.staffToken()) return toLogin();
     if (!S.me) {
       var body = frame(); loading(body);
       var msg = slot(); body.appendChild(msg);
