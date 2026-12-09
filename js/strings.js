@@ -27,6 +27,7 @@ window.STR = {
   "nav.exam": "เข้าสอบ",
   "nav.staff": "สำหรับผู้คุมสอบ",
   "nav.manual": "คู่มือระบบสอบ (PDF)",
+  "nav.manualHref": "docs/manual/exam-manual.pdf",
   "nav.login": "เข้าสู่ระบบ",
   "login.title": "เข้าสู่ระบบสอบ",
   "login.pwTitle": "เข้าด้วยอีเมลและรหัสผ่าน",

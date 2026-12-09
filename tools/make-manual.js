@@ -1,20 +1,23 @@
 #!/usr/bin/env node
-/* Prints docs/manual/exam-manual.html to docs/manual/exam-manual.pdf (A4, with page numbers).
-   Pictures come from `node tools/manual-shots.js`. Usage: node tools/make-manual.js */
+/* Prints docs/manual/exam-manual.html to docs/manual/exam-manual.pdf (A4, with page numbers);
+   --en: exam-manual-en.html → exam-manual-en.pdf. Pictures come from `node tools/manual-shots.js [--en]`.
+   Usage: node tools/make-manual.js [--en] */
 const path = require("path");
 const { chromium } = require("playwright");
 const server = require("../tests/lib/server");
+
+const NAME = process.argv.includes("--en") ? "exam-manual-en" : "exam-manual";
 
 (async () => {
   const srv = await server.start(8768);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    await page.goto(srv.url + "docs/manual/exam-manual.html", { waitUntil: "networkidle" });
+    await page.goto(srv.url + "docs/manual/" + NAME + ".html", { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     const missing = await page.evaluate(() => [...document.images].filter(i => !i.complete || !i.naturalWidth).map(i => i.getAttribute("src")));
     if (missing.length) throw new Error("missing pictures: " + missing.join(", "));
-    const out = path.join(__dirname, "..", "docs", "manual", "exam-manual.pdf");
+    const out = path.join(__dirname, "..", "docs", "manual", NAME + ".pdf");
     await page.pdf({
       path: out, format: "A4", printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true,
       headerTemplate: "<span></span>",

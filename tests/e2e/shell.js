@@ -141,6 +141,11 @@ check("PC menu: groups open one at a time, close with Escape / outside click / a
   eq(await man.getAttribute("target"), "_blank");
   assert((await man.textContent()).includes("คู่มือ"), "manual link has its name");
   assert(await page.locator('#more-menu a[href="docs/manual/exam-manual.pdf"]').count() === 1, "manual link in the more menu");
+  await page.evaluate(() => App.setLang("en"));
+  eq(await page.locator('#nav-drop-exam a[data-t-href="nav.manualHref"]').getAttribute("href"), "docs/manual/exam-manual-en.pdf", "English manual in English");
+  eq(await page.locator('#more-menu a[data-t-href="nav.manualHref"]').getAttribute("href"), "docs/manual/exam-manual-en.pdf");
+  await page.evaluate(() => App.setLang("th"));
+  eq(await man.count(), 1, "Thai manual back in Thai");
   await page.keyboard.press("Escape");
   assert(await page.isHidden("#nav-drop-exam"));
   eq(await page.evaluate(() => document.activeElement.id), "nav-btn-exam", "focus back on the button");

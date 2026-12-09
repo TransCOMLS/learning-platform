@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261209f"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261209g"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
@@ -44,6 +44,7 @@
     $$("[data-t]", root).forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
     $$("[data-t-aria]", root).forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-t-aria"))); });
     $$("[data-t-title]", root).forEach(function (el) { el.setAttribute("title", t(el.getAttribute("data-t-title"))); });
+    $$("[data-t-href]", root).forEach(function (el) { el.setAttribute("href", t(el.getAttribute("data-t-href"))); });
   }
 
   /* ---------- toast + confirm ---------- */
