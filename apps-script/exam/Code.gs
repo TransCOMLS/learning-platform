@@ -571,7 +571,8 @@ ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
 } };
 
 ACTIONS.me = { staff: true, fn: function (p, ctx) {
-  var out = withPw_(ctx);
+  var out = withPw_(ctx), prof = meOf_(ctx.email);
+  out.name = prof.name; out.org = prof.org; // what the person set in "my details" wins over the label an admin gave
   out.examinee = liveCands_(ctx.email).length > 0;
   if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
   if (ctx.role === 'admin') out.pending = pendingAccounts_().length; // the dashboard menu shows "waiting for approval (n)"
@@ -777,6 +778,23 @@ ACTIONS.setupAccount = { fn: function (p, ctx, req) {
     if (!token) token = newSession_(email);
     log_(email, 'setupAccount', email, { source: had ? 'update' : source });
     return { token: token, me: meOf_(email) };
+  });
+} };
+
+/** "My details": anyone signed in changes their own name and organisation (Accounts; the Staff label too, so the team
+ *  lists show the same name). Password and email are not changed here. */
+ACTIONS.updateProfile = { user: true, fn: function (p, ctx) {
+  var email = normEmail_(ctx.email);
+  var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), org = str_(p.org, 150).trim().replace(/\s+/g, ' ');
+  if (!name) fail_('bad_name');
+  return locked_(function () {
+    var A = table_('Accounts');
+    if (A.get(email)) A.update(email, { name: name, org: org });
+    else A.insert({ email: email, name: name, org: org, createdAt: now_(), source: 'profile', approvedAt: '' });
+    var St = table_('Staff');
+    if (St.get(email)) St.update(email, { name: name });
+    log_(email, 'updateProfile', email, {});
+    return meOf_(email);
   });
 } };
 

@@ -186,6 +186,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   submitting); code page links to `#login` (`#exam-to-login`). Staff page `#staff/staff`: `.staff-pending` "รออนุมัติ (n)" (make
   proctor / admin fills the form; remove); courses page `#staff-to-exam` for staff who are also examinees.
   Tests: `tests/unit/exam-accounts.js`, `tests/e2e/login.js`, exam/staff e2e.
+- My details (owner 2026-12-09: an admin's name showed the association, typed at sign-up): action `updateProfile {name, org}` (`user:true`,
+  any signed-in person; Accounts row updated or made with source `profile`; a staff member's Staff `name` follows; returns `meOf_`); `me` now
+  returns the Accounts name/org first. Pages: staff sidebar `#staff-profile-link` → `#staff/profile` (`#prof-name`, `#prof-org`, `#prof-save`);
+  `#login` signed-in card `#login-profile` and route `#login/profile` (`#prof-back`); exam lobby `#exam-profile` (signed-in only). Strings `prof.*`.
+  Tests: unit/exam-accounts.js, e2e/staff.js, e2e/login.js.
 - Course details (owner 2026-12-09): course page `#course-edit-btn` → `#course-edit` form (`ce-nameTh`, `ce-nameEn`, `ce-organiser`,
   `ce-start`, `ce-end`) for anyone who can open the course (admins, its proctors; `saveCourse` + `need_` check); sends the saved
   `deleteAfter` unchanged (left out, the server resets it to end + 1 year); hidden for archived courses.

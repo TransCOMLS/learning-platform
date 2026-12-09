@@ -352,6 +352,7 @@
     var waiting = all.some(function (e) { return e.state === "waiting"; });
     if (waiting) kids.push(h("div", { class: "exam-actions" }, [btn("exam.recheck", { id: "exam-recheck", onclick: function () { recheck(true); } }, "btn-outline")]));
     kids.push(h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.info = null; S.error = null; codeView(); } }, [bi("exam.otherCode")])]));
+    if (Api.staffToken()) kids.push(h("p", {}, [h("a", { id: "exam-profile", class: "btn-link", href: "#login/profile" }, [bi("exam.profile")])]));
     paint(kids);
     if (waiting) waitTimer = setInterval(function () { if (!document.hidden) recheck(false); }, WAIT_CHECK);
   }
