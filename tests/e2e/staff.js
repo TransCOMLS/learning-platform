@@ -335,7 +335,12 @@ async function peopleTab(t, examId) {
 async function examinee(t, code) {
   const p = await t.ctx.newPage();
   await p.goto(srv.url + "?code=" + encodeURIComponent(code) + "#exam");
-  await p.waitForFunction(() => window.Exam && ["list", "code"].includes(window.Exam._state().view));
+  await p.waitForFunction(() => window.Exam && ["list", "code", "account"].includes(window.Exam._state().view));
+  if (await p.evaluate(() => window.Exam._state().view === "account")) {
+    // a first visit by code asks for a password before the list (release 2026-12-09)
+    await p.fill("#acct-pw", "test pass 123"); await p.fill("#acct-pw2", "test pass 123"); await p.click("#acct-save");
+    await p.waitForFunction(() => window.Exam._state().view === "list");
+  }
   return p;
 }
 
