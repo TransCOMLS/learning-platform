@@ -189,6 +189,25 @@ check("admin: accounts lists pending sign-ups; saveStaff approves; removeAccount
   eq(s.call("accounts", {}, proc).error, "forbidden");
 });
 
+check("staff who are also examinees: me says so; removing the staff role keeps their account and password", () => {
+  const s = ready(1);
+  s.call("setupAccount", { code: s.codes[0], name: "คน 0", password: PW });
+  eq(s.call("saveStaff", { email: "p0@example.com", role: "proctor", courses: [s.courseId] }, s.admin).ok, true);
+  const tok = s.call("login", { email: "p0@example.com", password: PW }).data.token;
+  eq(s.call("me", {}, tok).data.examinee, true, "me.examinee");
+  eq(s.call("me", {}, s.admin).data.examinee, false);
+  eq(s.call("saveStaff", { email: "p0@example.com", role: "none" }, s.admin).ok, true);
+  eq(s.call("login", { email: "p0@example.com", password: PW }).data.me.category, "examinee", "still signs in as an examinee");
+  selfSignUp(s, "a@example.com", "เอ");
+  s.call("saveStaff", { email: "a@example.com", role: "proctor", courses: [s.courseId] }, s.admin);
+  s.call("saveStaff", { email: "a@example.com", role: "none" }, s.admin);
+  eq(s.call("login", { email: "a@example.com", password: PW }).data.me.category, "pending", "a sign-up goes back to pending");
+  s.call("saveStaff", { email: "x@example.com", role: "proctor", courses: [] }, s.admin);
+  s.g.ctx.table_("_passwords").insert({ email: "x@example.com", hash: "v1$1$a$b" });
+  s.call("saveStaff", { email: "x@example.com", role: "none" }, s.admin);
+  eq(s.g.ctx.table_("_passwords").get("x@example.com"), null, "staff-only person: password goes with the role");
+});
+
 check("purge: examinee accounts go once their courses are archived; staff and young pending accounts stay", () => {
   const s = ready(1);
   s.call("setupAccount", { code: s.codes[0], name: "คน 0", password: PW });

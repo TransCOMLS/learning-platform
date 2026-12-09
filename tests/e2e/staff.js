@@ -286,6 +286,60 @@ check("proctor sees only own course; the staff list is for admins", async () => 
   await t.ctx.close();
 });
 
+function signUp(t, email, name) {
+  t.s.call("requestCode", { email });
+  const v = t.s.call("verifyCode", { email, code: t.s.g.lastCode() }).data;
+  t.s.g.tick(61000);
+  const r = t.s.call("setupAccount", { name, org: "ที่ทำงานสมมุติ", password: "sign up pass 1" }, v.token);
+  if (!r.ok) throw new Error("setupAccount " + r.error);
+}
+check("pending sign-ups: listed for the admin, made proctor from the list, or removed", async () => {
+  let c1;
+  const t = await newPage({ as: OWNER, seed: t => { c1 = course(t); signUp(t, "new1@example.com", "คนใหม่ หนึ่ง"); signUp(t, "new2@example.com", "คนใหม่ สอง"); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/staff");
+  await viewIs(page, "staff");
+  await page.waitForSelector(".staff-pending");
+  assert((await page.textContent(".staff-pending h3")).includes("(2)"), "count in the heading");
+  eq(await page.locator(".staff-pending [data-pending]").count(), 2);
+  await page.click('[data-pending="new1@example.com"] [data-act="make-proctor"]');
+  eq(await page.inputValue("#st-email"), "new1@example.com", "form filled");
+  eq(await page.inputValue("#st-name"), "คนใหม่ หนึ่ง");
+  eq(await page.inputValue("#st-role"), "proctor");
+  await page.check(`#st-course-${c1.id}`);
+  await page.click("#st-save");
+  await page.waitForSelector('[data-email="new1@example.com"]');
+  eq(await page.locator(".staff-pending [data-pending]").count(), 1);
+  await page.click('[data-pending="new2@example.com"] [data-act="remove-account"]');
+  await page.click("#confirm-ok");
+  await page.waitForFunction(() => !document.querySelector(".staff-pending"));
+  eq(t.s.g.ctx.table_("Accounts").get("new2@example.com"), null, "account removed");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("a proctor who is also an examinee gets a link to their exams", async () => {
+  let c1, e1;
+  const t = await newPage({ seed: t => {
+    c1 = course(t); e1 = exam(t, c1.id, { open: true });
+    t.s.call("addCandidates", { courseId: c1.id, rows: [{ name: "ผู้คุม สอบด้วย", email: "both@example.com" }] }, t.admin);
+    t.s.call("saveStaff", { email: "both@example.com", role: "proctor", courses: [c1.id] }, t.admin);
+  } });
+  const tok = t.s.signIn("both@example.com");
+  await t.ctx.addInitScript(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), tok);
+  await t.page.goto(srv.url + "#staff");
+  await viewIs(t.page, "courses");
+  eq(await t.page.getAttribute("#staff-to-exam", "href"), "#exam");
+  await t.page.click("#staff-to-exam");
+  // signed in by an emailed code, no password yet: the exam page asks for one first, then lists the course
+  await t.page.waitForFunction(() => window.Exam && window.Exam._state().view === "account");
+  await t.page.fill("#acct-pw", "both pass 123"); await t.page.fill("#acct-pw2", "both pass 123"); await t.page.click("#acct-save");
+  await t.page.waitForFunction(() => window.Exam._state().view === "list");
+  eq(await t.page.locator(".exam-card").count(), 1);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("admin adds and removes a proctor", async () => {
   let c1;
   const t = await newPage({ as: OWNER, seed: t => { c1 = course(t); } });

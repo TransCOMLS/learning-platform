@@ -561,6 +561,7 @@ ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
 
 ACTIONS.me = { staff: true, fn: function (p, ctx) {
   var out = withPw_(ctx);
+  out.examinee = liveCands_(ctx.email).length > 0;
   if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
   return out;
 } };
@@ -586,7 +587,9 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
   if (role === 'none') {
     t.remove(email);
     dropSessions_(email);
-    if (table_('_passwords').get(email)) table_('_passwords').remove(email);
+    // an examinee or a self sign-up keeps their account (back to examinee / pending); a staff-only person loses the password
+    var keeps = liveCands_(email).length || table_('Accounts').get(email);
+    if (!keeps && table_('_passwords').get(email)) table_('_passwords').remove(email);
   } else {
     var courses = (Array.isArray(p.courses) ? p.courses : []).map(String).filter(function (x) { return /^[A-Za-z0-9_-]{1,40}$/.test(x); });
     var row = { email: email, role: role, courses: courses, name: String(p.name || '').slice(0, 100) };

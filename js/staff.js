@@ -189,6 +189,7 @@
       var admin = S.me.role === "admin";
       var head = h("div", { class: "staff-head" }, [h("h2", { text: t("staff.courses") })]);
       if (admin) head.appendChild(h("a", { id: "staff-people-link", class: "btn btn-outline btn-sm", href: "#staff/staff", text: t("staff.people") }));
+      if (S.me.examinee) head.appendChild(h("a", { id: "staff-to-exam", class: "btn btn-outline btn-sm", href: "#exam", text: t("staff.toExam") }));
       body.appendChild(head);
       body.appendChild(msg);
       if (!list.length) body.appendChild(h("p", { class: "notice", text: t(admin ? "staff.noCoursesAdmin" : "staff.noCourses") }));
@@ -928,15 +929,37 @@
   function staffView() {
     var body = frame(); loading(body);
     var msg = slot();
-    slow(Promise.all([Api.call("staffList"), Api.call("courses")])).then(fresh(function (r) {
+    slow(Promise.all([Api.call("staffList"), Api.call("courses"), Api.call("accounts")])).then(fresh(function (r) {
       clear(body);
-      var people = r[0], courses = r[1];
+      var people = r[0], courses = r[1], pending = r[2] || [];
       var cname = {};
       courses.forEach(function (c) { cname[c.id] = c.nameTh || c.nameEn; });
       body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
       body.appendChild(h("h2", { text: t("staff.people") }));
       body.appendChild(h("p", { class: "hint", text: t("staff.peopleHint") }));
       body.appendChild(msg);
+      /* self sign-ups waiting for a role: make proctor / admin (fills the form below) or remove */
+      if (pending.length) {
+        var plist = h("div", { class: "staff-list" });
+        pending.forEach(function (p) {
+          var meta = [p.email, p.org, p.createdAt ? t("staff.signedUp", { date: fmtTime(p.createdAt) }) : ""].filter(Boolean).join(" · ");
+          plist.appendChild(h("div", { class: "card staff-person", "data-pending": p.email }, [
+            h("p", { class: "staff-person-email", text: p.name || p.email }),
+            h("p", { class: "exam-meta", text: meta }),
+            h("div", { class: "exam-actions" }, [
+              btn(t("staff.makeProctor"), { "data-act": "make-proctor", onclick: function () { fillForm({ email: p.email, name: p.name, role: "proctor", courses: [] }); } }, "btn-outline btn-sm"),
+              btn(t("staff.makeAdmin"), { "data-act": "make-admin", onclick: function () { fillForm({ email: p.email, name: p.name, role: "admin", courses: [] }); } }, "btn-outline btn-sm"),
+              btn(t("staff.remove"), { "data-act": "remove-account", onclick: function () {
+                App.confirm({ title: t("staff.removeAccount"), text: t("staff.removeAccountText", { email: p.email }), ok: t("staff.remove"), danger: true }).then(function (ok) {
+                  if (!ok) return;
+                  Api.call("removeAccount", { email: p.email }).then(fresh(function () { App.toast(t("staff.accountRemoved")); staffView(); }), function (e) { fail(msg, e); });
+                });
+              } }, "btn-outline btn-sm btn-danger")])
+          ]));
+        });
+        body.appendChild(h("section", { class: "staff-pending" }, [h("h3", { text: t("staff.pending", { n: pending.length }) }),
+          h("p", { class: "hint", text: t("staff.pendingHint") }), plist]));
+      }
       var list = h("div", { class: "staff-list" });
       people.forEach(function (p) {
         var cs = p.role === "admin" ? t("staff.allCourses") : (p.courses || []).map(function (id) { return cname[id] || id; }).join(", ") || t("staff.noCourse");
