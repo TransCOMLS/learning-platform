@@ -59,10 +59,11 @@ check("static server + chromium start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("owner signs in with the mailed code", async () => {
+check("owner signs in with the mailed code, sets a password, then signs in with email + password (no mail)", async () => {
   const t = await newPage();
   await t.page.goto(srv.url + "#staff");
-  await t.page.waitForSelector("#staff-email");
+  await t.page.waitForSelector("#staff-password");
+  await t.page.click("#staff-use-code");
   await t.page.fill("#staff-email", OWNER);
   await t.page.click("#staff-send");
   await t.page.waitForSelector("#staff-code");
@@ -74,8 +75,18 @@ check("owner signs in with the mailed code", async () => {
   await t.page.waitForSelector(".staff-error");
   await t.page.fill("#staff-code", code);
   await t.page.click("#staff-verify");
+  await viewIs(t.page, "password");
+  eq(await t.page.locator("#pw-current").count(), 0, "no current password after a code sign-in");
+  eq(await t.page.inputValue("#pw-user"), OWNER);
+  await t.page.fill("#pw-new", "correct horse 1");
+  await t.page.fill("#pw-confirm", "correct horse 2");
+  await t.page.click("#pw-save");
+  assert(/ไม่ตรงกัน/.test(await t.page.textContent(".staff-error")), "mismatch shown");
+  await t.page.fill("#pw-confirm", "correct horse 1");
+  await t.page.click("#pw-save");
   await viewIs(t.page, "courses");
   assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
+  eq(await t.page.textContent("#staff-pw-link"), "เปลี่ยนรหัสผ่าน");
   const tok = await t.page.evaluate(() => JSON.parse(localStorage.getItem("tl.staffToken")));
   assert(typeof tok === "string" && tok.length > 20, "token kept");
   await t.page.reload();
@@ -83,6 +94,22 @@ check("owner signs in with the mailed code", async () => {
   await t.page.click("#staff-logout");
   await viewIs(t.page, "signin");
   eq(await t.page.evaluate(() => localStorage.getItem("tl.staffToken")), null);
+  const mails = t.s.g.mails.length;
+  await t.page.fill("#staff-email", OWNER);
+  await t.page.fill("#staff-password", "wrong pass 9");
+  await t.page.click("#staff-login");
+  await t.page.waitForSelector(".staff-error");
+  assert(/รหัสผ่านไม่ถูกต้อง/.test(await t.page.textContent(".staff-error")), "generic error");
+  await t.page.fill("#staff-password", "correct horse 1");
+  await t.page.click("#staff-login");
+  await viewIs(t.page, "courses");
+  eq(t.s.g.mails.length, mails, "password sign-in sends no mail");
+  // change it: the current password is asked now
+  await t.page.click("#staff-pw-link");
+  await viewIs(t.page, "password");
+  assert(await t.page.isVisible("#pw-current"), "current password asked");
+  await t.page.click("#pw-skip");
+  await viewIs(t.page, "courses");
   eq(t.page.errors, []);
   await t.ctx.close();
 });

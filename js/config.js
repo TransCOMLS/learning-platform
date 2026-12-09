@@ -10,7 +10,8 @@ window.APP_CONFIG = {
     showLine: true,
     lineId: "@transcomls",
     lineUrl: "https://line.me/R/ti/p/@transcomls",
-    hours: "ทุกวัน 09:00–17:00 น."
+    hours: "ทุกวัน 09:00–17:00 น.",
+    hoursEn: "Every day, 9:00–17:00"
   },
   /* tracks the learner can pick (max 2; none = all). core = basics, tagged on content but not offered.
      Add a track to trackChoices once it has content (docs/syllabus.md lists the later ones). */

@@ -6,7 +6,7 @@
   var App = window.App, Store = window.Store, Stats = window.Stats, SRS = window.SRS, UI = window.UI;
   var t = App.t, h = UI.h, en = UI.en, clear = UI.clear;
 
-  function thaiDate(d, opts) { return d.toLocaleDateString("th-TH", opts || { day: "numeric", month: "short" }); }
+  function thaiDate(d, opts) { return d.toLocaleDateString(App.locale(), opts || { day: "numeric", month: "short" }); }
   function levelName(lv) { return lv === "S" ? t("level.S") : lv; }
 
   function calendar() {

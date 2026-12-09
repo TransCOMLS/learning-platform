@@ -217,6 +217,7 @@ a { color: var(--accent); }
 :root[data-theme-pref="auto"] .theme-btn .ic-auto,
 :root[data-theme-pref="light"] .theme-btn .ic-light,
 :root[data-theme-pref="dark"] .theme-btn .ic-dark { display: block; }
+.lang-btn { font-weight: 700; font-size: 1rem; line-height: 1; padding: 0 .35rem; min-width: 44px; }
 .more-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
 
 .top-nav { display: none; }
@@ -929,6 +930,9 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 /* ---- Staff page (#staff) ---- */
 .staff-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 16px; }
 .staff-who { margin: 0; color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere; min-width: 0; }
+.staff-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff-alt { margin: 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.staff-alt .hint { margin: 0; }
 .staff-body { display: grid; gap: 16px; min-width: 0; }
 .staff-body > * { margin: 0; min-width: 0; }
 .staff-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }

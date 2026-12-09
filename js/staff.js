@@ -1,6 +1,7 @@
 /* staff.js — staff page #staff for proctors and admins of the exam system (apps-script/exam/Code.gs).
    Routes: #staff (courses) · #staff/course/<id> · #staff/exam/<id>[/<tab>] (tabs: edit, settings + those added
-   with Staff.addTab) · #staff/staff (admins: who may sign in). Sign-in = e-mail → 6-digit code → token in the
+   with Staff.addTab) · #staff/staff (admins: who may sign in) · #staff/password. Sign-in = e-mail + password, or e-mail → 6-digit code
+   (first time / forgot password; then the password page opens) → token in the
    Store (ExamApi). The editor keeps unsaved work per exam in memory and warns before the page is left.
    Texts are Thai only (staff.*). window.Staff = { open, addTab, h: {table, field, tabs}, _state }. */
 (function () {
@@ -11,7 +12,7 @@
   var LETTERS = "abcdef";
   var TF = [{ id: "t", th: "ถูก", en: "True" }, { id: "f", th: "ผิด", en: "False" }];
 
-  var S = { view: "signin", param: "", me: null, email: "", codeSent: false, edits: {}, seq: 0, preview: false };
+  var S = { view: "signin", param: "", me: null, email: "", codeSent: false, useCode: false, fresh: false, next: "", edits: {}, seq: 0, preview: false };
   var root = null, extraTabs = [], uid = 0;
 
   /* ---------- small helpers ---------- */
@@ -53,7 +54,7 @@
   function fmtDay(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
     if (!m) return "";
-    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }); }
+    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(App.locale(), { day: "numeric", month: "short", year: "numeric" }); }
     catch (e) { return s; }
   }
   function kindText(k) { return k === "pre" || k === "post" ? t("exam.kind." + k) : t("staff.kind.other"); }
@@ -92,7 +93,9 @@
     if (S.me) {
       root.appendChild(h("div", { class: "staff-bar" }, [
         h("p", { class: "staff-who", text: t("staff.who", { email: S.me.email, role: t(S.me.role === "admin" ? "staff.role.admin" : "staff.role.proctor") }) }),
-        btn(t("staff.logout"), { id: "staff-logout", onclick: logout }, "btn-outline btn-sm")
+        h("div", { class: "staff-bar-actions" }, [
+          h("a", { id: "staff-pw-link", class: "btn btn-outline btn-sm", href: "#staff/password", text: t(S.me.hasPassword ? "staff.pw.change" : "staff.pw.set") }),
+          btn(t("staff.logout"), { id: "staff-logout", onclick: logout }, "btn-outline btn-sm")])
       ]));
     }
     var body = h("div", { class: "staff-body" });
@@ -106,8 +109,29 @@
   function signinView() {
     var body = frame();
     var msg = slot();
-    if (!S.codeSent) {
-      var email = input({ id: "staff-email", type: "email", autocomplete: "email", inputmode: "email", required: true });
+    var email;
+    if (!S.useCode) {
+      /* email + password: no mail is sent (saves the daily mail quota for invites) */
+      email = input({ id: "staff-email", type: "email", autocomplete: "username", inputmode: "email", required: true });
+      email.value = S.email;
+      var pw = input({ id: "staff-password", type: "password", autocomplete: "current-password", required: true });
+      var go = h("button", { type: "submit", id: "staff-login", class: "btn btn-primary", text: t("staff.verify") });
+      body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        S.email = email.value.trim();
+        busy(go, true);
+        Api.call("login", { email: S.email, password: pw.value }).then(function (r) {
+          Api.setStaffToken(r.token);
+          S.me = r.me; S.fresh = false;
+          route(currentParam());
+        }, function (e) { busy(go, false); showError(msg, e); pw.select(); });
+      } }, [h("h2", { text: t("staff.signinTitle") }), h("p", { class: "hint", text: t("staff.pwSigninHint") }),
+        field(t("staff.email"), email), field(t("staff.pw.label"), pw), msg,
+        h("div", { class: "exam-actions" }, [go]),
+        h("p", { class: "staff-alt" }, [h("span", { class: "hint", text: t("staff.pw.noneYet") + " " }),
+          btn(t("staff.pw.useCode"), { id: "staff-use-code", onclick: function () { S.email = email.value.trim(); S.useCode = true; S.codeSent = false; signinView(); } }, "btn-link")])]));
+    } else if (!S.codeSent) {
+      email = input({ id: "staff-email", type: "email", autocomplete: "email", inputmode: "email", required: true });
       email.value = S.email;
       var send = h("button", { type: "submit", id: "staff-send", class: "btn btn-primary", text: t("staff.sendCode") });
       body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
@@ -116,8 +140,10 @@
         busy(send, true);
         Api.call("requestCode", { email: S.email }).then(function () { S.codeSent = true; signinView(); var c = document.getElementById("staff-code"); if (c) c.focus(); },
           function (e) { busy(send, false); showError(msg, e); });
-      } }, [h("h2", { text: t("staff.signinTitle") }), h("p", { class: "hint", text: t("staff.signinHint") }),
-        field(t("staff.email"), email), msg, send]));
+      } }, [h("h2", { text: t("staff.codeSigninTitle") }), h("p", { class: "hint", text: t("staff.signinHint") }),
+        field(t("staff.email"), email), msg,
+        h("div", { class: "exam-actions" }, [send,
+          btn(t("staff.pw.usePassword"), { id: "staff-use-password", onclick: function () { S.email = email.value.trim(); S.useCode = false; signinView(); } }, "btn-link")])]));
     } else {
       var code = input({ id: "staff-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", class: "exam-input exam-code-input" });
       var verify = h("button", { type: "submit", id: "staff-verify", class: "btn btn-primary", text: t("staff.verify") });
@@ -126,8 +152,10 @@
         busy(verify, true);
         Api.call("verifyCode", { email: S.email, code: code.value }).then(function (r) {
           Api.setStaffToken(r.token);
-          S.me = r.me; S.codeSent = false;
-          route(currentParam());
+          S.me = r.me; S.codeSent = false; S.useCode = false; S.fresh = true;
+          /* signed in with a code: set (or reset) the password now so the next sign-in needs no mail */
+          S.next = currentParam() === "password" ? "" : currentParam();
+          if (currentParam() === "password") route("password"); else nav("password");
         }, function (e) { busy(verify, false); showError(msg, e); code.select(); });
       } }, [h("h2", { text: t("staff.codeTitle") }), h("p", { class: "hint", text: t("staff.codeHint", { email: S.email }) }),
         field(t("staff.code"), code), msg,
@@ -136,10 +164,41 @@
     }
     done("signin");
   }
+
+  /* #staff/password: set a first password (after a code sign-in) or change it */
+  function passwordView() {
+    var body = frame();
+    var msg = slot();
+    var had = !!S.me.hasPassword, needCurrent = had && !S.fresh;
+    var user = input({ id: "pw-user", type: "email", autocomplete: "username", readonly: true });
+    user.value = S.me.email;
+    var cur = needCurrent ? input({ id: "pw-current", type: "password", autocomplete: "current-password" }) : null;
+    var nw = input({ id: "pw-new", type: "password", autocomplete: "new-password", minlength: "8" });
+    var again = input({ id: "pw-confirm", type: "password", autocomplete: "new-password", minlength: "8" });
+    var save = h("button", { type: "submit", id: "pw-save", class: "btn btn-primary", text: t("staff.pw.save") });
+    var leave = function () { var n = S.next; S.next = ""; nav(n); };
+    body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      if (nw.value.length < 8) { showError(msg, { code: "weak_password" }); nw.focus(); return; }
+      if (nw.value !== again.value) { showError(msg, { code: "password_mismatch" }); again.select(); return; }
+      busy(save, true);
+      Api.call("setPassword", { password: nw.value, current: cur ? cur.value : "" }).then(function () {
+        S.me.hasPassword = true;
+        App.toast(t("staff.pw.saved"));
+        leave();
+      }, function (e) { busy(save, false); fail(msg, e); });
+    } }, [h("h2", { text: t(had ? "staff.pw.changeTitle" : "staff.pw.setTitle") }),
+      h("p", { class: "hint", text: t(had ? "staff.pw.changeHint" : "staff.pw.setHint") }),
+      field(t("staff.email"), user),
+      cur ? field(t("staff.pw.current"), cur) : null,
+      field(t("staff.pw.new"), nw, t("staff.pw.rule")), field(t("staff.pw.confirm"), again), msg,
+      h("div", { class: "exam-actions" }, [save, btn(t(had ? "staff.pw.cancel" : "staff.pw.later"), { id: "pw-skip", onclick: leave }, "btn-link")])]));
+    done("password");
+  }
   function logout() {
     Api.call("logout").catch(function () { /* the token is dropped here anyway */ });
     Api.setStaffToken(null);
-    S.me = null; S.edits = {}; S.codeSent = false;
+    S.me = null; S.edits = {}; S.codeSent = false; S.useCode = false; S.fresh = false;
     signinView();
   }
   function currentParam() { var m = /^#staff\/?(.*)$/.exec(location.hash || ""); return m ? m[1].split("/").map(decodeURIComponent).join("/") : ""; }
@@ -150,6 +209,7 @@
     if (p[0] === "course" && p[1]) return { view: "course", param: p[1] };
     if (p[0] === "exam" && p[1]) return { view: "exam", param: p[1] + (p[2] ? "/" + p[2] : "") };
     if (p[0] === "staff") return { view: "staff", param: "" };
+    if (p[0] === "password") return { view: "password", param: "" };
     return { view: "courses", param: "" };
   }
   function route(param) {
@@ -167,6 +227,7 @@
     if (view === "course") return courseView(param);
     if (view === "exam") return examView(param);
     if (view === "staff") return staffView();
+    if (view === "password") return passwordView();
     return coursesView();
   }
   /* runs fn only if no other view was opened meanwhile */
@@ -934,7 +995,7 @@
         var cs = p.role === "admin" ? t("staff.allCourses") : (p.courses || []).map(function (id) { return cname[id] || id; }).join(", ") || t("staff.noCourse");
         list.appendChild(h("div", { class: "card staff-person", "data-email": p.email }, [
           h("p", { class: "staff-person-email", text: p.email }),
-          h("p", { class: "exam-meta", text: t(p.role === "admin" ? "staff.role.admin" : "staff.role.proctor") + " · " + cs }),
+          h("p", { class: "exam-meta", text: t(p.role === "admin" ? "staff.role.admin" : "staff.role.proctor") + " · " + cs + " · " + t(p.hasPassword ? "staff.pw.has" : "staff.pw.hasNot") }),
           p.fixed ? h("p", { class: "hint", text: t("staff.fixed") }) : h("div", { class: "exam-actions" }, [
             btn(t("staff.edit"), { "data-act": "edit", onclick: function () { fillForm(p); } }, "btn-outline btn-sm"),
             btn(t("staff.remove"), { "data-act": "remove", onclick: function () {
@@ -974,7 +1035,7 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   function fmtTime(ms) {
     if (!ms) return "";
-    try { return new Date(ms).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(ms).toLocaleString(App.locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return ""; }
   }
   /* Excel paste: one person per line, cells name ⇥ email ⇥ org (commas when there is no tab) */

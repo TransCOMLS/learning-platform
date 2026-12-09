@@ -247,7 +247,7 @@
     function draw(r) {
       var c = r.counts;
       counts.textContent = t("staff.live.counts", { doing: c.inProgress, done: c.submitted, none: c.notStarted, all: c.invited });
-      when.textContent = t("staff.live.at", { time: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
+      when.textContent = t("staff.live.at", { time: new Date().toLocaleTimeString(App.locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
       S.clear(list);
       if (!r.people.length) { list.appendChild(h("p", { class: "staff-empty", text: t("staff.live.none") })); return; }
       var order = { in_progress: 0, "": 1, submitted: 2 };

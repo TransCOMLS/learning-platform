@@ -16,7 +16,8 @@ const LAYOUT = {
   Staff: ["email", "role", "courses", "name", "addedBy", "addedAt"],
   Log: ["at", "email", "action", "target", "detail"],
   ErrorLog: ["at", "ref", "action", "message", "stack"],
-  _sessions: ["tokenHash", "email", "expiresAt"]
+  _sessions: ["tokenHash", "email", "expiresAt"],
+  _passwords: ["email", "hash", "setAt"]
 };
 
 check("setup creates every sheet with headers and is idempotent", () => {
@@ -29,6 +30,7 @@ check("setup creates every sheet with headers and is idempotent", () => {
     eq(g.sheet(name).data[0], head, name + " header");
   }
   assert(g.sheet("_sessions").hidden, "_sessions is hidden");
+  assert(g.sheet("_passwords").hidden, "_passwords is hidden");
 });
 
 check("setup adds columns that are missing from an older sheet", () => {
