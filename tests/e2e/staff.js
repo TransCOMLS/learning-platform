@@ -59,57 +59,57 @@ check("static server + chromium start", async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
 });
 
-check("owner signs in with the mailed code, sets a password, then signs in with email + password (no mail)", async () => {
+check("owner signs in on #login with the mailed code, sets a password there, returns to #staff, then changes it here", async () => {
   const t = await newPage();
-  await t.page.goto(srv.url + "#staff");
-  await t.page.waitForSelector("#staff-password");
-  await t.page.click("#staff-use-code");
-  await t.page.fill("#staff-email", OWNER);
-  await t.page.click("#staff-send");
-  await t.page.waitForSelector("#staff-code");
+  await t.page.goto(srv.url + "#staff/staff");
+  await t.page.waitForFunction(() => location.hash === "#login");
+  await t.page.click("#login-new");
+  await t.page.fill("#login-email", OWNER);
+  await t.page.click("#login-send");
+  await t.page.waitForSelector("#login-code");
   const mail = t.s.g.mails[t.s.g.mails.length - 1];
   eq(mail.to, OWNER);
   const code = /(\d{6})/.exec(mail.subject)[1];
-  await t.page.fill("#staff-code", "000000");
-  await t.page.click("#staff-verify");
-  await t.page.waitForSelector(".staff-error");
-  await t.page.fill("#staff-code", code);
-  await t.page.click("#staff-verify");
-  await viewIs(t.page, "password");
-  eq(await t.page.locator("#pw-current").count(), 0, "no current password after a code sign-in");
-  eq(await t.page.inputValue("#pw-user"), OWNER);
-  await t.page.fill("#pw-new", "correct horse 1");
-  await t.page.fill("#pw-confirm", "correct horse 2");
-  await t.page.click("#pw-save");
-  assert(/ไม่ตรงกัน/.test(await t.page.textContent(".staff-error")), "mismatch shown");
-  await t.page.fill("#pw-confirm", "correct horse 1");
-  await t.page.click("#pw-save");
-  await viewIs(t.page, "courses");
-  assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
+  await t.page.fill("#login-code", "000000");
+  await t.page.click("#login-verify");
+  await t.page.waitForSelector(".login-error");
+  await t.page.fill("#login-code", code);
+  await t.page.click("#login-verify");
+  await t.page.fill("#acct-name", "เจ้าของ ทดสอบ");
+  await t.page.fill("#acct-pw", "correct horse 1");
+  await t.page.fill("#acct-pw2", "correct horse 1");
+  await t.page.click("#acct-save");
+  await viewIs(t.page, "staff");
+  eq(await t.page.evaluate(() => location.hash), "#staff/staff", "back to the page that sent them");
   eq(await t.page.textContent("#staff-pw-link"), "เปลี่ยนรหัสผ่าน");
   const tok = await t.page.evaluate(() => JSON.parse(localStorage.getItem("tl.staffToken")));
   assert(typeof tok === "string" && tok.length > 20, "token kept");
+  await t.page.goto(srv.url + "#staff");
+  await viewIs(t.page, "courses");
+  assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
   await t.page.reload();
   await viewIs(t.page, "courses");
-  await t.page.click("#staff-logout");
-  await viewIs(t.page, "signin");
-  eq(await t.page.evaluate(() => localStorage.getItem("tl.staffToken")), null);
-  const mails = t.s.g.mails.length;
-  await t.page.fill("#staff-email", OWNER);
-  await t.page.fill("#staff-password", "wrong pass 9");
-  await t.page.click("#staff-login");
-  await t.page.waitForSelector(".staff-error");
-  assert(/รหัสผ่านไม่ถูกต้อง/.test(await t.page.textContent(".staff-error")), "generic error");
-  await t.page.fill("#staff-password", "correct horse 1");
-  await t.page.click("#staff-login");
-  await viewIs(t.page, "courses");
-  eq(t.s.g.mails.length, mails, "password sign-in sends no mail");
-  // change it: the current password is asked now
+  // change it: the current password is asked
   await t.page.click("#staff-pw-link");
   await viewIs(t.page, "password");
   assert(await t.page.isVisible("#pw-current"), "current password asked");
-  await t.page.click("#pw-skip");
+  await t.page.fill("#pw-current", "correct horse 1");
+  await t.page.fill("#pw-new", "correct horse 2");
+  await t.page.fill("#pw-confirm", "correct horse 3");
+  await t.page.click("#pw-save");
+  assert(/ไม่ตรงกัน/.test(await t.page.textContent(".staff-error")), "mismatch shown");
+  await t.page.fill("#pw-confirm", "correct horse 2");
+  await t.page.click("#pw-save");
   await viewIs(t.page, "courses");
+  await t.page.click("#staff-logout");
+  await t.page.waitForSelector("#login-password");
+  eq(await t.page.evaluate(() => localStorage.getItem("tl.staffToken")), null);
+  const mails = t.s.g.mails.length;
+  await t.page.fill("#login-email", OWNER);
+  await t.page.fill("#login-password", "correct horse 2");
+  await t.page.click("#login-go");
+  await viewIs(t.page, "courses");
+  eq(t.s.g.mails.length, mails, "password sign-in sends no mail");
   eq(t.page.errors, []);
   await t.ctx.close();
 });
@@ -286,6 +286,60 @@ check("proctor sees only own course; the staff list is for admins", async () => 
   await t.ctx.close();
 });
 
+function signUp(t, email, name) {
+  t.s.call("requestCode", { email });
+  const v = t.s.call("verifyCode", { email, code: t.s.g.lastCode() }).data;
+  t.s.g.tick(61000);
+  const r = t.s.call("setupAccount", { name, org: "ที่ทำงานสมมุติ", password: "sign up pass 1" }, v.token);
+  if (!r.ok) throw new Error("setupAccount " + r.error);
+}
+check("pending sign-ups: listed for the admin, made proctor from the list, or removed", async () => {
+  let c1;
+  const t = await newPage({ as: OWNER, seed: t => { c1 = course(t); signUp(t, "new1@example.com", "คนใหม่ หนึ่ง"); signUp(t, "new2@example.com", "คนใหม่ สอง"); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/staff");
+  await viewIs(page, "staff");
+  await page.waitForSelector(".staff-pending");
+  assert((await page.textContent(".staff-pending h3")).includes("(2)"), "count in the heading");
+  eq(await page.locator(".staff-pending [data-pending]").count(), 2);
+  await page.click('[data-pending="new1@example.com"] [data-act="make-proctor"]');
+  eq(await page.inputValue("#st-email"), "new1@example.com", "form filled");
+  eq(await page.inputValue("#st-name"), "คนใหม่ หนึ่ง");
+  eq(await page.inputValue("#st-role"), "proctor");
+  await page.check(`#st-course-${c1.id}`);
+  await page.click("#st-save");
+  await page.waitForSelector('[data-email="new1@example.com"]');
+  eq(await page.locator(".staff-pending [data-pending]").count(), 1);
+  await page.click('[data-pending="new2@example.com"] [data-act="remove-account"]');
+  await page.click("#confirm-ok");
+  await page.waitForFunction(() => !document.querySelector(".staff-pending"));
+  eq(t.s.g.ctx.table_("Accounts").get("new2@example.com"), null, "account removed");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("a proctor who is also an examinee gets a link to their exams", async () => {
+  let c1, e1;
+  const t = await newPage({ seed: t => {
+    c1 = course(t); e1 = exam(t, c1.id, { open: true });
+    t.s.call("addCandidates", { courseId: c1.id, rows: [{ name: "ผู้คุม สอบด้วย", email: "both@example.com" }] }, t.admin);
+    t.s.call("saveStaff", { email: "both@example.com", role: "proctor", courses: [c1.id] }, t.admin);
+  } });
+  const tok = t.s.signIn("both@example.com");
+  await t.ctx.addInitScript(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), tok);
+  await t.page.goto(srv.url + "#staff");
+  await viewIs(t.page, "courses");
+  eq(await t.page.getAttribute("#staff-to-exam", "href"), "#exam");
+  await t.page.click("#staff-to-exam");
+  // signed in by an emailed code, no password yet: the exam page asks for one first, then lists the course
+  await t.page.waitForFunction(() => window.Exam && window.Exam._state().view === "account");
+  await t.page.fill("#acct-pw", "both pass 123"); await t.page.fill("#acct-pw2", "both pass 123"); await t.page.click("#acct-save");
+  await t.page.waitForFunction(() => window.Exam._state().view === "list");
+  eq(await t.page.locator(".exam-card").count(), 1);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("admin adds and removes a proctor", async () => {
   let c1;
   const t = await newPage({ as: OWNER, seed: t => { c1 = course(t); } });
@@ -335,7 +389,12 @@ async function peopleTab(t, examId) {
 async function examinee(t, code) {
   const p = await t.ctx.newPage();
   await p.goto(srv.url + "?code=" + encodeURIComponent(code) + "#exam");
-  await p.waitForFunction(() => window.Exam && ["list", "code"].includes(window.Exam._state().view));
+  await p.waitForFunction(() => window.Exam && ["list", "code", "account"].includes(window.Exam._state().view));
+  if (await p.evaluate(() => window.Exam._state().view === "account")) {
+    // a first visit by code asks for a password before the list (release 2026-12-09)
+    await p.fill("#acct-pw", "test pass 123"); await p.fill("#acct-pw2", "test pass 123"); await p.click("#acct-save");
+    await p.waitForFunction(() => window.Exam._state().view === "list");
+  }
   return p;
 }
 
@@ -876,7 +935,7 @@ async function layout(page, label) {
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
   const small = await page.evaluate(() => {
     const bad = [];
-    document.querySelectorAll("#page-staff a, #page-staff button, #page-staff select, #page-staff .choice, #page-staff input:not([type=radio]):not([type=checkbox]):not([type=file]), #page-staff textarea").forEach(el => {
+    document.querySelectorAll(".panel:not([hidden]) a, .panel:not([hidden]) button, .panel:not([hidden]) select, .panel:not([hidden]) .choice, .panel:not([hidden]) input:not([type=radio]):not([type=checkbox]):not([type=file]), .panel:not([hidden]) textarea").forEach(el => {
       if (el.closest("[hidden]")) return;
       const b = el.getBoundingClientRect();
       if (b.width === 0 && b.height === 0) return;
@@ -899,9 +958,10 @@ for (const width of [1366, 390, 320]) {
       const { page } = t;
       const shot = name => page.screenshot({ path: path.join(SHOTS, `staff-${width}-${scheme}-${name}.png`), fullPage: true });
       await page.goto(srv.url + "#staff");
-      await page.waitForSelector("#staff-email");
+      await page.waitForSelector("#login-email");
       await layout(page, "signin"); await shot("signin");
       await page.evaluate(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), t.admin);
+      await page.goto(srv.url + "#staff");
       await page.reload();
       await viewIs(page, "courses");
       await layout(page, "courses"); await shot("courses");

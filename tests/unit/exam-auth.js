@@ -19,10 +19,13 @@ function signIn(s, email) {
   return v.data.token;
 }
 
-check("unknown email gets {sent:true} and no mail", () => {
+check("unknown email gets {sent:true} and a sign-up code (owner 2026-12-09); it signs in as pending, not staff", () => {
   const s = boot();
   eq(s.call("requestCode", { email: "nobody@example.com" }), { ok: true, data: { sent: true } });
-  eq(s.g.mails.length, 0);
+  eq(s.g.mails.length, 1);
+  const v = s.call("verifyCode", { email: "nobody@example.com", code: s.g.lastCode() });
+  eq(v.data.me.category, "pending");
+  eq(s.call("me", {}, v.data.token).error, "signin");
 });
 
 check("owner gets a 6-digit code mail; verifyCode gives a token; me is admin", () => {

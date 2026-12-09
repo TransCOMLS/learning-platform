@@ -107,7 +107,9 @@
       if (!v) { input.focus(); return; }
       enter(v);
     });
-    paint([bi("exam.codeTitle", null, "h2", "bi-block"), form, S.link ? forgotBox(exists) : null]);
+    var toLogin = Api.staffToken() ? null : h("p", { class: "exam-to-login" }, [bi("exam.toLoginText", null, "span", "hint"), " ",
+      h("a", { id: "exam-to-login", href: "#login", class: "btn btn-link" }, [bi("exam.toLogin")])]);
+    paint([bi("exam.codeTitle", null, "h2", "bi-block"), form, S.link ? forgotBox(exists) : null, toLogin]);
     if (exists) input.focus();
   }
 
@@ -150,17 +152,42 @@
       failText: function (e) { return plain(errKey(e)); }, inline: function (e) { return !popped(e); } });
   }
   function shown(e) { return popped(e) ? null : e; }
+  /* examinee calls: by code, or (signed in, no code) by the candidate row the session lobby gave for that course */
+  function auth(e) { return S.code ? { code: S.code } : { candidateId: e && e._cand }; }
+  function enterArgs() { return S.code ? { code: S.code } : {}; }
+  /* the first-visit account step comes before the list, unless an attempt is in progress (that resumes first) */
+  function groups(info) { return info.courses || [{ course: info.course, exams: info.exams, candidateId: info.candidateId }]; }
+  function inProgress(info) {
+    return groups(info).some(function (g) { return (g.exams || []).some(function (e) { return e.attempt && e.attempt.state === "in_progress"; }); });
+  }
+  function showList(r) {
+    S.info = r;
+    if (r.needsAccount && !inProgress(r)) return accountView();
+    listView();
+  }
+  /* signed in, no code: every course of the session's email */
+  function sessionEnter() {
+    S.code = ""; S.error = null;
+    paint([busyNote()]);
+    return load(Api.call("enter", {})).then(function (r) {
+      if (!r.courses || !r.courses.length) { S.info = null; return codeView(); }
+      showList(r);
+    }, function (e) {
+      S.info = null;
+      if (e && e.code === "signin") Api.setStaffToken(null); else S.error = shown(e);
+      codeView();
+    });
+  }
 
   function enter(code) {
     S.code = code; S.error = null;
     paint([busyNote()]);
     return load(Api.call("enter", { code: code })).then(function (r) {
-      S.info = r;
       try {
         var u = new URL(location.href);
         if (u.searchParams.get("code") !== code) { u.searchParams.set("code", code); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
       } catch (e) { /* ignore */ }
-      listView();
+      showList(r);
     }, function (e) {
       S.info = null;
       if (e && e.code === "shared") { S.error = null; S.shared = code; S.link = { shared: code }; return sharedView(); }
@@ -276,7 +303,6 @@
     var info = S.info, kids = [];
     kids.push(h("p", { class: "exam-registered" }, [h("span", { class: "exam-registered-mark", "aria-hidden": "true", text: "✓" }), bi("exam.registered")]));
     kids.push(bi("exam.hello", { name: info.candidate.name }, "h2", "bi-block"));
-    kids.push(pair(info.course.nameTh, info.course.nameEn, "p", "exam-course"));
     if (S.myCode && S.myCode === S.code) kids.push(h("div", { id: "exam-mycode", class: "notice exam-mycode", role: "status" }, [
       bi("exam.shared.keep", null, "p", "bi-block"), h("p", { class: "exam-mycode-code", text: S.myCode }), bi("exam.shared.keepHint", null, "p", "hint bi-block")]));
     if (S.regCode && S.regCode === S.code) {
@@ -286,38 +312,44 @@
         bi("exam.reg.emailed", null, "p", "hint bi-block"), copyBtn]));
     }
     if (S.error) kids.push(errorBox(S.error));
-    if (!info.exams.length) kids.push(h("p", { class: "notice" }, [bi("exam.noExams")]));
-    info.exams.forEach(function (e) {
-      var a = e.attempt, status;
-      if (a && a.state === "in_progress") status = "inProgress";
-      else if (a && a.state === "submitted") status = "submitted";
-      else status = e.state === "open" ? "open" : e.state === "waiting" ? "waiting" : "closed";
-      var meta = [h("span", { class: "exam-chip" }, [bi("exam.kind." + (e.kind === "post" ? "post" : "pre"))]),
-        h("span", { class: "exam-chip exam-st-" + status }, [bi("exam.st." + status)])];
-      if (status !== "waiting") meta.push(h("span", { class: "exam-meta" }, [e.minutes ? bi("exam.minutes", { n: e.minutes }) : bi("exam.noLimit")]));
-      if (e.closeAt) { var d = fmtDate(e.closeAt); meta.push(h("span", { class: "exam-meta" }, [pair(t("exam.closeAt", { date: d.th }), t("exam.closeAt.en", { date: d.en }))])); }
-      var actions = [], waitNote = null;
-      if (status === "waiting") {
-        waitNote = h("div", { class: "exam-wait-slot", "aria-live": "polite" });
-        actions.push(btn("exam.waitingBtn", { "data-wait": e.id, onclick: function () {
-          waitNote.textContent = "";
-          waitNote.appendChild(h("p", { class: "notice exam-wait-note" }, [bi("exam.waitingText", null, "span", "bi-block")]));
-        } }, "btn-outline"));
-      } else if (e.canStart) {
-        var k = a && a.state === "in_progress" ? "exam.resume" : a ? "exam.retake" : "exam.start";
-        actions.push(btn(k, { "data-start": e.id, onclick: function () { S.error = null; if (a && a.state === "in_progress") startExam(e); else noticeView(e); } }));
-      } else if (a && a.state === "submitted") {
-        actions.push(btn("exam.viewResult", { "data-result": e.id, onclick: function () { S.exam = e; resultView(); } }, "btn-outline"));
-      }
-      kids.push(h("article", { class: "card exam-card" }, [
-        pair(e.titleTh, e.titleEn, "h3", "exam-card-title"),
-        h("p", { class: "exam-card-meta" }, meta),
-        resultLine(e.result),
-        actions.length ? h("div", { class: "exam-actions" }, actions) : null,
-        waitNote
-      ]));
+    var gs = groups(info), all = [];
+    gs.forEach(function (g) {
+      var box = h("section", { class: "exam-group" }, [pair(g.course.nameTh, g.course.nameEn, "p", "exam-course")]);
+      kids.push(box);
+      if (!g.exams.length) box.appendChild(h("p", { class: "notice" }, [bi("exam.noExams")]));
+      g.exams.forEach(function (e) {
+        e._cand = g.candidateId; all.push(e);
+        var a = e.attempt, status;
+        if (a && a.state === "in_progress") status = "inProgress";
+        else if (a && a.state === "submitted") status = "submitted";
+        else status = e.state === "open" ? "open" : e.state === "waiting" ? "waiting" : "closed";
+        var meta = [h("span", { class: "exam-chip" }, [bi("exam.kind." + (e.kind === "post" ? "post" : "pre"))]),
+          h("span", { class: "exam-chip exam-st-" + status }, [bi("exam.st." + status)])];
+        if (status !== "waiting") meta.push(h("span", { class: "exam-meta" }, [e.minutes ? bi("exam.minutes", { n: e.minutes }) : bi("exam.noLimit")]));
+        if (e.closeAt) { var d = fmtDate(e.closeAt); meta.push(h("span", { class: "exam-meta" }, [pair(t("exam.closeAt", { date: d.th }), t("exam.closeAt.en", { date: d.en }))])); }
+        var actions = [], waitNote = null;
+        if (status === "waiting") {
+          waitNote = h("div", { class: "exam-wait-slot", "aria-live": "polite" });
+          actions.push(btn("exam.waitingBtn", { "data-wait": e.id, onclick: function () {
+            waitNote.textContent = "";
+            waitNote.appendChild(h("p", { class: "notice exam-wait-note" }, [bi("exam.waitingText", null, "span", "bi-block")]));
+          } }, "btn-outline"));
+        } else if (e.canStart) {
+          var k = a && a.state === "in_progress" ? "exam.resume" : a ? "exam.retake" : "exam.start";
+          actions.push(btn(k, { "data-start": e.id, onclick: function () { S.error = null; if (a && a.state === "in_progress") startExam(e); else noticeView(e); } }));
+        } else if (a && a.state === "submitted") {
+          actions.push(btn("exam.viewResult", { "data-result": e.id, onclick: function () { S.exam = e; resultView(); } }, "btn-outline"));
+        }
+        box.appendChild(h("article", { class: "card exam-card" }, [
+          pair(e.titleTh, e.titleEn, "h3", "exam-card-title"),
+          h("p", { class: "exam-card-meta" }, meta),
+          resultLine(e.result),
+          actions.length ? h("div", { class: "exam-actions" }, actions) : null,
+          waitNote
+        ]));
+      });
     });
-    var waiting = info.exams.some(function (e) { return e.state === "waiting"; });
+    var waiting = all.some(function (e) { return e.state === "waiting"; });
     if (waiting) kids.push(h("div", { class: "exam-actions" }, [btn("exam.recheck", { id: "exam-recheck", onclick: function () { recheck(true); } }, "btn-outline")]));
     kids.push(h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.info = null; S.error = null; codeView(); } }, [bi("exam.otherCode")])]));
     paint(kids);
@@ -325,8 +357,52 @@
   }
   /* the waiting page asks again (every minute, or on "check again"); a quiet failure keeps the page as it is */
   function recheck(byHand) {
-    var p = Api.call("enter", { code: S.code });
+    var p = Api.call("enter", enterArgs());
     return (byHand ? load(p) : p).then(function (r) { if (S.view === "list") { S.info = r; listView(); } }, function () { /* keep the page */ });
+  }
+
+  /* ---------- first visit: set a password (required; no skip) ---------- */
+  function accountView() {
+    S.view = "account"; stopTimer();
+    var field = function (id, key, attrs, hint) {
+      var inp = h("input", Object.assign({ id: id, class: "exam-input", type: "text" }, attrs));
+      return { input: inp, el: h("div", { class: "exam-field" }, [h("label", { for: id, class: "field-label" }, [bi(key)]), inp,
+        hint ? h("p", { class: "hint", id: id + "-hint" }, [bi(hint)]) : null]) };
+    };
+    var cand = (S.info && S.info.candidate) || {};
+    var nm = field("acct-name", "exam.acct.name", { autocomplete: "name", maxlength: "100", required: true, value: cand.name || null });
+    var org = field("acct-org", "exam.acct.org", { autocomplete: "organization", maxlength: "150", value: cand.org || null });
+    var pw = field("acct-pw", "exam.acct.pw", { type: "password", autocomplete: "new-password", maxlength: "200", required: true, "aria-describedby": "acct-pw-hint" }, "exam.acct.pwRule");
+    var pw2 = field("acct-pw2", "exam.acct.pw2", { type: "password", autocomplete: "new-password", maxlength: "200", required: true });
+    var note = h("div", { class: "exam-acct-note", "aria-live": "polite" });
+    var go = h("button", { type: "submit", id: "acct-save", class: "btn btn-primary" }, [bi("exam.acct.save")]);
+    var form = h("form", { class: "card exam-code-form", novalidate: true }, [bi("exam.acct.hint", null, "p", "bi-block"), nm.el, org.el, pw.el, pw2.el, note, go]);
+    var bad = function (code, inp) {
+      note.textContent = ""; note.appendChild(errorBox({ code: code }));
+      if (code === "has_account") note.appendChild(h("p", {}, [h("a", { href: "#login", class: "btn btn-link" }, [bi("exam.toLogin")])]));
+      if (inp) inp.focus();
+    };
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!nm.input.value.trim()) return bad("bad_name", nm.input);
+      if (pw.input.value.length < 8) return bad("weak_password", pw.input);
+      if (pw.input.value !== pw2.input.value) return bad("password_mismatch", pw2.input);
+      go.disabled = true;
+      var args = { name: nm.input.value.trim(), org: org.input.value.trim(), password: pw.input.value };
+      if (S.code) args.code = S.code;
+      load(Api.call("setupAccount", args)).then(function (r) {
+        if (r && r.token) Api.setStaffToken(r.token);
+        S.info.needsAccount = false;
+        S.info.candidate = { name: args.name, org: args.org };
+        App.toast(plain("exam.acct.saved"));
+        listView();
+      }, function (e) {
+        go.disabled = false;
+        if (shown(e)) bad(e.code);
+      });
+    });
+    paint([bi("exam.acct.title", null, "h2", "bi-block"), form]);
+    (cand.name ? pw.input : nm.input).focus();
   }
 
   /* ---------- notice ---------- */
@@ -353,7 +429,7 @@
   function startExam(e) {
     S.exam = e; S.error = null;
     paint([busyNote()]);
-    load(Api.call("start", { code: S.code, examId: e.id })).then(function (r) {
+    load(Api.call("start", Object.assign(auth(e), { examId: e.id }))).then(function (r) {
       S.attempt = r.attempt; S.paper = r.paper; S.offset = r.serverNow - Date.now();
       S.answers = Object.assign({}, r.attempt.answers || {}); S.pending = {}; S.leaves = 0; S.leavesDirty = false;
       S.section = 0; S.submitting = false; S.saving = "saved";
@@ -373,11 +449,12 @@
     }, function (err) {
       S.error = shown(err);
       if (err.code === "bad_code" || err.code === "busy") { S.info = null; return codeView(); }
+      if (err.code === "signin") { Api.setStaffToken(null); S.info = null; return codeView(); }
       if (S.info) refreshList(); else codeView();
     });
   }
   function refreshList() {
-    return Api.call("enter", { code: S.code }).then(function (r) { S.info = r; listView(); }, function () { listView(); });
+    return Api.call("enter", enterArgs()).then(showList, function () { listView(); });
   }
 
   function writeDraft() {
@@ -417,7 +494,7 @@
     keys.forEach(function (k) { snap[k] = S.pending[k]; });
     inflight = true;
     var id = S.attempt.id;
-    return Api.call("save", { code: S.code, attemptId: id, answers: snap, leaves: S.leaves }).then(function (r) {
+    return Api.call("save", Object.assign(auth(S.exam), { attemptId: id, answers: snap, leaves: S.leaves })).then(function (r) {
       inflight = false;
       if (!S.attempt || S.attempt.id !== id) return false;
       S.offset = r.serverNow - Date.now();
@@ -618,7 +695,7 @@
     flush().then(function (ok) {
       if (S.view !== "take" || !S.attempt || S.attempt.id !== id) return;
       if (!ok && Object.keys(S.pending).length) throw { code: "offline" };
-      return Api.call("submit", { code: S.code, attemptId: id }).then(finished);
+      return Api.call("submit", Object.assign(auth(S.exam), { attemptId: id })).then(finished);
     }).catch(function (e) {
       if (e && e.code === "done") return finished();
       if (codeGone(e)) return;
@@ -632,11 +709,12 @@
   /* The code no longer works (staff sent a new one): stop saving — retrying a wrong code would pause everyone's codes —
      keep the device copy and go back to the code page; entering the new code resumes the attempt with these answers. */
   function codeGone(e) {
-    if (!e || (e.code !== "bad_code" && e.code !== "busy")) return false;
+    if (!e || (e.code !== "bad_code" && e.code !== "busy" && e.code !== "signin")) return false;
+    if (e.code === "signin") Api.setStaffToken(null);
     clearTimeout(saveTimer); stopTimer();
     if (S.submitting) App.busy.close();
     S.submitting = false; S.attempt = null; S.info = null;
-    S.error = { code: "code_changed" };
+    S.error = { code: e.code === "signin" ? "signin" : "code_changed" };
     codeView();
     return true;
   }
@@ -683,7 +761,7 @@
     var e = S.exam;
     paint([busyNote()]);
     var back = h("div", { class: "exam-actions" }, [btn("exam.backList", { id: "exam-back", onclick: function () { S.attempt = null; refreshList(); } }, "btn-outline")]);
-    load(Api.call("result", { code: S.code, examId: e.id })).then(function (r) {
+    load(Api.call("result", Object.assign(auth(e), { examId: e.id }))).then(function (r) {
       S.result = r;
       var box = h("div", { class: "card exam-result" });
       box.appendChild(pair(e.titleTh, e.titleEn, "p", "exam-course"));
@@ -727,11 +805,12 @@
     root = document.getElementById("exam-root");
     root.setAttribute("data-lang", S.lang);
     if (!Api.ready()) { root.textContent = ""; root.appendChild(h("div", { class: "notice" }, [bi("exam.notSetup", null, "p", "bi-block")])); return; }
-    if (S.view === "take" || S.view === "result" || S.view === "notice" || S.view === "uploaded") return headerTop();
+    if (S.view === "take" || S.view === "result" || S.view === "notice" || S.view === "uploaded" || S.view === "account") return headerTop();
     var c = urlCode(), rg = urlReg();
     if (rg && !c && !(S.view === "list" && S.info)) { if (rg !== S.reg) { S.reg = rg; S.regInfo = null; S.error = null; } return regView(); }
     if (S.view === "list" && S.info && (!c || c === S.code)) return listView();
     if (c) { S.code = c; return enter(c); }
+    if (Api.staffToken()) return sessionEnter();
     codeView();
   });
 

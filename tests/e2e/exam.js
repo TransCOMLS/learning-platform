@@ -27,6 +27,8 @@ function seed(s, o = {}) {
   const list = s.call("candidates", { courseId: course.id }, admin).data;
   s.call("sendCodes", { courseId: course.id, ids: list.map(p => p.id) }, admin);
   const codes = people.map(p => /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(s.g.mails.find(m => m.to === p.email).body)[1]);
+  if (!o.noAccount) people.forEach((p, i) => { const r = s.call("setupAccount", { code: codes[i], name: p.name, password: "account pass " + i });
+    if (!r.ok) throw new Error("setupAccount " + r.error); });
   if (!o.draft) s.call("setExamState", { id: ex.data.exam.id, state: "open" }, admin);
   const q = {}; ex.data.questions.forEach((x, i) => { q["q" + (i + 1)] = x.id; });
   return { admin, codes, code: codes[0], examId: ex.data.exam.id, courseId: course.id, q, candidates: list };
@@ -48,7 +50,18 @@ async function newPage(o = {}) {
   return Object.assign({ ctx, page, s }, d);
 }
 const state = page => page.evaluate(() => window.Exam && window.Exam._state());
-async function view(page, v) { await page.waitForFunction(v => window.Exam && window.Exam._state().view === v, v); }
+async function view(page, v) {
+  if (v === "list") {
+    await page.waitForFunction(() => window.Exam && /^(list|account)$/.test(window.Exam._state().view));
+    if ((await state(page)).view === "account") await fillAccount(page);
+  }
+  await page.waitForFunction(v => window.Exam && window.Exam._state().view === v, v);
+}
+async function fillAccount(page, pw = "test pass 123") {
+  await page.fill("#acct-pw", pw);
+  await page.fill("#acct-pw2", pw);
+  await page.click("#acct-save");
+}
 async function enter(page, code) {
   await page.goto(srv.url + "?code=" + encodeURIComponent(code) + "#exam");
   await view(page, "list");
@@ -592,6 +605,84 @@ for (const width of [1366, 390, 768, 320]) {
     });
   }
 }
+
+check("first visit by code: the account step is required, then the list; later the session lobby works with no code", async () => {
+  const t = await newPage({ noAccount: true });
+  const { page } = t;
+  await page.goto(srv.url + "?code=" + encodeURIComponent(t.code) + "#exam");
+  await page.waitForFunction(() => window.Exam && window.Exam._state().view === "account");
+  eq(await page.inputValue("#acct-name"), "สมชาย ใจดี", "name from the list");
+  eq(await page.locator("#acct-skip").count(), 0, "no skip");
+  await page.fill("#acct-pw", "short");
+  await page.fill("#acct-pw2", "short");
+  await page.click("#acct-save");
+  await page.waitForSelector("#exam-root .exam-error");
+  await fillAccount(page, "exam pass 123");
+  await page.waitForFunction(() => window.Exam._state().view === "list");
+  assert(await page.evaluate(() => !!localStorage.getItem("tl.staffToken")), "signed in");
+  assert(t.s.call("login", { email: "p0@example.com", password: "exam pass 123" }).ok, "password works");
+  // a later visit without the code: the session lobby
+  await page.goto(srv.url + "#exam");
+  await page.reload();
+  await view(page, "list");
+  assert((await page.textContent("#exam-root")).includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา"), "course shown");
+  await begin(page);
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("an attempt in progress resumes first; the account step comes after submitting", async () => {
+  const t = await newPage({ noAccount: true });
+  const { page } = t;
+  assert(t.s.call("start", { code: t.code, examId: t.examId }).ok, "started on another device");
+  await page.goto(srv.url + "?code=" + encodeURIComponent(t.code) + "#exam");
+  await page.waitForFunction(() => window.Exam && window.Exam._state().view === "list");
+  await begin(page);
+  await page.click("#exam-next");
+  await page.click("#exam-submit");
+  await page.waitForSelector("#confirm-dialog[open]");
+  await page.click("#confirm-ok");
+  await page.waitForFunction(() => window.Exam._state().view === "result");
+  await page.click("#exam-back");
+  await page.waitForFunction(() => window.Exam._state().view === "account");
+  await fillAccount(page);
+  await page.waitForFunction(() => window.Exam._state().view === "list");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("session lobby: two courses, each with its exams under its name; starting one uses the session", async () => {
+  const t = await newPage();
+  const { page, s } = t;
+  const c2 = s.call("saveCourse", { course: { nameTh: "หลักสูตรที่สอง", nameEn: "Second course", organiser: "สมาคมสมมุติ",
+    startDate: "2026-12-11", endDate: "2026-12-15" } }, t.admin).data;
+  const ex2 = s.call("saveExam", examData(c2.id, {}), t.admin).data;
+  s.call("setExamState", { id: ex2.exam.id, state: "open" }, t.admin);
+  s.call("addCandidates", { courseId: c2.id, rows: [{ name: "สมชาย ใจดี", email: "p0@example.com" }] }, t.admin);
+  const tok = s.call("login", { email: "p0@example.com", password: "account pass 0" }).data.token;
+  await page.addInitScript(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), tok);
+  await page.goto(srv.url + "#exam");
+  await view(page, "list");
+  eq(await page.locator(".exam-group").count(), 2, "two courses");
+  eq(await page.locator(".exam-card").count(), 2, "one exam each");
+  assert((await page.locator(".exam-group").nth(1).textContent()).includes("หลักสูตรที่สอง"));
+  await page.locator(".exam-group").nth(1).locator("[data-start]").click();
+  if ((await state(page)).view === "notice") await page.click("#exam-begin");
+  await view(page, "take");
+  const att = s.g.ctx.table_("Attempts").rows();
+  eq(att.length, 1);
+  eq(att[0].examId, ex2.exam.id, "the second course's exam");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("the code page links to #login when nobody is signed in", async () => {
+  const t = await newPage();
+  await t.page.goto(srv.url + "#exam");
+  await t.page.waitForSelector("#exam-to-login");
+  eq(await t.page.getAttribute("#exam-to-login", "href"), "#login");
+  await t.ctx.close();
+});
 
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 

@@ -26,14 +26,15 @@ var SHEETS = {
   Log: ['at', 'email', 'action', 'target', 'detail'],
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
   _sessions: ['tokenHash', 'email', 'expiresAt'],
-  _passwords: ['email', 'hash', 'setAt']
+  _passwords: ['email', 'hash', 'setAt'],
+  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt']
 };
 /** The column that identifies a row (for update/remove). */
-var KEYS_ = { Staff: 'email', _sessions: 'tokenHash', _passwords: 'email' };
+var KEYS_ = { Staff: 'email', _sessions: 'tokenHash', _passwords: 'email', Accounts: 'email' };
 
 /**
- * Every action: name → {staff: bool, roles?: [...], fn(payload, ctx)}.
- * staff actions need a signed-in staff token; ctx = {email, role, courses}.
+ * Every action: name → {staff: bool, user?: bool, roles?: [...], fn(payload, ctx, req)}.
+ * staff actions need a signed-in staff token; ctx = {email, role, courses}. user actions need any live session; ctx = {email}.
  */
 var ACTIONS = {};
 
@@ -55,6 +56,9 @@ function doPost(e) {
       ctx = staffCtx_(req.token);
       if (!ctx) fail_('signin');
       if (a.roles && a.roles.indexOf(ctx.role) < 0) fail_('forbidden');
+    } else if (a.user) {
+      ctx = userCtx_(req.token);
+      if (!ctx) fail_('signin');
     }
     var payload = req.payload && typeof req.payload === 'object' ? req.payload : {};
     var data = a.fn(payload, ctx, req);
@@ -289,6 +293,7 @@ function purgeDueLocked_() {
     if (str_(course.regCode) || bool_(course.regOn)) table_('Courses').update(course.id, { regCode: '', regOn: false });
     if (people || answers || reasons || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers, reasons: reasons });
   });
+  purgeAccounts_();
 }
 
 /* ===================================================================== auth */
@@ -443,22 +448,22 @@ ACTIONS.requestCode = { staff: false, fn: function (p) {
   if (times.length >= 5) fail_('too_many');
   times.push(now_());
   cachePut_(rk, times, 3600);
-  if (!staffOf_(email)) return { sent: true };
+  if (!known_(email) && !underCap_()) return { sent: true }; // same answer: nobody learns whether an email is known
   var code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000);
   cachePut_('code:' + hash_(email), { h: hash_('code|' + code), tries: 0, exp: now_() + 600000 }, 600);
   MailApp.sendEmail({
     to: email, name: MAIL_NAME_,
-    subject: 'รหัสเข้าสู่ระบบ ' + code + ' · Sign-in code ' + code,
-    body: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบของคุณคือ ' + code + '\nใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร\n\n' +
-      'Your sign-in code for the exam staff page is ' + code + '.\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\n' +
+    subject: 'รหัสยืนยันอีเมล ' + code + ' · Verification code ' + code,
+    body: 'รหัสยืนยันอีเมลสำหรับเข้าสู่ระบบสอบของคุณคือ ' + code + '\nใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร\n\n' +
+      'Your code to sign in to the exam system is ' + code + '.\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\n' +
       'TransCOM Learning Platform',
     htmlBody: mailLayout_({
-      preheader: 'รหัสเข้าสู่ระบบ ' + code + ' ใช้ได้ภายใน 10 นาที · Sign-in code, valid for 10 minutes',
-      title: 'รหัสเข้าสู่ระบบหน้าผู้ดูแลการสอบ',
+      preheader: 'รหัสยืนยัน ' + code + ' ใช้ได้ภายใน 10 นาที · Verification code, valid for 10 minutes',
+      title: 'รหัสยืนยันอีเมล ระบบสอบ',
       blocks: [
-        mailCode_(code, 'รหัสเข้าสู่ระบบ · Sign-in code'),
+        mailCode_(code, 'รหัสยืนยัน · Verification code'),
         mailP_('ใช้ได้ภายใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร'),
-        mailP_('Your sign-in code for the exam staff page. It works for 10 minutes. If you did not ask for it, you can ignore this email.', true)
+        mailP_('Your code to sign in to the exam system, or to set a new password. It works for 10 minutes. If you did not ask for it, you can ignore this email.', true)
       ]
     })
   });
@@ -477,11 +482,9 @@ ACTIONS.verifyCode = { staff: false, fn: function (p) {
     fail_(c.tries >= 5 ? 'code_locked' : 'code_wrong');
   }
   CacheService.getScriptCache().remove(key);
-  var me = staffOf_(email);
-  if (!me) fail_('signin');
   var token = newSession_(email);
   cachePut_('fresh:' + hash_(token), 1, FRESH_SEC_); // may set a new password without the old one (forgot password)
-  return { token: token, me: withPw_(me) };
+  return { token: token, me: meOf_(email) };
 } };
 
 /* ---------- passwords (owner 2026-12-08: save the mail quota) ----------
@@ -531,10 +534,9 @@ ACTIONS.login = { staff: false, fn: function (p) {
   var email = normEmail_(p.email), pw = String(p.password || '');
   if (!isEmail_(email) || !pw || pw.length > 200) fail_('login_invalid');
   if (pwMisses_(email).length >= PW_MISSES_) fail_('password_locked');
-  var me = staffOf_(email);
-  if (!me || !pwCheck_(email, pw)) fail_(pwMiss_(email) >= PW_MISSES_ ? 'password_locked' : 'login_invalid');
+  if (!pwCheck_(email, pw)) fail_(pwMiss_(email) >= PW_MISSES_ ? 'password_locked' : 'login_invalid');
   CacheService.getScriptCache().remove(pwMissKey_(email));
-  return { token: newSession_(email), me: withPw_(me) };
+  return { token: newSession_(email), me: meOf_(email) };
 } };
 
 ACTIONS.setPassword = { staff: true, fn: function (p, ctx, req) {
@@ -559,6 +561,7 @@ ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
 
 ACTIONS.me = { staff: true, fn: function (p, ctx) {
   var out = withPw_(ctx);
+  out.examinee = liveCands_(ctx.email).length > 0;
   if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
   return out;
 } };
@@ -584,13 +587,16 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
   if (role === 'none') {
     t.remove(email);
     dropSessions_(email);
-    if (table_('_passwords').get(email)) table_('_passwords').remove(email);
+    // an examinee or a self sign-up keeps their account (back to examinee / pending); a staff-only person loses the password
+    var keeps = liveCands_(email).length || table_('Accounts').get(email);
+    if (!keeps && table_('_passwords').get(email)) table_('_passwords').remove(email);
   } else {
     var courses = (Array.isArray(p.courses) ? p.courses : []).map(String).filter(function (x) { return /^[A-Za-z0-9_-]{1,40}$/.test(x); });
     var row = { email: email, role: role, courses: courses, name: String(p.name || '').slice(0, 100) };
     if (t.get(email)) t.update(email, row);
     else t.insert(Object.assign(row, { addedBy: ctx.email, addedAt: now_() }));
   }
+  if (role !== 'none' && table_('Accounts').get(email)) table_('Accounts').update(email, { approvedAt: now_() }); // a sign-up approved
   log_(ctx.email, 'saveStaff', email, { role: role, courses: p.courses });
   return {};
 } };
@@ -599,6 +605,135 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
 function dropSessions_(email) {
   var s = table_('_sessions');
   s.rows().forEach(function (r) { if (normEmail_(r.email) === email) s.remove(r.tokenHash); });
+}
+
+/* ---------- one sign-in for staff and examinees (owner 2026-12-09) ----------
+   Anyone may sign up with an emailed code; the category is worked out at sign-in, never stored twice:
+   admin / proctor (Staff sheet, script owner, ADMIN_EMAILS) · examinee (their email is a candidate in a live course) ·
+   pending (signed up themselves, none of the above: sees no course, exam or candidate data until an admin decides).
+   Accounts holds what sign-up and the first-visit step collect; passwords and sessions stay in _passwords / _sessions. */
+var CODES_DAY_CAP_ = 30;
+var PENDING_DAYS_ = 90;
+
+/** The email of a live session, or null. */
+function sessionEmail_(token) {
+  if (!token || typeof token !== 'string' || token.length > 200) return null;
+  var s = table_('_sessions').get(hash_(token));
+  if (!s || Number(s.expiresAt) < now_()) return null;
+  return normEmail_(s.email);
+}
+function userCtx_(token) { var e = sessionEmail_(token); return e ? { email: e } : null; }
+
+/** Candidate rows of an email in courses that are not archived. */
+function liveCands_(email) {
+  email = normEmail_(email);
+  if (!email) return [];
+  var courses = {};
+  table_('Courses').rows().forEach(function (c) { courses[c.id] = c; });
+  return table_('Candidates').rows().filter(function (r) {
+    var c = courses[r.courseId];
+    return normEmail_(r.email) === email && c && c.state !== 'archived';
+  });
+}
+/** Staff, a candidate in a live course, or an account: their codes never count toward the daily cap. */
+function known_(email) { return !!(staffOf_(email) || table_('Accounts').get(email) || liveCands_(email).length); }
+/** One more code to an unknown email today? (30 a day overall; counted in Script Property CODES_DAY = "yyyy-MM-dd:n") */
+function underCap_() {
+  return locked_(function () {
+    var p = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd');
+    var v = String(p.getProperty('CODES_DAY') || '').split(':'), n = v[0] === day ? Number(v[1]) || 0 : 0;
+    if (n >= CODES_DAY_CAP_) return false;
+    p.setProperty('CODES_DAY', day + ':' + (n + 1));
+    return true;
+  });
+}
+
+/** Who someone is, for the page: {email, name, org, category, examinee, hasPassword, role?, courses?}. */
+function meOf_(email) {
+  email = normEmail_(email);
+  var st = staffOf_(email), acc = table_('Accounts').get(email), cands = liveCands_(email);
+  var out = { email: email, name: str_(acc && acc.name) || (st && st.name) || str_(cands[0] && cands[0].name),
+    org: str_(acc && acc.org) || str_(cands[0] && cands[0].org),
+    category: st ? st.role : cands.length ? 'examinee' : 'pending', examinee: cands.length > 0, hasPassword: hasPw_(email) };
+  if (st) { out.role = st.role; out.courses = st.courses; }
+  return out;
+}
+
+ACTIONS.whoami = { user: true, fn: function (p, ctx) { return meOf_(ctx.email); } };
+
+/** Name, organisation and password, in one go: after self sign-up / a forgotten password (a session from an emailed
+ *  code), or on the first visit with an invite code ({code}; only while that email has no password: a code never resets one). */
+ACTIONS.setupAccount = { fn: function (p, ctx, req) {
+  var email, source, token = null;
+  if (p.code) {
+    var cand = byCode_(p.code);
+    email = normEmail_(cand.email);
+    if (!isEmail_(email)) fail_('no_email');
+    if (hasPw_(email)) fail_('has_account');
+    source = 'code';
+  } else {
+    email = sessionEmail_(req.token);
+    if (!email) fail_('signin');
+    if (hasPw_(email) && !CacheService.getScriptCache().get('fresh:' + hash_(req.token))) fail_('has_account');
+    token = req.token;
+    source = 'self';
+  }
+  var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), org = str_(p.org, 150).trim().replace(/\s+/g, ' ');
+  var pw = String(p.password || '');
+  if (!name) fail_('bad_name');
+  if (pw.length < 8 || pw.length > 200 || !pw.trim()) fail_('weak_password');
+  return locked_(function () {
+    var A = table_('Accounts'), had = A.get(email);
+    if (had) A.update(email, { name: name, org: org });
+    else A.insert({ email: email, name: name, org: org, createdAt: now_(), source: source, approvedAt: '' });
+    var P = table_('_passwords'), row = { email: email, hash: pwMake_(pw), setAt: now_() };
+    if (P.get(email)) P.update(email, row); else P.insert(row);
+    var keep = token ? hash_(token) : '', S = table_('_sessions');
+    S.rows().forEach(function (r) { if (normEmail_(r.email) === email && r.tokenHash !== keep) S.remove(r.tokenHash); });
+    if (!token) token = newSession_(email);
+    log_(email, 'setupAccount', email, { source: had ? 'update' : source });
+    return { token: token, me: meOf_(email) };
+  });
+} };
+
+/** Sign-ups waiting for an admin: accounts that are neither staff nor in a live course. */
+ACTIONS.accounts = { staff: true, roles: ['admin'], fn: function () {
+  return table_('Accounts').rows().filter(function (r) {
+    var e = normEmail_(r.email);
+    return e && !staffOf_(e) && !liveCands_(e).length;
+  }).map(function (r) {
+    return { email: normEmail_(r.email), name: str_(r.name), org: str_(r.org), createdAt: num_(r.createdAt), source: str_(r.source) };
+  }).sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+} };
+
+ACTIONS.removeAccount = { staff: true, roles: ['admin'], fn: function (p, ctx) {
+  var email = normEmail_(p.email);
+  if (staffOf_(email)) fail_('is_staff');
+  return locked_(function () {
+    dropAccount_(email);
+    log_(ctx.email, 'removeAccount', email);
+    return {};
+  });
+} };
+function dropAccount_(email) {
+  if (table_('Accounts').get(email)) table_('Accounts').remove(email);
+  if (table_('_passwords').get(email)) table_('_passwords').remove(email);
+  dropSessions_(email);
+}
+
+/** Daily, from purgeDue: accounts of people who are no longer staff and in no live course go, with their password
+ *  and sessions — unless the account is a sign-up still waiting for an admin (under 90 days old). */
+function purgeAccounts_() {
+  var limit = now_() - PENDING_DAYS_ * 86400000, n = 0;
+  table_('Accounts').rows().forEach(function (r) {
+    var e = normEmail_(r.email);
+    if (!e || staffOf_(e) || liveCands_(e).length) return;
+    var waiting = str_(r.source) !== 'code' && !str_(r.approvedAt) && Number(r.createdAt) >= limit;
+    if (waiting) return;
+    dropAccount_(e);
+    n++;
+  });
+  if (n) log_('system', 'purgeAccounts', '', { accounts: n });
 }
 
 /** Salted SHA-256 (hex) for codes and tokens. */
@@ -1631,17 +1766,42 @@ function scoreView_(e, a) {
   return { shown: true, total: sc.total, max: sc.max, result: str_(a.result), pending: sc.pendingCount };
 }
 
-ACTIONS.enter = { fn: function (p) {
-  var cand = byCode_(p.code), course = table_('Courses').get(cand.courseId) || {};
+/** One course of a candidate, for the lobby: {candidateId, course, exams}. */
+function lobby_(cand) {
+  var course = table_('Courses').get(cand.courseId) || {};
   var exams = table_('Exams').rows().filter(function (e) { return e.courseId === cand.courseId; })
     .map(examObj_).sort(function (a, b) { return a.kind === b.kind ? 0 : a.kind === 'pre' ? -1 : 1; });
-  return { candidate: { name: str_(cand.name) }, course: { nameTh: str_(course.nameTh), nameEn: str_(course.nameEn) },
+  return { candidateId: cand.id, course: { nameTh: str_(course.nameTh), nameEn: str_(course.nameEn) },
     exams: exams.map(function (e) {
       // not opened yet: the waiting page shows its title only ("waiting for the exam to open")
       if (e.state !== 'open' && e.state !== 'closed') return { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, state: 'waiting', canStart: false };
       return examPublic_(e, cand);
-    }), serverNow: now_() };
+    }) };
+}
+
+/** With a code: that person's course (course/exams kept for pages from before 2026-12-09) and whether the first-visit
+ *  password step is still due. Signed in (no code): every live course of the session's email. */
+ACTIONS.enter = { fn: function (p, ctx, req) {
+  if (!p.code && req.token) {
+    var email = sessionEmail_(req.token);
+    if (!email) fail_('signin');
+    var me = meOf_(email);
+    return { candidate: { name: me.name, org: me.org }, courses: liveCands_(email).map(lobby_), needsAccount: !me.hasPassword, serverNow: now_() };
+  }
+  var cand = byCode_(p.code), one = lobby_(cand), mail = normEmail_(cand.email);
+  return { candidate: { name: str_(cand.name), org: str_(cand.org) }, candidateId: cand.id, course: one.course, exams: one.exams, courses: [one],
+    needsAccount: isEmail_(mail) && !hasPw_(mail), serverNow: now_() };
 } };
+
+/** The candidate for an examinee call: by {code} as always, or by {candidateId} with a session of that candidate's email. */
+function candOf_(p, req) {
+  if (p.code || !p.candidateId) return byCode_(p.code);
+  var email = sessionEmail_(req && req.token);
+  if (!email) fail_('signin');
+  var c = table_('Candidates').get(String(p.candidateId));
+  if (!c || normEmail_(c.email) !== email) fail_('not_found');
+  return c;
+}
 
 /** Plan ก.: someone with an exam's shared code signs themselves up and gets a personal code for the course. */
 ACTIONS.enterShared = { fn: function (p) {
@@ -1795,8 +1955,8 @@ function newOrder_(e) {
   return { questions: qids, options: opts };
 }
 
-ACTIONS.start = { fn: function (p) {
-  var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
+ACTIONS.start = { fn: function (p, ctx, req) {
+  var cand = candOf_(p, req), row = table_('Exams').get(String(p.examId || ''));
   if (!row || row.courseId !== cand.courseId || row.state === 'draft') fail_('not_open');
   var e = examObj_(row), t = now_();
   var lock = lock_(30000);
@@ -1844,8 +2004,8 @@ function cleanAnswer_(q, v) {
   return s;
 }
 
-ACTIONS.save = { fn: function (p) {
-  var cand = byCode_(p.code);
+ACTIONS.save = { fn: function (p, ctx, req) {
+  var cand = candOf_(p, req);
   var lock = lock_(30000);
   try {
     var a = myAttempt_(cand, p.attemptId);
@@ -1867,8 +2027,8 @@ ACTIONS.save = { fn: function (p) {
   } finally { lock.releaseLock(); }
 } };
 
-ACTIONS.submit = { fn: function (p) {
-  var cand = byCode_(p.code);
+ACTIONS.submit = { fn: function (p, ctx, req) {
+  var cand = candOf_(p, req);
   var lock = lock_(30000);
   try {
     var a = myAttempt_(cand, p.attemptId);
@@ -1877,8 +2037,8 @@ ACTIONS.submit = { fn: function (p) {
   } finally { lock.releaseLock(); }
 } };
 
-ACTIONS.result = { fn: function (p) {
-  var cand = byCode_(p.code), row = table_('Exams').get(String(p.examId || ''));
+ACTIONS.result = { fn: function (p, ctx, req) {
+  var cand = candOf_(p, req), row = table_('Exams').get(String(p.examId || ''));
   if (!row || row.courseId !== cand.courseId) fail_('not_found');
   var e = examObj_(row);
   var done = attemptsOf_(cand.id, e.id).map(settle_).filter(function (a) { return a.state === 'submitted'; });

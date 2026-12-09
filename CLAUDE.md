@@ -35,9 +35,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Panels `<section class="panel" data-route="…" data-title="<str key>">`, ids `page-<route>` (not the route name, so
   the browser never jumps). Routes = `#name` or `#name/param`; unknown → home. Routes: home, lessons, vocab,
   placement, progress, settings, about, privacy. Navigation = plain `<a href="#route">` with `data-route-link`
-  (gets `aria-current="page"`). Phone/tablet: fixed bottom tab bar (home, lessons, vocab, progress) + header
-  theme button + ☰ "more" menu (placement, settings, about, privacy, main site). PC ≥1024px: `.top-nav` in the header,
-  no bottom bar. `<head>` title/description/OG are the only literal texts (test: equal to strings.js); `<noscript>` too.
+  (gets `aria-current="page"`). Menu groups (owner 2026-12-09; `docs/superpowers/specs/2026-12-09-menu-groups-design.md`):
+  หน้าแรก · เรียน ▾ (lessons, vocab, placement, progress) · การสอบ ▾ (login, exam, staff) · ช่วยเหลือ ▾ (settings, about, privacy,
+  main site); strings `nav.group.*`. Phone/tablet: fixed bottom tab bar (home, lessons, vocab, progress) + header theme button
+  + ☰ "more" menu with the same group headings (`.more-head`). PC ≥1024px: `.top-nav` with disclosure buttons
+  `#nav-btn-<group>` → `#nav-drop-<group>` (one open at a time; Escape / outside click / a link closes; `.is-current` when the
+  page is inside), no ☰, no bottom bar. `<head>` title/description/OG are the only literal texts (test: equal to strings.js); `<noscript>` too.
 - `js/strings.js` — `window.STR`, every on-screen text (Thai, formal but concise; years in พ.ศ.). Bind with
   `data-t`, `data-t-aria`, `data-t-title`; in JS `App.t(key, vars)`. Tokens `{appName}` `{appShort}` `{version}` + vars.
   No literal UI text in HTML/JS (test).
@@ -168,6 +171,20 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   (test `tests/unit/exam-mail.js`).
   Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
+- One sign-in (owner 2026-12-09; spec `docs/superpowers/specs/2026-12-09-accounts-design.md`, plan `…/plans/2026-12-09-accounts.md`;
+  live for the 15 Dec post-test): `js/login.js` = route `#login` (lazy with exam-api.js) for staff AND examinees — email + password,
+  or an emailed 6-digit code (sign-up / forgot) → `setupAccount` (name, org, password) → lands by `whoami` category: staff → `#staff`
+  (or `App.loginNext`), examinee → `#exam`, pending (self sign-up, no role) → "waiting for approval" view. One token for everyone:
+  Store `staffToken`. staff.js has no sign-in form any more (`toLogin()`). Code.gs: sheet `Accounts` (email, name, org,
+  createdAt, source, approvedAt), `meOf_` categories admin|proctor|examinee|pending, actions `whoami`, `setupAccount` (with `{code}` only
+  while the email has no password — a code never resets one: `has_account`), `accounts` / `removeAccount` (admin), `me.examinee`;
+  codes to unknown emails capped at 30/day (`CODES_DAY_CAP_`); pending accounts purged after 90 days (`PENDING_DAYS_`), examinee
+  accounts with their last course; removing a staff role keeps an examinee's / sign-up's password. exam.js: `enter {}` with a session
+  = lobby of every live course (`.exam-group`, course name above its exams; calls send `{candidateId}`, checked against the session
+  email); after a code, `needsAccount` → required view "account" (`#acct-*`, no skip) unless an attempt is in progress (then after
+  submitting); code page links to `#login` (`#exam-to-login`). Staff page `#staff/staff`: `.staff-pending` "รออนุมัติ (n)" (make
+  proctor / admin fills the form; remove); courses page `#staff-to-exam` for staff who are also examinees.
+  Tests: `tests/unit/exam-accounts.js`, `tests/e2e/login.js`, exam/staff e2e.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
@@ -310,4 +327,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [x] Exam system (owner 2026-12-08): release A (tasks 1–10: backend, examinee page, staff editor, candidates + codes, owner
       guide) done; grading (11: `js/staff-results.js` grade tab, blind labels, short overrides; queued via `window.StaffTabs`) and reports (12: action `report`, report tab, browser-made CSV with BOM, printable result per person) done = release B; release C (13–17: shared code + walk-ins, live tab, histogram, retention purge) done; whole-branch review fixes done (2026-12-08). Owner deployed Code.gs 2026-12-08;
       `examApi` filled in (live once merged to `main`).
+- [x] One sign-in for staff and examinees (owner 2026-12-09, release 2 after the grouped menu): see "One sign-in" above.
+      The owner deploys the new Code.gs (paste → `setup()` → new version) before the 15 Dec post-test; the 11 Dec pre-test runs on
+      invite codes as before.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
