@@ -226,4 +226,22 @@ check("purge: examinee accounts go once their courses are archived; staff and yo
   eq(A.get("pend@example.com"), null, "pending over 90 days goes");
 });
 
+check("my details: anyone signed in sets their own name and organisation; the staff label and me follow", () => {
+  const s = ready(1);
+  eq(s.call("updateProfile", { name: "X" }).error, "signin", "needs a session");
+  eq(s.call("updateProfile", { name: "  " }, s.admin).error, "bad_name", "a name is required");
+  s.g.ctx.table_("Staff").insert({ email: "owner@example.com", role: "admin", name: "สมาคมสมมุติ" });
+  const r = s.call("updateProfile", { name: "  สมชาย   ใจดี ", org: "TransCOM" }, s.admin);
+  assert(r.ok, JSON.stringify(r));
+  eq([r.data.name, r.data.org], ["สมชาย ใจดี", "TransCOM"], "spaces tidied");
+  eq(s.call("me", {}, s.admin).data.name, "สมชาย ใจดี", "staff me shows the new name");
+  eq(s.call("me", {}, s.admin).data.org, "TransCOM");
+  eq(s.g.ctx.table_("Staff").get("owner@example.com").name, "สมชาย ใจดี", "staff label follows");
+  eq(s.g.ctx.table_("Accounts").get("owner@example.com").source, "profile");
+  const v = s.call("setupAccount", { code: s.codes[0], name: "คน 0", password: PW });
+  const e = s.call("updateProfile", { name: "คนศูนย์", org: "" }, v.data.token);
+  eq([e.data.name, e.data.category], ["คนศูนย์", "examinee"], "an examinee can too");
+  eq(s.g.ctx.table_("Accounts").get("p0@example.com").org, "", "organisation may be cleared");
+});
+
 run();

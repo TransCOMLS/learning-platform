@@ -158,6 +158,34 @@ check("a signed-in visitor on #login sees who they are, at 320 px in the dark th
   await t.ctx.close();
 });
 
+check("my details on #login: an examinee edits name and organisation from the exam lobby and from the signed-in card", async () => {
+  const t = await newPage({ seed: t => seedCourse(t, [{ name: "ชื่อ เดิม", email: "edit@example.com" }]) });
+  await t.page.goto(srv.url + "#login");
+  await codeFlow(t.page, t.s, "edit@example.com");
+  await t.page.fill("#acct-pw", "edit pass 123");
+  await t.page.fill("#acct-pw2", "edit pass 123");
+  await t.page.click("#acct-save");
+  await hashIs(t.page, "#exam");
+  await t.page.waitForSelector("#exam-profile");
+  await t.page.click("#exam-profile");
+  await hashIs(t.page, "#login/profile");
+  await t.page.waitForSelector("#prof-name");
+  eq(await t.page.inputValue("#prof-name"), "ชื่อ เดิม");
+  await t.page.fill("#prof-name", "ชื่อ ใหม่");
+  await t.page.fill("#prof-org", "หน่วยงานสมมุติ");
+  await t.page.click("#prof-save");
+  await t.page.waitForSelector("#login-who");
+  const a = t.s.g.ctx.table_("Accounts").get("edit@example.com");
+  eq([a.name, a.org], ["ชื่อ ใหม่", "หน่วยงานสมมุติ"]);
+  await t.page.click("#login-profile");
+  await t.page.waitForSelector("#prof-back");
+  eq(await t.page.inputValue("#prof-org"), "หน่วยงานสมมุติ");
+  await t.page.click("#prof-back");
+  await t.page.waitForSelector("#login-who");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/login").then(f => process.exit(f ? 1 : 0));

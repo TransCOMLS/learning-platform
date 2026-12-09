@@ -1390,6 +1390,28 @@ check("dashboard: names follow the page language; long email on one line; team d
   await t.ctx.close();
 });
 
+check("my details: the sidebar link opens the form; saving renames the person in the menu and on the staff list", async () => {
+  const t = await newPage({ as: OWNER, seed: t => { t.s.call("updateProfile", { name: "สมาคมสมมุติ", org: "" }, t.admin); } });
+  await t.page.goto(srv.url + "#staff");
+  await viewIs(t.page, "courses");
+  eq(await t.page.textContent(".dash-name"), "สมาคมสมมุติ");
+  await t.page.click("#staff-profile-link");
+  await viewIs(t.page, "profile");
+  eq(await t.page.inputValue("#prof-user"), OWNER);
+  eq(await t.page.getAttribute("#staff-profile-link", "aria-current"), "page");
+  await t.page.fill("#prof-name", "");
+  await t.page.click("#prof-save");
+  await t.page.waitForSelector(".staff-error");
+  await t.page.fill("#prof-name", "สมศักดิ์ ผู้ดูแล");
+  await t.page.fill("#prof-org", "สมาคมสมมุติ");
+  await t.page.click("#prof-save");
+  await t.page.waitForFunction(() => document.querySelector(".dash-name").textContent === "สมศักดิ์ ผู้ดูแล");
+  eq(t.s.g.ctx.table_("Accounts").get(OWNER).org, "สมาคมสมมุติ");
+  eq(await t.page.getAttribute("#staff-profile-link", "aria-current"), "page", "still marked after the menu is redrawn");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/staff").then(f => process.exit(f ? 1 : 0));

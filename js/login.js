@@ -146,9 +146,37 @@
     var acts = [];
     if (isStaff(me)) acts.push(h("a", { id: "login-to-staff", class: "btn btn-primary", href: "#staff", text: t("login.toStaff") }));
     if (me.examinee) acts.push(h("a", { id: "login-to-exam", class: "btn " + (acts.length ? "btn-outline" : "btn-primary"), href: "#exam", text: t("login.toExam") }));
+    acts.push(h("button", { type: "button", id: "login-profile", class: "btn btn-outline", text: t("prof.title"), onclick: function () { profileView(S.me); } }));
     acts.push(h("button", { type: "button", id: "login-logout", class: "btn btn-outline", text: t("login.logout"), onclick: logout }));
     kids.push(h("div", { class: "exam-actions" }, acts));
     draw(h("div", { class: "card staff-signin" }, kids));
+  }
+  /* "my details": the signed-in person's own name and organisation (action updateProfile) */
+  function profileView(me) {
+    S.step = "profile"; S.me = me;
+    var msg = slot();
+    var user = input({ id: "prof-user", type: "email", autocomplete: "username", readonly: true });
+    user.value = me.email;
+    var name = input({ id: "prof-name", autocomplete: "name", maxlength: "100" });
+    name.value = me.name || "";
+    var org = input({ id: "prof-org", autocomplete: "organization", maxlength: "150" });
+    org.value = me.org || "";
+    var save = submit("prof-save", t("prof.save"));
+    draw(form(function () {
+      if (!name.value.trim()) { showError(msg, { code: "bad_name" }); name.focus(); return; }
+      busy(save, true);
+      Api.call("updateProfile", { name: name.value, org: org.value }).then(function (r) {
+        App.toast(t("prof.saved"));
+        whoView(r);
+      }, function (e) {
+        busy(save, false);
+        if (e && e.code === "signin") { Api.setStaffToken(null); return passwordView(); }
+        showError(msg, e);
+      });
+    }, [h("h2", { text: t("prof.title") }), h("p", { class: "hint", text: t("prof.hint") }),
+      field(t("login.email"), user), field(t("acct.name"), name), field(t("acct.org"), org), msg,
+      h("div", { class: "exam-actions" }, [save, linkBtn(t("prof.back"), { id: "prof-back", onclick: function () { whoView(S.me); } })])]));
+    focus("prof-name");
   }
   function logout() {
     Api.call("logout").catch(function () { /* the token is dropped here anyway */ });
@@ -157,20 +185,20 @@
     passwordView();
   }
 
-  function start() {
+  function start(param) {
     if (!Api.staffToken()) return passwordView();
     clear(root).appendChild(h("p", { class: "hint", text: t("exam.loading") }));
-    Api.call("whoami").then(whoView, function (e) {
+    Api.call("whoami").then(function (me) { if (param === "profile") profileView(me); else whoView(me); }, function (e) {
       if (e && e.code === "signin") Api.setStaffToken(null);
       passwordView();
       if (e && e.code !== "signin") showError(root.querySelector(".login-msg"), e);
     });
   }
 
-  App.onRoute("login", function () {
+  App.onRoute("login", function (param) {
     root = document.getElementById("login-root");
     if (!Api.ready()) { clear(root).appendChild(h("p", { class: "notice", text: t("exam.notSetup") })); return; }
-    start();
+    start(param);
   });
   window.Login = { _state: function () { return { step: S.step }; } };
 })();

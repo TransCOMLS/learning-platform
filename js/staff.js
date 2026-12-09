@@ -129,7 +129,8 @@
     if (courses.length) groups.push(group("courses", "dash.g.courses", courses));
     if (me.role === "admin") groups.push(group("admin", "dash.g.admin", [link("#staff/staff", t("staff.people"), "staff-people-link"),
       link("#staff/staff/pending", me.pending ? t("staff.pending", { n: me.pending }) : t("dash.pendingNav"), "dash-pending")]));
-    var acct = [link("#staff/password", t(me.hasPassword ? "staff.pw.change" : "staff.pw.set"), "staff-pw-link")];
+    var acct = [link("#staff/profile", t("prof.title"), "staff-profile-link"),
+      link("#staff/password", t(me.hasPassword ? "staff.pw.change" : "staff.pw.set"), "staff-pw-link")];
     if (me.examinee) acct.push(link("#exam", t("staff.toExam"), "staff-to-exam"));
     acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "staff-logout", text: t("staff.logout"), onclick: logout })]));
     groups.push(group("account", "dash.g.account", acct));
@@ -147,6 +148,7 @@
     if (S.view === "course") return "#staff/course/" + S.param;
     if (S.view === "staff") return S.param === "pending" ? "#staff/staff/pending" : "#staff/staff";
     if (S.view === "password") return "#staff/password";
+    if (S.view === "profile") return "#staff/profile";
     var back = root && root.querySelector('.staff-back[href^="#staff/course/"]');
     return back ? back.getAttribute("href") : "";
   }
@@ -199,6 +201,34 @@
       h("div", { class: "exam-actions" }, [save, btn(t(had ? "staff.pw.cancel" : "staff.pw.later"), { id: "pw-skip", onclick: leave }, "btn-link")])]));
     done("password");
   }
+  /* #staff/profile: "my details" — the person's own name and organisation (action updateProfile) */
+  function profileView() {
+    var body = frame();
+    var msg = slot();
+    var user = input({ id: "prof-user", type: "email", autocomplete: "username", readonly: true });
+    user.value = S.me.email;
+    var name = input({ id: "prof-name", autocomplete: "name", maxlength: "100" });
+    name.value = S.me.name || "";
+    var org = input({ id: "prof-org", autocomplete: "organization", maxlength: "150" });
+    org.value = S.me.org || "";
+    var save = h("button", { type: "submit", id: "prof-save", class: "btn btn-primary", text: t("prof.save") });
+    body.appendChild(h("form", { class: "card staff-signin", novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      clear(msg);
+      if (!name.value.trim()) { showError(msg, { code: "prof_name" }); name.focus(); return; }
+      busy(save, true);
+      Api.call("updateProfile", { name: name.value, org: org.value }).then(function (me) {
+        busy(save, false);
+        S.me.name = me.name; S.me.org = me.org;
+        name.value = me.name; org.value = me.org || "";
+        refreshSide();
+        App.toast(t("prof.saved"));
+      }, function (e) { busy(save, false); fail(msg, e); });
+    } }, [h("h2", { text: t("prof.title") }), h("p", { class: "hint", text: t("prof.hint") }),
+      field(t("staff.email"), user), field(t("acct.name"), name), field(t("acct.org"), org), msg,
+      h("div", { class: "exam-actions" }, [save])]));
+    done("profile");
+  }
   function logout() {
     Api.call("logout").catch(function () { /* the token is dropped here anyway */ });
     Api.setStaffToken(null);
@@ -215,6 +245,7 @@
     if (p[0] === "staff") return { view: "staff", param: p[1] === "pending" ? "pending" : "" };
     if (p[0] === "new") return { view: "courses", param: "new" };
     if (p[0] === "password") return { view: "password", param: "" };
+    if (p[0] === "profile") return { view: "profile", param: "" };
     return { view: "courses", param: "" };
   }
   function route(param) {
@@ -237,6 +268,7 @@
     if (view === "exam") return examView(param);
     if (view === "staff") return staffView(param);
     if (view === "password") return passwordView();
+    if (view === "profile") return profileView();
     return coursesView(param);
   }
   /* runs fn only if no other view was opened meanwhile */
