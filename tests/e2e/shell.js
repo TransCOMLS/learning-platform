@@ -488,9 +488,9 @@ check("language: EN button switches the whole interface, stays after reload, Set
   await go(page, "settings");
   assert(await page.isChecked('#lang-seg input[value="en"]'), "settings shows English");
   assert((await page.title()).startsWith("Settings"), "page title in English: " + await page.title());
-  await go(page, "staff");
-  await page.waitForSelector("#staff-root input");
-  assert(!/[฀-๿]/.test(await page.textContent("#staff-root")), "staff sign-in has no Thai");
+  await go(page, "login");
+  await page.waitForSelector("#login-root input");
+  assert(!/[฀-๿]/.test(await page.textContent("#page-login")), "sign-in page has no Thai");
   await go(page, "exam");
   await page.waitForSelector("#exam-root[data-lang]");
   eq(await page.getAttribute("#exam-root", "data-lang"), "en", "exam follows the site language");

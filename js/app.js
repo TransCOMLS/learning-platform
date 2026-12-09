@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261209a"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261209b"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
