@@ -26,6 +26,7 @@ window.STR_EN = {
   "nav.more": "More",
   "nav.exam": "Take an exam",
   "nav.staff": "For proctors",
+  "nav.manual": "Exam system manual (PDF, Thai)",
   "nav.login": "Sign in",
   "login.title": "Exam system sign-in",
   "login.pwTitle": "Sign in with email and password",

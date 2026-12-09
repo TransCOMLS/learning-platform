@@ -136,6 +136,11 @@ check("PC menu: groups open one at a time, close with Escape / outside click / a
   assert(await page.isHidden("#nav-drop-learn"), "one open at a time");
   assert(await page.isVisible('#nav-drop-exam a[href="#exam"]'));
   assert(await page.isVisible('#nav-drop-exam a[href="#staff"]'));
+  const man = page.locator('#nav-drop-exam a[href="docs/manual/exam-manual.pdf"]');
+  assert(await man.isVisible(), "exam manual link in the exam menu");
+  eq(await man.getAttribute("target"), "_blank");
+  assert((await man.textContent()).includes("คู่มือ"), "manual link has its name");
+  assert(await page.locator('#more-menu a[href="docs/manual/exam-manual.pdf"]').count() === 1, "manual link in the more menu");
   await page.keyboard.press("Escape");
   assert(await page.isHidden("#nav-drop-exam"));
   eq(await page.evaluate(() => document.activeElement.id), "nav-btn-exam", "focus back on the button");
@@ -181,7 +186,8 @@ check("more menu opens, closes with Escape and outside click, links work", async
   await page.keyboard.press("Escape");
   assert(await page.isHidden("#more-menu"));
   await page.click("#more-btn");
-  await page.mouse.click(200, 600);
+  { const box = await page.locator("#more-menu").boundingBox();   // a point below the menu, above the tab bar
+    await page.mouse.click(200, Math.min(box.y + box.height + 20, 780)); }
   assert(await page.isHidden("#more-menu"));
   await page.click("#more-btn");
   await page.click('#more-menu a[href="#about"]');
