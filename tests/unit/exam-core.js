@@ -17,7 +17,8 @@ const LAYOUT = {
   Log: ["at", "email", "action", "target", "detail"],
   ErrorLog: ["at", "ref", "action", "message", "stack"],
   _sessions: ["tokenHash", "email", "expiresAt"],
-  _passwords: ["email", "hash", "setAt"]
+  _passwords: ["email", "hash", "setAt"],
+  Accounts: ["email", "name", "org", "createdAt", "source", "approvedAt"]
 };
 
 check("setup creates every sheet with headers and is idempotent", () => {
