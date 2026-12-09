@@ -113,9 +113,49 @@ check("bottom tabs (phone) and header links (PC) switch pages and mark the curre
   ({ ctx, page } = await newPage({ width: 1366 }));
   await go(page, "home");
   assert(await page.isHidden(".bottom-nav"));
+  await page.click('#nav-btn-learn');
   await page.click('.top-nav a[href="#lessons"]');
   await page.waitForSelector('[data-route="lessons"]:not([hidden])');
   eq(await page.getAttribute('.top-nav a[href="#lessons"]', "aria-current"), "page");
+  await ctx.close();
+});
+
+check("PC menu: groups open one at a time, close with Escape / outside click / a link; group marks the current page", async () => {
+  const { ctx, page } = await newPage({ width: 1366 });
+  await go(page, "home");
+  assert(await page.isHidden("#more-btn"), "no ☰ on PC");
+  for (const id of ["learn", "exam", "help"]) {
+    assert(await page.isHidden("#nav-drop-" + id), id + " starts closed");
+    eq(await page.getAttribute("#nav-btn-" + id, "aria-expanded"), "false");
+  }
+  await page.click("#nav-btn-learn");
+  assert(await page.isVisible("#nav-drop-learn"));
+  eq(await page.getAttribute("#nav-btn-learn", "aria-expanded"), "true");
+  for (const r of ["lessons", "vocab", "placement", "progress"]) assert(await page.isVisible('#nav-drop-learn a[href="#' + r + '"]'), r);
+  await page.click("#nav-btn-exam");
+  assert(await page.isHidden("#nav-drop-learn"), "one open at a time");
+  assert(await page.isVisible('#nav-drop-exam a[href="#exam"]'));
+  assert(await page.isVisible('#nav-drop-exam a[href="#staff"]'));
+  await page.keyboard.press("Escape");
+  assert(await page.isHidden("#nav-drop-exam"));
+  eq(await page.evaluate(() => document.activeElement.id), "nav-btn-exam", "focus back on the button");
+  await page.click("#nav-btn-help");
+  for (const r of ["settings", "about", "privacy"]) assert(await page.isVisible('#nav-drop-help a[href="#' + r + '"]'), r);
+  eq(await page.getAttribute("#nav-drop-help a[data-main-site]", "target"), "_blank");
+  await page.mouse.click(600, 600);
+  assert(await page.isHidden("#nav-drop-help"), "outside click closes");
+  await page.click("#nav-btn-help");
+  await page.click('#nav-drop-help a[href="#settings"]');
+  await page.waitForSelector('[data-route="settings"]:not([hidden])');
+  assert(await page.isHidden("#nav-drop-help"), "a link closes it");
+  assert(await page.evaluate(() => document.getElementById("nav-btn-help").classList.contains("is-current")), "help marked");
+  assert(!(await page.evaluate(() => document.getElementById("nav-btn-learn").classList.contains("is-current"))));
+  await go(page, "vocab");
+  assert(await page.evaluate(() => document.getElementById("nav-btn-learn").classList.contains("is-current")), "learn marked");
+  eq((await page.textContent("#nav-btn-learn")).trim(), "เรียน");
+  await page.click("#lang-btn");
+  eq((await page.textContent("#nav-btn-learn")).trim(), "Learn");
+  eq(page.errors.join("\n"), "");
   await ctx.close();
 });
 
@@ -136,6 +176,8 @@ check("more menu opens, closes with Escape and outside click, links work", async
   await page.click("#more-btn");
   assert(await page.isVisible("#more-menu"));
   eq(await page.getAttribute("#more-btn", "aria-expanded"), "true");
+  for (const g of ["learn", "exam", "help"]) assert(await page.isVisible('#more-menu .more-head[data-t="nav.group.' + g + '"]'), "heading " + g);
+  assert(await page.isVisible('#more-menu a[href="#staff"]'), "staff link in the exam group");
   await page.keyboard.press("Escape");
   assert(await page.isHidden("#more-menu"));
   await page.click("#more-btn");
@@ -296,6 +338,7 @@ check("exam: the menus link to it; exam scripts are not loaded on #home", async 
   await ctx.close();
   const pc = await newPage({ width: 1366 });
   await go(pc.page, "home");
+  await pc.page.click("#nav-btn-exam");
   assert(await pc.page.isVisible('.top-nav a[href="#exam"]'), "PC top nav link");
   await pc.ctx.close();
 });
@@ -432,16 +475,16 @@ check("language: EN button switches the whole interface, stays after reload, Set
   await go(page, "home");
   eq(await page.getAttribute("html", "lang"), "th");
   eq((await page.textContent("#lang-btn")).trim(), "EN");
-  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "บทเรียน");
+  eq((await page.textContent('#nav-btn-learn')).trim(), "เรียน");
   await page.click("#lang-btn");
   eq(await page.getAttribute("html", "lang"), "en");
-  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "Lessons");
+  eq((await page.textContent('#nav-btn-learn')).trim(), "Learn");
   eq((await page.textContent("#lang-btn")).trim(), "ไทย");
   assert((await page.textContent("#footer-rights")).includes(String(new Date().getFullYear())), "footer year in CE");
   assert(!/[฀-๿]/.test(await page.textContent("#page-home h1")), "home heading in English");
   await page.reload();
   await page.waitForFunction(() => window.App && document.documentElement.lang === "en");
-  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "Lessons");
+  eq((await page.textContent('#nav-btn-learn')).trim(), "Learn");
   await go(page, "settings");
   assert(await page.isChecked('#lang-seg input[value="en"]'), "settings shows English");
   assert((await page.title()).startsWith("Settings"), "page title in English: " + await page.title());
@@ -454,10 +497,10 @@ check("language: EN button switches the whole interface, stays after reload, Set
   await go(page, "settings");
   await page.click('#lang-seg label:has(input[value="th"])');
   eq(await page.getAttribute("html", "lang"), "th");
-  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "บทเรียน");
+  eq((await page.textContent('#nav-btn-learn')).trim(), "เรียน");
   await page.goto(srv.url + "?lang=en#home");
   await page.waitForFunction(() => window.App && document.documentElement.lang === "en");
-  eq((await page.textContent('.top-link[href="#lessons"]')).trim(), "Lessons");
+  eq((await page.textContent('#nav-btn-learn')).trim(), "Learn");
   eq(page.errors.join("\n"), "");
   await ctx.close();
 });

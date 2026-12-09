@@ -35,9 +35,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Panels `<section class="panel" data-route="…" data-title="<str key>">`, ids `page-<route>` (not the route name, so
   the browser never jumps). Routes = `#name` or `#name/param`; unknown → home. Routes: home, lessons, vocab,
   placement, progress, settings, about, privacy. Navigation = plain `<a href="#route">` with `data-route-link`
-  (gets `aria-current="page"`). Phone/tablet: fixed bottom tab bar (home, lessons, vocab, progress) + header
-  theme button + ☰ "more" menu (placement, settings, about, privacy, main site). PC ≥1024px: `.top-nav` in the header,
-  no bottom bar. `<head>` title/description/OG are the only literal texts (test: equal to strings.js); `<noscript>` too.
+  (gets `aria-current="page"`). Menu groups (owner 2026-12-09; `docs/superpowers/specs/2026-12-09-menu-groups-design.md`):
+  หน้าแรก · เรียน ▾ (lessons, vocab, placement, progress) · การสอบ ▾ (exam, staff) · ช่วยเหลือ ▾ (settings, about, privacy,
+  main site); strings `nav.group.*`. Phone/tablet: fixed bottom tab bar (home, lessons, vocab, progress) + header theme button
+  + ☰ "more" menu with the same group headings (`.more-head`). PC ≥1024px: `.top-nav` with disclosure buttons
+  `#nav-btn-<group>` → `#nav-drop-<group>` (one open at a time; Escape / outside click / a link closes; `.is-current` when the
+  page is inside), no ☰, no bottom bar. `<head>` title/description/OG are the only literal texts (test: equal to strings.js); `<noscript>` too.
 - `js/strings.js` — `window.STR`, every on-screen text (Thai, formal but concise; years in พ.ศ.). Bind with
   `data-t`, `data-t-aria`, `data-t-title`; in JS `App.t(key, vars)`. Tokens `{appName}` `{appShort}` `{version}` + vars.
   No literal UI text in HTML/JS (test).

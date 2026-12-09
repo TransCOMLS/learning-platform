@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261208p"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261209a"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
@@ -301,9 +301,13 @@
       if (a.getAttribute("data-route-link") === r.name) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    $$(".nav-group").forEach(function (g) {
+      var btn = $(".nav-group-btn", g);
+      if (btn) btn.classList.toggle("is-current", !!$('[aria-current="page"]', g));
+    });
     var titleKey = panel.getAttribute("data-title");
     doc.title = titleKey ? t("title.page", { page: t(titleKey) }) : t("title.home");
-    closeMenu();
+    closeMenu(); closeGroups();
     current = r;
     if (r.name !== "exam" && /[?&]code=/.test(location.search) && history.replaceState) {
       history.replaceState(null, "", location.pathname + location.hash); /* the exam code stays only while on #exam */
@@ -327,6 +331,32 @@
     var m = $("#more-menu"); var b = $("#more-btn");
     if (!m || m.hidden) return;
     m.hidden = true; b.setAttribute("aria-expanded", "false");
+  }
+  /* PC header groups: one drop-down open at a time */
+  function closeGroups(except) {
+    $$(".nav-group-btn").forEach(function (btn) {
+      if (btn === except) return;
+      var d = doc.getElementById(btn.getAttribute("aria-controls"));
+      if (d && !d.hidden) { d.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    });
+  }
+  function initGroups() {
+    $$(".nav-group-btn").forEach(function (btn) {
+      var d = doc.getElementById(btn.getAttribute("aria-controls"));
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeGroups(btn);
+        var open = d.hidden;
+        d.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      d.addEventListener("click", function (e) { if (e.target.closest("a")) closeGroups(); });
+    });
+    doc.addEventListener("click", function (e) { if (!e.target.closest(".nav-group")) closeGroups(); });
+    doc.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var open = $('.nav-group-btn[aria-expanded="true"]');
+      if (open) { closeGroups(); open.focus(); }
+    });
   }
   function initMenu() {
     var m = $("#more-menu"); var b = $("#more-btn");
@@ -660,7 +690,7 @@
     $(".skip-link").addEventListener("click", function (e) { e.preventDefault(); $("#main").focus(); });
     if (!Store.persistent) $("#storage-warn").hidden = false;
     Store.onChange(function (ev) { if (ev.type === "storage-failed") $("#storage-warn").hidden = false; });
-    initMenu();
+    initMenu(); initGroups();
     initSettings();
     initBackup();
     initInstall();
