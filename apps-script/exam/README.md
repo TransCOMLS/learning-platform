@@ -1,5 +1,7 @@
 # ระบบสอบ — คู่มือติดตั้งสำหรับเจ้าของเว็บ
 
+> คู่มือการใช้งานแบบมีภาพประกอบ (พิมพ์เป็นเล่มได้): `docs/manual/exam-manual.pdf` — สร้างใหม่ด้วย `node tools/manual-shots.js` แล้ว `node tools/make-manual.js`
+
 ระบบสอบใช้ Google Sheet + Apps Script (ฟรี ไม่ต้องมีเซิร์ฟเวอร์) เก็บข้อสอบ ผู้เข้าสอบ และคำตอบไว้ใน Sheet ของเจ้าของเอง
 หน้าเว็บอยู่ที่ https://learn.prathaitranslation.com/#exam (ผู้เข้าสอบ) และ `/#staff` (เจ้าหน้าที่คุมสอบและผู้ดูแล)
 

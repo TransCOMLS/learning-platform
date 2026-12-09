@@ -200,6 +200,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   line, checked on the page) + `#course-invite`; course page `#course-team` (`[data-member]`, `#team-email`/`#team-name`/`#team-role`/
   `#team-invite`/`#team-save`) and `#course-cancel` / `#course-reopen` only for admins and the course's managers; admin `#st-role` offers
   manager (ticked courses = `manages`). login.js sends category `manager` to `#staff`. Tests: `tests/unit/exam-managers.js`, e2e/staff.js.
+- Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
+  course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
+  with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`.
+  When the exam screens change, re-run both and keep the step numbers in the HTML in step with the markers.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
