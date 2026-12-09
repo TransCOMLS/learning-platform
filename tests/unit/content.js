@@ -232,7 +232,8 @@ check("docs/aquatics-terms.md: owner's sport names, source named, no PDF in the 
     if (e.name === ".git" || e.name === "node_modules") continue;
     const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.pdf$/i.test(e.name)) pdfs.push(f);
   } })(ROOT);
-  eq(pdfs, []);
+  // our own exam manual (built by tools/make-manual.js) is the one PDF allowed
+  eq(pdfs.filter(f => path.relative(ROOT, f).split(path.sep).join("/") !== "docs/manual/exam-manual.pdf"), []);
 });
 
 run("unit/content").then(f => process.exit(f ? 1 : 0));

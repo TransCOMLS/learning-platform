@@ -185,11 +185,25 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   submitting); code page links to `#login` (`#exam-to-login`). Staff page `#staff/staff`: `.staff-pending` "รออนุมัติ (n)" (make
   proctor / admin fills the form; remove); courses page `#staff-to-exam` for staff who are also examinees.
   Tests: `tests/unit/exam-accounts.js`, `tests/e2e/login.js`, exam/staff e2e.
+- Course details (owner 2026-12-09): course page `#course-edit-btn` → `#course-edit` form (`ce-nameTh`, `ce-nameEn`, `ce-organiser`,
+  `ce-start`, `ce-end`) for anyone who can open the course (admins, its proctors; `saveCourse` + `need_` check); sends the saved
+  `deleteAfter` unchanged (left out, the server resets it to end + 1 year); hidden for archived courses.
 - Staff invites (owner 2026-12-09, before the 11 Dec pre-test): `saveStaff {invite:true}` mails `staffInviteMail_` (role, courses with
   organiser + dates or "every course" for admins, sign-in steps — no code; "existing password" wording when set), stamps Staff `invitedAt`,
   returns `{invited, mailFailed?}` (a failed mail never undoes the save). Staff page: `#st-invite` (ticked), list "เชิญแล้ว …" + `[data-act=invite]`.
-  Next (owner 2026-12-09, after the 15 Dec post-test): organisations (option ข.) — org managers create courses and add/remove proctors for
-  their own organisation's courses without an admin; design not written yet.
+- Course managers (owner 2026-12-09, option ข.; "หน่วยงานควบคุมหลักสูตร"): role `manager` (Code.gs `STAFF_ROLES_`), Staff column `manages`
+  (course ids; `staffOf_` → `courses` = proctor courses ∪ managed). `needManage_(ctx, courseId)` = admin or a manager of that course. Managers
+  create courses (added to their own `manages`), edit them, cancel / reopen them (`saveCourse` `state`; reopening refused with `bad_state`
+  after `deleteAfter`), and run each course's team: `courseTeam {courseId}`, `saveCourseMember {courseId, email, name?, role:
+  manager|proctor|none, invite?}` (only that course changes; errors `self`, `is_admin`, `bad_role`; a proctor left with nothing is removed).
+  They never see other courses, the staff page or accounts. staff.js: new-course form `#course-managers` / `#course-proctors` (one email a
+  line, checked on the page) + `#course-invite`; course page `#course-team` (`[data-member]`, `#team-email`/`#team-name`/`#team-role`/
+  `#team-invite`/`#team-save`) and `#course-cancel` / `#course-reopen` only for admins and the course's managers; admin `#st-role` offers
+  manager (ticked courses = `manages`). login.js sends category `manager` to `#staff`. Tests: `tests/unit/exam-managers.js`, e2e/staff.js.
+- Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
+  course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
+  with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`.
+  When the exam screens change, re-run both and keep the step numbers in the HTML in step with the markers.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be

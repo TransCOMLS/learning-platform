@@ -793,6 +793,145 @@ check("course page: delete-after date shown and editable; too early refused", as
   await t.ctx.close();
 });
 
+check("course page: staff edit name, organiser and dates; end before start refused; delete-after kept", async () => {
+  let c;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t, "หลักสูตรพิมพ์ผิด"); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.waitForSelector("#course-edit-btn");
+  eq(await page.isVisible("#course-edit"), false, "form starts closed");
+  await page.click("#course-edit-btn");
+  eq(await page.inputValue("#ce-nameTh"), "หลักสูตรพิมพ์ผิด");
+  eq(await page.inputValue("#ce-end"), "2026-12-15");
+  await page.fill("#ce-end", "2026-12-01");
+  await page.click("#ce-save");
+  await page.locator("#course-edit .staff-error").waitFor();
+  eq(String(t.s.g.ctx.table_("Courses").get(c.id).endDate).slice(0, 10), "2026-12-15", "unchanged after a refusal");
+  await page.fill("#ce-nameTh", "หลักสูตรผู้ตัดสินว่ายน้ำลีลา");
+  await page.fill("#ce-organiser", "สมาคมแก้ไขแล้ว");
+  await page.fill("#ce-start", "2026-12-12");
+  await page.fill("#ce-end", "2026-12-16");
+  await page.click("#ce-save");
+  await page.waitForFunction(() => [...document.querySelectorAll("#page-staff h2")].some(e => /หลักสูตรผู้ตัดสินว่ายน้ำลีลา/.test(e.textContent)));
+  eq(await page.isVisible("#course-edit"), false, "form closes after saving");
+  const row = t.s.g.ctx.table_("Courses").get(c.id);
+  eq([row.nameTh, row.organiser, String(row.startDate).slice(0, 10), String(row.endDate).slice(0, 10), String(row.deleteAfter).slice(0, 10)],
+    ["หลักสูตรผู้ตัดสินว่ายน้ำลีลา", "สมาคมแก้ไขแล้ว", "2026-12-12", "2026-12-16", "2027-12-15"]);
+  assert(/สมาคมแก้ไขแล้ว/.test(await page.textContent("#page-staff")), "page shows the new organiser");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("course page: a proctor of the course can fix its details too", async () => {
+  let c;
+  const t = await newPage({ as: "p1@example.com", seed: t => {
+    c = course(t); t.s.call("saveStaff", { email: "p1@example.com", role: "proctor", courses: [c.id] }, t.admin);
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.click("#course-edit-btn");
+  await page.fill("#ce-organiser", "หน่วยงานผู้จัด");
+  await page.click("#ce-save");
+  await page.waitForFunction(() => document.getElementById("course-edit").hidden);
+  eq(t.s.g.ctx.table_("Courses").get(c.id).organiser, "หน่วยงานผู้จัด");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+/* Course managers (owner 2026-12-09): an organisation runs its own courses without an admin. */
+function manager(t, email, courses) {
+  t.s.call("saveStaff", { email, role: "manager", courses: courses || [] }, t.admin);
+}
+check("manager: creates a course with its team in one go; sees only own courses; the team gets invite mails", async () => {
+  let c;
+  const t = await newPage({ as: "m@club.example", seed: t => { c = course(t, "หลักสูตรของคนอื่น"); manager(t, "m@club.example"); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff");
+  await viewIs(page, "courses");
+  eq(await page.locator(".staff-course").count(), 0, "another organisation's course is not shown");
+  eq(await page.locator("#staff-people-link").count(), 0, "the whole staff list stays with admins");
+  assert(/หน่วยงานควบคุมหลักสูตร/.test(await page.textContent(".staff-who")), "role shown");
+  await page.click("#staff-new-course");
+  await page.fill("#course-nameTh", "รุ่นที่ 2");
+  await page.fill("#course-organiser", "สมาคมสมมุติ");
+  await page.fill("#course-start", "2027-01-10");
+  await page.fill("#course-end", "2027-01-12");
+  await page.fill("#course-proctors", "p1@club.example\nbad-email");
+  await page.click("#course-save");
+  await page.locator(".staff-new .staff-error").waitFor();
+  eq(t.s.g.ctx.table_("Courses").rows().length, 1, "nothing saved while an email is wrong");
+  await page.fill("#course-proctors", "p1@club.example");
+  await page.fill("#course-managers", "co@club.example");
+  await page.click("#course-save");
+  await viewIs(page, "course");
+  await page.waitForSelector("#course-team [data-member='p1@club.example']");
+  const team = await page.textContent("#course-team");
+  assert(team.includes("co@club.example") && team.includes("m@club.example"), "both managers listed");
+  eq(t.s.g.mails.filter(m => m.to === "p1@club.example" || m.to === "co@club.example").length, 2);
+  await page.goto(srv.url + "#staff");
+  await viewIs(page, "courses");
+  eq(await page.locator(".staff-course").count(), 1);
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("manager: course team add / remove on the course page; cancel and reopen the course", async () => {
+  let c;
+  const t = await newPage({ as: "m@club.example", seed: t => { c = course(t); manager(t, "m@club.example", [c.id]); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.waitForSelector("#course-team");
+  await page.fill("#team-email", "p2@club.example");
+  await page.selectOption("#team-role", "proctor");
+  await page.uncheck("#team-invite");
+  await page.click("#team-save");
+  await page.waitForSelector("#course-team [data-member='p2@club.example']");
+  eq(t.s.g.mails.filter(m => m.to === "p2@club.example").length, 0, "unticked = no mail");
+  eq(await page.locator("#course-team [data-member='m@club.example'] [data-act=remove]").count(), 0, "no removing yourself");
+  await page.click("#course-team [data-member='p2@club.example'] [data-act=remove]");
+  await page.waitForSelector("#confirm-dialog[open]");
+  await page.click("#confirm-ok");
+  await page.waitForFunction(() => !document.querySelector("#course-team [data-member='p2@club.example']"));
+  eq(t.s.g.ctx.table_("Staff").get("p2@club.example"), null);
+  await page.click("#course-cancel");
+  await page.waitForSelector("#confirm-dialog[open]");
+  await page.click("#confirm-ok");
+  await page.waitForSelector("#course-reopen");
+  eq(t.s.g.ctx.table_("Courses").get(c.id).state, "archived");
+  await page.click("#course-reopen");
+  await page.waitForSelector("#course-cancel");
+  eq(t.s.g.ctx.table_("Courses").get(c.id).state, "active");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("proctor: no team card and no cancel button; admin's staff form offers the manager role", async () => {
+  let c;
+  const t = await newPage({ as: "p1@example.com", seed: t => {
+    c = course(t); t.s.call("saveStaff", { email: "p1@example.com", role: "proctor", courses: [c.id] }, t.admin);
+  } });
+  await t.page.goto(srv.url + "#staff/course/" + c.id);
+  await t.page.waitForSelector("#course-keep");
+  eq(await t.page.locator("#course-team, #course-cancel").count(), 0);
+  await t.ctx.close();
+  const a = await newPage({ as: OWNER, seed: t => { c = course(t); } });
+  await a.page.goto(srv.url + "#staff/staff");
+  await a.page.waitForSelector("#st-role");
+  await a.page.fill("#st-email", "m@club.example");
+  await a.page.selectOption("#st-role", "manager");
+  await a.page.check("#st-course-" + c.id);
+  await a.page.uncheck("#st-invite");
+  await a.page.click("#st-save");
+  await a.page.waitForSelector("[data-email='m@club.example']");
+  assert(/หน่วยงานควบคุมหลักสูตร/.test(await a.page.textContent("[data-email='m@club.example']")), "listed as manager");
+  eq(JSON.parse(a.s.g.ctx.table_("Staff").get("m@club.example").manages), [c.id]);
+  await a.page.click("[data-email='m@club.example'] [data-act=edit]");
+  eq(await a.page.inputValue("#st-role"), "manager");
+  eq(await a.page.isChecked("#st-course-" + c.id), true, "edit ticks the managed course");
+  eq(a.page.errors, []);
+  await a.ctx.close();
+});
+
 check("course page: delete-after cannot go before today; a date within a week asks first", async () => {
   let c;
   const t = await newPage({ as: OWNER, seed: t => {

@@ -22,7 +22,7 @@ var SHEETS = {
   Attempts: ['id', 'candidateId', 'examId', 'n', 'startedAt', 'dueAt', 'submittedAt', 'answers', 'order', 'auto', 'manual', 'total', 'max', 'result',
     'state', 'leaves', 'retake'],
   Grants: ['id', 'candidateId', 'examId', 'kind', 'minutes', 'by', 'at', 'reason', 'used'],
-  Staff: ['email', 'role', 'courses', 'name', 'addedBy', 'addedAt', 'invitedAt'],
+  Staff: ['email', 'role', 'courses', 'name', 'addedBy', 'addedAt', 'invitedAt', 'manages'],
   Log: ['at', 'email', 'action', 'target', 'detail'],
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
   _sessions: ['tokenHash', 'email', 'expiresAt'],
@@ -411,14 +411,19 @@ function bootAdmins_() {
   return l.filter(function (x) { return x; });
 }
 
-/** {email, role, courses, name} for a staff email, or null. */
+var STAFF_ROLES_ = ['admin', 'manager', 'proctor'];
+/** {email, role, courses, manages, name} for a staff email, or null. courses = every course they may open (proctor of or
+ *  manager of); manages = the courses they control (team, cancel). A manager may also create courses (owner 2026-12-09). */
 function staffOf_(email) {
   email = normEmail_(email);
   if (!email) return null;
   var st = table_('Staff').get(email);
-  if (bootAdmins_().indexOf(email) > -1) return { email: email, role: 'admin', courses: [], name: st ? String(st.name || '') : '' };
-  if (!st || (st.role !== 'admin' && st.role !== 'proctor')) return null;
-  return { email: email, role: st.role, courses: json_(st.courses, []), name: String(st.name || '') };
+  if (bootAdmins_().indexOf(email) > -1) return { email: email, role: 'admin', courses: [], manages: [], name: st ? String(st.name || '') : '' };
+  if (!st || STAFF_ROLES_.indexOf(st.role) < 0) return null;
+  var manages = st.role === 'manager' ? json_(st.manages, []) : [];
+  var courses = json_(st.courses, []);
+  manages.forEach(function (id) { if (courses.indexOf(id) < 0) courses.push(id); });
+  return { email: email, role: st.role, courses: courses, manages: manages, name: String(st.name || '') };
 }
 
 /** Signed-in staff for a session token, or null. */
@@ -429,7 +434,13 @@ function staffCtx_(token) {
   return staffOf_(s.email);
 }
 
-/** Admin passes; a proctor only for a course they look after. */
+/** Admin passes; a manager only for a course they manage. */
+function needManage_(ctx, courseId) {
+  if (!ctx) fail_('signin');
+  if (ctx.role === 'admin') return;
+  if ((ctx.manages || []).indexOf(String(courseId)) < 0) fail_('forbidden');
+}
+/** Admin passes; a proctor or manager only for a course they look after. */
 function need_(ctx, courseId) {
   if (!ctx) fail_('signin');
   if (ctx.role === 'admin') return;
@@ -568,12 +579,13 @@ ACTIONS.me = { staff: true, fn: function (p, ctx) {
 
 ACTIONS.staffList = { staff: true, roles: ['admin'], fn: function () {
   var boot = bootAdmins_();
-  var l = table_('Staff').rows().filter(function (r) { return r.role === 'admin' || r.role === 'proctor'; }).map(function (r) {
+  var l = table_('Staff').rows().filter(function (r) { return STAFF_ROLES_.indexOf(r.role) > -1; }).map(function (r) {
     var e = normEmail_(r.email);
-    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1, hasPassword: hasPw_(e), invitedAt: Number(r.invitedAt) || 0 };
+    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), manages: r.role === 'manager' ? json_(r.manages, []) : [],
+      name: String(r.name || ''), fixed: boot.indexOf(e) > -1, hasPassword: hasPw_(e), invitedAt: Number(r.invitedAt) || 0 };
   });
   boot.forEach(function (e) {
-    if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], name: '', fixed: true, hasPassword: hasPw_(e) });
+    if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], manages: [], name: '', fixed: true, hasPassword: hasPw_(e) });
   });
   return l;
 } };
@@ -582,7 +594,7 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
   var email = normEmail_(p.email);
   if (!isEmail_(email)) fail_('bad_email');
   var role = String(p.role || '');
-  if (['admin', 'proctor', 'none'].indexOf(role) < 0) fail_('bad_role');
+  if (['admin', 'manager', 'proctor', 'none'].indexOf(role) < 0) fail_('bad_role');
   var t = table_('Staff');
   if (role === 'none') {
     t.remove(email);
@@ -592,7 +604,8 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
     if (!keeps && table_('_passwords').get(email)) table_('_passwords').remove(email);
   } else {
     var courses = (Array.isArray(p.courses) ? p.courses : []).map(String).filter(function (x) { return /^[A-Za-z0-9_-]{1,40}$/.test(x); });
-    var row = { email: email, role: role, courses: courses, name: String(p.name || '').slice(0, 100) };
+    // the admin's form ticks one list: the courses a manager manages, or the courses a proctor looks after
+    var row = { email: email, role: role, courses: role === 'manager' ? [] : courses, manages: role === 'manager' ? courses : [], name: String(p.name || '').slice(0, 100) };
     if (t.get(email)) t.update(email, row);
     else t.insert(Object.assign(row, { addedBy: ctx.email, addedAt: now_() }));
   }
@@ -601,7 +614,7 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
   if (p.invite && role !== 'none') { // owner 2026-12-09: the system emails the invite; a failed mail never undoes the save
     try {
       var r = t.get(email);
-      MailApp.sendEmail(staffInviteMail_({ email: email, name: str_(r && r.name) }, role, role === 'admin' ? null : json_(r && r.courses, []), hasPw_(email)));
+      MailApp.sendEmail(staffInviteMail_({ email: email, name: str_(r && r.name) }, role, role === 'admin' ? null : staffOf_(email).courses, hasPw_(email)));
       t.update(email, { invitedAt: now_() });
       out.invited = true;
     } catch (e) { out.mailFailed = true; }
@@ -612,8 +625,8 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
 
 /** Invite to a proctor / admin: role, their courses (name, organiser, dates; null = every course) and how to sign in. No code. */
 function staffInviteMail_(person, role, courseIds, hasPw) {
-  var link = SITE_ + '#login', admin = role === 'admin';
-  var roleTh = admin ? 'ผู้ดูแลระบบ' : 'ผู้คุมสอบ', roleEn = admin ? 'Administrator' : 'Proctor';
+  var link = SITE_ + '#login', admin = role === 'admin', mgr = role === 'manager';
+  var roleTh = admin ? 'ผู้ดูแลระบบ' : mgr ? 'หน่วยงานควบคุมหลักสูตร' : 'ผู้คุมสอบ', roleEn = admin ? 'Administrator' : mgr ? 'Course manager' : 'Proctor';
   var courses = courseIds ? table_('Courses').rows().filter(function (c) { return courseIds.indexOf(String(c.id)) > -1; }) : [];
   var lineTh = function (c) {
     var d = mailDate_(day_(c.startDate), day_(c.endDate), true);
@@ -627,6 +640,10 @@ function staffInviteMail_(person, role, courseIds, hasPw) {
   var listTh = admin ? [allTh] : courses.length ? courses.map(lineTh) : ['ยังไม่ได้กำหนดหลักสูตร'];
   var listEn = admin ? [allEn] : courses.length ? courses.map(lineEn) : ['no course yet'];
   var rowsTh = [['บทบาท', roleTh]], rowsEn = [['Role', roleEn]];
+  if (mgr) {
+    rowsTh.push(['สิทธิ์', 'สร้างหลักสูตรใหม่ แก้ไขหรือยกเลิกหลักสูตรของหน่วยงาน และเพิ่มหรือลดผู้คุมสอบได้เอง']);
+    rowsEn.push(['Rights', 'Create courses, edit or cancel your courses, and add or remove their proctors yourself']);
+  }
   listTh.forEach(function (x, i) { rowsTh.push([i ? '' : 'หลักสูตร', x]); });
   listEn.forEach(function (x, i) { rowsEn.push([i ? '' : (listEn.length > 1 ? 'Courses' : 'Course'), x]); });
   var stepsTh = hasPw ? 'เข้าสู่ระบบด้วยอีเมลนี้และรหัสผ่านเดิมของคุณ'
@@ -721,7 +738,7 @@ function meOf_(email) {
   var out = { email: email, name: str_(acc && acc.name) || (st && st.name) || str_(cands[0] && cands[0].name),
     org: str_(acc && acc.org) || str_(cands[0] && cands[0].org),
     category: st ? st.role : cands.length ? 'examinee' : 'pending', examinee: cands.length > 0, hasPassword: hasPw_(email) };
-  if (st) { out.role = st.role; out.courses = st.courses; }
+  if (st) { out.role = st.role; out.courses = st.courses; out.manages = st.manages; }
   return out;
 }
 
@@ -1077,8 +1094,9 @@ ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
   var c = p.course || {};
   var t = table_('Courses');
   var isNew = !c.id;
-  if (isNew) { if (ctx.role !== 'admin') fail_('forbidden'); }
+  if (isNew) { if (ctx.role !== 'admin' && ctx.role !== 'manager') fail_('forbidden'); }
   else { if (!t.get(c.id)) fail_('not_found'); need_(ctx, c.id); }
+  var before = isNew ? null : t.get(c.id);
   var re = /^\d{4}-\d{2}-\d{2}$/;
   var row = { nameTh: str_(c.nameTh, 200).trim(), nameEn: str_(c.nameEn, 200).trim(), organiser: str_(c.organiser, 200).trim(),
     startDate: str_(c.startDate, 10), endDate: str_(c.endDate, 10) };
@@ -1092,12 +1110,88 @@ ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
     row.deleteAfter = c.deleteAfter;
   }
   else row.deleteAfter = (Number(row.endDate.slice(0, 4)) + 1) + row.endDate.slice(4);
-  if (c.state !== undefined) { if (['active', 'archived'].indexOf(c.state) < 0) fail_('bad_state'); row.state = c.state; }
+  if (c.state !== undefined && !(before && c.state === (before.state || 'active'))) {
+    if (['active', 'archived'].indexOf(c.state) < 0) fail_('bad_state');
+    if (!isNew) needManage_(ctx, c.id); // cancelling / reopening: managers and admins
+    // reopening after the delete-after day: the data is gone (or goes tonight), so no
+    if (!isNew && c.state === 'active' && day_(before.deleteAfter) < Utilities.formatDate(new Date(now_()), TZ_, 'yyyy-MM-dd')) fail_('bad_state');
+    row.state = c.state;
+  }
   var id;
-  if (isNew) { id = id_('C'); t.insert(Object.assign(row, { id: id, state: row.state || 'active', createdBy: ctx.email, createdAt: now_() })); }
+  if (isNew) {
+    id = id_('C'); t.insert(Object.assign(row, { id: id, state: row.state || 'active', createdBy: ctx.email, createdAt: now_() }));
+    if (ctx.role === 'manager') { // the organisation that made it manages it
+      var S = table_('Staff'), me = S.get(ctx.email), m = json_(me && me.manages, []);
+      m.push(id); S.update(ctx.email, { manages: m });
+    }
+  }
   else { id = c.id; t.update(id, row); }
   log_(ctx.email, 'saveCourse', id, { name: row.nameTh || row.nameEn });
   return courseObj_(t.get(id));
+} };
+
+/* ---------- course team (owner 2026-12-09): a course's managers (the organisation) and proctors, run by its managers ---------- */
+ACTIONS.courseTeam = { staff: true, fn: function (p, ctx) {
+  var id = String(p.courseId || '');
+  if (!table_('Courses').get(id)) fail_('not_found');
+  needManage_(ctx, id);
+  var boot = bootAdmins_();
+  return table_('Staff').rows().filter(function (r) {
+    var e = normEmail_(r.email);
+    if (boot.indexOf(e) > -1 || r.role === 'admin' || STAFF_ROLES_.indexOf(r.role) < 0) return false;
+    return json_(r.courses, []).indexOf(id) > -1 || (r.role === 'manager' && json_(r.manages, []).indexOf(id) > -1);
+  }).map(function (r) {
+    var e = normEmail_(r.email), mg = r.role === 'manager' && json_(r.manages, []).indexOf(id) > -1;
+    return { email: e, name: str_(r.name), role: mg ? 'manager' : 'proctor', hasPassword: hasPw_(e), invitedAt: Number(r.invitedAt) || 0 };
+  }).sort(function (a, b) { return (a.role === b.role ? 0 : a.role === 'manager' ? -1 : 1) || (a.email < b.email ? -1 : 1); });
+} };
+
+/** Add, move or remove one person on one course: {courseId, email, name?, role: manager|proctor|none, invite?}.
+ *  Only this course changes; the person's other courses stay. Admins are not touched here. */
+ACTIONS.saveCourseMember = { staff: true, fn: function (p, ctx) {
+  var id = String(p.courseId || '');
+  if (!table_('Courses').get(id)) fail_('not_found');
+  needManage_(ctx, id);
+  var email = normEmail_(p.email), role = String(p.role || '');
+  if (!isEmail_(email)) fail_('bad_email');
+  if (['manager', 'proctor', 'none'].indexOf(role) < 0) fail_('bad_role');
+  if (email === ctx.email) fail_('self');
+  return locked_(function () {
+    var t = table_('Staff'), r = t.get(email);
+    if (bootAdmins_().indexOf(email) > -1 || (r && r.role === 'admin')) fail_('is_admin');
+    var known = r && STAFF_ROLES_.indexOf(r.role) > -1;
+    var courses = known ? json_(r.courses, []).filter(function (x) { return x !== id; }) : [];
+    var manages = known && r.role === 'manager' ? json_(r.manages, []).filter(function (x) { return x !== id; }) : [];
+    if (role === 'proctor') courses.push(id);
+    if (role === 'manager') manages.push(id);
+    var stored = role === 'manager' || (known && r.role === 'manager') ? 'manager' : 'proctor';
+    var name = str_(p.name, 100).trim();
+    if (role === 'none' && !courses.length && !manages.length && stored === 'proctor') {
+      if (r) {
+        t.remove(email);
+        dropSessions_(email);
+        var keeps = liveCands_(email).length || table_('Accounts').get(email);
+        if (!keeps && table_('_passwords').get(email)) table_('_passwords').remove(email);
+      }
+    } else if (role !== 'none' || r) {
+      var row = { email: email, role: stored, courses: courses, manages: manages };
+      if (name) row.name = name;
+      if (r) t.update(email, row);
+      else t.insert(Object.assign(row, { name: name, addedBy: ctx.email, addedAt: now_() }));
+    }
+    if (role !== 'none' && table_('Accounts').get(email)) table_('Accounts').update(email, { approvedAt: now_() });
+    var out = { invited: false };
+    if (p.invite && role !== 'none') {
+      try {
+        var st = staffOf_(email);
+        MailApp.sendEmail(staffInviteMail_({ email: email, name: str_(t.get(email).name) }, role, st.courses, hasPw_(email)));
+        t.update(email, { invitedAt: now_() });
+        out.invited = true;
+      } catch (e) { out.mailFailed = true; }
+    }
+    log_(ctx.email, 'saveCourseMember', email, { courseId: id, role: role, invited: out.invited });
+    return out;
+  });
 } };
 
 ACTIONS.exam = { staff: true, fn: function (p, ctx) {

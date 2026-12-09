@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือระบบสอบ</title>
+<!-- Source of docs/manual/exam-manual.pdf. Pictures: node tools/manual-shots.js · PDF: node tools/make-manual.js -->
+<style>
+@font-face { font-family: "TH Sarabun New"; src: url("../../css/fonts/th-sarabun-new-400.woff2") format("woff2"); font-weight: 400 500; }
+@font-face { font-family: "TH Sarabun New"; src: url("../../css/fonts/th-sarabun-new-700.woff2") format("woff2"); font-weight: 600 900; }
+@font-face { font-family: "Ekkamai Vibe"; src: url("../../css/fonts/ekkamai-vibe-900.woff2") format("woff2"); font-weight: 700 900;
+  unicode-range: U+0000-007F, U+0E00-0E7F, U+2000-206F; }
+@page { size: A4; margin: 16mm 16mm 18mm; }
+@page :first { margin: 0; }
+:root { --navy: #01417b; --gold: #c9a040; --gold-text: #7a5710; --gold-soft: #fbf5e6; --red: #d62828; --line: #d8dee8; --ink: #1b2430; --muted: #556070; }
+* { box-sizing: border-box; }
+html { background: #fff; }
+body { margin: 0; font-family: "TH Sarabun New", Sarabun, sans-serif; font-size: 16.5pt; line-height: 1.32; color: var(--ink); background: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media screen { body { max-width: 210mm; margin: 0 auto; padding: 0 16mm; } .cover { margin: 0 -16mm; } }
+h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0; }
+h2 { font-size: 30pt; padding-bottom: 6pt; border-bottom: 3px solid var(--gold); margin-bottom: 10pt; }
+h2 .no { color: var(--gold-text); margin-right: 8pt; }
+h3 { font-size: 21pt; margin: 16pt 0 6pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+b, strong { color: var(--navy); }
+.chapter { break-before: page; }
+.lead { font-size: 18pt; color: var(--muted); }
+
+/* cover */
+.cover { height: 297mm; background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; position: relative; border-bottom: 10mm solid var(--gold); }
+.cover img { width: 62mm; height: 62mm; padding: 5mm; background: #fff; border-radius: 50%; }
+.cover .brand { font-family: "Ekkamai Vibe", "TH Sarabun New", sans-serif; font-weight: 900; font-size: 22pt; letter-spacing: .5pt; margin-top: 8mm; color: #f1d98f; }
+.cover h1 { color: #fff; font-size: 50pt; margin-top: 6mm; }
+.cover .sub { font-size: 21pt; margin-top: 3mm; opacity: .92; }
+.cover .for { margin-top: 14mm; font-size: 17pt; line-height: 1.5; border-top: 1px solid rgba(255,255,255,.35); padding-top: 6mm; }
+.cover .date { position: absolute; bottom: 14mm; font-size: 15pt; opacity: .85; }
+
+/* contents */
+.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+.toc li { display: flex; gap: 10pt; align-items: baseline; padding: 6pt 0; border-bottom: 1px dotted var(--line); font-size: 19pt; }
+.toc li span:first-child { color: var(--gold-text); font-weight: 700; min-width: 20pt; }
+.toc li small { color: var(--muted); font-size: 15pt; margin-left: auto; text-align: right; }
+
+/* boxes */
+.note, .tip, .warn { border-radius: 8pt; padding: 7pt 11pt; margin: 9pt 0; break-inside: avoid; }
+.note { background: #eef3f9; border-left: 5pt solid var(--navy); }
+.tip { background: var(--gold-soft); border-left: 5pt solid var(--gold); }
+.warn { background: #fdeeee; border-left: 5pt solid var(--red); }
+.note p:last-child, .tip p:last-child, .warn p:last-child { margin: 0; }
+.tag { display: inline-block; font-weight: 700; margin-right: 4pt; }
+.tip .tag { color: var(--gold-text); }
+.warn .tag { color: var(--red); }
+
+/* role table */
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 15.5pt; break-inside: avoid; }
+th, td { border: 1px solid var(--line); padding: 5pt 7pt; vertical-align: top; text-align: left; }
+th { background: var(--navy); color: #fff; font-weight: 700; }
+tr:nth-child(even) td { background: #f6f8fb; }
+
+/* figure + numbered steps */
+.step { display: grid; gap: 12pt; margin: 10pt 0 14pt; break-inside: avoid; align-items: start; }
+.step.phone { grid-template-columns: 62mm 1fr; }
+.step.wide { grid-template-columns: 1fr; }
+.step.half { grid-template-columns: 1fr 1fr; }
+figure { margin: 0; }
+figure img { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 6pt; background: #fff; }
+.step.phone figure img { width: 62mm; }
+.step.wide figure img { margin: 0 auto; max-height: 150mm; }
+.step.wide.tall figure img { max-height: 165mm; }
+.step:has(+ ol.n), .step:has(+ p) { break-after: avoid; }
+h3 + .step, h3 + p { break-before: avoid; }
+figcaption { font-size: 13.5pt; color: var(--muted); margin-top: 3pt; text-align: center; }
+ol.n { list-style: none; padding: 0; margin: 0; counter-reset: n; }
+ol.n > li { position: relative; padding-left: 30pt; margin-bottom: 6pt; counter-increment: n; }
+ol.n > li::before { content: counter(n); position: absolute; left: 0; top: 1pt; width: 21pt; height: 21pt; border-radius: 50%; background: var(--red); color: #fff;
+  font-weight: 700; font-size: 14pt; line-height: 21pt; text-align: center; }
+ol.n.cols { columns: 2; column-gap: 16pt; }
+ol.n.cols > li { break-inside: avoid; }
+ul.plain { margin: 0 0 7pt; padding-left: 18pt; }
+ul.plain li { margin-bottom: 3pt; }
+.kbd { display: inline-block; border: 1.5px solid var(--navy); color: var(--navy); border-radius: 5pt; padding: 0 5pt; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.kbd.fill { background: var(--navy); color: #fff; }
+.flow { display: flex; flex-wrap: wrap; gap: 5pt; align-items: center; margin: 8pt 0 10pt; font-size: 15.5pt; }
+.flow span { background: #eef3f9; border: 1px solid #c7d4e6; border-radius: 20pt; padding: 1pt 10pt; }
+.flow i { color: var(--gold-text); font-style: normal; font-weight: 700; }
+.faq dt { font-weight: 700; color: var(--navy); margin-top: 9pt; break-after: avoid; }
+.faq dd { margin: 2pt 0 0 0; padding-left: 12pt; border-left: 3pt solid var(--gold); }
+.back { break-before: page; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <img src="../../img/crest-480.png" alt="ตราแพลตฟอร์ม">
+  <div class="brand">TransCOM Learning Platform</div>
+  <h1>คู่มือการใช้ระบบสอบ</h1>
+  <div class="sub">สำหรับผู้เข้าสอบ ผู้คุมสอบ หน่วยงานควบคุมหลักสูตร และผู้ดูแลระบบ</div>
+  <div class="for">learn.prathaitranslation.com/#exam<br>ทำตามภาพทีละขั้น — เลขในวงกลมสีแดงตรงกับเลขในคำอธิบาย</div>
+  <div class="date">ฉบับเดือนธันวาคม พ.ศ. 2569</div>
+</section>
+
+<section class="toc chapter">
+  <h2>สารบัญ</h2>
+  <ol>
+    <li><span>1</span>รู้จักระบบสอบและบทบาท <small>ใครทำอะไรได้บ้าง</small></li>
+    <li><span>2</span>การเข้าสู่ระบบ <small>ทุกคน</small></li>
+    <li><span>3</span>สำหรับผู้เข้าสอบ <small>ใส่โค้ด ทำข้อสอบ ส่งคำตอบ ดูผล</small></li>
+    <li><span>4</span>สำหรับหน่วยงานควบคุมหลักสูตร <small>สร้างหลักสูตร จัดทีม ลงทะเบียนล่วงหน้า</small></li>
+    <li><span>5</span>สำหรับผู้คุมสอบ <small>ข้อสอบ ตั้งค่า ผู้เข้าสอบ ติดตามสด ตรวจ รายงาน</small></li>
+    <li><span>6</span>สำหรับผู้ดูแลระบบ <small>เพิ่มเจ้าหน้าที่และกำหนดบทบาท</small></li>
+    <li><span>7</span>คำถามที่พบบ่อยและการแก้ปัญหา <small>วันสอบ</small></li>
+  </ol>
+  <div class="note" style="margin-top:18pt">
+    <p><span class="tag">วิธีอ่านภาพ</span> ภาพในคู่มือถ่ายจากหน้าจอจริงของระบบ (ชื่อและอีเมลในภาพเป็นข้อมูลสมมติ)
+    กรอบสีแดงและเลขในวงกลมชี้ปุ่มหรือช่องที่ต้องใช้ เลขเรียงตามลำดับที่ต้องกด</p>
+  </div>
+  <div class="tip">
+    <p><span class="tag">ใช้ได้ทุกเครื่อง</span> เปิดระบบได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ ผ่านเว็บเบราว์เซอร์ (Chrome, Safari, Edge) ไม่ต้องติดตั้งแอป
+    ภาพของผู้เข้าสอบถ่ายจากมือถือ ภาพของเจ้าหน้าที่ถ่ายจากคอมพิวเตอร์ ซึ่งเหมาะกับงานจัดการมากกว่า</p>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="chapter">
+  <h2><span class="no">1</span>รู้จักระบบสอบและบทบาท</h2>
+  <p class="lead">ระบบสอบใช้จัดสอบก่อนและหลังอบรมทางออนไลน์ ผู้เข้าสอบทำข้อสอบบนเว็บ ระบบจับเวลา บันทึกคำตอบให้อัตโนมัติ ตรวจข้อปรนัยทันที และสรุปรายงานให้</p>
+
+  <h3>โครงสร้างของงาน</h3>
+  <div class="flow"><span>หลักสูตร</span><i>→</i><span>ชุดสอบ (ก่อนอบรม / หลังอบรม)</span><i>→</i><span>ส่วน</span><i>→</i><span>ข้อ</span></div>
+  <ul class="plain">
+    <li><b>หลักสูตร</b> คืองานอบรมหนึ่งครั้ง เช่น “หลักสูตรผู้ตัดสินว่ายน้ำลีลา” มีรายชื่อผู้เข้าสอบชุดเดียว ใช้กับทุกชุดสอบในหลักสูตร</li>
+    <li><b>ชุดสอบ</b> คือข้อสอบหนึ่งชุด มีเวลาสอบ เกณฑ์ผ่าน และสถานะของตัวเอง (ฉบับร่าง → เปิดสอบ → ปิดสอบ)</li>
+    <li><b>โค้ดเข้าสอบ</b> หนึ่งคนหนึ่งโค้ด ใช้ได้ทั้งสอบก่อนและหลังอบรม</li>
+  </ul>
+
+  <h3>บทบาท</h3>
+  <table>
+    <tr><th style="width:24%">บทบาท</th><th style="width:26%">เห็นอะไร</th><th>ทำอะไรได้</th></tr>
+    <tr><td><b>ผู้ดูแลระบบ</b></td><td>ทุกหลักสูตร</td><td>ทุกอย่าง รวมถึงเพิ่มเจ้าหน้าที่ กำหนดบทบาท และอนุมัติบัญชีที่สมัครเอง</td></tr>
+    <tr><td><b>หน่วยงานควบคุมหลักสูตร</b></td><td>เฉพาะหลักสูตรของหน่วยงานตน</td><td>สร้างหลักสูตรใหม่ แก้รายละเอียด ยกเลิก/เปิดใช้อีกครั้ง เพิ่มหรือลดทีม และทำงานแบบผู้คุมสอบได้ทั้งหมด</td></tr>
+    <tr><td><b>ผู้คุมสอบ</b></td><td>เฉพาะหลักสูตรที่ได้รับมอบหมาย</td><td>สร้างและแก้ข้อสอบ ตั้งค่า เปิด-ปิดสอบ เพิ่ม/ลดผู้เข้าสอบ ส่งโค้ด ติดตามสด ตรวจ ดูรายงาน</td></tr>
+    <tr><td><b>ผู้เข้าสอบ</b></td><td>ชุดสอบของหลักสูตรที่ตนมีชื่อ</td><td>ทำข้อสอบ ส่งคำตอบ ดูผล (ถ้าหลักสูตรเปิดให้ดู)</td></tr>
+  </table>
+
+  <h3>ลำดับงานโดยรวม</h3>
+  <ol class="n">
+    <li><b>ผู้ดูแลระบบ</b> ตั้งหน่วยงานควบคุมหลักสูตร (บทที่ 6)</li>
+    <li><b>หน่วยงาน</b> สร้างหลักสูตร ใส่อีเมลผู้คุมสอบ ระบบส่งอีเมลเชิญให้ (บทที่ 4)</li>
+    <li><b>ผู้คุมสอบ</b> สร้างชุดสอบ ใส่ข้อสอบ ตั้งค่า เพิ่มรายชื่อและส่งโค้ด (บทที่ 5)</li>
+    <li>วันสอบ ผู้คุมสอบกด <span class="kbd">เปิดสอบ</span> ผู้เข้าสอบใส่โค้ดและทำข้อสอบ (บทที่ 3) ผู้คุมสอบดูแท็บ <b>ติดตามสด</b></li>
+    <li>หลังสอบ <span class="kbd">ปิดสอบ</span> ตรวจข้อเขียน แล้วดาวน์โหลดรายงาน</li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section class="chapter">
+  <h2><span class="no">2</span>การเข้าสู่ระบบ</h2>
+  <p>ทุกคนเข้าที่หน้าเดียวกัน: เมนู <b>การสอบ</b> → <b>เข้าสู่ระบบ</b> (หรือเปิด learn.prathaitranslation.com/#login) ระบบพาไปหน้าที่ตรงกับบทบาทเอง
+  เจ้าหน้าที่ไปหน้าผู้คุมสอบ ผู้เข้าสอบไปหน้ารายการข้อสอบ</p>
+  <div class="step phone">
+    <figure><img src="img/e-login.png" alt="หน้าเข้าสู่ระบบ"><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
+    <div>
+      <ol class="n">
+        <li>กรอก <b>อีเมล</b></li>
+        <li>กรอก <b>รหัสผ่าน</b></li>
+        <li>กด <span class="kbd fill">เข้าสู่ระบบ</span></li>
+        <li>ครั้งแรก (ยังไม่มีรหัสผ่าน) หรือ <b>ลืมรหัสผ่าน</b> กด <span class="kbd">รับรหัสทางอีเมล</span> ระบบส่งรหัส 6 หลักไปที่อีเมล
+          กรอกรหัสภายใน 10 นาที แล้วตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</li>
+      </ol>
+      <div class="tip"><p><span class="tag">ไม่เห็นอีเมล?</span> ดูในกล่องจดหมายขยะ (Spam/Junk) ก่อน รหัสมาถึงภายในประมาณหนึ่งนาที</p></div>
+      <div class="note"><p><span class="tag">เจ้าหน้าที่ครั้งแรก</span> เมื่อได้อีเมลเชิญ ให้กด <b>รับรหัสทางอีเมล</b> ด้วยอีเมลที่ได้รับเชิญ แล้วตั้งรหัสผ่าน ครั้งต่อไปใช้อีเมล + รหัสผ่านได้เลย</p></div>
+      <div class="note"><p><span class="tag">สมัครเอง</span> ผู้ที่สมัครเองโดยยังไม่มีบทบาท จะเห็นหน้า “รอผู้ดูแลระบบอนุมัติ” จนกว่าผู้ดูแลระบบจะเพิ่มเข้าหลักสูตร</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="chapter">
+  <h2><span class="no">3</span>สำหรับผู้เข้าสอบ</h2>
+  <p class="lead">ผู้เข้าสอบได้ <b>โค้ดเข้าสอบ</b> ทางอีเมล (เช่น AB2C-3D4E) หรือลงทะเบียนล่วงหน้าเพื่อรับโค้ดเอง แล้วเปิด learn.prathaitranslation.com/#exam</p>
+
+  <h3>3.1 ใส่โค้ดเข้าสอบ</h3>
+  <div class="step phone">
+    <figure><img src="img/e-code.png" alt="หน้าใส่โค้ด"></figure>
+    <div>
+      <ol class="n">
+        <li>กรอก <b>โค้ดเข้าสอบ</b> จากอีเมล (หรือกดลิงก์ในอีเมล ระบบใส่โค้ดให้)</li>
+        <li>กด <span class="kbd fill">เข้าสู่ระบบสอบ</span></li>
+      </ol>
+      <div class="tip"><p><span class="tag">ภาษา</span> เลือกแสดงข้อสอบเป็นภาษาไทย อังกฤษ หรือทั้งสองภาษาได้ที่ปุ่มเลือกภาษาด้านบน</p></div>
+      <div class="note"><p>ผู้ที่ตั้งรหัสผ่านไว้แล้ว เข้าที่หน้า <b>เข้าสู่ระบบ</b> ด้วยอีเมลและรหัสผ่านได้เลย ไม่ต้องใช้โค้ด</p></div>
+    </div>
+  </div>
+
+  <h3>3.2 ตั้งรหัสผ่าน (ครั้งแรกเท่านั้น)</h3>
+  <div class="step phone">
+    <figure><img src="img/e-account.png" alt="ตั้งรหัสผ่าน"></figure>
+    <div>
+      <p>หลังใส่โค้ดครั้งแรก ระบบให้ตั้งรหัสผ่าน เพื่อครั้งต่อไปเข้าด้วยอีเมลและรหัสผ่านได้ (ชื่อและหน่วยงานกรอกไว้ให้แล้ว แก้ได้)</p>
+      <ol class="n">
+        <li>ตั้ง <b>รหัสผ่าน</b> อย่างน้อย 8 ตัวอักษร</li>
+        <li>พิมพ์ซ้ำในช่อง <b>ยืนยันรหัสผ่าน</b></li>
+        <li>กด <span class="kbd fill">บันทึกและไปที่ข้อสอบ</span></li>
+      </ol>
+      <div class="note"><p>ถ้ามีข้อสอบที่ทำค้างอยู่ ระบบให้ทำข้อสอบต่อก่อน แล้วค่อยตั้งรหัสผ่านหลังส่งคำตอบ</p></div>
+    </div>
+  </div>
+
+  <h3>3.3 เลือกชุดสอบและอ่านคำชี้แจง</h3>
+  <div class="step half">
+    <figure><img src="img/e-list.png" alt="รายการชุดสอบ"><figcaption>รายการชุดสอบของหลักสูตร</figcaption></figure>
+    <figure><img src="img/e-notice.png" alt="คำชี้แจงก่อนเริ่ม"><figcaption>คำชี้แจงก่อนเริ่ม</figcaption></figure>
+  </div>
+  <ol class="n">
+    <li>ภาพซ้าย: กด <span class="kbd fill">เริ่มทำข้อสอบ</span> ที่ชุดที่ต้องการ (ชุดที่ยังไม่เปิดจะขึ้นป้าย <b>รอเปิดระบบสอบ</b> หน้าจอตรวจเองทุก 1 นาที เมื่อเปิดแล้วปุ่มจะขึ้นเอง)</li>
+    <li>ภาพขวา: อ่านคำชี้แจง เวลาสอบ และจำนวนข้อ แล้วกดปุ่มเริ่ม <b>เวลาเริ่มนับตั้งแต่กดปุ่มนี้</b></li>
+  </ol>
+
+  <h3>3.4 ทำข้อสอบ</h3>
+  <div class="step phone">
+    <figure><img src="img/e-take.png" alt="หน้าทำข้อสอบ"></figure>
+    <div>
+      <ol class="n">
+        <li><b>เวลาที่เหลือ</b> แสดงอยู่ด้านบนตลอด เมื่อหมดเวลา ระบบส่งคำตอบให้เอง</li>
+        <li><b>แถบเลขข้อ</b> กดเพื่อกระโดดไปข้อใดก็ได้ ข้อที่ตอบแล้วจะมีสีเข้ม</li>
+        <li>ตอบแต่ละข้อ — เลือกตอบ ถูก/ผิด เลือกหลายข้อ ใส่ตัวเลข ตอบสั้น หรือเขียนตอบ</li>
+      </ol>
+      <div class="tip"><p><span class="tag">บันทึกอัตโนมัติ</span> ทุกคำตอบบันทึกเองทันที ไม่ต้องกดบันทึก ถ้าเน็ตหลุดให้อยู่หน้าเดิมและทำต่อ ระบบส่งให้เมื่อเน็ตกลับมา</p></div>
+      <div class="warn"><p><span class="tag">ห้ามสลับหน้าจอ</span> ระบบนับจำนวนครั้งที่ออกจากหน้าสอบ และผู้คุมสอบเห็นตัวเลขนี้</p></div>
+    </div>
+  </div>
+
+  <h3>3.5 ไปส่วนถัดไปและส่งคำตอบ</h3>
+  <div class="step half">
+    <figure><img src="img/e-next.png" alt="ส่วนถัดไป"><figcaption>ท้ายแต่ละส่วน</figcaption></figure>
+    <figure><img src="img/e-confirm.png" alt="ยืนยันการส่ง"><figcaption>ยืนยันการส่งคำตอบ</figcaption></figure>
+  </div>
+  <ol class="n">
+    <li>ภาพซ้าย: ท้ายแต่ละส่วนกด <span class="kbd fill">ส่วนถัดไป</span> (ย้อนกลับได้ด้วย <b>ส่วนก่อนหน้า</b>) ส่วนสุดท้ายจะเป็นปุ่ม <span class="kbd fill">ส่งคำตอบ</span></li>
+    <li>ภาพขวา: ระบบถามยืนยัน กด <span class="kbd fill">ส่งคำตอบ</span> <b>เมื่อส่งแล้วแก้คำตอบไม่ได้</b> รอจนขึ้นเครื่องหมายถูก “อัปโหลดคำตอบสำเร็จ” ห้ามปิดหน้าต่างก่อน</li>
+  </ol>
+  <div class="note"><p>ถ้าขึ้นกากบาท (ส่งไม่สำเร็จ) คำตอบยังอยู่ในเครื่อง ตรวจเน็ตแล้วกดส่งอีกครั้ง</p></div>
+
+  <h3>3.6 ดูผลสอบ</h3>
+  <div class="step phone">
+    <figure><img src="img/e-result.png" alt="ผลการสอบ"></figure>
+    <div>
+      <p>หลังส่ง ระบบแสดงผลการสอบทันที ข้อเขียนที่ต้องรอผู้คุมสอบตรวจจะขึ้นว่า <b>รอตรวจข้อเขียน</b></p>
+      <p>หลักสูตรเลือกได้ว่าจะแสดงคะแนนและเฉลยหรือไม่ ถ้าไม่แสดง ผู้เข้าสอบจะเห็นเพียงว่าส่งคำตอบแล้ว</p>
+      <div class="tip"><p><span class="tag">ปิดหน้าหรือเปลี่ยนเครื่องกลางคัน?</span> เปิด /#exam ใหม่และใส่ <b>โค้ดเดิม</b> (หรือเข้าสู่ระบบ) จะกลับไปข้อที่ทำค้าง เวลายังนับต่อ</p></div>
+    </div>
+  </div>
+
+  <h3>3.7 ลงทะเบียนล่วงหน้า (ถ้าหลักสูตรเปิดให้)</h3>
+  <div class="step phone">
+    <figure><img src="img/e-reg.png" alt="ลงทะเบียนล่วงหน้า"></figure>
+    <div>
+      <p>หลักสูตรอาจส่ง <b>ลิงก์ลงทะเบียน</b> ให้ทาง LINE กลุ่มหรืออีเมล เปิดลิงก์แล้ว:</p>
+      <ol class="n">
+        <li>กรอก <b>ชื่อ–นามสกุล</b></li>
+        <li>กรอก <b>อีเมล</b> ที่ใช้ได้จริง</li>
+        <li>กรอก <b>หน่วยงาน</b> (ถ้ามี) แล้วกด <span class="kbd fill">ลงทะเบียน</span></li>
+      </ol>
+      <p>ระบบแสดง <b>โค้ดส่วนตัว</b> บนหน้าจอและส่งทางอีเมล ใช้โค้ดนี้เข้าสอบทุกชุดของหลักสูตร</p>
+      <div class="note"><p>อีเมลที่ลงทะเบียนแล้วลงซ้ำไม่ได้ ระบบให้ใส่โค้ดเดิม หรือกด <b>ส่งโค้ดใหม่ไปที่อีเมลนี้</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="chapter">
+  <h2><span class="no">4</span>สำหรับหน่วยงานควบคุมหลักสูตร</h2>
+  <p class="lead">หน่วยงานเห็นเฉพาะหลักสูตรของตน สร้างหลักสูตรใหม่ จัดทีม และทำงานแบบผู้คุมสอบได้ทุกอย่าง (บทที่ 5)</p>
+
+  <h3>4.1 หน้าหลักสูตร</h3>
+  <div class="step wide">
+    <figure><img src="img/s-courses.png" alt="รายการหลักสูตร"></figure>
+  </div>
+  <ol class="n">
+    <li>บรรทัดนี้บอกอีเมลและบทบาทของท่าน พร้อมปุ่มตั้งรหัสผ่านและออกจากระบบ</li>
+    <li>กด <span class="kbd fill">สร้างหลักสูตรใหม่</span> เพื่อเปิดแบบฟอร์ม (หลักสูตรที่มีอยู่แสดงเป็นรายการด้านล่าง กดชื่อเพื่อเข้าไปจัดการ)</li>
+  </ol>
+
+  <h3>4.2 สร้างหลักสูตรพร้อมทีม</h3>
+  <div class="step wide tall">
+    <figure><img src="img/s-new-course.png" alt="สร้างหลักสูตรใหม่"></figure>
+  </div>
+  <ol class="n">
+    <li>กรอกชื่อหลักสูตร (ไทย/อังกฤษ) และผู้จัด</li>
+    <li>ใส่ <b>วันเริ่มอบรม</b> และ <b>วันสิ้นสุด</b> (ระบบตั้งวันลบข้อมูลไว้ 1 ปีหลังวันสิ้นสุด)</li>
+    <li><b>หน่วยงานควบคุมหลักสูตร</b> — อีเมลผู้ร่วมดูแล บรรทัดละคน (ท่านเป็นอยู่แล้ว ไม่ต้องใส่ตัวเอง)</li>
+    <li><b>ผู้คุมสอบ</b> — อีเมล บรรทัดละคน (ระบบตรวจรูปแบบอีเมลให้ก่อนบันทึก)</li>
+    <li>กด <span class="kbd fill">บันทึกหลักสูตร</span> ถ้าติ๊ก <b>ส่งอีเมลเชิญ</b> ไว้ ทุกคนในรายชื่อได้อีเมลบอกบทบาทและวิธีเข้าใช้</li>
+  </ol>
+
+  <h3>4.3 ภาพรวมของหลักสูตรและการแก้รายละเอียด</h3>
+  <div class="step half">
+    <figure><img src="img/s-course-top.png" alt="หัวหน้าหลักสูตร"><figcaption>ส่วนบนของหน้าหลักสูตร</figcaption></figure>
+    <figure><img src="img/s-course-edit.png" alt="แก้รายละเอียด"><figcaption>แบบฟอร์มแก้รายละเอียด</figcaption></figure>
+  </div>
+  <ol class="n">
+    <li>ภาพซ้าย: กด <span class="kbd">แก้ไขรายละเอียดหลักสูตร</span> · ภาพขวา: แก้ชื่อหลักสูตรและผู้จัด</li>
+    <li>แก้วันเริ่มและวันสิ้นสุด</li>
+    <li>กด <span class="kbd fill">บันทึกการแก้ไข</span></li>
+  </ol>
+
+  <h3>4.4 สร้างชุดสอบ (ก่อน/หลังอบรม)</h3>
+  <div class="step wide">
+    <figure><img src="img/s-course-exams.png" alt="สร้างชุดสอบ"></figure>
+  </div>
+  <ol class="n">
+    <li>เลือกประเภท <b>ก่อนอบรม</b> หรือ <b>หลังอบรม</b> และตั้งชื่อชุดสอบ</li>
+    <li>กด <span class="kbd fill">สร้างข้อสอบ</span> แล้วกดชื่อชุดสอบเพื่อใส่ข้อสอบ (บทที่ 5)</li>
+  </ol>
+
+  <h3>4.5 ทีมของหลักสูตร</h3>
+  <div class="step wide tall">
+    <figure><img src="img/s-team.png" alt="ทีมของหลักสูตร"></figure>
+  </div>
+  <ol class="n cols">
+    <li><span class="kbd">ส่งอีเมลเชิญ</span> ส่งวิธีเข้าใช้ให้คนนั้นอีกครั้ง</li>
+    <li><span class="kbd">ลบ</span> นำออกจาก<b>หลักสูตรนี้เท่านั้น</b> หลักสูตรอื่นของเขายังอยู่</li>
+    <li>เพิ่มคน: กรอก <b>อีเมล</b> (และชื่อ ถ้ามี)</li>
+    <li>เลือก <b>บทบาท</b>: หน่วยงานควบคุมหลักสูตร หรือ ผู้คุมสอบ (ใส่อีเมลเดิมแล้วเลือกบทบาทใหม่ = เปลี่ยนบทบาท)</li>
+    <li>กด <span class="kbd fill">เพิ่มเข้าทีม</span></li>
+  </ol>
+
+  <h3>4.6 ลงทะเบียนล่วงหน้า</h3>
+  <div class="step wide">
+    <figure><img src="img/s-reg.png" alt="ลงทะเบียนล่วงหน้า"></figure>
+  </div>
+  <ol class="n">
+    <li>ติ๊ก <b>เปิดรับลงทะเบียน</b> แล้วกด <span class="kbd">คัดลอกลิงก์</span> ส่งให้ผู้เข้าอบรม ใส่เวลาปิดรับได้ (ไม่บังคับ)
+      · <span class="kbd">สร้างลิงก์ใหม่</span> ทำให้ลิงก์เดิมใช้ไม่ได้ทันที (ผู้ที่ลงทะเบียนแล้วใช้โค้ดเดิมได้)</li>
+  </ol>
+  <p>ผู้ที่ลงทะเบียนเองจะขึ้นในแท็บ <b>ผู้เข้าสอบ</b> พร้อมป้าย <b>ลงทะเบียนเอง</b> และ <b>รอยืนยัน</b> ผู้คุมสอบตรวจแล้วกด <span class="kbd">ยืนยัน</span></p>
+
+  <h3>4.7 ยกเลิกหลักสูตร</h3>
+  <div class="step wide">
+    <figure><img src="img/s-cancel.png" alt="ยกเลิกหลักสูตร"></figure>
+  </div>
+  <ol class="n">
+    <li>กด <span class="kbd">ยกเลิกหลักสูตร</span> แล้วยืนยัน ผู้เข้าสอบจะเข้าสอบไม่ได้อีก ข้อมูลยังเก็บไว้จนถึงวันลบข้อมูล
+      และกด <span class="kbd">เปิดใช้หลักสูตรอีกครั้ง</span> ได้ก่อนวันนั้น</li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section class="chapter">
+  <h2><span class="no">5</span>สำหรับผู้คุมสอบ</h2>
+  <p class="lead">เข้าหน้าหลักสูตร → กดชื่อชุดสอบ จะเห็นแท็บ 6 แท็บ: ข้อสอบ · ตั้งค่า · ผู้เข้าสอบ · ติดตามสด · ตรวจ · รายงาน</p>
+  <div class="flow"><span>ใส่ข้อสอบ</span><i>→</i><span>ดูตัวอย่าง</span><i>→</i><span>ตั้งค่า</span><i>→</i><span>เพิ่มรายชื่อ + ส่งโค้ด</span><i>→</i><span>เปิดสอบ</span><i>→</i><span>ติดตามสด</span><i>→</i><span>ปิดสอบ</span><i>→</i><span>ตรวจ</span><i>→</i><span>รายงาน</span></div>
+
+  <h3>5.1 แท็บข้อสอบ — ใส่และแก้ข้อสอบ</h3>
+  <div class="step wide tall">
+    <figure><img src="img/s-editor.png" alt="แก้ไขข้อสอบ"></figure>
+  </div>
+  <ol class="n">
+    <li>แถบแท็บของชุดสอบ</li>
+    <li><span class="kbd">นำเข้าข้อสอบจาก Excel</span> สำหรับข้อสอบจำนวนมาก (ดู 5.2)</li>
+    <li>แต่ละข้อ: เลือก <b>ประเภทข้อ</b> ใส่คะแนน โจทย์ไทย/อังกฤษ ตัวเลือก และเฉลย · ปุ่ม <b>ขึ้น/ลง</b> เลื่อนลำดับ <b>ลบ</b> ลบข้อ</li>
+  </ol>
+  <table>
+    <tr><th style="width:22%">ประเภทข้อ</th><th>ระบบตรวจอย่างไร</th></tr>
+    <tr><td>เลือกตอบ 1 ข้อ</td><td>ตรวจให้ทันที</td></tr>
+    <tr><td>ถูก/ผิด</td><td>ตรวจให้ทันที</td></tr>
+    <tr><td>เลือกได้หลายข้อ</td><td>ตรวจให้ทันที (ต้องเลือกครบและไม่เกิน)</td></tr>
+    <tr><td>ตัวเลข</td><td>ตรวจให้ทันที ใส่ช่วงคลาดเคลื่อนได้ เช่น 7.5±0.5</td></tr>
+    <tr><td>ตอบสั้น</td><td>ตรวจเทียบคำตอบที่ยอมรับ (หลายคำตอบคั่นด้วย |) ผู้คุมสอบแก้คะแนนได้ในแท็บตรวจ</td></tr>
+    <tr><td>ข้อเขียน</td><td>ผู้คุมสอบให้คะแนนเองในแท็บ <b>ตรวจ</b> ใส่แนวการให้คะแนนไว้ได้</td></tr>
+  </table>
+  <div class="step wide">
+    <figure><img src="img/s-editor-save.png" alt="บันทึกข้อสอบ" style="max-height:40mm"></figure>
+  </div>
+  <ol class="n">
+    <li><span class="kbd">ดูตัวอย่างข้อสอบ</span> ดูหน้าตาแบบที่ผู้เข้าสอบเห็น ตรวจว่ารูปและวิดีโอขึ้นครบ</li>
+    <li><span class="kbd fill">บันทึกข้อสอบ</span> — <b>กดทุกครั้งหลังแก้</b> แถบนี้อยู่ด้านล่างจอตลอด</li>
+  </ol>
+
+  <h3>5.2 นำเข้าข้อสอบจาก Excel</h3>
+  <div class="step wide">
+    <figure><img src="img/s-import.png" alt="นำเข้าข้อสอบ"></figure>
+  </div>
+  <ol class="n">
+    <li><b>เลือกไฟล์ข้อสอบ</b> (.xlsx หรือ .csv) ระบบตรวจให้ทันที ถ้ามีแถวผิดจะบอกเลขแถวตามไฟล์</li>
+    <li>ยังไม่มีไฟล์? กด <span class="kbd">ดาวน์โหลดแบบฟอร์มข้อสอบ (.xlsx)</span> กรอก 1 แถว = 1 ข้อ (ลบแถวตัวอย่างก่อน · ชี้ที่หัวคอลัมน์เพื่อดูคำอธิบาย · ชีต “วิธีกรอก” อธิบายรูปแบบคำตอบ)</li>
+    <li>หรือคัดลอกตั้งแต่แถวหัวตารางจาก Excel / Google Sheets มาวาง แล้วกด <span class="kbd">ตรวจข้อมูล</span></li>
+  </ol>
+  <p>เมื่อผ่านแล้วกด <b>เพิ่ม … ข้อลงในชุดนี้</b> แล้วกด <span class="kbd fill">บันทึกข้อสอบ</span></p>
+
+  <h3>5.3 แท็บตั้งค่า — เวลา เกณฑ์ และการเปิด-ปิดสอบ</h3>
+  <div class="step wide tall">
+    <figure><img src="img/s-settings.png" alt="ตั้งค่า"></figure>
+  </div>
+  <ol class="n">
+    <li><b>เวลาทำข้อสอบ (นาที)</b> · ปิดรับคำตอบอัตโนมัติ (ไม่บังคับ) · เกณฑ์ผ่าน · แสดงคะแนน/เฉลยหลังส่ง · สลับลำดับข้อและตัวเลือก</li>
+    <li>กด <span class="kbd fill">บันทึกการตั้งค่า</span></li>
+    <li>วันสอบกด <span class="kbd fill">เปิดสอบ</span> เมื่อเปิดแล้ว<b>แก้โจทย์ ตัวเลือก หรือส่วนต่าง ๆ ไม่ได้อีก</b> (แก้ได้เฉพาะเฉลยและคะแนน) · หลังสอบกด <span class="kbd">ปิดสอบ</span></li>
+  </ol>
+  <div class="tip"><p><span class="tag">โค้ดกลาง (แผนสำรอง)</span> ใต้การเปิด-ปิดสอบมีปุ่ม <b>เปิดโค้ดกลาง</b> ใช้เมื่อผู้เข้าสอบไม่ได้รับอีเมล ระบบแสดงโค้ดครั้งเดียว
+    ให้เขียนบนกระดาน ผู้เข้าสอบใส่โค้ดนี้แล้วกรอกชื่อและอีเมลเอง หลังสอบไปกด <b>ยืนยัน</b> คนเหล่านี้ในแท็บผู้เข้าสอบ</p></div>
+
+  <h3>5.4 แท็บผู้เข้าสอบ — เพิ่มรายชื่อ</h3>
+  <div class="step wide">
+    <figure><img src="img/s-people-add.png" alt="เพิ่มรายชื่อ"></figure>
+  </div>
+  <ol class="n">
+    <li><b>เลือกไฟล์ Excel</b> รายชื่อ (ใช้ไฟล์ของตัวเองได้ ขอให้มีหัวตาราง ชื่อ และอีเมลในชีตแรก ระบบรวมคำนำหน้า + ชื่อ + นามสกุลให้ ไม่อ่านเบอร์โทร)</li>
+    <li>หรือ <span class="kbd">ดาวน์โหลดแบบฟอร์มรายชื่อ (.xlsx)</span> แล้วกรอก ลำดับ | คำนำหน้า | ชื่อ | นามสกุล | อีเมล | หน่วยงาน</li>
+    <li>หรือคัดลอก 3 คอลัมน์ ชื่อ–สกุล | อีเมล | หน่วยงาน จาก Excel มาวาง</li>
+    <li>กด <span class="kbd">ตรวจรายชื่อ</span> ระบบแสดงผลตรวจ (แถวที่อีเมลผิดหรือซ้ำจะถูกข้าม) แล้วกด <b>เพิ่ม … คนและส่งโค้ด</b></li>
+  </ol>
+  <div class="warn"><p><span class="tag">โควตาอีเมล</span> Google จำกัดจำนวนอีเมลต่อวัน (Gmail ธรรมดาประมาณ 100 ฉบับ, Google Workspace ประมาณ 1,500 ฉบับ) ตัวเลขที่เหลือแสดงในแท็บนี้
+    ระหว่างส่งมีหน้าต่างบอกความคืบหน้า <b>อย่าปิดหน้าเว็บจนกว่าจะขึ้นเครื่องหมายถูก</b></p></div>
+
+  <h3>5.5 แท็บผู้เข้าสอบ — รายชื่อและการส่งโค้ด</h3>
+  <div class="step wide">
+    <figure><img src="img/s-people-list.png" alt="รายชื่อผู้เข้าสอบ"></figure>
+  </div>
+  <ol class="n">
+    <li><b>เลือกทั้งหมด</b> หรือติ๊กทีละคน</li>
+    <li><span class="kbd fill">ส่งโค้ดให้คนที่เลือก</span> (ข้ามคนที่ได้รับโค้ดแล้ว) · <span class="kbd">ส่งโค้ดใหม่</span> ใช้เมื่อผู้เข้าสอบไม่ได้รับ/ทำโค้ดหาย — โค้ดเดิมใช้ไม่ได้ทันที คำตอบที่ทำไว้ยังอยู่</li>
+  </ol>
+  <p>คอลัมน์ขวาสุดมีปุ่ม <b>ให้สิทธิ์</b>: <b>เพิ่มเวลา</b> (ใส่นาทีและเหตุผล) หรือ <b>ให้สอบใหม่ 1 ครั้ง</b> — ผู้เข้าสอบใช้โค้ดเดิม</p>
+
+  <h3>5.6 แท็บติดตามสด — ระหว่างสอบ</h3>
+  <div class="step wide">
+    <figure><img src="img/s-live.png" alt="ติดตามสด"></figure>
+  </div>
+  <ol class="n">
+    <li>สรุปจำนวน: กำลังสอบ · ส่งแล้ว · ยังไม่เริ่ม (อัปเดตเองทุก 15 วินาที หรือกด <span class="kbd">อัปเดตเดี๋ยวนี้</span>)</li>
+    <li>การ์ดรายคน: ตอบแล้วกี่ข้อ เหลือเวลากี่นาที และ<b>ออกจากหน้าสอบกี่ครั้ง</b></li>
+  </ol>
+
+  <h3>5.7 แท็บตรวจ — ให้คะแนนข้อเขียน</h3>
+  <div class="step wide tall">
+    <figure><img src="img/s-grade.png" alt="ตรวจข้อเขียน"></figure>
+  </div>
+  <ol class="n">
+    <li>เลือก <b>ข้อที่จะตรวจ</b> (บอกจำนวนที่ตรวจแล้ว)</li>
+    <li>อ่านคำตอบ ใส่ <b>คะแนน</b> และหมายเหตุ (ไม่บังคับ) แล้วกด <span class="kbd fill">บันทึกคะแนน</span></li>
+  </ol>
+  <div class="note"><p>ชื่อผู้สอบถูกซ่อน เห็นเป็น “ผู้สอบ 1, 2, …” เพื่อให้ตรวจอย่างเป็นธรรม ติ๊ก <b>แสดงชื่อผู้สอบ</b> ได้ถ้าจำเป็น
+    ข้อตอบสั้นที่ระบบตรวจแล้วก็แก้คะแนนได้ที่นี่ และกด <b>ใช้คะแนนของระบบ</b> เพื่อกลับไปใช้คะแนนเดิม</p></div>
+
+  <h3>5.8 แท็บรายงาน</h3>
+  <div class="step wide tall">
+    <figure><img src="img/s-report.png" alt="รายงาน"></figure>
+  </div>
+  <ol class="n">
+    <li>สรุป: จำนวนผู้มีรายชื่อ เริ่มสอบ ส่งคำตอบ ค่าเฉลี่ย มัธยฐาน สูงสุด/ต่ำสุด อัตราการผ่าน (นับเฉพาะผู้ที่ตรวจครบแล้ว)</li>
+    <li>การกระจายคะแนนเป็นช่วงละ 10%</li>
+    <li><span class="kbd">ดาวน์โหลด CSV (ผู้สอบ)</span> และ <b>(รายข้อ)</b> เปิดใน Excel ได้ทันที</li>
+  </ol>
+  <p>ใต้กราฟมีคะแนนตามส่วน และ <b>รายข้อ</b> เรียงจากข้อที่ตอบถูกน้อยที่สุด ใช้ดูว่าเรื่องใดควรเน้นในการอบรม</p>
+  <div class="step wide">
+    <figure><img src="img/s-report-people.png" alt="ตารางผู้สอบ"><figcaption>ตารางผู้สอบ — ปุ่ม “พิมพ์ผล” ท้ายแถวพิมพ์ใบผลสอบรายบุคคล</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="chapter">
+  <h2><span class="no">6</span>สำหรับผู้ดูแลระบบ</h2>
+  <p class="lead">ผู้ดูแลระบบเพิ่มเจ้าหน้าที่ กำหนดบทบาท และอนุมัติบัญชีที่สมัครเอง ที่หน้าเจ้าหน้าที่ (ปุ่ม <b>ผู้คุมสอบและผู้ดูแลระบบ</b> ในหน้าหลักสูตร)</p>
+  <div class="step wide tall">
+    <figure><img src="img/s-admin.png" alt="หน้าเจ้าหน้าที่"></figure>
+  </div>
+  <ol class="n">
+    <li>กรอก <b>อีเมล</b> (และชื่อ ถ้ามี)</li>
+    <li>เลือก <b>บทบาท</b>: ผู้ดูแลระบบ · หน่วยงานควบคุมหลักสูตร · ผู้คุมสอบ แล้วติ๊กหลักสูตรที่ดูแล
+      (หน่วยงาน: ไม่ติ๊กเลยก็ได้ เขาสร้างหลักสูตรเองได้ · ผู้ดูแลระบบเห็นทุกหลักสูตรอยู่แล้ว)</li>
+    <li>ติ๊ก <b>ส่งอีเมลเชิญ</b> ไว้ แล้วกด <span class="kbd fill">บันทึกผู้ใช้</span> ระบบส่งบทบาท หลักสูตร และวิธีเข้าใช้ให้</li>
+  </ol>
+  <div class="tip"><p><span class="tag">หน่วยงานภายนอก</span> หน่วยงานที่ควบคุมหลักสูตรของตนเองควรได้บทบาท <b>หน่วยงานควบคุมหลักสูตร</b> ไม่ใช่ผู้ดูแลระบบ
+    จะได้ไม่เห็นหลักสูตรของหน่วยงานอื่น ถ้าเคยตั้งเป็นผู้ดูแลระบบไว้ ให้แก้บทบาทที่หน้านี้</p></div>
+  <ul class="plain">
+    <li>รายการเจ้าหน้าที่ด้านบนมีปุ่ม <b>แก้ไข</b> · <b>ส่งอีเมลเชิญ</b> · <b>ลบ</b> (ลบบทบาทแล้ว บัญชีผู้เข้าสอบของคนนั้นยังอยู่)</li>
+    <li>หัวข้อ <b>รออนุมัติ</b> แสดงผู้ที่สมัครเองแต่ยังไม่มีบทบาท กดตั้งเป็นผู้คุมสอบ หรือลบได้</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section class="chapter faq">
+  <h2><span class="no">7</span>คำถามที่พบบ่อยและการแก้ปัญหา</h2>
+  <dl>
+    <dt>ผู้เข้าสอบไม่ได้รับอีเมลโค้ด</dt>
+    <dd>ให้ดูกล่องจดหมายขยะก่อน ถ้ายังไม่มี ผู้คุมสอบติ๊กชื่อ → <b>ส่งโค้ดใหม่</b> (โค้ดเดิมใช้ไม่ได้ทันที) ถ้าส่งไม่ทันในห้องสอบ ใช้ <b>โค้ดกลาง</b> (5.3)</dd>
+    <dt>เน็ตหลุดระหว่างสอบ</dt>
+    <dd>อยู่ที่หน้าเดิมและทำต่อ คำตอบเก็บในเครื่องและส่งเองเมื่อเน็ตกลับมา</dd>
+    <dt>เผลอปิดหน้า หรือเครื่องดับ / ต้องเปลี่ยนเครื่อง</dt>
+    <dd>เปิด learn.prathaitranslation.com/#exam ใหม่ ใส่โค้ดเดิม (หรือเข้าสู่ระบบ) จะกลับไปข้อที่ทำค้าง เวลายังนับต่อ</dd>
+    <dt>เวลาไม่พอเพราะเหตุจำเป็น</dt>
+    <dd>แท็บผู้เข้าสอบ → <b>ให้สิทธิ์</b> ข้างชื่อ → <b>เพิ่มเวลา</b> ใส่นาทีและเหตุผล</dd>
+    <dt>ต้องให้สอบใหม่</dt>
+    <dd><b>ให้สิทธิ์</b> → <b>ให้สอบใหม่ 1 ครั้ง</b> ใส่เหตุผล ผู้เข้าสอบใช้โค้ดเดิม</dd>
+    <dt>เปิดสอบแล้วพบโจทย์ผิด</dt>
+    <dd>หลังเปิดสอบแก้โจทย์ไม่ได้ แต่แก้ <b>เฉลยและคะแนน</b> ได้ ระบบคำนวณผลใหม่ให้ทุกคน</dd>
+    <dt>ส่งคำตอบแล้วขึ้นกากบาท</dt>
+    <dd>คำตอบยังอยู่ในเครื่อง ตรวจการเชื่อมต่อแล้วกดส่งอีกครั้ง</dd>
+    <dt>ลืมรหัสผ่าน</dt>
+    <dd>หน้าเข้าสู่ระบบ → <b>รับรหัสทางอีเมล</b> → กรอกรหัส 6 หลัก → ตั้งรหัสผ่านใหม่</dd>
+    <dt>คนเดียวกันมีชื่อซ้ำสองแถว (ลงทะเบียนเองหรือใช้โค้ดกลาง)</dt>
+    <dd>แท็บผู้เข้าสอบ → แถวที่ขึ้น <b>รอยืนยัน</b> → <b>รวมกับรายชื่อ</b> ผลสอบจะย้ายไปอยู่กับชื่อเดิม</dd>
+    <dt>ข้อมูลเก็บนานเท่าไร</dt>
+    <dd>ถึง <b>วันลบข้อมูล</b> ของหลักสูตร (ตั้งต้น 1 ปีหลังวันสิ้นสุด แก้ได้ในหน้าหลักสูตร) จากนั้นระบบลบชื่อ อีเมล หน่วยงาน โค้ด และคำตอบแบบเขียน
+      เหลือไว้เฉพาะคะแนนและสถิติ</dd>
+  </dl>
+
+  <h3>แผ่นสรุปวันสอบ (สำหรับผู้คุมสอบ)</h3>
+  <table>
+    <tr><th style="width:20%">เมื่อไร</th><th>ทำอะไร</th></tr>
+    <tr><td><b>ก่อนวันสอบ</b></td><td>ใส่ข้อสอบ → ดูตัวอย่าง → ตั้งค่าเวลาและเกณฑ์ → เพิ่มรายชื่อ + ส่งโค้ด → ตรวจว่าทุกคนได้รับอีเมล</td></tr>
+    <tr><td><b>เริ่มสอบ</b></td><td>แท็บตั้งค่า → <b>เปิดสอบ</b> · บอกผู้เข้าสอบให้เปิด learn.prathaitranslation.com/#exam</td></tr>
+    <tr><td><b>ระหว่างสอบ</b></td><td>เปิดแท็บ <b>ติดตามสด</b> ไว้ · ปัญหาโค้ด → ส่งโค้ดใหม่หรือโค้ดกลาง · เหตุจำเป็น → ให้สิทธิ์เพิ่มเวลา</td></tr>
+    <tr><td><b>หลังสอบ</b></td><td><b>ปิดสอบ</b> → แท็บตรวจ ให้คะแนนข้อเขียน → ยืนยันผู้ลงทะเบียนเอง → แท็บรายงาน ดาวน์โหลด CSV</td></tr>
+  </table>
+  <div class="note" style="margin-top:14pt"><p><span class="tag">ติดต่อ</span> TransCOM — www.prathaitranslation.com (ช่องทางติดต่ออยู่ท้ายหน้าเว็บ learn.prathaitranslation.com)</p></div>
+</section>
+
+</body>
+</html>

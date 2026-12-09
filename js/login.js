@@ -1,6 +1,6 @@
 /* login.js — #login: one sign-in for everyone in the exam system (apps-script/exam/Code.gs; spec
    docs/superpowers/specs/2026-12-09-accounts-design.md). Email + password, or "no account / forgot password" → email →
-   6-digit code → account form (name, organisation, password; action setupAccount). After sign-in: admin/proctor → #staff
+   6-digit code → account form (name, organisation, password; action setupAccount). After sign-in: admin/manager/proctor → #staff
    (or the #staff page that sent them here, App.loginNext), examinee → #exam, anyone else → a waiting note.
    The token is the same Store "staffToken" ExamApi sends with every call. A signed-in visitor sees who they are. */
 (function () {
@@ -39,7 +39,7 @@
   function focus(id) { var el = document.getElementById(id); if (el) el.focus(); }
 
   /* where a signed-in person belongs */
-  function isStaff(me) { return me && (me.category === "admin" || me.category === "proctor"); }
+  function isStaff(me) { return me && (me.category === "admin" || me.category === "manager" || me.category === "proctor"); }
   function landed(me) {
     S.me = me;
     var next = App.loginNext || ""; App.loginNext = "";
