@@ -371,4 +371,6 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [x] One sign-in for staff and examinees (owner 2026-12-09, release 2 after the grouped menu): see "One sign-in" above.
       The owner deploys the new Code.gs (paste → `setup()` → new version) before the 15 Dec post-test; the 11 Dec pre-test runs on
       invite codes as before.
+- [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
+      `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
