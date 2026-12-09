@@ -201,6 +201,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   line, checked on the page) + `#course-invite`; course page `#course-team` (`[data-member]`, `#team-email`/`#team-name`/`#team-role`/
   `#team-invite`/`#team-save`) and `#course-cancel` / `#course-reopen` only for admins and the course's managers; admin `#st-role` offers
   manager (ticked courses = `manages`). login.js sends category `manager` to `#staff`. Tests: `tests/unit/exam-managers.js`, e2e/staff.js.
+- Staff dashboard (owner 2026-12-09, like the main site's): staff.js `frame()` = `.dash` with `side()` (`.dash-me` name / email / role,
+  `nav#dash-nav` groups ภาพรวม `#dash-overview` · หลักสูตร (course links, `#dash-new-course` → `#staff/new`) · จัดการระบบ (admins: `#staff-people-link`,
+  `#dash-pending` → `#staff/staff/pending`) · บัญชีของฉัน (`#staff-pw-link`, `#staff-to-exam`) · `#staff-logout`); `markNav()` sets `aria-current`.
+  ≥1024px a sticky 250 px sidebar, below that one chip row. Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Code.gs `me.pending`
+  (admins) and `courses[].candidates` are optional — tiles/counts hide until the owner redeploys. Forms and permissions unchanged.
 - Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
   with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. English edition (owner 2026-12-09): `docs/manual/exam-manual-en.html` (Sarabun, smaller size) → `exam-manual-en.pdf`, pictures `docs/manual/img-en/` from `node tools/manual-shots.js --en` (English UI, English made-up names), PDF `node tools/make-manual.js --en`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab; `data-t-href="nav.manualHref"` (app.js `applyStrings`) points the link at the edition of the page language).

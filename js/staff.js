@@ -89,23 +89,60 @@
     }));
   }
 
-  /* ---------- frame ---------- */
+  /* ---------- frame: the dashboard (owner 2026-12-09: like the main site's — sidebar with who is signed in and a grouped
+     menu; on phones the menu is one scrollable row of chips). Groups: overview · courses · system (admins) · my account. ---------- */
   function frame() {
     clear(root);
-    if (S.me) {
-      root.appendChild(h("div", { class: "staff-bar" }, [
-        h("p", { class: "staff-who", text: t("staff.who", { email: S.me.email, role: roleText(S.me.role) }) }),
-        h("div", { class: "staff-bar-actions" }, [
-          h("a", { id: "staff-pw-link", class: "btn btn-outline btn-sm", href: "#staff/password", text: t(S.me.hasPassword ? "staff.pw.change" : "staff.pw.set") }),
-          btn(t("staff.logout"), { id: "staff-logout", onclick: logout }, "btn-outline btn-sm")])
-      ]));
-    }
-    var body = h("div", { class: "staff-body" });
-    root.appendChild(body);
+    var body = h("div", { class: "staff-body dash-main", id: "dash-main" });
+    if (!S.me) { root.appendChild(body); return body; }
+    root.appendChild(h("div", { class: "dash" }, [side(), body]));
     return body;
   }
+  function side() {
+    var me = S.me, name = String(me.name || "").trim() || me.email;
+    var link = function (href, text, id) { return h("li", null, [h("a", { class: "dash-link", href: href, id: id || null, text: text })]); };
+    var group = function (id, title, items) {
+      return h("div", { class: "dash-group", role: "group", "aria-labelledby": "dash-g-" + id }, [
+        h("p", { class: "dash-group-title", id: "dash-g-" + id, text: t(title) }), h("ul", null, items)]);
+    };
+    var maker = me.role === "admin" || me.role === "manager";
+    var courses = (S.courses || []).map(function (c) { return link("#staff/course/" + c.id, c.nameTh || c.nameEn); });
+    if (maker) courses.push(link("#staff/new", t("staff.newCourse"), "dash-new-course"));
+    var groups = [group("overview", "dash.g.overview", [link("#staff", t("dash.overview"), "dash-overview")])];
+    if (courses.length) groups.push(group("courses", "dash.g.courses", courses));
+    if (me.role === "admin") groups.push(group("admin", "dash.g.admin", [link("#staff/staff", t("staff.people"), "staff-people-link"),
+      link("#staff/staff/pending", me.pending ? t("staff.pending", { n: me.pending }) : t("dash.pendingNav"), "dash-pending")]));
+    var acct = [link("#staff/password", t(me.hasPassword ? "staff.pw.change" : "staff.pw.set"), "staff-pw-link")];
+    if (me.examinee) acct.push(link("#exam", t("staff.toExam"), "staff-to-exam"));
+    acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "staff-logout", text: t("staff.logout"), onclick: logout })]));
+    groups.push(group("account", "dash.g.account", acct));
+    return h("aside", { class: "dash-side" }, [
+      h("div", { class: "dash-me" }, [h("span", { class: "dash-avatar", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }),
+        h("div", { class: "dash-me-text" }, [h("p", { class: "dash-name", text: name }),
+          name === me.email ? null : h("p", { class: "dash-email", text: me.email }),
+          h("p", { class: "dash-role staff-who", text: roleText(me.role) })])]),
+      h("nav", { class: "dash-nav", id: "dash-nav", "aria-label": t("dash.label") }, groups)]);
+  }
+  /* redraw the menu (new courses, pending count) and mark the current page in it */
+  function refreshSide() { var old = root && root.querySelector(".dash-side"); if (old && S.me) old.parentNode.replaceChild(side(), old); markNav(); }
+  function navHref() {
+    if (S.view === "courses") return S.param === "new" ? "#staff/new" : "#staff";
+    if (S.view === "course") return "#staff/course/" + S.param;
+    if (S.view === "staff") return S.param === "pending" ? "#staff/staff/pending" : "#staff/staff";
+    if (S.view === "password") return "#staff/password";
+    var back = root && root.querySelector('.staff-back[href^="#staff/course/"]');
+    return back ? back.getAttribute("href") : "";
+  }
+  function markNav() {
+    var nav = root && root.querySelector("#dash-nav");
+    if (!nav) return;
+    var href = navHref();
+    Array.prototype.forEach.call(nav.querySelectorAll("a.dash-link"), function (a) {
+      if (a.getAttribute("href") === href) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
   function loading(body) { body.appendChild(h("p", { class: "hint", text: t("exam.loading") })); }
-  function done(view, param) { S.view = view; S.param = param || ""; }
+  function done(view, param) { S.view = view; S.param = param || ""; markNav(); }
 
   /* ---------- sign in: the shared page #login (js/login.js) brings people back here ---------- */
   function toLogin() {
@@ -158,7 +195,8 @@
     var p = String(param || "").split("/");
     if (p[0] === "course" && p[1]) return { view: "course", param: p[1] };
     if (p[0] === "exam" && p[1]) return { view: "exam", param: p[1] + (p[2] ? "/" + p[2] : "") };
-    if (p[0] === "staff") return { view: "staff", param: "" };
+    if (p[0] === "staff") return { view: "staff", param: p[1] === "pending" ? "pending" : "" };
+    if (p[0] === "new") return { view: "courses", param: "new" };
     if (p[0] === "password") return { view: "password", param: "" };
     return { view: "courses", param: "" };
   }
@@ -168,7 +206,11 @@
     if (!S.me) {
       var body = frame(); loading(body);
       var msg = slot(); body.appendChild(msg);
-      return Api.call("me").then(function (me) { S.me = me; open(r.view, r.param); }, function (e) { clear(body); body.appendChild(msg); fail(msg, e); });
+      return Api.call("me").then(function (me) {
+        S.me = me;
+        /* the menu lists the courses; a failure here only leaves that group empty */
+        return Api.call("courses").then(function (l) { S.courses = l || []; }, function () {}).then(function () { open(r.view, r.param); });
+      }, function (e) { clear(body); body.appendChild(msg); fail(msg, e); });
     }
     open(r.view, r.param);
   }
@@ -176,41 +218,55 @@
     S.seq++;
     if (view === "course") return courseView(param);
     if (view === "exam") return examView(param);
-    if (view === "staff") return staffView();
+    if (view === "staff") return staffView(param);
     if (view === "password") return passwordView();
-    return coursesView();
+    return coursesView(param);
   }
   /* runs fn only if no other view was opened meanwhile */
   function fresh(fn) { var n = S.seq; return function (x) { if (n === S.seq) return fn(x); }; }
 
   /* ---------- courses ---------- */
-  function coursesView() {
+  /* #staff = overview: numbers, then every course as a card; #staff/new opens the new-course form */
+  function coursesView(param) {
     var body = frame(); loading(body);
     var msg = slot();
+    S.view = "courses"; S.param = param || ""; markNav();
     slow(Api.call("courses")).then(fresh(function (list) {
+      S.courses = list;
       clear(body);
       var admin = S.me.role === "admin";
-      var head = h("div", { class: "staff-head" }, [h("h2", { text: t("staff.courses") })]);
-      if (admin) head.appendChild(h("a", { id: "staff-people-link", class: "btn btn-outline btn-sm", href: "#staff/staff", text: t("staff.people") }));
-      if (S.me.examinee) head.appendChild(h("a", { id: "staff-to-exam", class: "btn btn-outline btn-sm", href: "#exam", text: t("staff.toExam") }));
-      body.appendChild(head);
+      body.appendChild(h("div", { class: "staff-head" }, [h("h2", { text: t("dash.overview") })]));
       body.appendChild(msg);
       var maker = admin || S.me.role === "manager";
+      var openOf = function (c) { return (c.exams || []).filter(function (e) { return e.state === "open"; }).length; };
+      var sum = function (f) { return list.reduce(function (n, c) { return n + (f(c) || 0); }, 0); };
+      var stat = function (id, n, label) {
+        return h("div", { class: "dash-stat", id: id }, [h("span", { class: "dash-stat-n", text: String(n) }), h("span", { class: "dash-stat-label", text: t(label) })]);
+      };
+      var tiles = [stat("dash-n-courses", list.length, "dash.stat.courses"), stat("dash-n-open", sum(openOf), "dash.stat.open")];
+      if (list.some(function (c) { return typeof c.candidates === "number"; })) tiles.push(stat("dash-n-examinees", sum(function (c) { return c.candidates; }), "dash.stat.examinees"));
+      if (list.length) body.appendChild(h("div", { class: "dash-stats" }, tiles));
+      body.appendChild(h("h3", { class: "dash-sub", text: t("staff.courses") }));
       if (!list.length) body.appendChild(h("p", { class: "notice", text: t(admin ? "staff.noCoursesAdmin" : maker ? "staff.noCoursesManager" : "staff.noCourses") }));
       var grid = h("div", { class: "staff-list" });
       list.forEach(function (c) {
+        var meta = [t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }), t("staff.examCount", { n: (c.exams || []).length })];
+        if (typeof c.candidates === "number") meta.push(t("staff.candCount", { n: c.candidates }));
+        var open = openOf(c);
         grid.appendChild(h("a", { class: "card staff-course", href: "#staff/course/" + c.id }, [
           h("span", { class: "staff-course-name", text: c.nameTh || c.nameEn }),
           c.nameEn && c.nameTh ? h("span", { class: "staff-sub", lang: "en", text: c.nameEn }) : null,
-          h("span", { class: "exam-meta", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + " · " + t("staff.examCount", { n: (c.exams || []).length }) })
+          h("span", { class: "exam-meta", text: meta.join(" · ") }),
+          open ? h("span", { class: "staff-course-chips" }, [chip(t("staff.openCount", { n: open }), "staff-chip-open")]) : null
         ]));
       });
       body.appendChild(grid);
-      if (maker) body.appendChild(newCourseForm());
-      done("courses");
+      if (maker) body.appendChild(newCourseForm(param === "new"));
+      done("courses", param);
+      refreshSide();
     }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
   }
-  function newCourseForm() {
+  function newCourseForm(opened) {
     var msg = slot();
     var f = {
       nameTh: input({ id: "course-nameTh" }), nameEn: input({ id: "course-nameEn", lang: "en" }), organiser: input({ id: "course-organiser" }),
@@ -233,6 +289,7 @@
       busy(save, true);
       Api.call("saveCourse", { course: { nameTh: f.nameTh.value, nameEn: f.nameEn.value, organiser: f.organiser.value, startDate: f.start.value, endDate: f.end.value } })
         .then(function (c) {
+          if (S.courses) S.courses.push(c);
           var failed = [];
           return team.reduce(function (p, m) {
             return p.then(function () {
@@ -254,7 +311,11 @@
       form.hidden = !form.hidden; toggle.setAttribute("aria-expanded", String(!form.hidden));
       if (!form.hidden) f.nameTh.focus();
     } }, "btn-outline");
-    return h("div", { class: "staff-new" }, [toggle, form]);
+    if (opened) {
+      form.hidden = false; toggle.setAttribute("aria-expanded", "true");
+      setTimeout(function () { form.scrollIntoView({ block: "start" }); f.nameTh.focus({ preventScroll: true }); }, 0);
+    }
+    return h("div", { class: "staff-new", id: "staff-new" }, [toggle, form]);
   }
 
   /* ---------- one course ---------- */
@@ -1063,12 +1124,15 @@
   }
 
   /* ---------- people (admins) ---------- */
-  function staffView() {
+  function staffView(param) {
+    param = param || "";
     var body = frame(); loading(body);
+    S.view = "staff"; S.param = param; markNav();
     var msg = slot();
     slow(Promise.all([Api.call("staffList"), Api.call("courses"), Api.call("accounts")])).then(fresh(function (r) {
       clear(body);
       var people = r[0], courses = r[1], pending = r[2] || [];
+      S.courses = courses; S.me.pending = pending.length;
       var cname = {};
       courses.forEach(function (c) { cname[c.id] = c.nameTh || c.nameEn; });
       body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
@@ -1089,12 +1153,12 @@
               btn(t("staff.remove"), { "data-act": "remove-account", onclick: function () {
                 App.confirm({ title: t("staff.removeAccount"), text: t("staff.removeAccountText", { email: p.email }), ok: t("staff.remove"), danger: true }).then(function (ok) {
                   if (!ok) return;
-                  Api.call("removeAccount", { email: p.email }).then(fresh(function () { App.toast(t("staff.accountRemoved")); staffView(); }), function (e) { fail(msg, e); });
+                  Api.call("removeAccount", { email: p.email }).then(fresh(function () { App.toast(t("staff.accountRemoved")); staffView(S.param); }), function (e) { fail(msg, e); });
                 });
               } }, "btn-outline btn-sm btn-danger")])
           ]));
         });
-        body.appendChild(h("section", { class: "staff-pending" }, [h("h3", { text: t("staff.pending", { n: pending.length }) }),
+        body.appendChild(h("section", { class: "staff-pending", id: "staff-pending" }, [h("h3", { text: t("staff.pending", { n: pending.length }) }),
           h("p", { class: "hint", text: t("staff.pendingHint") }), plist]));
       }
       var list = h("div", { class: "staff-list" });
@@ -1110,14 +1174,14 @@
             btn(t("staff.inviteBtn"), { "data-act": "invite", onclick: function (ev) {
               var b = ev.currentTarget; busy(b, true);
               Api.call("saveStaff", { email: p.email, name: p.name, role: p.role, courses: (p.role === "manager" ? p.manages : p.courses) || [], invite: true }).then(fresh(function (r) {
-                if (r && r.invited) { App.toast(t("staff.inviteSent", { email: p.email })); staffView(); }
+                if (r && r.invited) { App.toast(t("staff.inviteSent", { email: p.email })); staffView(S.param); }
                 else { busy(b, false); App.toast(t("staff.inviteFailed")); }
               }), function (e) { busy(b, false); fail(msg, e); });
             } }, "btn-outline btn-sm"),
             btn(t("staff.remove"), { "data-act": "remove", onclick: function () {
               App.confirm({ title: t("staff.removePerson"), text: t("staff.removePersonText", { email: p.email }), ok: t("staff.remove"), danger: true }).then(function (ok) {
                 if (!ok) return;
-                Api.call("saveStaff", { email: p.email, role: "none" }).then(fresh(function () { App.toast(t("staff.personRemoved")); staffView(); }), function (e) { fail(msg, e); });
+                Api.call("saveStaff", { email: p.email, role: "none" }).then(fresh(function () { App.toast(t("staff.personRemoved")); staffView(S.param); }), function (e) { fail(msg, e); });
               });
             } }, "btn-outline btn-sm btn-danger")])
         ]));
@@ -1145,13 +1209,19 @@
         Api.call("saveStaff", { email: email.value.trim(), name: name.value.trim(), role: role.value, courses: picked, invite: inv })
           .then(fresh(function (r) {
             App.toast(t(r && r.mailFailed ? "staff.inviteFailed" : r && r.invited ? "staff.personSavedInvited" : "staff.personSaved"));
-            staffView();
+            staffView(S.param);
           }), function (e) { busy(save, false); fail(fmsg, e); });
       } }, [h("h3", { text: t("staff.addPerson") }), field(t("staff.email"), email), field(t("staff.personName"), name), field(t("staff.role"), role),
         h("fieldset", { class: "field" }, [h("legend", { text: t("staff.personCourses") }), h("p", { class: "hint", text: t("staff.personCoursesHint") }), boxes]),
         invite, fmsg, save]));
-      done("staff");
-    }), fresh(function (e) { clear(body); body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") })); body.appendChild(msg); fail(msg, e); done("staff"); }));
+      done("staff", param);
+      refreshSide();
+      if (param === "pending") {
+        var sec = document.getElementById("staff-pending");
+        if (sec) setTimeout(function () { sec.scrollIntoView({ block: "start" }); }, 0);
+        else body.insertBefore(h("p", { class: "notice", id: "staff-no-pending", text: t("dash.noPending") }), msg.nextSibling);
+      }
+    }), fresh(function (e) { clear(body); body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") })); body.appendChild(msg); fail(msg, e); done("staff", param); }));
   }
 
   /* ---------- candidates tab (#staff/exam/<id>/people): course list, invite codes, retake / extra time ---------- */

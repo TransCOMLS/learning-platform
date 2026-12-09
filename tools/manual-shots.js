@@ -53,7 +53,7 @@ async function open(o = {}) {
   await ctx.addInitScript(en => { try { localStorage.setItem("tl.lastBackup", String(Date.now())); if (en) localStorage.setItem("tl.lang", JSON.stringify("en")); } catch (e) { /* */ } }, EN);
   await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
     const st = document.createElement("style");
-    st.textContent = "#toast{display:none!important} .bottom-nav{display:none!important} body{padding-bottom:0!important} html.man-clip .site-header,html.man-clip .exam-bar.is-sticky,html.man-clip .staff-savebar{position:static!important}";
+    st.textContent = "#toast{display:none!important} .bottom-nav{display:none!important} body{padding-bottom:0!important} html.man-clip .site-header,html.man-clip .exam-bar.is-sticky,html.man-clip .staff-savebar,.dash-side{position:static!important}";
     document.head.appendChild(st);
   }));
   t.page = await ctx.newPage();
