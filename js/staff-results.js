@@ -108,6 +108,11 @@
 
   /* ---------- report tab ---------- */
   var TF = { t: "ถูก", f: "ผิด" };
+  /* a name in the page language, the other language as the fallback */
+  function loc(o, base) {
+    var th = String((o && o[base + "Th"]) || "").trim(), en = String((o && o[base + "En"]) || "").trim();
+    return App.lang && App.lang() === "en" ? (en || th) : (th || en);
+  }
   function dash(v) { return v === null || v === undefined || v === "" ? "—" : String(v); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -171,7 +176,7 @@
     var old = document.getElementById("print-sheet");
     if (old) old.remove();
     var secTitle = {};
-    r.sections.forEach(function (s) { secTitle[s.id] = s.titleTh || s.titleEn; });
+    r.sections.forEach(function (s) { secTitle[s.id] = loc(s, "title"); });
     var last = null, kids = [];
     r.questions.forEach(function (q) {
       if (q.sectionId !== last) { last = q.sectionId; kids.push(h("h3", { text: secTitle[q.sectionId] || "" })); }
@@ -183,7 +188,7 @@
       ]));
     });
     var sheet = h("div", { id: "print-sheet", class: "print-sheet" }, [
-      h("h1", { text: r.exam.titleTh || r.exam.titleEn }),
+      h("h1", { text: loc(r.exam, "title") }),
       h("p", { class: "print-who", text: p.name + (p.org ? " · " + p.org : "") }),
       h("p", { text: t("staff.rep.printTotal", { total: p.total, max: p.max, percent: p.percent, result: resultOf(p) }) }),
       h("p", { text: t("staff.rep.printWhen", { when: stamp(p.submittedAt) }) })
@@ -310,7 +315,7 @@
 
       body.appendChild(h("h3", { text: t("staff.rep.sections") }));
       body.appendChild(h("div", { id: "report-sections" }, [S.table([t("staff.rep.section"), t("staff.rep.mean"), t("staff.rep.full")],
-        r.sections.map(function (s) { return [s.titleTh || s.titleEn, dash(s.mean), s.max]; }))]));
+        r.sections.map(function (s) { return [loc(s, "title"), dash(s.mean), s.max]; }))]));
 
       var qOf = {};
       r.questions.forEach(function (q) { qOf[q.id] = q; });
