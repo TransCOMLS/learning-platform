@@ -965,9 +965,17 @@
         var cs = p.role === "admin" ? t("staff.allCourses") : (p.courses || []).map(function (id) { return cname[id] || id; }).join(", ") || t("staff.noCourse");
         list.appendChild(h("div", { class: "card staff-person", "data-email": p.email }, [
           h("p", { class: "staff-person-email", text: p.email }),
-          h("p", { class: "exam-meta", text: t(p.role === "admin" ? "staff.role.admin" : "staff.role.proctor") + " · " + cs + " · " + t(p.hasPassword ? "staff.pw.has" : "staff.pw.hasNot") }),
+          h("p", { class: "exam-meta", text: [t(p.role === "admin" ? "staff.role.admin" : "staff.role.proctor"), cs, t(p.hasPassword ? "staff.pw.has" : "staff.pw.hasNot"),
+            p.invitedAt ? t("staff.invited", { date: fmtTime(p.invitedAt) }) : ""].filter(Boolean).join(" · ") }),
           p.fixed ? h("p", { class: "hint", text: t("staff.fixed") }) : h("div", { class: "exam-actions" }, [
             btn(t("staff.edit"), { "data-act": "edit", onclick: function () { fillForm(p); } }, "btn-outline btn-sm"),
+            btn(t("staff.inviteBtn"), { "data-act": "invite", onclick: function (ev) {
+              var b = ev.currentTarget; busy(b, true);
+              Api.call("saveStaff", { email: p.email, name: p.name, role: p.role, courses: p.courses || [], invite: true }).then(fresh(function (r) {
+                if (r && r.invited) { App.toast(t("staff.inviteSent", { email: p.email })); staffView(); }
+                else { busy(b, false); App.toast(t("staff.inviteFailed")); }
+              }), function (e) { busy(b, false); fail(msg, e); });
+            } }, "btn-outline btn-sm"),
             btn(t("staff.remove"), { "data-act": "remove", onclick: function () {
               App.confirm({ title: t("staff.removePerson"), text: t("staff.removePersonText", { email: p.email }), ok: t("staff.remove"), danger: true }).then(function (ok) {
                 if (!ok) return;
@@ -982,6 +990,7 @@
       var name = input({ id: "st-name" });
       var role = h("select", { id: "st-role", class: "exam-input" }, [h("option", { value: "proctor", text: t("staff.role.proctor") }), h("option", { value: "admin", text: t("staff.role.admin") })]);
       var boxes = h("div", { class: "choice-list" }, courses.map(function (c) { return check("st-course-" + c.id, c.nameTh || c.nameEn); }));
+      var invite = check("st-invite", t("staff.invite"), true);
       var save = h("button", { type: "submit", id: "st-save", class: "btn btn-primary", text: t("staff.savePerson") });
       var fillForm = function (p) {
         email.value = p.email; name.value = p.name || ""; role.value = p.role;
@@ -992,11 +1001,15 @@
         ev.preventDefault();
         busy(save, true);
         var picked = courses.filter(function (c) { return document.getElementById("st-course-" + c.id).checked; }).map(function (c) { return c.id; });
-        Api.call("saveStaff", { email: email.value.trim(), name: name.value.trim(), role: role.value, courses: picked })
-          .then(fresh(function () { App.toast(t("staff.personSaved")); staffView(); }), function (e) { busy(save, false); fail(fmsg, e); });
+        var inv = document.getElementById("st-invite").checked;
+        Api.call("saveStaff", { email: email.value.trim(), name: name.value.trim(), role: role.value, courses: picked, invite: inv })
+          .then(fresh(function (r) {
+            App.toast(t(r && r.mailFailed ? "staff.inviteFailed" : r && r.invited ? "staff.personSavedInvited" : "staff.personSaved"));
+            staffView();
+          }), function (e) { busy(save, false); fail(fmsg, e); });
       } }, [h("h3", { text: t("staff.addPerson") }), field(t("staff.email"), email), field(t("staff.personName"), name), field(t("staff.role"), role),
         h("fieldset", { class: "field" }, [h("legend", { text: t("staff.personCourses") }), h("p", { class: "hint", text: t("staff.personCoursesHint") }), boxes]),
-        fmsg, save]));
+        invite, fmsg, save]));
       done("staff");
     }), fresh(function (e) { clear(body); body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") })); body.appendChild(msg); fail(msg, e); done("staff"); }));
   }

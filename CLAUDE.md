@@ -185,6 +185,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   submitting); code page links to `#login` (`#exam-to-login`). Staff page `#staff/staff`: `.staff-pending` "รออนุมัติ (n)" (make
   proctor / admin fills the form; remove); courses page `#staff-to-exam` for staff who are also examinees.
   Tests: `tests/unit/exam-accounts.js`, `tests/e2e/login.js`, exam/staff e2e.
+- Staff invites (owner 2026-12-09, before the 11 Dec pre-test): `saveStaff {invite:true}` mails `staffInviteMail_` (role, courses with
+  organiser + dates or "every course" for admins, sign-in steps — no code; "existing password" wording when set), stamps Staff `invitedAt`,
+  returns `{invited, mailFailed?}` (a failed mail never undoes the save). Staff page: `#st-invite` (ticked), list "เชิญแล้ว …" + `[data-act=invite]`.
+  Next (owner 2026-12-09, after the 15 Dec post-test): organisations (option ข.) — org managers create courses and add/remove proctors for
+  their own organisation's courses without an admin; design not written yet.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be

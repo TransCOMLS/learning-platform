@@ -79,4 +79,55 @@ check("staff sign-in code mail uses the same layout", () => {
   assert(/10 นาที/.test(m.body), "plain text kept");
 });
 
+/* ---------- staff invites (owner 2026-12-09: "the system emails the proctor invite") ---------- */
+check("saveStaff with invite: one mail to the proctor with role, course, organiser, dates and the sign-in link", () => {
+  const s = world();
+  const before = s.g.mails.length;
+  const r = s.call("saveStaff", { email: "Proc@Example.com", name: "คุมสอบ ทดสอบ", role: "proctor", courses: [s.courseId], invite: true }, s.admin);
+  eq(r.ok, true);
+  eq(r.data.invited, true);
+  eq(s.g.mails.length, before + 1);
+  const m = s.g.mails[s.g.mails.length - 1];
+  eq(m.to, "proc@example.com");
+  assert(/เชิญ/.test(m.subject) && /invit/i.test(m.subject), "Thai + English subject: " + m.subject);
+  for (const want of ["ผู้คุมสอบ", "Proctor", "หลักสูตรผู้ตัดสินว่ายน้ำลีลา", "Artistic Swimming Judges", "สมาคมสมมุติ",
+    "https://learn.prathaitranslation.com/#login", "คุมสอบ ทดสอบ"]) {
+    assert(m.htmlBody.includes(want), "html has " + want);
+    assert(m.body.includes(want), "plain text has " + want);
+  }
+  assert(/รับรหัสทางอีเมล/.test(m.body), "first-time steps: get a code by email");
+  assert(!/\b\d{6}\b/.test(m.body.replace(/https?:\S+/g, "")), "no sign-in code in the invite");
+  const row = s.call("staffList", {}, s.admin).data.find(p => p.email === "proc@example.com");
+  assert(row.invitedAt > 0, "invitedAt kept for the list");
+});
+
+check("saveStaff without invite sends nothing; removing never mails; an admin invite says all courses", () => {
+  const s = world();
+  const before = s.g.mails.length;
+  eq(s.call("saveStaff", { email: "a@example.com", role: "proctor", courses: [s.courseId] }, s.admin).data.invited, false);
+  eq(s.call("saveStaff", { email: "a@example.com", role: "none", invite: true }, s.admin).ok, true);
+  eq(s.g.mails.length, before, "no mail");
+  s.call("saveStaff", { email: "b@example.com", role: "admin", courses: [], invite: true }, s.admin);
+  const m = s.g.mails[s.g.mails.length - 1];
+  eq(m.to, "b@example.com");
+  assert(m.body.includes("ผู้ดูแลระบบ") && m.body.includes("ทุกหลักสูตร") && m.body.includes("every course"), "admin wording");
+});
+
+check("saveStaff invite: someone with a password is told to sign in with it; a failed mail is reported, the save stands", () => {
+  const s = world();
+  s.call("saveStaff", { email: "proc@example.com", role: "proctor", courses: [s.courseId] }, s.admin);
+  s.call("requestCode", { email: "proc@example.com" });
+  const v = s.call("verifyCode", { email: "proc@example.com", code: s.g.lastCode() }).data;
+  eq(s.call("setPassword", { password: "correct horse 1" }, v.token).ok, true);
+  s.call("saveStaff", { email: "proc@example.com", role: "proctor", courses: [s.courseId], invite: true }, s.admin);
+  const m = s.g.mails[s.g.mails.length - 1];
+  assert(/รหัสผ่านเดิม/.test(m.body) && /existing password/.test(m.body), "uses the existing password");
+  s.g.ctx.MailApp.sendEmail = () => { throw new Error("quota"); };
+  const r = s.call("saveStaff", { email: "c@example.com", role: "proctor", courses: [s.courseId], invite: true }, s.admin);
+  eq(r.ok, true);
+  eq(r.data.invited, false);
+  eq(r.data.mailFailed, true);
+  assert(s.call("staffList", {}, s.admin).data.some(p => p.email === "c@example.com"), "saved anyway");
+});
+
 run("unit/exam-mail");

@@ -13,7 +13,7 @@ const LAYOUT = {
   Attempts: ["id", "candidateId", "examId", "n", "startedAt", "dueAt", "submittedAt", "answers", "order", "auto", "manual", "total", "max", "result",
     "state", "leaves", "retake"],
   Grants: ["id", "candidateId", "examId", "kind", "minutes", "by", "at", "reason", "used"],
-  Staff: ["email", "role", "courses", "name", "addedBy", "addedAt"],
+  Staff: ["email", "role", "courses", "name", "addedBy", "addedAt", "invitedAt"],
   Log: ["at", "email", "action", "target", "detail"],
   ErrorLog: ["at", "ref", "action", "message", "stack"],
   _sessions: ["tokenHash", "email", "expiresAt"],
