@@ -26,7 +26,7 @@ function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.
 /* [text token, background token] as used in components */
 const PAIRS = [
   ["text", "bg"], ["text", "surface"], ["text", "bg-soft"], ["text-soft", "surface"], ["text-soft", "bg-soft"],
-  ["muted", "surface"], ["muted", "bg"], ["muted", "bg-soft"],
+  ["muted", "surface"], ["muted", "bg"], ["muted", "bg-soft"], ["muted", "accent-soft"], ["gold-text", "surface"], ["accent", "gold-soft"],
   ["accent", "surface"], ["accent", "bg"], ["accent", "accent-soft"], ["accent", "bg-soft"], ["on-accent", "accent"],
   ["gold-text", "surface"], ["gold-text", "gold-soft"], ["text", "gold-soft"], ["text-soft", "gold-soft"],
   ["error", "surface"], ["error", "error-soft"], ["success", "surface"], ["success", "bg"], ["success", "success-soft"],

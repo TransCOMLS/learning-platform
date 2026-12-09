@@ -116,23 +116,26 @@
   }
   function side() {
     var me = S.me, name = String(me.name || "").trim() || me.email;
-    var link = function (href, text, id) { return h("li", null, [h("a", { class: "dash-link", href: href, id: id || null, text: text })]); };
+    var ic = function (name) { return UI.navIcon(name, "dash-ic"); };
+    var link = function (href, text, id, icon) {
+      return h("li", null, [h("a", { class: "dash-link", href: href, id: id || null }, [ic(icon), h("span", { class: "dash-link-text", text: text })])]);
+    };
     var group = function (id, title, items) {
       if (!title) return h("div", { class: "dash-group dash-group-solo" }, [h("ul", null, items)]);
       return h("div", { class: "dash-group", role: "group", "aria-labelledby": "dash-g-" + id }, [
         h("p", { class: "dash-group-title", id: "dash-g-" + id, text: t(title) }), h("ul", null, items)]);
     };
     var maker = me.role === "admin" || me.role === "manager";
-    var courses = (S.courses || []).map(function (c) { return link("#staff/course/" + c.id, nm(c, "name")); });
-    if (maker) courses.push(link("#staff/new", t("staff.newCourse"), "dash-new-course"));
-    var groups = [group("overview", "", [link("#staff", t("dash.overview"), "dash-overview")])];
+    var courses = (S.courses || []).map(function (c) { return link("#staff/course/" + c.id, nm(c, "name"), null, "course"); });
+    if (maker) courses.push(link("#staff/new", t("staff.newCourse"), "dash-new-course", "newCourse"));
+    var groups = [group("overview", "", [link("#staff", t("dash.overview"), "dash-overview", "overview")])];
     if (courses.length) groups.push(group("courses", "dash.g.courses", courses));
-    if (me.role === "admin") groups.push(group("admin", "dash.g.admin", [link("#staff/staff", t("staff.people"), "staff-people-link"),
-      link("#staff/staff/pending", me.pending ? t("staff.pending", { n: me.pending }) : t("dash.pendingNav"), "dash-pending")]));
-    var acct = [link("#staff/profile", t("prof.title"), "staff-profile-link"),
-      link("#staff/password", t(me.hasPassword ? "staff.pw.change" : "staff.pw.set"), "staff-pw-link")];
-    if (me.examinee) acct.push(link("#exam", t("staff.toExam"), "staff-to-exam"));
-    acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "staff-logout", text: t("staff.logout"), onclick: logout })]));
+    if (me.role === "admin") groups.push(group("admin", "dash.g.admin", [link("#staff/staff", t("staff.people"), "staff-people-link", "people"),
+      link("#staff/staff/pending", me.pending ? t("staff.pending", { n: me.pending }) : t("dash.pendingNav"), "dash-pending", "pending")]));
+    var acct = [link("#staff/profile", t("prof.title"), "staff-profile-link", "profile"),
+      link("#staff/password", t(me.hasPassword ? "staff.pw.change" : "staff.pw.set"), "staff-pw-link", "password")];
+    if (me.examinee) acct.push(link("#exam", t("staff.toExam"), "staff-to-exam", "exam"));
+    acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "staff-logout", onclick: logout }, [ic("logout"), h("span", { class: "dash-link-text", text: t("staff.logout") })])]));
     groups.push(group("account", "dash.g.account", acct));
     return h("aside", { class: "dash-side" }, [
       h("div", { class: "dash-me" }, [h("span", { class: "dash-avatar", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }),

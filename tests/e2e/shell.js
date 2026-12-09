@@ -147,6 +147,11 @@ check("PC menu: groups open one at a time, close with Escape / outside click / a
   assert(await page.isVisible("#nav-drop-learn"));
   eq(await page.getAttribute("#nav-btn-learn", "aria-expanded"), "true");
   for (const r of ["lessons", "vocab", "placement", "progress"]) assert(await page.isVisible('#nav-drop-learn a[href="#' + r + '"]'), r);
+  { const items = await page.$$eval(".nav-drop .drop-link", (as) => as.map((a) => ({ svg: !!a.querySelector(".nav-ic svg"), desc: (a.querySelector(".nav-desc") || {}).textContent || "" })));
+    eq(items.length, 12, "twelve items in the drop-downs");
+    assert(items.every((x) => x.svg && x.desc.trim().length > 5), "every drop-down item has an icon and a description");
+    eq(await page.locator(".nav-group-btn .nav-ic-sm svg").count(), 3, "each group button has an icon");
+    eq((await page.textContent('#nav-drop-learn a[href="#lessons"] .nav-desc')).trim(), "สถานการณ์จริง บทสนทนา และแบบฝึก"); }
   await page.click("#nav-btn-exam");
   assert(await page.isHidden("#nav-drop-learn"), "one open at a time");
   assert(await page.isVisible('#nav-drop-exam a[href="#exam"]'));
@@ -180,6 +185,7 @@ check("PC menu: groups open one at a time, close with Escape / outside click / a
   eq((await page.textContent("#nav-btn-learn")).trim(), "เรียน");
   await page.click("#lang-btn");
   eq((await page.textContent("#nav-btn-learn")).trim(), "Learn");
+  eq((await page.textContent('#nav-drop-learn a[href="#lessons"] .nav-desc')).trim(), "Real situations, dialogues and practice", "descriptions follow the language");
   eq(page.errors.join("\n"), "");
   await ctx.close();
 });
@@ -201,7 +207,13 @@ check("more menu opens, closes with Escape and outside click, links work", async
   await page.click("#more-btn");
   assert(await page.isVisible("#more-menu"));
   eq(await page.getAttribute("#more-btn", "aria-expanded"), "true");
-  for (const g of ["learn", "exam", "help"]) assert(await page.isVisible('#more-menu .more-head[data-t="nav.group.' + g + '"]'), "heading " + g);
+  for (const g of ["learn", "exam", "help"]) {
+    assert(await page.isVisible('#more-menu .more-head [data-t="nav.group.' + g + '"]'), "heading " + g);
+    eq(await page.locator('#more-menu .more-head:has([data-t="nav.group.' + g + '"]) svg').count(), 1, "icon on heading " + g);
+  }
+  { const items = await page.$$eval("#more-menu .more-link", (as) => as.map((a) => ({ svg: !!a.querySelector(".nav-ic svg"), desc: (a.querySelector(".nav-desc") || {}).textContent || "" })));
+    eq(items.length, 9, "nine items in the more menu");
+    assert(items.every((x) => x.svg && x.desc.trim().length > 5), "every more-menu item has an icon and a description"); }
   assert(await page.isVisible('#more-menu a[href="#staff"]'), "staff link in the exam group");
   await page.keyboard.press("Escape");
   assert(await page.isHidden("#more-menu"));
