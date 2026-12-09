@@ -340,6 +340,38 @@ check("a proctor who is also an examinee gets a link to their exams", async () =
   await t.ctx.close();
 });
 
+check("adding a proctor emails the invite (ticked by default); untick = no mail; the list shows it and can send again", async () => {
+  let c1;
+  const t = await newPage({ as: OWNER, seed: t => { c1 = course(t); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/staff");
+  await viewIs(page, "staff");
+  eq(await page.isChecked("#st-invite"), true, "invite ticked by default");
+  await page.fill("#st-email", "inv1@example.com");
+  await page.check(`#st-course-${c1.id}`);
+  let n = t.s.g.mails.length;
+  await page.click("#st-save");
+  await page.waitForSelector('[data-email="inv1@example.com"]');
+  eq(t.s.g.mails.length, n + 1, "one invite");
+  eq(t.s.g.mails[n].to, "inv1@example.com");
+  const word = await page.evaluate(() => App.t("staff.invited", { date: "" }).trim());
+  assert((await page.textContent('[data-email="inv1@example.com"] .exam-meta')).includes(word), "list says invited");
+  await page.fill("#st-email", "inv2@example.com");
+  await page.uncheck("#st-invite");
+  n = t.s.g.mails.length;
+  await page.click("#st-save");
+  await page.waitForSelector('[data-email="inv2@example.com"]');
+  eq(t.s.g.mails.length, n, "no mail when unticked");
+  await page.click('[data-email="inv2@example.com"] [data-act="invite"]');
+  const sent = await page.evaluate(() => App.t("staff.inviteSent", { email: "inv2@example.com" }));
+  await page.waitForFunction(k => document.body.textContent.includes(k), sent);
+  eq(t.s.g.mails.length, n + 1, "sent from the list");
+  eq(t.s.g.mails[n].to, "inv2@example.com");
+  eq(t.s.g.ctx.staffOf_("inv2@example.com").courses, [], "role and courses unchanged by sending");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 check("admin adds and removes a proctor", async () => {
   let c1;
   const t = await newPage({ as: OWNER, seed: t => { c1 = course(t); } });

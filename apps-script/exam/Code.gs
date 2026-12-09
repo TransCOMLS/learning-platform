@@ -22,7 +22,7 @@ var SHEETS = {
   Attempts: ['id', 'candidateId', 'examId', 'n', 'startedAt', 'dueAt', 'submittedAt', 'answers', 'order', 'auto', 'manual', 'total', 'max', 'result',
     'state', 'leaves', 'retake'],
   Grants: ['id', 'candidateId', 'examId', 'kind', 'minutes', 'by', 'at', 'reason', 'used'],
-  Staff: ['email', 'role', 'courses', 'name', 'addedBy', 'addedAt'],
+  Staff: ['email', 'role', 'courses', 'name', 'addedBy', 'addedAt', 'invitedAt'],
   Log: ['at', 'email', 'action', 'target', 'detail'],
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
   _sessions: ['tokenHash', 'email', 'expiresAt'],
@@ -570,7 +570,7 @@ ACTIONS.staffList = { staff: true, roles: ['admin'], fn: function () {
   var boot = bootAdmins_();
   var l = table_('Staff').rows().filter(function (r) { return r.role === 'admin' || r.role === 'proctor'; }).map(function (r) {
     var e = normEmail_(r.email);
-    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1, hasPassword: hasPw_(e) };
+    return { email: e, role: boot.indexOf(e) > -1 ? 'admin' : r.role, courses: json_(r.courses, []), name: String(r.name || ''), fixed: boot.indexOf(e) > -1, hasPassword: hasPw_(e), invitedAt: Number(r.invitedAt) || 0 };
   });
   boot.forEach(function (e) {
     if (!l.some(function (x) { return x.email === e; })) l.unshift({ email: e, role: 'admin', courses: [], name: '', fixed: true, hasPassword: hasPw_(e) });
@@ -597,9 +597,75 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
     else t.insert(Object.assign(row, { addedBy: ctx.email, addedAt: now_() }));
   }
   if (role !== 'none' && table_('Accounts').get(email)) table_('Accounts').update(email, { approvedAt: now_() }); // a sign-up approved
-  log_(ctx.email, 'saveStaff', email, { role: role, courses: p.courses });
-  return {};
+  var out = { invited: false };
+  if (p.invite && role !== 'none') { // owner 2026-12-09: the system emails the invite; a failed mail never undoes the save
+    try {
+      var r = t.get(email);
+      MailApp.sendEmail(staffInviteMail_({ email: email, name: str_(r && r.name) }, role, role === 'admin' ? null : json_(r && r.courses, []), hasPw_(email)));
+      t.update(email, { invitedAt: now_() });
+      out.invited = true;
+    } catch (e) { out.mailFailed = true; }
+  }
+  log_(ctx.email, 'saveStaff', email, { role: role, courses: p.courses, invited: out.invited });
+  return out;
 } };
+
+/** Invite to a proctor / admin: role, their courses (name, organiser, dates; null = every course) and how to sign in. No code. */
+function staffInviteMail_(person, role, courseIds, hasPw) {
+  var link = SITE_ + '#login', admin = role === 'admin';
+  var roleTh = admin ? 'ผู้ดูแลระบบ' : 'ผู้คุมสอบ', roleEn = admin ? 'Administrator' : 'Proctor';
+  var courses = courseIds ? table_('Courses').rows().filter(function (c) { return courseIds.indexOf(String(c.id)) > -1; }) : [];
+  var lineTh = function (c) {
+    var d = mailDate_(day_(c.startDate), day_(c.endDate), true);
+    return (str_(c.nameTh) || str_(c.nameEn)) + (str_(c.organiser) ? ' (ผู้จัดอบรม: ' + str_(c.organiser) + ')' : '') + (d ? ' ' + d : '');
+  };
+  var lineEn = function (c) {
+    var d = mailDate_(day_(c.startDate), day_(c.endDate), false);
+    return (str_(c.nameEn) || str_(c.nameTh)) + (str_(c.organiser) ? ' (organiser: ' + str_(c.organiser) + ')' : '') + (d ? ', ' + d : '');
+  };
+  var allTh = 'ทุกหลักสูตร', allEn = 'every course';
+  var listTh = admin ? [allTh] : courses.length ? courses.map(lineTh) : ['ยังไม่ได้กำหนดหลักสูตร'];
+  var listEn = admin ? [allEn] : courses.length ? courses.map(lineEn) : ['no course yet'];
+  var rowsTh = [['บทบาท', roleTh]], rowsEn = [['Role', roleEn]];
+  listTh.forEach(function (x, i) { rowsTh.push([i ? '' : 'หลักสูตร', x]); });
+  listEn.forEach(function (x, i) { rowsEn.push([i ? '' : (listEn.length > 1 ? 'Courses' : 'Course'), x]); });
+  var stepsTh = hasPw ? 'เข้าสู่ระบบด้วยอีเมลนี้และรหัสผ่านเดิมของคุณ'
+    : 'ครั้งแรก: กด “รับรหัสทางอีเมล” ใส่อีเมลนี้ กรอกรหัส 6 หลักที่ได้รับทางอีเมล แล้วตั้งรหัสผ่าน ครั้งต่อไปใช้อีเมลกับรหัสผ่าน';
+  var stepsEn = hasPw ? 'Sign in with this email and your existing password.'
+    : 'First time: choose “Get a code by email”, enter this email, type the 6-digit code we email you, then set a password. ' +
+      'After that, sign in with your email and password.';
+  var dear = person.name || person.email;
+  var plain = function (rows) { return rows.map(function (r) { return (r[0] ? r[0] + ': ' : '    ') + r[1]; }).join('\n'); };
+  return {
+    to: person.email, name: MAIL_NAME_,
+    subject: 'คำเชิญเป็น' + roleTh + ' ระบบสอบ TransCOM · You are invited as ' + roleEn.toLowerCase(),
+    body: 'เรียน ' + dear + '\n\n' +
+      'คุณได้รับเชิญเป็น' + roleTh + 'ในระบบสอบ TransCOM Learning Platform\n' + plain(rowsTh) + '\n\n' +
+      'เข้าสู่ระบบที่ ' + link + '\n' + stepsTh + '\n\n' +
+      '———\n\n' +
+      'Dear ' + dear + ',\n\n' +
+      'You are invited as ' + roleEn.toLowerCase() + ' in the TransCOM Learning Platform exam system.\n' + plain(rowsEn) + '\n\n' +
+      'Sign in at ' + link + '\n' + stepsEn + '\n\n' +
+      'TransCOM Learning Platform',
+    htmlBody: mailLayout_({
+      preheader: 'คำเชิญเป็น' + roleTh + ' ระบบสอบ · You are invited as ' + roleEn.toLowerCase(),
+      title: 'คำเชิญเป็น' + roleTh,
+      blocks: [
+        mailP_('เรียน ' + h_(dear)),
+        mailP_('คุณได้รับเชิญเป็น' + roleTh + 'ในระบบสอบ TransCOM Learning Platform'),
+        mailRows_(rowsTh),
+        mailButton_('เข้าสู่ระบบ · Sign in', link),
+        mailP_(h_(stepsTh)),
+        mailP_('หรือเปิด <a href="' + h_(link) + '" style="color:#01417b">' + h_(link) + '</a>', true),
+        mailH2_('In English'),
+        mailP_('Dear ' + h_(dear) + ','),
+        mailP_('You are invited as ' + h_(roleEn.toLowerCase()) + ' in the TransCOM Learning Platform exam system.'),
+        mailRows_(rowsEn),
+        mailP_(h_(stepsEn))
+      ]
+    })
+  };
+}
 
 /** Ends every session of one email. */
 function dropSessions_(email) {
