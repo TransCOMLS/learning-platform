@@ -793,6 +793,51 @@ check("course page: delete-after date shown and editable; too early refused", as
   await t.ctx.close();
 });
 
+check("course page: staff edit name, organiser and dates; end before start refused; delete-after kept", async () => {
+  let c;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t, "หลักสูตรพิมพ์ผิด"); } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.waitForSelector("#course-edit-btn");
+  eq(await page.isVisible("#course-edit"), false, "form starts closed");
+  await page.click("#course-edit-btn");
+  eq(await page.inputValue("#ce-nameTh"), "หลักสูตรพิมพ์ผิด");
+  eq(await page.inputValue("#ce-end"), "2026-12-15");
+  await page.fill("#ce-end", "2026-12-01");
+  await page.click("#ce-save");
+  await page.locator("#course-edit .staff-error").waitFor();
+  eq(String(t.s.g.ctx.table_("Courses").get(c.id).endDate).slice(0, 10), "2026-12-15", "unchanged after a refusal");
+  await page.fill("#ce-nameTh", "หลักสูตรผู้ตัดสินว่ายน้ำลีลา");
+  await page.fill("#ce-organiser", "สมาคมแก้ไขแล้ว");
+  await page.fill("#ce-start", "2026-12-12");
+  await page.fill("#ce-end", "2026-12-16");
+  await page.click("#ce-save");
+  await page.waitForFunction(() => [...document.querySelectorAll("#page-staff h2")].some(e => /หลักสูตรผู้ตัดสินว่ายน้ำลีลา/.test(e.textContent)));
+  eq(await page.isVisible("#course-edit"), false, "form closes after saving");
+  const row = t.s.g.ctx.table_("Courses").get(c.id);
+  eq([row.nameTh, row.organiser, String(row.startDate).slice(0, 10), String(row.endDate).slice(0, 10), String(row.deleteAfter).slice(0, 10)],
+    ["หลักสูตรผู้ตัดสินว่ายน้ำลีลา", "สมาคมแก้ไขแล้ว", "2026-12-12", "2026-12-16", "2027-12-15"]);
+  assert(/สมาคมแก้ไขแล้ว/.test(await page.textContent("#page-staff")), "page shows the new organiser");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("course page: a proctor of the course can fix its details too", async () => {
+  let c;
+  const t = await newPage({ as: "p1@example.com", seed: t => {
+    c = course(t); t.s.call("saveStaff", { email: "p1@example.com", role: "proctor", courses: [c.id] }, t.admin);
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await page.click("#course-edit-btn");
+  await page.fill("#ce-organiser", "หน่วยงานผู้จัด");
+  await page.click("#ce-save");
+  await page.waitForFunction(() => document.getElementById("course-edit").hidden);
+  eq(t.s.g.ctx.table_("Courses").get(c.id).organiser, "หน่วยงานผู้จัด");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 check("course page: delete-after cannot go before today; a date within a week asks first", async () => {
   let c;
   const t = await newPage({ as: OWNER, seed: t => {

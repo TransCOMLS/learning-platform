@@ -185,6 +185,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   submitting); code page links to `#login` (`#exam-to-login`). Staff page `#staff/staff`: `.staff-pending` "รออนุมัติ (n)" (make
   proctor / admin fills the form; remove); courses page `#staff-to-exam` for staff who are also examinees.
   Tests: `tests/unit/exam-accounts.js`, `tests/e2e/login.js`, exam/staff e2e.
+- Course details (owner 2026-12-09): course page `#course-edit-btn` → `#course-edit` form (`ce-nameTh`, `ce-nameEn`, `ce-organiser`,
+  `ce-start`, `ce-end`) for anyone who can open the course (admins, its proctors; `saveCourse` + `need_` check); sends the saved
+  `deleteAfter` unchanged (left out, the server resets it to end + 1 year); hidden for archived courses.
 - Staff invites (owner 2026-12-09, before the 11 Dec pre-test): `saveStaff {invite:true}` mails `staffInviteMail_` (role, courses with
   organiser + dates or "every course" for admins, sign-in steps — no code; "existing password" wording when set), stamps Staff `invitedAt`,
   returns `{invited, mailFailed?}` (a failed mail never undoes the save). Staff page: `#st-invite` (ticked), list "เชิญแล้ว …" + `[data-act=invite]`.

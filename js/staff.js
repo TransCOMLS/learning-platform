@@ -236,8 +236,15 @@
       var c = list.filter(function (x) { return x.id === id; })[0];
       body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
       if (!c) { body.appendChild(msg); showError(msg, { code: "not_found" }); return done("course", id); }
-      body.appendChild(h("h2", { text: c.nameTh || c.nameEn }));
-      body.appendChild(h("p", { class: "exam-meta", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + (c.organiser ? " · " + c.organiser : "") }));
+      var title = h("h2"), meta = h("p", { class: "exam-meta" });
+      function head() {
+        title.textContent = c.nameTh || c.nameEn;
+        meta.textContent = t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + (c.organiser ? " · " + c.organiser : "");
+      }
+      head();
+      body.appendChild(title);
+      body.appendChild(meta);
+      if (c.state !== "archived") body.appendChild(editCourseCard(c, head));
       body.appendChild(msg);
       body.appendChild(regCard(c));
       body.appendChild(keepCard(c));
@@ -249,6 +256,35 @@
       (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); body.appendChild(box); fn(box, c); });
       done("course", id);
     }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
+  }
+  /* Fix a typo in the name, organiser or dates after saving (owner 2026-12-09). Anyone who can open the course (admins, its proctors — the server checks); the delete-after date is sent
+     unchanged (left out, the server would reset it to end + 1 year). */
+  function editCourseCard(c, onSaved) {
+    var msg = slot();
+    var f = {
+      nameTh: input({ id: "ce-nameTh", value: c.nameTh || "" }), nameEn: input({ id: "ce-nameEn", lang: "en", value: c.nameEn || "" }),
+      organiser: input({ id: "ce-organiser", value: c.organiser || "" }),
+      start: input({ id: "ce-start", type: "date", value: c.startDate || "" }), end: input({ id: "ce-end", type: "date", value: c.endDate || "" })
+    };
+    var save = h("button", { type: "submit", id: "ce-save", class: "btn btn-primary", text: t("staff.edit.save") });
+    var form = h("form", { id: "course-edit", class: "card staff-form", hidden: true, novalidate: true, onsubmit: function (ev) {
+      ev.preventDefault();
+      clear(msg); busy(save, true);
+      Api.call("saveCourse", { course: { id: c.id, nameTh: f.nameTh.value, nameEn: f.nameEn.value, organiser: f.organiser.value,
+        startDate: f.start.value, endDate: f.end.value, deleteAfter: c.deleteAfter } })
+        .then(function (r) {
+          busy(save, false);
+          ["nameTh", "nameEn", "organiser", "startDate", "endDate", "deleteAfter"].forEach(function (k) { c[k] = r[k]; });
+          onSaved(); close(); App.toast(t("staff.edit.saved"));
+        }, function (e) { busy(save, false); fail(msg, e); });
+    } }, [h("h3", { text: t("staff.edit.title") }), h("p", { class: "hint", text: t("staff.edit.hint") }),
+      field(t("staff.nameTh"), f.nameTh), field(t("staff.nameEn"), f.nameEn), field(t("staff.organiser"), f.organiser),
+      h("div", { class: "staff-row" }, [field(t("staff.start"), f.start), field(t("staff.end"), f.end)]), msg, save]);
+    var toggle = btn(t("staff.edit.open"), { id: "course-edit-btn", "aria-expanded": "false", "aria-controls": "course-edit", onclick: function () {
+      if (form.hidden) { form.hidden = false; toggle.setAttribute("aria-expanded", "true"); f.nameTh.focus(); } else close();
+    } }, "btn-outline");
+    function close() { form.hidden = true; clear(msg); toggle.setAttribute("aria-expanded", "false"); }
+    return h("div", { class: "staff-new" }, [toggle, form]);
   }
   /* Registration ahead (owner 2026-12-08): one public link per course; people register once and keep their own code. */
   function regLink(code) { return location.origin + location.pathname + "?reg=" + encodeURIComponent(code) + "#exam"; }
