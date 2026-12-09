@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam system manual</title>
+<!-- Source of docs/manual/exam-manual-en.pdf. Pictures: node tools/manual-shots.js --en · PDF: node tools/make-manual.js --en -->
+<style>
+@font-face { font-family: "TH Sarabun New"; src: url("../../css/fonts/th-sarabun-new-400.woff2") format("woff2"); font-weight: 400 500; }
+@font-face { font-family: "TH Sarabun New"; src: url("../../css/fonts/th-sarabun-new-700.woff2") format("woff2"); font-weight: 600 900; }
+@font-face { font-family: "Ekkamai Vibe"; src: url("../../css/fonts/ekkamai-vibe-900.woff2") format("woff2"); font-weight: 700 900;
+  unicode-range: U+0000-007F, U+0E00-0E7F, U+2000-206F; }
+@page { size: A4; margin: 16mm 16mm 18mm; }
+@page :first { margin: 0; }
+:root { --navy: #01417b; --gold: #c9a040; --gold-text: #7a5710; --gold-soft: #fbf5e6; --red: #d62828; --line: #d8dee8; --ink: #1b2430; --muted: #556070; }
+* { box-sizing: border-box; }
+html { background: #fff; }
+body { margin: 0; font-family: "TH Sarabun New", Sarabun, sans-serif; font-size: 16.5pt; line-height: 1.32; color: var(--ink); background: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media screen { body { max-width: 210mm; margin: 0 auto; padding: 0 16mm; } .cover { margin: 0 -16mm; } }
+h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0; }
+h2 { font-size: 30pt; padding-bottom: 6pt; border-bottom: 3px solid var(--gold); margin-bottom: 10pt; }
+h2 .no { color: var(--gold-text); margin-right: 8pt; }
+h3 { font-size: 21pt; margin: 16pt 0 6pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+b, strong { color: var(--navy); }
+.chapter { break-before: page; }
+.lead { font-size: 18pt; color: var(--muted); }
+
+/* cover */
+.cover { height: 297mm; background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; position: relative; border-bottom: 10mm solid var(--gold); }
+.cover img { width: 62mm; height: 62mm; padding: 5mm; background: #fff; border-radius: 50%; }
+.cover .brand { font-family: "Ekkamai Vibe", "TH Sarabun New", sans-serif; font-weight: 900; font-size: 22pt; letter-spacing: .5pt; margin-top: 8mm; color: #f1d98f; }
+.cover h1 { color: #fff; font-size: 50pt; margin-top: 6mm; }
+.cover .sub { font-size: 21pt; margin-top: 3mm; opacity: .92; }
+.cover .for { margin-top: 14mm; font-size: 17pt; line-height: 1.5; border-top: 1px solid rgba(255,255,255,.35); padding-top: 6mm; }
+.cover .date { position: absolute; bottom: 14mm; font-size: 15pt; opacity: .85; }
+
+/* contents */
+.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+.toc li { display: flex; gap: 10pt; align-items: baseline; padding: 6pt 0; border-bottom: 1px dotted var(--line); font-size: 19pt; }
+.toc li span:first-child { color: var(--gold-text); font-weight: 700; min-width: 20pt; }
+.toc li small { color: var(--muted); font-size: 15pt; margin-left: auto; text-align: right; }
+
+/* boxes */
+.note, .tip, .warn { border-radius: 8pt; padding: 7pt 11pt; margin: 9pt 0; break-inside: avoid; }
+.note { background: #eef3f9; border-left: 5pt solid var(--navy); }
+.tip { background: var(--gold-soft); border-left: 5pt solid var(--gold); }
+.warn { background: #fdeeee; border-left: 5pt solid var(--red); }
+.note p:last-child, .tip p:last-child, .warn p:last-child { margin: 0; }
+.tag { display: inline-block; font-weight: 700; margin-right: 4pt; }
+.tip .tag { color: var(--gold-text); }
+.warn .tag { color: var(--red); }
+
+/* role table */
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 15.5pt; break-inside: avoid; }
+th, td { border: 1px solid var(--line); padding: 5pt 7pt; vertical-align: top; text-align: left; }
+th { background: var(--navy); color: #fff; font-weight: 700; }
+tr:nth-child(even) td { background: #f6f8fb; }
+
+/* figure + numbered steps */
+.step { display: grid; gap: 12pt; margin: 10pt 0 14pt; break-inside: avoid; align-items: start; }
+.step.phone { grid-template-columns: 62mm 1fr; }
+.step.wide { grid-template-columns: 1fr; }
+.step.half { grid-template-columns: 1fr 1fr; }
+figure { margin: 0; }
+figure img { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 6pt; background: #fff; }
+.step.phone figure img { width: 62mm; }
+.step.wide figure img { margin: 0 auto; max-height: 150mm; }
+.step.wide.tall figure img { max-height: 165mm; }
+.step:has(+ ol.n), .step:has(+ p) { break-after: avoid; }
+h3 + .step, h3 + p { break-before: avoid; }
+figcaption { font-size: 13.5pt; color: var(--muted); margin-top: 3pt; text-align: center; }
+ol.n { list-style: none; padding: 0; margin: 0; counter-reset: n; }
+ol.n > li { position: relative; padding-left: 30pt; margin-bottom: 6pt; counter-increment: n; }
+ol.n > li::before { content: counter(n); position: absolute; left: 0; top: 1pt; width: 21pt; height: 21pt; border-radius: 50%; background: var(--red); color: #fff;
+  font-weight: 700; font-size: 14pt; line-height: 21pt; text-align: center; }
+ol.n.cols { columns: 2; column-gap: 16pt; }
+ol.n.cols > li { break-inside: avoid; }
+ul.plain { margin: 0 0 7pt; padding-left: 18pt; }
+ul.plain li { margin-bottom: 3pt; }
+.kbd { display: inline-block; border: 1.5px solid var(--navy); color: var(--navy); border-radius: 5pt; padding: 0 5pt; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.kbd.fill { background: var(--navy); color: #fff; }
+.flow { display: flex; flex-wrap: wrap; gap: 5pt; align-items: center; margin: 8pt 0 10pt; font-size: 15.5pt; }
+.flow span { background: #eef3f9; border: 1px solid #c7d4e6; border-radius: 20pt; padding: 1pt 10pt; }
+.flow i { color: var(--gold-text); font-style: normal; font-weight: 700; }
+.faq dt { font-weight: 700; color: var(--navy); margin-top: 9pt; break-after: avoid; }
+.faq dd { margin: 2pt 0 0 0; padding-left: 12pt; border-left: 3pt solid var(--gold); }
+.back { break-before: page; }
+@font-face { font-family: "Sarabun"; src: url("../../css/fonts/sarabun-400-latin.woff2") format("woff2"); font-weight: 400 500; }
+@font-face { font-family: "Sarabun"; src: url("../../css/fonts/sarabun-700-latin.woff2") format("woff2"); font-weight: 600 900; }
+body { font-family: Sarabun, "TH Sarabun New", sans-serif; font-size: 11pt; line-height: 1.45; }
+h2 { font-size: 21pt; } h3 { font-size: 14pt; } .lead { font-size: 12pt; }
+.cover h1 { font-size: 34pt; } .cover .sub { font-size: 14pt; } .cover .for { font-size: 11.5pt; } .cover .date { font-size: 10.5pt; }
+.cover .brand { font-size: 16pt; }
+.toc li { font-size: 12.5pt; } .toc li small { font-size: 10pt; }
+table, .flow { font-size: 10.5pt; } figcaption { font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <img src="../../img/crest-480.png" alt="Platform crest">
+  <div class="brand">TransCOM Learning Platform</div>
+  <h1>Exam System Manual</h1>
+  <div class="sub">For examinees, proctors, course managers and administrators</div>
+  <div class="for">learn.prathaitranslation.com/#exam<br>Follow the pictures step by step — the numbers in the red circles match the numbers in the text</div>
+  <div class="date">December 2026 edition</div>
+</section>
+
+<section class="toc chapter">
+  <h2>Contents</h2>
+  <ol>
+    <li><span>1</span>The exam system and its roles <small>who can do what</small></li>
+    <li><span>2</span>Signing in <small>everyone</small></li>
+    <li><span>3</span>For examinees <small>enter the code, take the exam, submit, see the result</small></li>
+    <li><span>4</span>For course managers <small>create courses, build the team, registration in advance</small></li>
+    <li><span>5</span>For proctors <small>exam, settings, examinees, live, marking, report</small></li>
+    <li><span>6</span>For administrators <small>add staff and give roles</small></li>
+    <li><span>7</span>Questions and troubleshooting <small>exam day</small></li>
+  </ol>
+  <div class="note" style="margin-top:18pt">
+    <p><span class="tag">Reading the pictures</span> The pictures are real screens of the system (names and emails in them are made up).
+    Red frames and numbered circles point to the buttons or fields you use, numbered in the order you use them.</p>
+  </div>
+  <div class="tip">
+    <p><span class="tag">Any device</span> The system works on phones, tablets and computers in a web browser (Chrome, Safari, Edge); nothing to install.
+    Examinee pictures are from a phone; staff pictures are from a computer, which suits the management work better.</p>
+  </div>
+  <div class="note">
+    <p><span class="tag">Language</span> The pictures show the site in English. Press <b>EN</b> / <b>ไทย</b> at the top of any page to switch the whole site;
+    a Thai edition of this manual is in the <b>Exams</b> menu as well.</p>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="chapter">
+  <h2><span class="no">1</span>The exam system and its roles</h2>
+  <p class="lead">The exam system runs pre-training and post-training tests online. Examinees take the exam on the web; the system keeps the time, saves answers automatically, marks objective questions at once and builds the report.</p>
+
+  <h3>How the work is organised</h3>
+  <div class="flow"><span>Course</span><i>→</i><span>Exam (pre-test / post-test)</span><i>→</i><span>Part</span><i>→</i><span>Question</span></div>
+  <ul class="plain">
+    <li>A <b>course</b> is one training event, e.g. “Artistic Swimming Judges”. It has one list of examinees, used for every exam in the course.</li>
+    <li>An <b>exam</b> is one set of questions with its own time limit, pass mark and state (Draft → Open → Closed).</li>
+    <li>An <b>exam code</b>: one per person, valid for both the pre-test and the post-test.</li>
+  </ul>
+
+  <h3>Roles</h3>
+  <table>
+    <tr><th style="width:24%">Role</th><th style="width:26%">Sees</th><th>Can do</th></tr>
+    <tr><td><b>Administrator</b></td><td>Every course</td><td>Everything, including adding staff, giving roles and approving self sign-ups</td></tr>
+    <tr><td><b>Course manager</b></td><td>Only their organisation's courses</td><td>Create courses, edit details, cancel / reopen, add or remove team members, and everything a proctor does</td></tr>
+    <tr><td><b>Proctor</b></td><td>Only the courses assigned to them</td><td>Create and edit exams, settings, open / close exams, add or remove examinees, send codes, watch live, mark, see reports</td></tr>
+    <tr><td><b>Examinee</b></td><td>The exams of courses they are listed in</td><td>Take exams, submit answers, see results (if the course shows them)</td></tr>
+  </table>
+
+  <h3>The overall order of work</h3>
+  <ol class="n">
+    <li>The <b>administrator</b> sets up the course managers (chapter 6)</li>
+    <li>The <b>course manager</b> creates the course and enters the proctors' emails; the system emails them an invite (chapter 4)</li>
+    <li>The <b>proctor</b> creates the exams, adds the questions, sets them up, adds examinees and sends codes (chapter 5)</li>
+    <li>On exam day the proctor presses <span class="kbd">Open exam</span>; examinees enter their codes and take the exam (chapter 3) while the proctor watches the <b>Live</b> tab</li>
+    <li>Afterwards: <span class="kbd">Close exam</span>, mark the written answers, then download the report</li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section class="chapter">
+  <h2><span class="no">2</span>Signing in</h2>
+  <p>Everyone uses the same page: menu <b>Exams</b> → <b>Sign in</b> (or open learn.prathaitranslation.com/#login). The system takes you to the page for your role:
+  staff to the proctor page, examinees to their list of exams.</p>
+  <div class="step phone">
+    <figure><img src="img-en/e-login.png" alt="Sign-in page"><figcaption>The sign-in page</figcaption></figure>
+    <div>
+      <ol class="n">
+        <li>Enter your <b>Email</b></li>
+        <li>Enter your <b>Password</b></li>
+        <li>Press <span class="kbd fill">Sign in</span></li>
+        <li>First time (no password yet) or <b>forgot your password</b>? Press <span class="kbd">Get a code by email</span>. The system emails a 6-digit code;
+          enter it within 10 minutes, then set a new password (at least 8 characters)</li>
+      </ol>
+      <div class="tip"><p><span class="tag">No email?</span> Look in the Spam/Junk folder first. The code arrives within about a minute.</p></div>
+      <div class="note"><p><span class="tag">Staff, first time</span> When you get the invite email, press <b>Get a code by email</b> with the invited email address and set a password. Next time, just use email + password.</p></div>
+      <div class="note"><p><span class="tag">Self sign-up</span> People who sign up on their own without a role see “Waiting for approval” until an administrator adds them to a course.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="chapter">
+  <h2><span class="no">3</span>For examinees</h2>
+  <p class="lead">Examinees get an <b>exam code</b> by email (e.g. AB2C-3D4E), or register in advance to get one themselves, then open learn.prathaitranslation.com/#exam</p>
+
+  <h3>3.1 Enter your exam code</h3>
+  <div class="step phone">
+    <figure><img src="img-en/e-code.png" alt="Exam code page"></figure>
+    <div>
+      <ol class="n">
+        <li>Enter the <b>Exam code</b> from the email (or open the link in the email, which fills it in for you)</li>
+        <li>Press <span class="kbd fill">Enter</span></li>
+      </ol>
+      <div class="tip"><p><span class="tag">Language</span> Show the questions in Thai, English or both with the language buttons at the top (<b>ไทย</b> · <b>English</b> · <b>ไทย + EN</b>).</p></div>
+      <div class="note"><p>If you have already set a password, use <b>Sign in with email and password</b> instead; no code needed.</p></div>
+    </div>
+  </div>
+
+  <h3>3.2 Set a password (first time only)</h3>
+  <div class="step phone">
+    <figure><img src="img-en/e-account.png" alt="Set a password"></figure>
+    <div>
+      <p>After your first code, the system asks you to set a password, so next time you can sign in with your email and password (your name and organisation are filled in already; you can change them).</p>
+      <ol class="n">
+        <li>Choose a <b>Password</b> of at least 8 characters</li>
+        <li>Type it again in <b>Confirm password</b></li>
+        <li>Press <span class="kbd fill">Save and go to my exams</span></li>
+      </ol>
+      <div class="note"><p>If you have an exam in progress, the system lets you finish it first and asks for the password after you submit.</p></div>
+    </div>
+  </div>
+
+  <h3>3.3 Choose the exam and read the instructions</h3>
+  <div class="step half">
+    <figure><img src="img-en/e-list.png" alt="List of exams"><figcaption>The course's exams</figcaption></figure>
+    <figure><img src="img-en/e-notice.png" alt="Instructions before starting"><figcaption>Before you start</figcaption></figure>
+  </div>
+  <ol class="n">
+    <li>Left: press <span class="kbd fill">Start</span> on the exam you want (an exam not open yet shows <b>Waiting to open</b>; the page checks again every minute and the button appears once it opens)</li>
+    <li>Right: read the instructions, the time allowed and the number of questions, then press <span class="kbd fill">Start the exam</span>. <b>The clock starts when you press it.</b></li>
+  </ol>
+
+  <h3>3.4 Take the exam</h3>
+  <div class="step phone">
+    <figure><img src="img-en/e-take.png" alt="Taking the exam"></figure>
+    <div>
+      <ol class="n">
+        <li><b>Time left</b> stays at the top. When time is up, your answers are sent automatically.</li>
+        <li>The <b>question numbers</b>: press one to jump to any question; answered questions are dark.</li>
+        <li>Answer each question — single choice, true/false, multiple answers, a number, a short answer or a written answer.</li>
+      </ol>
+      <div class="tip"><p><span class="tag">Saved automatically</span> Every answer is saved at once (“Saved”); there is no save button. If the internet drops, stay on the page and carry on; the answers are sent when it comes back.</p></div>
+      <div class="warn"><p><span class="tag">Don't switch screens</span> The system counts how many times you leave the exam page, and the proctor sees that number.</p></div>
+    </div>
+  </div>
+
+  <h3>3.5 Next part and submitting</h3>
+  <div class="step half">
+    <figure><img src="img-en/e-next.png" alt="Next part"><figcaption>At the end of each part</figcaption></figure>
+    <figure><img src="img-en/e-confirm.png" alt="Confirm submitting"><figcaption>Confirming the submission</figcaption></figure>
+  </div>
+  <ol class="n">
+    <li>Left: at the end of each part press <span class="kbd fill">Next part</span> (go back with <b>Previous part</b>). The last part has <span class="kbd fill">Submit answers</span> instead.</li>
+    <li>Right: confirm with <span class="kbd fill">Submit answers</span>. <b>Answers can't be changed after submitting.</b> Wait for the tick “Answers uploaded”; don't close the window before that.</li>
+  </ol>
+  <div class="note"><p>If a cross appears (sending failed), your answers are still on the device. Check the internet and press Submit again.</p></div>
+
+  <h3>3.6 Your result</h3>
+  <div class="step phone">
+    <figure><img src="img-en/e-result.png" alt="Your result"></figure>
+    <div>
+      <p>After submitting, the result shows at once. Written answers that the proctor still has to mark show as <b>Written answers not marked yet</b>.</p>
+      <p>Each course chooses whether to show scores and answers. If not, examinees see only that their answers were submitted.</p>
+      <div class="tip"><p><span class="tag">Closed the page or changed device?</span> Open /#exam again and enter the <b>same code</b> (or sign in). You go back to where you were; the clock keeps running.</p></div>
+    </div>
+  </div>
+
+  <h3>3.7 Registering in advance (if the course offers it)</h3>
+  <div class="step phone">
+    <figure><img src="img-en/e-reg.png" alt="Registering in advance"></figure>
+    <div>
+      <p>The course may send a <b>registration link</b> by LINE group or email. Open the link, then:</p>
+      <ol class="n">
+        <li>Enter your <b>full name</b></li>
+        <li>Enter an <b>email</b> you really use</li>
+        <li>Enter your <b>organisation</b> (if any) and press <span class="kbd fill">Register</span></li>
+      </ol>
+      <p>The system shows <b>your personal code</b> on the screen and emails it. Use it for every exam of the course.</p>
+      <div class="note"><p>An email can register only once. If it is already registered, enter your code, or press <b>Send a new code to this email</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="chapter">
+  <h2><span class="no">4</span>For course managers</h2>
+  <p class="lead">Course managers see only their own courses. They create new courses, build the team, and can do everything a proctor does (chapter 5).</p>
+
+  <h3>4.1 The courses page</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-courses.png" alt="List of courses"></figure>
+  </div>
+  <ol class="n">
+    <li>The side menu shows your name, email and role, with <b>Overview</b> · <b>Courses</b> · <b>System</b> (administrators only) · <b>My account</b> (set a password) and <b>Sign out</b> (on a phone the menu is a row of buttons at the top that scrolls sideways)</li>
+    <li>Press <span class="kbd fill">Create a new course</span> to open the form (existing courses are listed below; press a name to manage it)</li>
+  </ol>
+
+  <h3>4.2 Create a course with its team</h3>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-new-course.png" alt="Create a new course"></figure>
+  </div>
+  <ol class="n">
+    <li>Enter the course name (Thai / English) and the organiser</li>
+    <li>Enter the <b>start date</b> and <b>end date</b> (the system sets the data-deletion date to 1 year after the end date)</li>
+    <li><b>Course managers</b> — emails of people who share the work, one a line (you are one already; don't add yourself)</li>
+    <li><b>Proctors</b> — emails, one a line (the page checks the email format before saving)</li>
+    <li>Press <span class="kbd fill">Save course</span>. With <b>Email an invite</b> ticked, everyone on the lists gets an email with their role and how to sign in</li>
+  </ol>
+
+  <h3>4.3 Course overview and editing the details</h3>
+  <div class="step half">
+    <figure><img src="img-en/s-course-top.png" alt="Top of the course page"><figcaption>Top of the course page</figcaption></figure>
+    <figure><img src="img-en/s-course-edit.png" alt="Edit course details"><figcaption>The edit form</figcaption></figure>
+  </div>
+  <ol class="n">
+    <li>Left: press <span class="kbd">Edit course details</span> · Right: change the course names and organiser</li>
+    <li>Change the start and end dates</li>
+    <li>Press <span class="kbd fill">Save changes</span></li>
+  </ol>
+
+  <h3>4.4 Create the exams (pre-test / post-test)</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-course-exams.png" alt="Create an exam"></figure>
+  </div>
+  <ol class="n">
+    <li>Choose <b>Pre-test</b> or <b>Post-test</b> and give the exam a name</li>
+    <li>Press <span class="kbd fill">Create exam</span>, then press the exam's name to add questions (chapter 5)</li>
+  </ol>
+
+  <h3>4.5 The course team</h3>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-team.png" alt="Course team"></figure>
+  </div>
+  <ol class="n cols">
+    <li><span class="kbd">Email invite</span> sends that person the sign-in steps again</li>
+    <li><span class="kbd">Delete</span> removes them from <b>this course only</b>; their other courses stay</li>
+    <li>To add someone: enter the <b>email</b> (and name, if you like)</li>
+    <li>Choose the <b>role</b>: Course manager or Proctor (an email already in the team with a new role = change of role)</li>
+    <li>Press <span class="kbd fill">Add to the team</span></li>
+  </ol>
+
+  <h3>4.6 Registration in advance</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-reg.png" alt="Registration in advance"></figure>
+  </div>
+  <ol class="n">
+    <li>Tick <b>Open registration</b>, then press <span class="kbd">Copy link</span> and send it to the participants. You may set a closing time (optional).
+      · <span class="kbd">Make a new link</span> stops the old link at once (people already registered keep their codes)</li>
+  </ol>
+  <p>Self-registered people appear on the <b>Examinees</b> tab marked <b>Self-registered</b> and <b>To confirm</b>; a proctor checks them and presses <span class="kbd">Confirm</span>.</p>
+
+  <h3>4.7 Cancelling a course</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-cancel.png" alt="Cancel the course"></figure>
+  </div>
+  <ol class="n">
+    <li>Press <span class="kbd">Cancel the course</span> and confirm. Examinees can no longer take its exams; the data is kept until the deletion date,
+      and <span class="kbd">Reopen the course</span> works until then.</li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section class="chapter">
+  <h2><span class="no">5</span>For proctors</h2>
+  <p class="lead">Open the course page → press the exam's name. It has 6 tabs: Exam · Settings · Examinees · Live · Marking · Report</p>
+  <div class="flow"><span>Add questions</span><i>→</i><span>Preview</span><i>→</i><span>Settings</span><i>→</i><span>Add names + send codes</span><i>→</i><span>Open exam</span><i>→</i><span>Live</span><i>→</i><span>Close exam</span><i>→</i><span>Marking</span><i>→</i><span>Report</span></div>
+
+  <h3>5.1 Exam tab — adding and editing questions</h3>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-editor.png" alt="Editing the exam"></figure>
+  </div>
+  <ol class="n">
+    <li>The exam's tabs</li>
+    <li><span class="kbd">Import questions from Excel</span> for many questions at once (see 5.2)</li>
+    <li>Each question: choose the <b>question type</b>, the points, the Thai/English question, the options and the answer · <b>up/down</b> buttons move it, <b>Delete</b> removes it</li>
+  </ol>
+  <table>
+    <tr><th style="width:22%">Question type</th><th>How it is marked</th></tr>
+    <tr><td>Single choice</td><td>Marked at once</td></tr>
+    <tr><td>True/false</td><td>Marked at once</td></tr>
+    <tr><td>Multiple answers</td><td>Marked at once (all the right options and no others)</td></tr>
+    <tr><td>Number</td><td>Marked at once; a tolerance is allowed, e.g. 7.5±0.5</td></tr>
+    <tr><td>Short answer</td><td>Compared with the accepted answers (several separated by |); proctors can change the points on the Marking tab</td></tr>
+    <tr><td>Written</td><td>Proctors give the points on the <b>Marking</b> tab; you can add a marking guide</td></tr>
+  </table>
+  <div class="step wide">
+    <figure><img src="img-en/s-editor-save.png" alt="Saving the exam" style="max-height:40mm"></figure>
+  </div>
+  <ol class="n">
+    <li><span class="kbd">Preview exam</span> shows it as examinees see it; check that pictures and videos appear</li>
+    <li><span class="kbd fill">Save exam</span> — <b>press it after every change</b>. This bar stays at the bottom of the screen.</li>
+  </ol>
+
+  <h3>5.2 Importing questions from Excel</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-import.png" alt="Importing questions"></figure>
+  </div>
+  <ol class="n">
+    <li><b>Choose a question file</b> (.xlsx or .csv). It is checked at once; any row with a problem is reported by its row number in the file</li>
+    <li>No file yet? Press <span class="kbd">Download the question template (.xlsx)</span> and fill in 1 row = 1 question (delete the example rows first · point at a column heading for help · the “วิธีกรอก” sheet explains the answer formats)</li>
+    <li>Or copy from the header row in Excel / Google Sheets, paste it, and press <span class="kbd">Check rows</span></li>
+  </ol>
+  <p>When the check passes, press <b>Add … questions to this exam</b>, then <span class="kbd fill">Save exam</span>.</p>
+
+  <h3>5.3 Settings tab — time, pass mark, opening and closing</h3>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-settings.png" alt="Settings"></figure>
+  </div>
+  <ol class="n">
+    <li><b>Time allowed (minutes)</b> · stop taking answers automatically (optional) · pass mark · show the score / answers after submitting · shuffle questions and options</li>
+    <li>Press <span class="kbd fill">Save settings</span></li>
+    <li>On exam day press <span class="kbd fill">Open exam</span>. Once open, <b>questions, options and parts can no longer be changed</b> (only the answer keys and points) · after the exam press <span class="kbd">Close exam</span></li>
+  </ol>
+  <div class="tip"><p><span class="tag">Shared code (backup plan)</span> Below opening and closing is <b>Turn on shared code</b>, for examinees who didn't get their email. The code is shown once:
+    write it on the board. Examinees enter it and type their own name and email. After the exam, <b>Confirm</b> these people on the Examinees tab.</p></div>
+
+  <h3>5.4 Examinees tab — adding names</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-people-add.png" alt="Adding names"></figure>
+  </div>
+  <ol class="n">
+    <li><b>Choose an Excel file</b> with the names (your own file is fine: headings, names and emails on the first sheet; prefix + first name + last name are joined; phone numbers are not read)</li>
+    <li>Or <span class="kbd">Download the name-list template (.xlsx)</span> and fill in No. | Prefix | First name | Last name | Email | Organisation</li>
+    <li>Or copy 3 columns from Excel — full name | email | organisation — and paste them</li>
+    <li>Press <span class="kbd">Check names</span>. The check results show (rows with a wrong or repeated email are skipped); then press <b>Add … people and send codes</b></li>
+  </ol>
+  <div class="warn"><p><span class="tag">Email quota</span> Google limits emails per day (about 100 for ordinary Gmail, about 1,500 for Google Workspace); what is left shows on this tab.
+    A window shows the progress while sending. <b>Don't close the page until the tick appears.</b></p></div>
+
+  <h3>5.5 Examinees tab — the list and sending codes</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-people-list.png" alt="List of examinees"></figure>
+  </div>
+  <ol class="n">
+    <li><b>Select all</b>, or tick people one by one</li>
+    <li><span class="kbd fill">Send codes to the selected people</span> (people who already have a code are skipped) · <span class="kbd">Send new codes</span> when someone didn't get or lost their code — the old code stops working at once; answers already given stay</li>
+  </ol>
+  <p>The last column has an <b>Allow</b> button: <b>Extra time</b> (minutes and a reason) or <b>One retake</b> — the examinee uses the same code.</p>
+
+  <h3>5.6 Live tab — during the exam</h3>
+  <div class="step wide">
+    <figure><img src="img-en/s-live.png" alt="Live"></figure>
+  </div>
+  <ol class="n">
+    <li>Counts: taking the exam · submitted · not started (updates every 15 seconds, or press <span class="kbd">Update now</span>)</li>
+    <li>One card per person: questions answered, minutes left and <b>how many times they left the exam page</b></li>
+  </ol>
+
+  <h3>5.7 Marking tab — points for written answers</h3>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-grade.png" alt="Marking written answers"></figure>
+  </div>
+  <ol class="n">
+    <li>Choose the <b>Question to mark</b> (shows how many are marked)</li>
+    <li>Read the answer, enter the <b>points</b> and a note (optional), then press <span class="kbd fill">Save points</span></li>
+  </ol>
+  <div class="note"><p>Names are hidden — you see “Examinee 1, 2, …” — so marking is fair. Tick <b>Show examinees' names</b> if you need to.
+    Short answers the system has marked can be changed here too; <b>Use the system's points</b> goes back to the original points.</p></div>
+
+  <h3>5.8 Report tab</h3>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-report.png" alt="Report"></figure>
+  </div>
+  <ol class="n">
+    <li>Summary: people on the list, started, submitted, average, median, highest/lowest, pass rate (counting only people fully marked)</li>
+    <li>Score distribution in 10% bands</li>
+    <li><span class="kbd">Download CSV (examinees)</span> and <b>(questions)</b> open straight in Excel</li>
+  </ol>
+  <p>Below the chart are the scores by part and <b>by question</b>, from the least often right; use it to see what the training should stress.</p>
+  <div class="step wide">
+    <figure><img src="img-en/s-report-people.png" alt="Table of examinees"><figcaption>The examinees table — “Print result” at the end of a row prints that person's result sheet</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="chapter">
+  <h2><span class="no">6</span>For administrators</h2>
+  <p class="lead">Administrators add staff, give roles and approve self sign-ups on the staff page (menu <b>System</b> › <b>Proctors and administrators</b>, or <b>Waiting for approval</b>, which shows how many accounts are waiting).</p>
+  <div class="step wide tall">
+    <figure><img src="img-en/s-admin.png" alt="Staff page"></figure>
+  </div>
+  <ol class="n">
+    <li>Enter the <b>Email</b> (and name, if you like)</li>
+    <li>Choose the <b>Role</b>: Administrator · Course manager · Proctor, and tick the courses they look after
+      (course managers: you may tick none, they can create their own courses · administrators already see every course)</li>
+    <li>Leave <b>Email an invite</b> ticked and press <span class="kbd fill">Save user</span>. The system emails their role, courses and how to sign in</li>
+  </ol>
+  <div class="tip"><p><span class="tag">Outside organisations</span> An organisation that runs its own courses should get the <b>Course manager</b> role, not Administrator,
+    so it does not see other organisations' courses. If one was made an administrator before, change the role on this page.</p></div>
+  <ul class="plain">
+    <li>The staff list at the top has <b>Edit</b> · <b>Email invite</b> · <b>Delete</b> (deleting the role keeps that person's examinee account)</li>
+    <li><b>Waiting for approval</b> lists people who signed up on their own without a role; make them a proctor, or remove them.</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section class="chapter faq">
+  <h2><span class="no">7</span>Questions and troubleshooting</h2>
+  <dl>
+    <dt>An examinee didn't get the code email</dt>
+    <dd>Check the spam folder first. If it isn't there, the proctor ticks the name → <b>Send new codes</b> (the old code stops working at once). If there is no time in the exam room, use the <b>shared code</b> (5.3).</dd>
+    <dt>The internet dropped during the exam</dt>
+    <dd>Stay on the page and carry on. Answers are kept on the device and sent when the connection comes back.</dd>
+    <dt>The page was closed, the device died, or the examinee has to change device</dt>
+    <dd>Open learn.prathaitranslation.com/#exam again and enter the same code (or sign in). It goes back to where they were; the clock keeps running.</dd>
+    <dt>Not enough time for a good reason</dt>
+    <dd>Examinees tab → <b>Allow</b> beside the name → <b>Extra time</b>, with minutes and a reason.</dd>
+    <dt>Someone has to retake the exam</dt>
+    <dd><b>Allow</b> → <b>One retake</b>, with a reason. The examinee uses the same code.</dd>
+    <dt>A wrong question is found after opening</dt>
+    <dd>Questions can't be changed once the exam is open, but the <b>answer keys and points</b> can; the system recalculates everyone's result.</dd>
+    <dt>A cross appears after submitting</dt>
+    <dd>The answers are still on the device. Check the connection and press Submit again.</dd>
+    <dt>Forgotten password</dt>
+    <dd>Sign-in page → <b>Get a code by email</b> → enter the 6-digit code → set a new password.</dd>
+    <dt>One person is listed twice (self-registered or shared code)</dt>
+    <dd>Examinees tab → the row marked <b>To confirm</b> → <b>Merge with the list</b>. The results move to the original name.</dd>
+    <dt>How long is the data kept?</dt>
+    <dd>Until the course's <b>deletion date</b> (1 year after the end date by default; change it on the course page). Then names, emails, organisations, codes and written answers are deleted;
+      only scores and statistics remain.</dd>
+  </dl>
+
+  <h3>Exam-day sheet (for proctors)</h3>
+  <table>
+    <tr><th style="width:20%">When</th><th>What to do</th></tr>
+    <tr><td><b>Before the day</b></td><td>Add questions → preview → set time and pass mark → add names + send codes → check that everyone got the email</td></tr>
+    <tr><td><b>Start</b></td><td>Settings tab → <b>Open exam</b> · tell examinees to open learn.prathaitranslation.com/#exam</td></tr>
+    <tr><td><b>During</b></td><td>Keep the <b>Live</b> tab open · code problems → new codes or the shared code · good reason → Allow extra time</td></tr>
+    <tr><td><b>After</b></td><td><b>Close exam</b> → Marking tab, mark written answers → confirm self-registered people → Report tab, download the CSV</td></tr>
+  </table>
+  <div class="note" style="margin-top:14pt"><p><span class="tag">Contact</span> TransCOM — www.prathaitranslation.com (contact details are at the bottom of learn.prathaitranslation.com)</p></div>
+</section>
+</body>
+</html>

@@ -1061,7 +1061,7 @@ check("import: the .xlsx template is served; choosing it fills the box and check
   await page.waitForSelector("#import-go:not([hidden])");
   eq(await page.locator("#import-result tbody tr").count(), 6);
   assert(/questions-template\.xlsx/.test(await page.textContent("#import-file-note")), "file name shown");
-  assert((await page.inputValue("#import-paste")).startsWith("section\ttype"), "paste box filled");
+  assert((await page.inputValue("#import-paste")).startsWith("section · ส่วน / Part\ttype · ประเภท / Type"), "paste box filled");
   eq(page.errors, []);
   await t.ctx.close();
 });
@@ -1296,6 +1296,61 @@ check("send at once in batches: 45 people → codes sent in 2 calls, progress sh
   assert(/ส่งโค้ดแล้ว 45 คน/.test(await t.page.textContent(".staff-cand-result")), await t.page.textContent(".staff-cand-result"));
   eq(calls, [40, 5]);
   eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("dashboard: admin sidebar has overview, courses, system (pending count), account; numbers on the overview; current page marked", async () => {
+  let c1;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c1 = course(t, "หลักสูตรหนึ่ง"); exam(t, c1.id, { open: true });
+    t.s.call("addCandidates", { courseId: c1.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }, { name: "สมหญิง รักน้ำ", email: "b@example.com" }] }, t.admin);
+    signUp(t, "new1@example.com", "คนใหม่ หนึ่ง");
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff");
+  await viewIs(page, "courses");
+  await page.waitForSelector("#dash-n-courses");
+  eq(await page.locator(".dash-group-title").allTextContents(), ["ภาพรวม", "หลักสูตร", "จัดการระบบ", "บัญชีของฉัน"]);
+  eq(await page.textContent("#dash-n-courses .dash-stat-n"), "1");
+  eq(await page.textContent("#dash-n-open .dash-stat-n"), "1");
+  eq(await page.textContent("#dash-n-examinees .dash-stat-n"), "2");
+  assert((await page.textContent(".staff-course")).includes("ผู้เข้าสอบ 2 คน"), "examinees on the card");
+  assert(await page.isVisible(".staff-course .staff-chip-open"), "open chip");
+  eq(await page.getAttribute("#dash-overview", "aria-current"), "page");
+  eq(await page.textContent("#dash-pending"), "รออนุมัติ (1)");
+  await page.click(`#dash-nav a[href="#staff/course/${c1.id}"]`);
+  await viewIs(page, "course");
+  eq(await page.getAttribute(`#dash-nav a[href="#staff/course/${c1.id}"]`, "aria-current"), "page");
+  eq(await page.locator('#dash-nav [aria-current="page"]').count(), 1);
+  await page.click("#dash-pending");
+  await viewIs(page, "staff");
+  await page.waitForSelector("#staff-pending");
+  eq(await page.getAttribute("#dash-pending", "aria-current"), "page");
+  await page.click("#dash-new-course");
+  await page.waitForSelector("#course-nameTh:visible");
+  eq(await page.getAttribute("#dash-new-course", "aria-current"), "page");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("dashboard: a proctor gets no system group; a phone shows the menu as one row without sideways page scroll", async () => {
+  let c1;
+  const t = await newPage({ as: "p1@example.com", width: 320, height: 700, seed: t => {
+    c1 = course(t, "หลักสูตรหนึ่ง"); course(t, "หลักสูตรสอง");
+    t.s.call("saveStaff", { email: "p1@example.com", role: "proctor", courses: [c1.id] }, t.admin);
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/staff");
+  await page.waitForSelector(".staff-error");
+  eq(await page.locator("#dash-pending, #staff-people-link, #dash-new-course").count(), 0);
+  await page.goto(srv.url + "#staff");
+  await viewIs(page, "courses");
+  await page.waitForSelector("#dash-n-courses");
+  eq(await page.locator('#dash-nav a[href^="#staff/course/"]').count(), 1, "only the proctor's course in the menu");
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll");
+  const box = await page.locator("#dash-overview").boundingBox();
+  assert(box.height >= 44, "menu chip tap size " + box.height);
+  eq(page.errors, []);
   await t.ctx.close();
 });
 

@@ -137,8 +137,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
   code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
   `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; templates `templates/questions-template.xlsx` (made by
-  `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; header = the English column codes,
-  Thai help in header comments + a "วิธีกรอก" sheet, type dropdown) and the CSV; the editor's `#import-file` reads .xlsx/.csv with XlsxRead,
+  `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; bilingual (owner 2026-12-09): headings
+  "code · ไทย / English" (columns read by position; the header is known by its first cell starting with "section"), Thai + English help in
+  header comments and the "วิธีกรอก How to" sheet, type dropdown) and the CSV; the editor's `#import-file` reads .xlsx/.csv with XlsxRead,
   pads rows to the header width and turns them into paste text with `XlsxRead.tsv` (rows keep `.row`, so error row numbers match the file);
   the editor appends the rows and Save stores them), `js/staff.js` (`#staff`: sign-in with email + password (owner 2026-12-08, saves the mail quota: action `login`, generic `login_invalid`, 5 misses/15 min → `password_locked`; hidden sheet `_passwords` v1$rounds$salt$hex iterated HMAC with CODE_PEPPER) or an emailed 6-digit code (first time / forgot → `#staff/password`; a code session is fresh 15 min so `setPassword` needs no current password; setting ends other sessions), courses, exam editor, settings + open/close, people tab = candidates, invite codes,
   grants; `Staff.addTab` for later tabs). Shared code (plan ก.): settings `sharedOn` shows a code once (hash only in Exams `sharedCode`);
@@ -200,9 +201,14 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   line, checked on the page) + `#course-invite`; course page `#course-team` (`[data-member]`, `#team-email`/`#team-name`/`#team-role`/
   `#team-invite`/`#team-save`) and `#course-cancel` / `#course-reopen` only for admins and the course's managers; admin `#st-role` offers
   manager (ticked courses = `manages`). login.js sends category `manager` to `#staff`. Tests: `tests/unit/exam-managers.js`, e2e/staff.js.
+- Staff dashboard (owner 2026-12-09, like the main site's): staff.js `frame()` = `.dash` with `side()` (`.dash-me` name / email / role,
+  `nav#dash-nav` groups ภาพรวม `#dash-overview` · หลักสูตร (course links, `#dash-new-course` → `#staff/new`) · จัดการระบบ (admins: `#staff-people-link`,
+  `#dash-pending` → `#staff/staff/pending`) · บัญชีของฉัน (`#staff-pw-link`, `#staff-to-exam`) · `#staff-logout`); `markNav()` sets `aria-current`.
+  ≥1024px a sticky 250 px sidebar, below that one chip row. Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Code.gs `me.pending`
+  (admins) and `courses[].candidates` are optional — tiles/counts hide until the owner redeploys. Forms and permissions unchanged.
 - Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
-  with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab).
+  with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. English edition (owner 2026-12-09): `docs/manual/exam-manual-en.html` (Sarabun, smaller size) → `exam-manual-en.pdf`, pictures `docs/manual/img-en/` from `node tools/manual-shots.js --en` (English UI, English made-up names), PDF `node tools/make-manual.js --en`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab; `data-t-href="nav.manualHref"` (app.js `applyStrings`) points the link at the edition of the page language).
   When the exam screens change, re-run both and keep the step numbers in the HTML in step with the markers.
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
@@ -236,6 +242,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   light disc + "TransCOM / Learning Platform" + tagline), menu, "ติดต่อ TransCOM" (LINE, phone, email, hours, main site —
   `APP_CONFIG.contact`, the shop's public business contacts, same as the main site; `showLine:false` hides LINE), bottom row
   "© <BE year> TransCOM Learning Platform" + privacy/about. Filled by app.js `initFooter()`.
+- Privacy page (owner 2026-12-09: clearer, learning vs exams/training): two summary cards (`.privacy-card-learn` / `-exam`), then parts
+  `#privacy-learn`, `#privacy-exam`, `#privacy-general` (strings `privacy.l*`, `privacy.e*`, `privacy.g*`); `#privacy/exam` scrolls to a part
+  (app.js `onRoute("privacy")`); exam.js links there. Retention / purge wording must match Code.gs (`purgeDue`, `PENDING_DAYS_`).
 - `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`, `.nojekyll`.
 - `tools/bump-version.js` — release version.
 

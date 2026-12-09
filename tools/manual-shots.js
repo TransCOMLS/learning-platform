@@ -1,6 +1,7 @@
 /* Screenshots for the exam-system manual (docs/manual/). Runs the real pages against the mocked backend
    (tests/lib) with made-up people, adds numbered red markers, and saves PNGs to docs/manual/img/.
-   Usage: node tools/manual-shots.js [scene …]   (no names = every scene). Then: node tools/make-manual.js */
+   Usage: node tools/manual-shots.js [--en] [scene …]   (no names = every scene; --en = English site, made-up English names,
+   saved to docs/manual/img-en/ for exam-manual-en.html). Then: node tools/make-manual.js [--en] */
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -9,7 +10,22 @@ const server = require("../tests/lib/server");
 const { attach } = require("../tests/lib/exam-backend");
 const { examData } = require("../tests/lib/exam-sample");
 
-const OUT = path.join(__dirname, "../docs/manual/img");
+const EN = process.argv.includes("--en");
+const OUT = path.join(__dirname, "../docs/manual/" + (EN ? "img-en" : "img"));
+/* the made-up data shown in the pictures, per language (course names stay Thai + English, as real courses are) */
+const L = EN ? {
+  admin: "System admin", manager: "Mana Prasan", proctor: "Preecha Khumsob", coord: "Prasan Nuayngan",
+  pool: "Competition pool (sample picture)", clip: "▶ Video clip", written: "Look at difficulty, execution and synchronisation, then add up the points by the rules",
+  reg: ["Somsak Wongwai", "Swimming Club D"], diving: "หลักสูตรผู้ตัดสินกระโดดน้ำ",
+  orgs: ["Swimming Club A", "Swimming Club B", "Swimming Club C"],
+  people: ["Somchai Jaidee", "Somying Tangjai", "Wilai Raknam", "Prasert Mankong", "Arunee Saengthong", "Thanapon Srisuk"]
+} : {
+  admin: "ผู้ดูแลระบบ", manager: "คุณมานะ ผู้ประสานงาน", proctor: "คุณปรีชา คุมสอบ", coord: "คุณประสาน หน่วยงาน",
+  pool: "สระแข่งขัน (ภาพตัวอย่าง)", clip: "▶ คลิปวิดีโอ", written: "ดูความยาก การแสดง และความพร้อมเพรียง แล้วรวมคะแนนตามกติกา",
+  reg: ["สมศักดิ์ ว่องไว", "สโมสรว่ายน้ำ ง"], diving: "หลักสูตรผู้ตัดสินกระโดดน้ำ",
+  orgs: ["สโมสรว่ายน้ำ ก", "สโมสรว่ายน้ำ ข", "สโมสรว่ายน้ำ ค"],
+  people: ["สมชาย ใจดี", "สมหญิง ตั้งใจ", "วิไล รักน้ำ", "ประเสริฐ มั่นคง", "อรุณี แสงทอง", "ธนพล ศรีสุข"]
+};
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const OWNER = "owner@example.com";
 const PORT = 8767;
@@ -19,25 +35,25 @@ let srv, browser;
 async function open(o = {}) {
   const phone = o.phone;
   const ctx = await browser.newContext({ viewport: { width: phone ? 390 : 1280, height: o.height || (phone ? 780 : 860) },
-    deviceScaleFactor: 2, colorScheme: "light", locale: "th-TH", timezoneId: "Asia/Bangkok", serviceWorkers: "block", reducedMotion: "reduce" });
+    deviceScaleFactor: 2, colorScheme: "light", locale: EN ? "en-GB" : "th-TH", timezoneId: "Asia/Bangkok", serviceWorkers: "block", reducedMotion: "reduce" });
   await ctx.route(new RegExp("^https?://(?!localhost:" + PORT + ")"), r => r.abort());
   await ctx.route(/^https:\/\/lh3\.googleusercontent\.com\//, r => r.fulfill({ status: 200, contentType: "image/svg+xml", body: POOL_SVG }));
   await ctx.route(/^https:\/\/www\.youtube-nocookie\.com\//, r => r.fulfill({ status: 200, contentType: "text/html",
-    body: "<!doctype html><title>clip</title><body style='margin:0;background:#111;color:#fff;display:grid;place-items:center;font:20px sans-serif'>▶ คลิปวิดีโอ</body>" }));
+    body: "<!doctype html><title>clip</title><body style='margin:0;background:#111;color:#fff;display:grid;place-items:center;font:20px sans-serif'>" + L.clip + "</body>" }));
   const s = await attach(ctx);
   s.g.ctx.setup();
   const admin = s.signIn(OWNER);
-  s.call("saveStaff", { email: OWNER, name: "ผู้ดูแลระบบ", role: "admin" }, admin);
+  s.call("saveStaff", { email: OWNER, name: L.admin, role: "admin" }, admin);
   const t = { ctx, s, admin, phone };
   if (o.seed) o.seed(t);
   if (o.as) {
     const token = o.as === OWNER ? admin : s.signIn(o.as);
     await ctx.addInitScript(tok => { try { localStorage.setItem("tl.staffToken", JSON.stringify(tok)); } catch (e) { /* */ } }, token);
   }
-  await ctx.addInitScript(() => { try { localStorage.setItem("tl.lastBackup", String(Date.now())); } catch (e) { /* */ } });
+  await ctx.addInitScript(en => { try { localStorage.setItem("tl.lastBackup", String(Date.now())); if (en) localStorage.setItem("tl.lang", JSON.stringify("en")); } catch (e) { /* */ } }, EN);
   await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
     const st = document.createElement("style");
-    st.textContent = "#toast{display:none!important} .bottom-nav{display:none!important} body{padding-bottom:0!important} html.man-clip .site-header,html.man-clip .exam-bar.is-sticky,html.man-clip .staff-savebar{position:static!important}";
+    st.textContent = "#toast{display:none!important} .bottom-nav{display:none!important} body{padding-bottom:0!important} html.man-clip .site-header,html.man-clip .exam-bar.is-sticky,html.man-clip .staff-savebar,.dash-side{position:static!important}";
     document.head.appendChild(st);
   }));
   t.page = await ctx.newPage();
@@ -46,7 +62,7 @@ async function open(o = {}) {
 }
 const POOL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300"><rect width="640" height="300" fill="#bfe3f5"/>
 <rect x="20" y="60" width="600" height="220" fill="#2b8cc4"/>${[0, 1, 2, 3, 4].map(i => `<line x1="20" y1="${104 + i * 44}" x2="620" y2="${104 + i * 44}" stroke="#fff" stroke-dasharray="10 8" stroke-width="3"/>`).join("")}
-<text x="320" y="40" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#01417b">สระแข่งขัน (ภาพตัวอย่าง)</text></svg>`;
+<text x="320" y="40" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#01417b">${L.pool}</text></svg>`;
 
 function course(t, o = {}) {
   return t.s.call("saveCourse", { course: { nameTh: o.nameTh || "หลักสูตรผู้ตัดสินว่ายน้ำลีลา", nameEn: o.nameEn || "Artistic Swimming Judges",
@@ -58,9 +74,7 @@ function exam(t, courseId, o = {}) {
   if (o.open) t.s.call("setExamState", { id: r.data.exam.id, state: "open" }, t.admin);
   return r.data;
 }
-const PEOPLE = [["สมชาย ใจดี", "somchai@example.com", "สโมสรว่ายน้ำ ก"], ["สมหญิง ตั้งใจ", "somying@example.com", "สโมสรว่ายน้ำ ข"],
-  ["วิไล รักน้ำ", "wilai@example.com", "สโมสรว่ายน้ำ ก"], ["ประเสริฐ มั่นคง", "prasert@example.com", "สโมสรว่ายน้ำ ค"],
-  ["อรุณี แสงทอง", "arunee@example.com", "สโมสรว่ายน้ำ ข"], ["ธนพล ศรีสุข", "thanapon@example.com", "สโมสรว่ายน้ำ ค"]];
+const PEOPLE = ["somchai", "somying", "wilai", "prasert", "arunee", "thanapon"].map((m, i) => [L.people[i], m + "@example.com", L.orgs[[0, 1, 0, 2, 1, 2][i]]]);
 function people(t, c, n, send) {
   t.s.call("addCandidates", { courseId: c.id, rows: PEOPLE.slice(0, n).map(p => ({ name: p[0], email: p[1], org: p[2] })) }, t.admin);
   const list = t.s.call("candidates", { courseId: c.id }, t.admin).data;
@@ -77,7 +91,7 @@ function sat(t, e, email, right) {
   const q = e.questions.map(x => x.id);
   const a = t.s.call("start", { code, examId: e.exam.id }).data.attempt;
   const ans = { [q[0]]: right > 0 ? "a" : "b", [q[1]]: right > 1 ? "t" : "f", [q[2]]: right > 2 ? ["a", "c"] : ["b"], [q[3]]: "10",
-    [q[4]]: right > 1 ? "Barracuda" : "Barracooda", [q[5]]: "ดูความยาก การแสดง และความพร้อมเพรียง แล้วรวมคะแนนตามกติกา" };
+    [q[4]]: right > 1 ? "Barracuda" : "Barracooda", [q[5]]: L.written };
   t.s.call("save", { code, attemptId: a.id, answers: ans });
   t.s.call("submit", { code, attemptId: a.id });
   return a.id;
@@ -210,9 +224,9 @@ const SCENES = {
     const p = t.page;
     await p.goto(srv.url + "?reg=" + reg + "#exam");
     await examView(p, "reg");
-    await p.fill("#reg-name", "สมศักดิ์ ว่องไว");
+    await p.fill("#reg-name", L.reg[0]);
     await p.fill("#reg-email", "somsak@example.com");
-    await p.fill("#reg-org", "สโมสรว่ายน้ำ ง");
+    await p.fill("#reg-org", L.reg[1]);
     await shotView(p, "e-reg", [{ sel: "#reg-name", n: 1 }, { sel: "#reg-email", n: 2 }, { sel: "#reg-org", n: 3 }]);
     await t.ctx.close();
   },
@@ -221,14 +235,14 @@ const SCENES = {
   async courses() {
     const t = await open({ as: "manager@example.com", seed: t => {
       const c = course(t);
-      t.s.call("saveStaff", { email: "manager@example.com", name: "คุณมานะ ผู้ประสานงาน", role: "manager", courses: [c.id] }, t.admin);
+      t.s.call("saveStaff", { email: "manager@example.com", name: L.manager, role: "manager", courses: [c.id] }, t.admin);
     } });
     const p = t.page;
     await p.goto(srv.url + "#staff");
     await p.waitForSelector("#staff-new-course");
     await shotEl(p, "s-courses", "#staff-root", { marks: [{ sel: ".staff-who", n: 1 }, { sel: "#staff-new-course", n: 2 }], maxH: 700 });
     await p.click("#staff-new-course");
-    await p.fill("#course-nameTh", "หลักสูตรผู้ตัดสินกระโดดน้ำ");
+    await p.fill("#course-nameTh", L.diving);
     await p.fill("#course-nameEn", "Diving Judges");
     await p.fill("#course-organiser", "สมาคมกีฬาทางน้ำสมมุติ");
     await p.fill("#course-start", "2027-01-18");
@@ -243,8 +257,8 @@ const SCENES = {
     let c;
     const t = await open({ as: "manager@example.com", height: 1400, seed: t => {
       c = course(t); exam(t, c.id, { open: true }); exam(t, c.id, { kind: "post" });
-      t.s.call("saveStaff", { email: "manager@example.com", name: "คุณมานะ ผู้ประสานงาน", role: "manager", courses: [c.id] }, t.admin);
-      t.s.call("saveCourseMember", { courseId: c.id, email: "proctor1@example.com", name: "คุณปรีชา คุมสอบ", role: "proctor" }, t.admin);
+      t.s.call("saveStaff", { email: "manager@example.com", name: L.manager, role: "manager", courses: [c.id] }, t.admin);
+      t.s.call("saveCourseMember", { courseId: c.id, email: "proctor1@example.com", name: L.proctor, role: "proctor" }, t.admin);
     } });
     const p = t.page;
     await p.goto(srv.url + "#staff/course/" + c.id);
@@ -336,13 +350,13 @@ const SCENES = {
   },
   async admin() {
     const t = await open({ as: OWNER, height: 1200, seed: t => { const c = course(t);
-      t.s.call("saveStaff", { email: "manager@example.com", name: "คุณมานะ ผู้ประสานงาน", role: "manager", courses: [c.id] }, t.admin);
-      t.s.call("saveStaff", { email: "proctor1@example.com", name: "คุณปรีชา คุมสอบ", role: "proctor", courses: [c.id] }, t.admin); } });
+      t.s.call("saveStaff", { email: "manager@example.com", name: L.manager, role: "manager", courses: [c.id] }, t.admin);
+      t.s.call("saveStaff", { email: "proctor1@example.com", name: L.proctor, role: "proctor", courses: [c.id] }, t.admin); } });
     const p = t.page;
     await p.goto(srv.url + "#staff/staff");
     await p.waitForSelector("#st-role");
     await p.fill("#st-email", "coordinator@example.com");
-    await p.fill("#st-name", "คุณประสาน หน่วยงาน");
+    await p.fill("#st-name", L.coord);
     await p.selectOption("#st-role", "manager");
     await shotEl(p, "s-admin", "#staff-root", { maxH: 1800, marks: [{ sel: "#st-email", n: 1 }, { sel: "#st-role", n: 2 }, { sel: "#st-save", n: 3 }] });
     await t.ctx.close();
@@ -353,7 +367,7 @@ const SCENES = {
   fs.mkdirSync(OUT, { recursive: true });
   srv = await server.start(PORT);
   browser = await chromium.launch({ env: Object.assign({}, process.env, { LANG: "C.UTF-8" }) });
-  const want = process.argv.slice(2);
+  const want = process.argv.slice(2).filter(a => a !== "--en");
   let bad = 0;
   for (const [name, fn] of Object.entries(SCENES)) {
     if (want.length && want.indexOf(name) < 0) continue;

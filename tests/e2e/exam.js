@@ -110,7 +110,7 @@ check("start shows the notice with rules and the privacy link first", async () =
   await enter(t.page, t.code);
   await t.page.click(".exam-card [data-start]");
   await view(t.page, "notice");
-  assert(await t.page.isVisible('#exam-root a[href="#privacy"]'), "privacy link");
+  assert(await t.page.isVisible('#exam-root a[href="#privacy/exam"]'), "privacy link");
   assert((await t.page.textContent("#exam-root")).includes("30"), "minutes shown");
   await t.ctx.close();
 });

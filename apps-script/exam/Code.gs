@@ -574,6 +574,7 @@ ACTIONS.me = { staff: true, fn: function (p, ctx) {
   var out = withPw_(ctx);
   out.examinee = liveCands_(ctx.email).length > 0;
   if (ctx.role === 'admin') { try { out.mailQuota = MailApp.getRemainingDailyQuota(); } catch (e) { out.mailQuota = null; } }
+  if (ctx.role === 'admin') out.pending = pendingAccounts_().length; // the dashboard menu shows "waiting for approval (n)"
   return out;
 } };
 
@@ -780,14 +781,15 @@ ACTIONS.setupAccount = { fn: function (p, ctx, req) {
 } };
 
 /** Sign-ups waiting for an admin: accounts that are neither staff nor in a live course. */
-ACTIONS.accounts = { staff: true, roles: ['admin'], fn: function () {
+ACTIONS.accounts = { staff: true, roles: ['admin'], fn: function () { return pendingAccounts_(); } };
+function pendingAccounts_() {
   return table_('Accounts').rows().filter(function (r) {
     var e = normEmail_(r.email);
     return e && !staffOf_(e) && !liveCands_(e).length;
   }).map(function (r) {
     return { email: normEmail_(r.email), name: str_(r.name), org: str_(r.org), createdAt: num_(r.createdAt), source: str_(r.source) };
   }).sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
-} };
+}
 
 ACTIONS.removeAccount = { staff: true, roles: ['admin'], fn: function (p, ctx) {
   var email = normEmail_(p.email);
@@ -1077,9 +1079,10 @@ function rescoreExam_(examId) {
 }
 
 ACTIONS.courses = { staff: true, fn: function (p, ctx) {
-  var exams = table_('Exams').rows(), atts = table_('Attempts').rows(), qs = table_('Questions').rows();
+  var exams = table_('Exams').rows(), atts = table_('Attempts').rows(), qs = table_('Questions').rows(), cands = table_('Candidates').rows();
   return table_('Courses').rows().filter(function (c) { return ctx.role === 'admin' || ctx.courses.indexOf(String(c.id)) > -1; }).map(function (c) {
     var o = courseObj_(c);
+    o.candidates = cands.filter(function (r) { return r.courseId === c.id; }).length; // dashboard overview
     o.exams = exams.filter(function (e) { return e.courseId === c.id; }).map(function (e) {
       return { id: e.id, kind: e.kind, titleTh: str_(e.titleTh), titleEn: str_(e.titleEn), state: e.state || 'draft', minutes: Number(e.minutes) || 0,
         counts: { questions: qs.filter(function (q) { return q.examId === e.id; }).length,

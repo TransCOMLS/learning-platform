@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261209f"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261209h"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
@@ -44,6 +44,7 @@
     $$("[data-t]", root).forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
     $$("[data-t-aria]", root).forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-t-aria"))); });
     $$("[data-t-title]", root).forEach(function (el) { el.setAttribute("title", t(el.getAttribute("data-t-title"))); });
+    $$("[data-t-href]", root).forEach(function (el) { el.setAttribute("href", t(el.getAttribute("data-t-href"))); });
   }
 
   /* ---------- toast + confirm ---------- */
@@ -725,6 +726,12 @@
     counts: counts,
     refresh: refreshAll
   };
+
+  /* #privacy/exam and #privacy/learn open the policy at that part (owner 2026-12-09: learning vs exams/training) */
+  window.App.onRoute("privacy", function (param) {
+    var el = param && doc.getElementById("privacy-" + param);
+    if (el) requestAnimationFrame(function () { el.scrollIntoView(); });
+  });
 
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -233,7 +233,7 @@ check("docs/aquatics-terms.md: owner's sport names, source named, no PDF in the 
     const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.pdf$/i.test(e.name)) pdfs.push(f);
   } })(ROOT);
   // our own exam manual (built by tools/make-manual.js) is the one PDF allowed
-  eq(pdfs.filter(f => path.relative(ROOT, f).split(path.sep).join("/") !== "docs/manual/exam-manual.pdf"), []);
+  eq(pdfs.filter(f => path.relative(ROOT, f).split(path.sep).join("/") !== "docs/manual/exam-manual.pdf" && path.relative(ROOT, f).split(path.sep).join("/") !== "docs/manual/exam-manual-en.pdf"), []);
 });
 
 run("unit/content").then(f => process.exit(f ? 1 : 0));

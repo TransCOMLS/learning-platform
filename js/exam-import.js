@@ -41,7 +41,7 @@
 
   function parse(text) {
     var recs = records(text), items = [], errors = [];
-    var header = recs.length && String(recs[0][0] || "").trim().toLowerCase() === "section";
+    var header = recs.length && /^section(\s|·|$)/.test(String(recs[0][0] || "").trim().toLowerCase()); /* "section" or "section · ส่วน / Part" */
     recs.forEach(function (cells, idx) {
       var row = idx + 1;
       if (header && idx === 0) return;

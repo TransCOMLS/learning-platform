@@ -98,12 +98,22 @@ check("tsv: rows → text as Excel copies it (tabs, quoted cells), blank lines w
 check("the question template (.xlsx) reads back into the same questions as the CSV template", async () => {
   const I = require("../../js/exam-import.js");
   const rows = await X.rows(bytes("templates/questions-template.xlsx"));
-  eq(rows[0].slice(0, 4), ["section", "type", "question_th", "question_en"]);
+  /* bilingual headings (owner 2026-12-09): the column code first, then Thai / English */
+  eq(rows[0].slice(0, 2), ["section · ส่วน / Part", "type · ประเภท / Type"]);
+  assert(rows[0].every(h => /^[a-zA-Z_]+ · .+ \/ .+$/.test(h)), "every heading: code · Thai / English");
   const fromX = I.parse(X.tsv(rows));
   const fromCsv = I.parse(X.tsv(X.csv(fs.readFileSync(path.resolve(__dirname, "../../apps-script/exam/questions-template.csv"), "utf8"))));
   eq(fromX.errors, []);
   eq(fromX.items.length, 6);
   eq(fromX, fromCsv);
+});
+
+check("a bilingual header row (\"section · ส่วน / Part\") is still recognised as the header", () => {
+  const I = require("../../js/exam-import.js");
+  const r = I.parse("section · ส่วน / Part\ttype · ประเภท / Type\tquestion_th\tquestion_en\nส่วน ก\ttruefalse\tข้อความ" + "\t".repeat(13) + "\ttrue");
+  eq(r.errors, []);
+  eq(r.items.length, 1);
+  eq(r.items[0].row, 2);
 });
 
 check("an Excel cell typed as TRUE / a number still imports (true/false answer, points)", () => {

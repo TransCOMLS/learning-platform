@@ -120,6 +120,21 @@ check("bottom tabs (phone) and header links (PC) switch pages and mark the curre
   await ctx.close();
 });
 
+check("privacy policy: learning and exam parts; #privacy/exam opens at the exam part", async () => {
+  const { ctx, page } = await newPage({ width: 1366 });
+  await go(page, "home");
+  await page.evaluate(() => { location.hash = "#privacy/exam"; });
+  await page.waitForFunction(() => !document.querySelector('[data-route="privacy"]').hidden);
+  await page.waitForTimeout(300);
+  const top = await page.evaluate(() => document.getElementById("privacy-exam").getBoundingClientRect().top);
+  assert(top >= 0 && top < 200, "exam part at the top, got " + top);
+  assert(await page.isVisible(".privacy-card-learn") && await page.isVisible(".privacy-card-exam"), "two summary cards");
+  assert((await page.textContent("#privacy-learn")).includes("การเรียน"), "learning part heading");
+  for (const k of ["e2d", "e6a", "e7"]) assert((await page.textContent('[data-t="privacy.' + k + '"]')).length > 40, k);
+  eq(page.errors, []);
+  await ctx.close();
+});
+
 check("PC menu: groups open one at a time, close with Escape / outside click / a link; group marks the current page", async () => {
   const { ctx, page } = await newPage({ width: 1366 });
   await go(page, "home");
@@ -141,6 +156,11 @@ check("PC menu: groups open one at a time, close with Escape / outside click / a
   eq(await man.getAttribute("target"), "_blank");
   assert((await man.textContent()).includes("คู่มือ"), "manual link has its name");
   assert(await page.locator('#more-menu a[href="docs/manual/exam-manual.pdf"]').count() === 1, "manual link in the more menu");
+  await page.evaluate(() => App.setLang("en"));
+  eq(await page.locator('#nav-drop-exam a[data-t-href="nav.manualHref"]').getAttribute("href"), "docs/manual/exam-manual-en.pdf", "English manual in English");
+  eq(await page.locator('#more-menu a[data-t-href="nav.manualHref"]').getAttribute("href"), "docs/manual/exam-manual-en.pdf");
+  await page.evaluate(() => App.setLang("th"));
+  eq(await man.count(), 1, "Thai manual back in Thai");
   await page.keyboard.press("Escape");
   assert(await page.isHidden("#nav-drop-exam"));
   eq(await page.evaluate(() => document.activeElement.id), "nav-btn-exam", "focus back on the button");
