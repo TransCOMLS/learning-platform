@@ -195,7 +195,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `UI.icon(name)`, `UI.navIcon(name, cls)`, `UI.fillIcons(root)` fills every empty `[data-icon]` — ui.js runs it on load for index.html).
   PC drop-downs and the ☰ menu: `a.nav-item` = `.nav-ic` tile (navy on `--gold-soft`, navy filled when current) + `.nav-name` + `.nav-desc`
   (strings `nav.desc.<key>`); group buttons and `.more-head` carry `.nav-ic-sm` (`g-learn`, `g-exam`, `g-help`). The help drop-down opens
-  leftwards. Staff sidebar links: `.dash-ic` + `.dash-link-text` (tile ≥1024px, small icon in the chip row).
+  leftwards. Staff sidebar links: `.dash-ic` + `.dash-link-text` (tiles at every width).
 - My details (owner 2026-12-09: an admin's name showed the association, typed at sign-up): action `updateProfile {name, org}` (`user:true`,
   any signed-in person; Accounts row updated or made with source `profile`; a staff member's Staff `name` follows; returns `meOf_`); `me` now
   returns the Accounts name/org first. Pages: staff sidebar `#staff-profile-link` → `#staff/profile` (`#prof-name`, `#prof-org`, `#prof-save`);
@@ -219,7 +219,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - Staff dashboard (owner 2026-12-09, like the main site's): staff.js `frame()` = `.dash` with `side()` (`.dash-me` name / email / role,
   `nav#dash-nav` groups ภาพรวม `#dash-overview` · หลักสูตร (course links, `#dash-new-course` → `#staff/new`) · จัดการระบบ (admins: `#staff-people-link`,
   `#dash-pending` → `#staff/staff/pending`) · บัญชีของฉัน (`#staff-pw-link`, `#staff-to-exam`) · `#staff-logout`); `markNav()` sets `aria-current`.
-  ≥1024px a sticky 260 px sidebar and the staff panel is full width (no 820 px cap), below that one chip row (long names end in …).
+  ≥1024px a sticky 260 px sidebar and the staff panel is full width (no 820 px cap), below that the same grouped list folds behind `#dash-menu-btn` (owner 2026-12-11: the chip row was hard to use on phones; shows "เมนู" + the current page `#dash-menu-current`, `aria-expanded`, `.dash-side.is-open`; Escape or choosing a page folds it).
   Overview link has no group title. Course / exam names follow the page language: staff.js `nm(o, base)` / `nmOther` (the other
   language shown small under it), staff-results.js `loc()`. Person cards list email / role / status on their own lines (`personLines`,
   `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Code.gs `me.pending`
