@@ -135,7 +135,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `ACTIONS`, `staff:true` ones need a staff token, `roles` limits to admin; errors `{ok:false,error}`, unknown errors get an ErrorLog
   ref). Owner guide + proctor day sheet: `apps-script/exam/README.md` (Thai). `js/config.js` `examApi` = the Web App `/exec` URL
   ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
-  code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
+  code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews — the staff
+  preview `.exam-paper[data-lang=both]` shares the `#exam-root` bilingual CSS; question `<legend>` floats so it stays inside the card),
   `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; templates `templates/questions-template.xlsx` (made by
   `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; bilingual (owner 2026-12-09): headings
   "code · ไทย / English" (columns read by position; the header is known by its first cell starting with "section"), Thai + English help in

@@ -892,9 +892,10 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 
 /* ---------- exam page (#exam) ---------- */
 #exam-root { --exam-top: 64px; }
+/* the exam page and the staff preview (.exam-paper, always "both") share the Thai / English layout */
 #exam-root[data-lang="th"] .l-en, #exam-root[data-lang="en"] .l-th { display: none; }
-#exam-root[data-lang="both"] .bi:not(.bi-block) > .l-en::before { content: " / "; color: var(--muted); }
-#exam-root[data-lang="both"] .bi-block > .l-en { display: block; color: var(--muted); font-size: .9375em; margin-top: 2px; }
+:is(#exam-root, .exam-paper)[data-lang="both"] .bi:not(.bi-block) > .l-en::before { content: " / "; color: var(--muted); }
+:is(#exam-root, .exam-paper)[data-lang="both"] .bi-block > .l-en { display: block; color: var(--muted); font-size: .9375em; margin-top: 2px; }
 .exam-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-bottom: 16px; }
 .exam-bar.is-sticky { position: sticky; top: var(--exam-top); z-index: 20; justify-content: space-between; background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 8px 12px; box-shadow: var(--shadow-sm); }
@@ -951,7 +952,9 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .exam-sec-count { color: var(--muted); margin: 0; font-size: .9375rem; }
 .exam-section > h3 { margin-top: 4px; }
 .exam-q { margin: 0 0 16px; min-width: 0; scroll-margin-top: calc(var(--exam-top) + 90px); }
-.exam-q-legend { display: block; width: 100%; padding: 0; margin-bottom: 12px; }
+/* float keeps the legend inside the card (a plain legend is drawn on the fieldset's top border) */
+.exam-q-legend { display: block; float: left; width: 100%; padding: 0; margin-bottom: 12px; }
+.exam-q-legend ~ * { clear: both; }
 .exam-q-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 4px; }
 .exam-q-num { font-weight: 700; color: var(--accent); }
 .exam-q-pts { color: var(--muted); font-size: .875rem; }

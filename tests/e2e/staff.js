@@ -198,6 +198,17 @@ check("creates course → exam → 2 sections → 6 question types with picture 
   await page.click("#ed-preview");
   await page.waitForSelector("#staff-preview .exam-q");
   eq(await page.locator("#staff-preview .exam-q").count(), 6);
+  const split = await page.evaluate(() => {
+    const blockEn = document.querySelector("#staff-preview .bi-block > .l-en");
+    const inlineEn = document.querySelector("#staff-preview .bi:not(.bi-block) > .l-en");
+    const fs = document.querySelector("#staff-preview .exam-q"), lg = fs && fs.querySelector(".exam-q-legend");
+    const inside = !!(fs && lg) && lg.getBoundingClientRect().top >= fs.getBoundingClientRect().top + 8;
+    return { inside, block: blockEn && getComputedStyle(blockEn).display,
+      sep: inlineEn ? getComputedStyle(inlineEn, "::before").content : "none" };
+  });
+  eq(split.block, "block", "preview: English question text on its own line");
+  eq(split.sep, '" / "', "preview: short labels show Thai / English");
+  eq(split.inside, true, "preview: question title sits inside the card, not on its border");
   eq(page.errors, []);
   await t.ctx.close();
 });
