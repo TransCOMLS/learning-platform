@@ -1181,6 +1181,18 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .grade-row { display: grid; gap: 10px; margin: 8px 0; }
 .grade-result { font-weight: 600; margin: 8px 0 0; }
 .grade-result:empty { display: none; }
+.grade-done { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.grade-done-title { margin: 0 0 4px; font-size: 1.0625rem; color: var(--success); }
+.grade-done .hint { margin: 0 0 10px; }
+.grade-done .grade-list > li { display: block; }
+.grade-item-done { padding: 0 16px; }
+.grade-item-done[open] { padding-bottom: 14px; }
+.grade-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: var(--tap); padding: 8px 0; cursor: pointer; list-style: none; }
+.grade-sum::-webkit-details-marker { display: none; }
+.grade-sum::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+.grade-item-done[open] > .grade-sum::after { transform: rotate(-135deg); }
+.grade-sum:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; border-radius: 4px; }
+.grade-given { font-weight: 600; color: var(--success); font-variant-numeric: tabular-nums; }
 @media (min-width: 640px) { .grade-row { grid-template-columns: 10em 1fr; } }
 
 /* staff: report tab + printable result */

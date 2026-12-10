@@ -641,6 +641,45 @@ check("grade a written answer and see the result in candidates tab", async () =>
   await t.ctx.close();
 });
 
+check("grade: marked answers fold into a 'marked' list (one line each) and open on demand; unmarked stay open on top", async () => {
+  let c, e, a1, a2;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    a1 = submitted(t, c, e, "คนหนึ่ง ทดสอบ", "g1@example.com");
+    a2 = submitted(t, c, e, "คนสอง ทดสอบ", "g2@example.com");
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/exam/" + e.exam.id + "/grade");
+  await page.waitForSelector(`.grade-item[data-attempt="${a1}"]`);
+  eq(await page.locator("#grade-done").count(), 0, "nothing marked yet: no marked list");
+  const first = page.locator(`#grade-todo .grade-item[data-attempt="${a1}"]`);
+  await first.locator(".grade-points").fill("4");
+  await first.locator(".grade-save").click();
+  await page.waitForSelector(`#grade-done .grade-item[data-attempt="${a1}"]`);
+  assert(/ตรวจแล้ว \(1\)/.test(await page.textContent("#grade-done")), "marked heading with count");
+  const done = page.locator(`#grade-done .grade-item[data-attempt="${a1}"]`);
+  eq(await done.evaluate(d => d.open), false, "marked answer folded");
+  const line = (await done.locator("summary").textContent()).replace(/\s+/g, " ");
+  assert(/ผู้สอบ \d/.test(line) && /4\/5/.test(line), "one line: label + points " + line);
+  eq(await done.locator(".grade-points").isVisible(), false, "form hidden while folded");
+  eq(await page.locator(`#grade-todo .grade-item[data-attempt="${a2}"] .grade-points`).isVisible(), true, "the other one still open on top");
+  assert((await page.locator("#grade-todo").boundingBox()).y < (await page.locator("#grade-done").boundingBox()).y, "unmarked above marked");
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.screenshot({ path: path.join(SHOTS, "staff-390-grade-folded.png"), fullPage: true });
+  await done.locator("summary").click();
+  eq(await done.locator(".grade-points").inputValue(), "4", "opens with the saved score");
+  await done.locator(".grade-points").fill("5");
+  await done.locator(".grade-save").click();
+  await page.waitForFunction(id => /5\/5/.test(document.querySelector(`#grade-done .grade-item[data-attempt="${id}"] summary`).textContent), a1);
+  const second = page.locator(`#grade-todo .grade-item[data-attempt="${a2}"]`);
+  await second.locator(".grade-points").fill("3");
+  await second.locator(".grade-save").click();
+  await page.waitForFunction(() => /ตรวจแล้ว \(2\)/.test(document.getElementById("grade-done").textContent));
+  assert(/ตรวจครบแล้ว/.test(await page.textContent("#grade-todo")), "all marked message");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 check("short answer override: the automatic score is shown and can be replaced", async () => {
   let c, e, att;
   const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); att = submitted(t, c, e, "ก ข", "k@example.com"); } });
@@ -654,6 +693,7 @@ check("short answer override: the automatic score is shown and can be replaced",
   await item.locator(".grade-points").fill("1");
   await item.locator(".grade-save").click();
   await t.page.waitForFunction(() => /ตรวจแล้ว 1\/1/.test(document.getElementById("grade-progress").textContent));
+  await item.locator("summary").click();
   await item.locator(".grade-auto").click();
   await t.page.waitForFunction(() => /ตรวจแล้ว 0\/1/.test(document.getElementById("grade-progress").textContent));
   eq(t.page.errors, []);
