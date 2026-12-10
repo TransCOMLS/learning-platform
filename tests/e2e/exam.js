@@ -320,6 +320,64 @@ check("result with score: total / max and pending", async () => {
   await t.ctx.close();
 });
 
+check("a question or option in one language only is shown in that language whatever the examinee picks", async () => {
+  const t = await newPage({ oneLang: true, showAnswers: true });
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  const seen = () => page.evaluate(() => document.querySelector("#exam-root").innerText);
+  for (const lang of ["th", "en", "both"]) {
+    await page.click(`#exam-lang [data-lang="${lang}"]`);
+    const txt = await seen();
+    assert(txt.includes("สระมาตรฐานลึกเท่าไร"), lang + ": Thai-only question shown");
+    assert(txt.includes("There are 5 judges"), lang + ": English-only question shown");
+    assert(txt.includes("3 เมตร") && txt.includes("10 metres"), lang + ": one-language options shown");
+    assert(!/ \/ \n| \/ $|undefined/m.test(txt), lang + ": no empty half or 'undefined'");
+  }
+  // a multi answer whose options are partly Thai-only: English mode shows English where it exists
+  await page.check(`input[name="q-${q.q3}"][value="a"]`);
+  await page.check(`input[name="q-${q.q3}"][value="c"]`);
+  await page.check(`input[name="q-${q.q1}"][value="a"]`);
+  await page.check(`input[name="q-${q.q2}"][value="t"]`);
+  await waitSaved(page);
+  t.s.call("submit", { code: t.code, attemptId: (await state(page)).attemptId });
+  await page.reload();
+  await enter(page, t.code);
+  await page.click(".exam-card [data-result]");
+  await view(page, "result");
+  await page.waitForSelector(".exam-review li");
+  await page.click('#exam-lang [data-lang="en"]');
+  const res = await seen();
+  assert(res.includes("ท่าแบ็กเลย์เอาต์, Ballet leg"), "mixed multi answer: " + res.split("\n").filter(l => /Ballet/.test(l)).join(" | "));
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("a written answer marked later: result and list update by themselves (every minute and on return to the tab)", async () => {
+  const t = await newPage({ clock: true });
+  const attemptId = doneByBackend(t, t.code);
+  await enter(t.page, t.code);
+  await t.page.click(".exam-card [data-result]");
+  await view(t.page, "result");
+  await t.page.waitForSelector("#exam-score");
+  const before = await t.page.textContent("#exam-score");
+  const r = t.s.call("grade", { attemptId, qid: t.q.q6, points: 2 }, t.admin);
+  eq(r.data.pending, 0, "every written answer marked");
+  await t.page.clock.runFor(61000);
+  await t.page.waitForSelector("#exam-marked");
+  assert((await t.page.textContent("#exam-score")) !== before, "score changed");
+  assert(!(await t.page.textContent(".exam-result")).includes("รอตรวจ"), "pending note gone");
+  // the list too: back to the list, a second attempt's mark shows on the card when the tab comes back
+  const t2 = await newPage({ clock: true });
+  const a2 = doneByBackend(t2, t2.code);
+  await enter(t2.page, t2.code);
+  t2.s.call("grade", { attemptId: a2, qid: t2.q.q6, points: 1 }, t2.admin);
+  await t2.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await t2.page.waitForFunction(() => !document.querySelector(".exam-card").textContent.includes("รอตรวจ"));
+  eq(t.page.errors, []); eq(t2.page.errors, []);
+  await t.ctx.close(); await t2.ctx.close();
+});
+
 check("submit through the page: confirm lists unanswered, then answers are shown", async () => {
   const t = await newPage({ showAnswers: true });
   const { page, q } = t;

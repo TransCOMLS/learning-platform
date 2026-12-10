@@ -135,7 +135,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `ACTIONS`, `staff:true` ones need a staff token, `roles` limits to admin; errors `{ok:false,error}`, unknown errors get an ErrorLog
   ref). Owner guide + proctor day sheet: `apps-script/exam/README.md` (Thai). `js/config.js` `examApi` = the Web App `/exec` URL
   ("" = not set up). `js/exam-api.js` (`ExamApi.call`, error codes `offline` / `not_setup`), `js/exam.js` (examinee page `#exam`: invite
-  code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews),
+  code → exams → timer, autosave, resume with the same code → result; Thai/English/both; `Exam.renderPaper` for previews — the staff
+  preview `.exam-paper[data-lang=both]` shares the `#exam-root` bilingual CSS; question `<legend>` floats so it stays inside the card),
   `js/exam-import.js` (pure parser of an Excel paste → saveExam questions; templates `templates/questions-template.xlsx` (made by
   `tools/make-questions-template.py` from the example rows of `apps-script/exam/questions-template.csv`; bilingual (owner 2026-12-09): headings
   "code · ไทย / English" (columns read by position; the header is known by its first cell starting with "section"), Thai + English help in
@@ -160,6 +161,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `resendCode {reg|shared, email}` (always `{sent:true}`, mails only a listed email, `in_exam`, 3/email/h → `busy`). An email already in the
   course gets `{exists:true}` from `register` and `enterShared` (fix #4 reversed) → exam.js "อีเมลนี้ลงทะเบียนแล้ว" + `#resend-code`.
   `enter` lists draft exams as `state:"waiting"` → lobby "ลงทะเบียนเสร็จสิ้น", chip "รอเปิดระบบสอบ", re-checks every 60 s (`#exam-recheck`).
+  Written answers not marked yet (owner 2026-12-11, no e-mail — everyone has an account): the result page and the list ask again every
+  `WAIT_CHECK` (1 min, tab visible) and when the tab comes back, repaint only on change; marked → `#exam-marked` "ตรวจข้อเขียนเสร็จแล้ว".
+  One language only (owner 2026-12-11): a question / option / intro with only Thai or only English is shown in that language in every
+  mode (`pair()`; multi answers fall back per option); server and import accept either. Test fixture `examData(…, {oneLang:true})`.
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
@@ -190,7 +195,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `UI.icon(name)`, `UI.navIcon(name, cls)`, `UI.fillIcons(root)` fills every empty `[data-icon]` — ui.js runs it on load for index.html).
   PC drop-downs and the ☰ menu: `a.nav-item` = `.nav-ic` tile (navy on `--gold-soft`, navy filled when current) + `.nav-name` + `.nav-desc`
   (strings `nav.desc.<key>`); group buttons and `.more-head` carry `.nav-ic-sm` (`g-learn`, `g-exam`, `g-help`). The help drop-down opens
-  leftwards. Staff sidebar links: `.dash-ic` + `.dash-link-text` (tile ≥1024px, small icon in the chip row).
+  leftwards. Staff sidebar links: `.dash-ic` + `.dash-link-text` (tiles at every width).
 - My details (owner 2026-12-09: an admin's name showed the association, typed at sign-up): action `updateProfile {name, org}` (`user:true`,
   any signed-in person; Accounts row updated or made with source `profile`; a staff member's Staff `name` follows; returns `meOf_`); `me` now
   returns the Accounts name/org first. Pages: staff sidebar `#staff-profile-link` → `#staff/profile` (`#prof-name`, `#prof-org`, `#prof-save`);
@@ -214,7 +219,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 - Staff dashboard (owner 2026-12-09, like the main site's): staff.js `frame()` = `.dash` with `side()` (`.dash-me` name / email / role,
   `nav#dash-nav` groups ภาพรวม `#dash-overview` · หลักสูตร (course links, `#dash-new-course` → `#staff/new`) · จัดการระบบ (admins: `#staff-people-link`,
   `#dash-pending` → `#staff/staff/pending`) · บัญชีของฉัน (`#staff-pw-link`, `#staff-to-exam`) · `#staff-logout`); `markNav()` sets `aria-current`.
-  ≥1024px a sticky 260 px sidebar and the staff panel is full width (no 820 px cap), below that one chip row (long names end in …).
+  ≥1024px a sticky 260 px sidebar and the staff panel is full width (no 820 px cap), below that the same grouped list folds behind `#dash-menu-btn` (owner 2026-12-11: the chip row was hard to use on phones; shows "เมนู" + the current page `#dash-menu-current`, `aria-expanded`, `.dash-side.is-open`; Escape or choosing a page folds it).
   Overview link has no group title. Course / exam names follow the page language: staff.js `nm(o, base)` / `nmOther` (the other
   language shown small under it), staff-results.js `loc()`. Person cards list email / role / status on their own lines (`personLines`,
   `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Code.gs `me.pending`

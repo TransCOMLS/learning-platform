@@ -21,4 +21,14 @@ function examData(courseId, o) {
   };
 }
 
-module.exports = { examData, IMG };
+/* oneLang: q1 Thai only (option c English only), q2 English only, q3 option a Thai only — the page shows the language that exists */
+function oneLang(d) {
+  const q = d.questions;
+  q[0].textEn = ""; q[0].options = [{ id: "a", th: "3 เมตร", en: "" }, { id: "b", th: "1 เมตร", en: "" }, { id: "c", th: "", en: "10 metres" }];
+  q[1].textTh = "";
+  q[2].options[0].en = "";
+  return d;
+}
+function examDataFor(courseId, o) { const d = examData(courseId, o); return o.oneLang ? oneLang(d) : d; }
+
+module.exports = { examData: examDataFor, IMG };

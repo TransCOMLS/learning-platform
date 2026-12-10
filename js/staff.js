@@ -142,8 +142,23 @@
         h("div", { class: "dash-me-text" }, [h("p", { class: "dash-name", text: name }),
           name === me.email ? null : h("p", { class: "dash-email", title: me.email, text: me.email }),
           h("p", { class: "dash-role staff-who", text: roleText(me.role) })])]),
+      /* phones/tablets: the menu folds behind one button that names the current page (owner 2026-12-11: the chip row was hard to use) */
+      h("button", { type: "button", class: "dash-menu-btn", id: "dash-menu-btn", "aria-expanded": "false", "aria-controls": "dash-nav", onclick: function () { toggleNav(); } }, [
+        UI.navIcon("menu", "dash-ic"), h("span", { class: "dash-menu-text" }, [h("span", { class: "dash-menu-label", text: t("dash.menu") }),
+          h("span", { class: "dash-menu-current", id: "dash-menu-current", text: t("dash.overview") })]), h("span", { class: "dash-menu-caret", "aria-hidden": "true" })]),
       h("nav", { class: "dash-nav", id: "dash-nav", "aria-label": t("dash.label") }, groups)]);
   }
+  function toggleNav(open) {
+    var side = root && root.querySelector(".dash-side"), btn = side && side.querySelector("#dash-menu-btn");
+    if (!btn) return;
+    if (open === undefined) open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    side.classList.toggle("is-open", open);
+  }
+  document.addEventListener("keydown", function (e) {
+    var btn = root && root.querySelector("#dash-menu-btn");
+    if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { toggleNav(false); btn.focus(); }
+  });
   /* redraw the menu (new courses, pending count) and mark the current page in it */
   function refreshSide() { var old = root && root.querySelector(".dash-side"); if (old && S.me) old.parentNode.replaceChild(side(), old); markNav(); }
   function navHref() {
@@ -158,10 +173,12 @@
   function markNav() {
     var nav = root && root.querySelector("#dash-nav");
     if (!nav) return;
-    var href = navHref();
+    var href = navHref(), cur = root.querySelector("#dash-menu-current"), label = "";
     Array.prototype.forEach.call(nav.querySelectorAll("a.dash-link"), function (a) {
-      if (a.getAttribute("href") === href) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      if (a.getAttribute("href") === href) { a.setAttribute("aria-current", "page"); label = a.textContent; } else a.removeAttribute("aria-current");
     });
+    if (cur) cur.textContent = label || t("dash.overview");
+    toggleNav(false);
   }
   function loading(body) { body.appendChild(h("p", { class: "hint", text: t("exam.loading") })); }
   function done(view, param) { S.view = view; S.param = param || ""; markNav(); }

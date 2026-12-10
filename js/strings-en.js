@@ -800,6 +800,7 @@ window.STR_EN = {
   "staff.state.confirm.open": "Examinees with a code can start at once, and questions, options and parts can no longer be changed (only the answer key and points).",
   "staff.state.confirm.closed": "Examinees can no longer start or submit. Submitted answers are kept, and you can open it again later.",
   "staff.toExam": "My exams",
+  "dash.menu": "Menu",
   "dash.label": "Control menu",
   "dash.g.overview": "Overview",
   "dash.overview": "Overview",

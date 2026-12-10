@@ -198,6 +198,17 @@ check("creates course → exam → 2 sections → 6 question types with picture 
   await page.click("#ed-preview");
   await page.waitForSelector("#staff-preview .exam-q");
   eq(await page.locator("#staff-preview .exam-q").count(), 6);
+  const split = await page.evaluate(() => {
+    const blockEn = document.querySelector("#staff-preview .bi-block > .l-en");
+    const inlineEn = document.querySelector("#staff-preview .bi:not(.bi-block) > .l-en");
+    const fs = document.querySelector("#staff-preview .exam-q"), lg = fs && fs.querySelector(".exam-q-legend");
+    const inside = !!(fs && lg) && lg.getBoundingClientRect().top >= fs.getBoundingClientRect().top + 8;
+    return { inside, block: blockEn && getComputedStyle(blockEn).display,
+      sep: inlineEn ? getComputedStyle(inlineEn, "::before").content : "none" };
+  });
+  eq(split.block, "block", "preview: English question text on its own line");
+  eq(split.sep, '" / "', "preview: short labels show Thai / English");
+  eq(split.inside, true, "preview: question title sits inside the card, not on its border");
   eq(page.errors, []);
   await t.ctx.close();
 });
@@ -1335,7 +1346,7 @@ check("dashboard: admin sidebar has overview, courses, system (pending count), a
   await t.ctx.close();
 });
 
-check("dashboard: a proctor gets no system group; a phone shows the menu as one row without sideways page scroll", async () => {
+check("dashboard: a proctor gets no system group; a phone folds the menu behind one button naming the current page", async () => {
   let c1;
   const t = await newPage({ as: "p1@example.com", width: 320, height: 700, seed: t => {
     c1 = course(t, "หลักสูตรหนึ่ง"); course(t, "หลักสูตรสอง");
@@ -1350,8 +1361,26 @@ check("dashboard: a proctor gets no system group; a phone shows the menu as one 
   await page.waitForSelector("#dash-n-courses");
   eq(await page.locator('#dash-nav a[href^="#staff/course/"]').count(), 1, "only the proctor's course in the menu");
   eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll");
+  // phone: one menu button naming the current page; the list opens below it, full names, one per line
+  eq(await page.isVisible("#dash-nav"), false, "menu list folded on a phone");
+  eq(await page.getAttribute("#dash-menu-btn", "aria-expanded"), "false");
+  assert((await page.textContent("#dash-menu-btn")).includes("ภาพรวม"), "button names the current page");
+  assert((await page.locator("#dash-menu-btn").boundingBox()).height >= 44, "menu button tap size");
+  await page.click("#dash-menu-btn");
+  eq(await page.getAttribute("#dash-menu-btn", "aria-expanded"), "true");
+  eq(await page.isVisible("#dash-nav"), true);
+  await page.screenshot({ path: path.join(SHOTS, "staff-320-menu-open.png") });
   const box = await page.locator("#dash-overview").boundingBox();
-  assert(box.height >= 44, "menu chip tap size " + box.height);
+  assert(box.height >= 44, "menu item tap size " + box.height);
+  const c1box = await page.locator(`#dash-nav a[href="#staff/course/${c1.id}"]`).boundingBox();
+  assert(c1box.width > box.width * 0.9 && c1box.x + c1box.width <= 320, "items stacked full width " + JSON.stringify(c1box));
+  await page.keyboard.press("Escape");
+  eq(await page.isVisible("#dash-nav"), false, "Escape folds it");
+  await page.click("#dash-menu-btn");
+  await page.click(`#dash-nav a[href="#staff/course/${c1.id}"]`);
+  await viewIs(page, "course");
+  eq(await page.isVisible("#dash-nav"), false, "folded again after choosing a page");
+  assert((await page.textContent("#dash-menu-btn")).includes("หลักสูตรหนึ่ง"), "button now names the course");
   eq(page.errors, []);
   await t.ctx.close();
 });
