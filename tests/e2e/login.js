@@ -186,6 +186,31 @@ check("my details on #login: an examinee edits name and organisation from the ex
   await t.ctx.close();
 });
 
+check("a pressed sign-in button shows a spinner and cannot be pressed again until the server answers", async () => {
+  const t = await newPage();
+  let release, calls = 0;
+  const gate = new Promise(r => { release = r; });
+  await t.page.route("https://script.google.com/macros/s/TEST/exec", async r => { calls++; await gate; await r.fallback(); });
+  await t.page.goto(srv.url + "#login");
+  await t.page.click("#login-new");
+  await t.page.fill("#login-email", "someone@example.com");
+  await t.page.click("#login-send");
+  await t.page.waitForSelector("#login-send[aria-busy=true]");
+  const st = await t.page.evaluate(() => {
+    const b = document.querySelector("#login-send");
+    return { disabled: b.disabled, spin: getComputedStyle(b, "::before").borderTopStyle };
+  });
+  eq(st.disabled, true, "disabled while waiting");
+  eq(st.spin, "solid", "spinner ring drawn");
+  await t.page.click("#login-send", { force: true }).catch(() => {});
+  eq(calls, 1, "a second press sends nothing");
+  release();
+  await t.page.waitForSelector("#login-code");
+  assert(!(await t.page.$("[aria-busy=true]")), "spinner gone once answered");
+  eq(t.page.errors, [], "no page errors");
+  await t.ctx.close();
+});
+
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/login").then(f => process.exit(f ? 1 : 0));

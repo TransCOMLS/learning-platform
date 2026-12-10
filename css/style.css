@@ -299,6 +299,19 @@ main { display: block; flex: 1 0 auto; width: 100%; max-width: var(--maxw); marg
   min-height: 48px; padding: 0 22px; border-radius: var(--radius); border: 2px solid transparent;
   font: inherit; font-weight: 700; font-size: 1rem; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
 }
+/* press + busy feedback (owner 2026-12-10: a press must always show; a server call shows a spinner until it answers) */
+.btn { transition: transform .08s ease, filter .08s ease; }
+.btn:active:not(:disabled) { transform: scale(.97); filter: brightness(.94); }
+.btn[aria-busy="true"] { cursor: progress; opacity: .85; }
+.btn[aria-busy="true"]::before {
+  content: ""; flex: none; width: 1em; height: 1em; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: btn-spin .7s linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
 .btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn-primary:hover { background: var(--accent-dark); }
 .btn-outline { background: var(--surface); border-color: var(--accent); color: var(--accent); }
