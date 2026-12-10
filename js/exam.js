@@ -129,12 +129,12 @@
         note.textContent = "";
         var email = em.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.appendChild(errorBox({ code: "bad_email" })); em.focus(); return; }
-        go.disabled = true;
+        busy(go, true);
         load(Api.call("resendCode", Object.assign({ email: email }, S.link))).then(function () {
-          go.disabled = false;
+          busy(go, false);
           note.appendChild(h("p", { class: "notice exam-sent", role: "status" }, [bi("exam.sentNew", null, "span", "bi-block")]));
           var c = document.getElementById("exam-code"); if (c) { c.value = ""; c.focus(); }
-        }, function (e) { go.disabled = false; if (shown(e)) note.appendChild(errorBox(e)); });
+        }, function (e) { busy(go, false); if (shown(e)) note.appendChild(errorBox(e)); });
       });
       box.appendChild(h("label", { for: "forgot-email", class: "field-label" }, [bi("exam.forgotEmail")]));
       box.appendChild(em);
@@ -152,6 +152,8 @@
       failText: function (e) { return plain(errKey(e)); }, inline: function (e) { return !popped(e); } });
   }
   function shown(e) { return popped(e) ? null : e; }
+  /* a pressed button shows a spinner and cannot be pressed again until the call answers */
+  function busy(b, on) { if (!b) return; b.disabled = !!on; if (on) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); }
   /* examinee calls: by code, or (signed in, no code) by the candidate row the session lobby gave for that course */
   function auth(e) { return S.code ? { code: S.code } : { candidateId: e && e._cand }; }
   function enterArgs() { return S.code ? { code: S.code } : {}; }
@@ -219,7 +221,7 @@
       ev.preventDefault();
       if (!nm.input.value.trim()) { S.error = { code: "bad_name" }; return sharedView(); }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.input.value.trim())) { S.error = { code: "bad_email" }; S.draft = { name: nm.input.value, org: org.input.value, email: em.input.value }; return sharedView(); }
-      go.disabled = true;
+      busy(go, true);
       load(Api.call("enterShared", { code: S.shared, name: nm.input.value, email: em.input.value, org: org.input.value })).then(function (r) {
         if (r.exists) { S.existsEmail = em.input.value.trim(); S.link = { shared: S.shared }; S.shared = null; S.draft = null; S.error = null; return codeView(true); }
         S.myCode = r.code; S.shared = null; S.draft = null;
@@ -271,14 +273,14 @@
       keep();
       if (!nm.input.value.trim()) { S.error = { code: "bad_name" }; return regView(); }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.input.value.trim())) { S.error = { code: "bad_email" }; return regView(); }
-      go.disabled = true;
+      busy(go, true);
       load(Api.call("register", { reg: S.reg, name: nm.input.value, email: em.input.value, org: org.input.value })).then(function (r) {
         S.error = null; S.draft = null;
         if (r.exists) { S.existsEmail = em.input.value.trim(); return codeView(true); }
         S.regCode = r.code;
         enter(r.code);
       }, function (e) {
-        go.disabled = false;
+        busy(go, false);
         if (e && e.code === "reg_closed") { S.regInfo.open = false; S.error = null; return regView(); }
         S.error = shown(e);
         if (S.error) regView();
@@ -388,7 +390,7 @@
       if (!nm.input.value.trim()) return bad("bad_name", nm.input);
       if (pw.input.value.length < 8) return bad("weak_password", pw.input);
       if (pw.input.value !== pw2.input.value) return bad("password_mismatch", pw2.input);
-      go.disabled = true;
+      busy(go, true);
       var args = { name: nm.input.value.trim(), org: org.input.value.trim(), password: pw.input.value };
       if (S.code) args.code = S.code;
       load(Api.call("setupAccount", args)).then(function (r) {
@@ -398,7 +400,7 @@
         App.toast(plain("exam.acct.saved"));
         listView();
       }, function (e) {
-        go.disabled = false;
+        busy(go, false);
         if (shown(e)) bad(e.code);
       });
     });
@@ -691,7 +693,7 @@
     S.submitting = true;
     if (auto) App.toast(plain("exam.timeUp"));
     if (!App.busy.isOpen()) App.busy.open({ title: plain("busy.uploading"), text: plain("busy.dontClose"), guard: true, delay: 0 });
-    var sb = document.getElementById("exam-submit"); if (sb) sb.disabled = true;
+    var sb = document.getElementById("exam-submit"); busy(sb, true);
     var id = S.attempt.id;
     flush().then(function (ok) {
       if (S.view !== "take" || !S.attempt || S.attempt.id !== id) return;
@@ -703,7 +705,7 @@
       setSaving("offline");
       if (auto || remaining() <= 0) { setTimeout(function () { S.submitting = false; if (S.view === "take") send(true); }, RETRY); return; }
       S.submitting = false;
-      if (sb) sb.disabled = false;
+      busy(sb, false);
       App.busy.fail({ title: plain("busy.uploadFailed"), text: plain(e && e.code && e.code !== "offline" ? errKey(e) : "busy.uploadFailedText") });
     });
   }

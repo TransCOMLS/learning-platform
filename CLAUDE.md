@@ -374,7 +374,8 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Wider Starter + A1 content (owner 2026-12-09, starts next week; younger relatives will learn too): family, home, food,
       body, feelings, free time, school … — `docs/superpowers/specs/2026-12-09-wider-beginner-plan.md` (owner answered 2026-12-10: primary-school children, some school English,
       usual children's interests, hide the AI part for them → `kids` interest choice first, then the lessons).
-- [ ] Speed + button feedback (owner 2026-12-10, next week): busy state on every server button, faster sign-in (session/role
+- [ ] Speed + button feedback (owner 2026-12-10; part 1 done 2026-12-10: every `.btn` has a press effect and `[aria-busy=true]` shows a
+      spinner ring (CSS) — server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js; part 2 next week): busy state on every server button, faster sign-in (session/role
       cache, login returns me) — `docs/superpowers/specs/2026-12-10-speed-and-feedback-plan.md`.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
