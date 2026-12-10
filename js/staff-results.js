@@ -55,19 +55,31 @@
       body.appendChild(card);
       body.appendChild(h("p", { id: "grade-progress", class: "grade-progress", text: t("staff.grade.progress", { done: q.done, count: q.count }) }));
       if (!r.items.length) { body.appendChild(h("p", { class: "staff-empty", text: t("staff.grade.noAnswers") })); return; }
-      body.appendChild(h("ul", { class: "grade-list" }, r.items.map(function (it) { return item(q, it); })));
+      /* owner 2026-12-11: answers already marked fold into their own list (one line each, open to view or change) so the
+         ones still to mark stay together on top */
+      var todo = r.items.filter(function (it) { return !it.manual; }), marked = r.items.filter(function (it) { return it.manual; });
+      body.appendChild(h("ul", { id: "grade-todo", class: "grade-list" }, todo.length ? todo.map(function (it) { return item(q, it); })
+        : [h("li", { class: "staff-empty", text: t("staff.grade.allDone") })]));
+      if (marked.length) body.appendChild(h("section", { id: "grade-done", class: "grade-done" }, [
+        h("h3", { class: "grade-done-title", text: t("staff.grade.doneHead", { n: marked.length }) }),
+        h("p", { class: "hint", text: t("staff.grade.doneHint") }),
+        h("ul", { class: "grade-list" }, marked.map(function (it) { return h("li", null, [item(q, it, true)]); }))]));
     }
 
-    function item(q, it) {
+    function item(q, it, folded) {
       var who = t("staff.grade.who", { n: it.n });
       if (it.attempt > 1) who += " · " + t("staff.grade.attemptN", { n: it.attempt });
       var ans = answerText(it.answer);
-      var li = h("li", { class: "grade-item card", "data-attempt": it.attemptId });
+      var li = h(folded ? "details" : "li", { class: "grade-item card" + (folded ? " grade-item-done" : ""), "data-attempt": it.attemptId });
+      if (folded) {
+        li.appendChild(h("summary", { class: "grade-sum" }, [h("span", { class: "grade-who", text: who + (it.name ? " · " + it.name : "") }),
+          h("span", { class: "grade-given", text: t("staff.grade.given", { points: it.manual.points, max: q.points }) })]));
+      }
       var res = h("p", { class: "grade-result" });
       var box = S.slot();
       function showResult(x) { S.clear(res); res.textContent = t("staff.grade.total", { total: x.total, max: x.max, result: resultText(x.result) }); }
-      li.appendChild(h("p", { class: "grade-who", text: who }));
-      if (it.name) li.appendChild(h("p", { class: "staff-sub", text: it.name + (it.org ? " · " + it.org : "") }));
+      if (!folded) li.appendChild(h("p", { class: "grade-who", text: who }));
+      if (it.name && !folded) li.appendChild(h("p", { class: "staff-sub", text: it.name + (it.org ? " · " + it.org : "") }));
       li.appendChild(h("p", { class: "grade-answer" + (ans ? "" : " hint"), text: ans || t("staff.grade.noAnswer") }));
       if (q.type === "short") li.appendChild(h("p", { class: "hint", text: t("staff.grade.auto", { n: it.auto }) }));
       if (q.type === "written" && !ans) return li;
