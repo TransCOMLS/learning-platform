@@ -341,6 +341,8 @@ window.STR = {
   "exam.res.pending.en": "Written answers not marked yet",
   "exam.pendingNote": "มีข้อเขียน {n} ข้อรอผู้ตรวจ คะแนนอาจเพิ่มขึ้น",
   "exam.pendingNote.en": "{n} written answer(s) are waiting to be marked; your score may go up.",
+  "exam.markedNow": "ตรวจข้อเขียนเสร็จแล้ว คะแนนนี้เป็นคะแนนล่าสุด",
+  "exam.markedNow.en": "Your written answers have been marked; this is your latest score.",
   "exam.review": "เฉลย",
   "exam.review.en": "Answers",
   "exam.yourAnswer": "คำตอบของท่าน",

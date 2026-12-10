@@ -356,12 +356,17 @@
     kids.push(h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.info = null; S.error = null; codeView(); } }, [bi("exam.otherCode")])]));
     if (Api.staffToken()) kids.push(h("p", {}, [h("a", { id: "exam-profile", class: "btn-link", href: "#login/profile" }, [bi("exam.profile")])]));
     paint(kids);
-    if (waiting) waitTimer = setInterval(function () { if (!document.hidden) recheck(false); }, WAIT_CHECK);
+    // an exam not open yet, or a written answer not marked yet: ask again every minute (and when the tab comes back)
+    var marking = all.some(function (e) { return e.result && e.result.pending > 0; });
+    if (waiting || marking) waitTimer = setInterval(function () { if (!document.hidden) recheck(false); }, WAIT_CHECK);
   }
-  /* the waiting page asks again (every minute, or on "check again"); a quiet failure keeps the page as it is */
+  /* the waiting page asks again (every minute, or on "check again"); a quiet failure keeps the page as it is;
+     an unchanged answer keeps the page too (no repaint, no jump) */
   function recheck(byHand) {
     var p = Api.call("enter", enterArgs());
-    return (byHand ? load(p) : p).then(function (r) { if (S.view === "list") { S.info = r; listView(); } }, function () { /* keep the page */ });
+    return (byHand ? load(p) : p).then(function (r) {
+      if (S.view === "list" && (byHand || JSON.stringify(r) !== JSON.stringify(S.info))) { S.info = r; listView(); }
+    }, function () { /* keep the page */ });
   }
 
   /* ---------- first visit: set a password (required; no skip) ---------- */
@@ -764,29 +769,43 @@
     var e = S.exam;
     paint([busyNote()]);
     var back = h("div", { class: "exam-actions" }, [btn("exam.backList", { id: "exam-back", onclick: function () { S.attempt = null; refreshList(); } }, "btn-outline")]);
-    load(Api.call("result", Object.assign(auth(e), { examId: e.id }))).then(function (r) {
-      S.result = r;
-      var box = h("div", { class: "card exam-result" });
-      box.appendChild(pair(e.titleTh, e.titleEn, "p", "exam-course"));
-      if (!r.shown) box.appendChild(bi("exam.received", null, "p", "bi-block"));
-      else if (r.total !== undefined) {
-        box.appendChild(h("p", { class: "exam-score-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.score")]),
-          h("strong", { id: "exam-score", class: "exam-score", text: r.total + " / " + r.max })]));
-        if (r.result) box.appendChild(h("p", {}, [h("span", { class: "exam-chip exam-res-" + r.result }, [bi("exam.res." + r.result)])]));
-        if (r.pending) box.appendChild(bi("exam.pendingNote", { n: r.pending }, "p", "bi-block hint"));
-      }
-      var kids = [bi("exam.resultTitle", null, "h2", "bi-block"), box];
-      if (r.review && r.review.length) {
-        kids.push(bi("exam.review", null, "h3", "bi-block"));
-        kids.push(h("ol", { class: "exam-review" }, r.review.map(reviewItem)));
-      }
-      kids.push(back);
-      paint(kids);
-    }, function (err) { paint([bi("exam.resultTitle", null, "h2", "bi-block"), shown(err) ? errorBox(err) : null, back]); });
+    load(Api.call("result", Object.assign(auth(e), { examId: e.id }))).then(function (r) { drawResult(e, r, false); },
+      function (err) { paint([bi("exam.resultTitle", null, "h2", "bi-block"), shown(err) ? errorBox(err) : null, back]); });
+  }
+  /* written answers still to be marked: ask again every minute (and when the tab comes back); repaint only when the score changed */
+  function recheckResult() {
+    var e = S.exam, before = S.result;
+    Api.call("result", Object.assign(auth(e), { examId: e.id })).then(function (r) {
+      if (S.view !== "result" || S.exam !== e || JSON.stringify(r) === JSON.stringify(before)) return;
+      drawResult(e, r, !!(before && before.pending) && !r.pending);
+    }, function () { /* keep the page */ });
+  }
+  function drawResult(e, r, marked) {
+    var back = h("div", { class: "exam-actions" }, [btn("exam.backList", { id: "exam-back", onclick: function () { S.attempt = null; refreshList(); } }, "btn-outline")]);
+    S.result = r;
+    var box = h("div", { class: "card exam-result" });
+    box.appendChild(pair(e.titleTh, e.titleEn, "p", "exam-course"));
+    if (marked) box.appendChild(h("p", { id: "exam-marked", class: "notice", role: "status" }, [bi("exam.markedNow", null, "span", "bi-block")]));
+    if (!r.shown) box.appendChild(bi("exam.received", null, "p", "bi-block"));
+    else if (r.total !== undefined) {
+      box.appendChild(h("p", { class: "exam-score-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.score")]),
+        h("strong", { id: "exam-score", class: "exam-score", text: r.total + " / " + r.max })]));
+      if (r.result) box.appendChild(h("p", {}, [h("span", { class: "exam-chip exam-res-" + r.result }, [bi("exam.res." + r.result)])]));
+      if (r.pending) box.appendChild(bi("exam.pendingNote", { n: r.pending }, "p", "bi-block hint"));
+    }
+    var kids = [bi("exam.resultTitle", null, "h2", "bi-block"), box];
+    if (r.review && r.review.length) {
+      kids.push(bi("exam.review", null, "h3", "bi-block"));
+      kids.push(h("ol", { class: "exam-review" }, r.review.map(reviewItem)));
+    }
+    kids.push(back);
+    paint(kids);
+    if (r.shown && r.pending) waitTimer = setInterval(function () { if (!document.hidden) recheckResult(); }, WAIT_CHECK);
   }
 
   /* ---------- page ---------- */
   document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && waitTimer) { if (S.view === "list") recheck(false); else if (S.view === "result") recheckResult(); }
     if (S.view !== "take" || S.submitting) return;
     if (document.visibilityState === "hidden") { S.leaves++; S.leavesDirty = true; schedule(SAVE_QUIET); }
     else if (Object.keys(S.pending).length || S.leavesDirty) schedule(0);

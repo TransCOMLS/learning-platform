@@ -320,6 +320,31 @@ check("result with score: total / max and pending", async () => {
   await t.ctx.close();
 });
 
+check("a written answer marked later: result and list update by themselves (every minute and on return to the tab)", async () => {
+  const t = await newPage({ clock: true });
+  const attemptId = doneByBackend(t, t.code);
+  await enter(t.page, t.code);
+  await t.page.click(".exam-card [data-result]");
+  await view(t.page, "result");
+  await t.page.waitForSelector("#exam-score");
+  const before = await t.page.textContent("#exam-score");
+  const r = t.s.call("grade", { attemptId, qid: t.q.q6, points: 2 }, t.admin);
+  eq(r.data.pending, 0, "every written answer marked");
+  await t.page.clock.runFor(61000);
+  await t.page.waitForSelector("#exam-marked");
+  assert((await t.page.textContent("#exam-score")) !== before, "score changed");
+  assert(!(await t.page.textContent(".exam-result")).includes("รอตรวจ"), "pending note gone");
+  // the list too: back to the list, a second attempt's mark shows on the card when the tab comes back
+  const t2 = await newPage({ clock: true });
+  const a2 = doneByBackend(t2, t2.code);
+  await enter(t2.page, t2.code);
+  t2.s.call("grade", { attemptId: a2, qid: t2.q.q6, points: 1 }, t2.admin);
+  await t2.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await t2.page.waitForFunction(() => !document.querySelector(".exam-card").textContent.includes("รอตรวจ"));
+  eq(t.page.errors, []); eq(t2.page.errors, []);
+  await t.ctx.close(); await t2.ctx.close();
+});
+
 check("submit through the page: confirm lists unanswered, then answers are shown", async () => {
   const t = await newPage({ showAnswers: true });
   const { page, q } = t;
