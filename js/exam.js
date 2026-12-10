@@ -743,7 +743,9 @@
     if (r.type === "choice" || r.type === "truefalse") { var o = opt(v); return pair(o[0], o[1]); }
     if (r.type === "multi") {
       var list = (Array.isArray(v) ? v : [v]).map(opt);
-      return pair(list.map(function (x) { return x[0]; }).join(", "), list.every(function (x) { return x[1]; }) ? list.map(function (x) { return x[1]; }).join(", ") : "");
+      // an option in one language only stands in for the missing side, so English mode still lists every answer
+      var th = list.map(function (x) { return x[0] || x[1]; }).join(", "), en = list.map(function (x) { return x[1] || x[0]; }).join(", ");
+      return pair(list.some(function (x) { return x[0]; }) ? th : "", list.some(function (x) { return x[1]; }) ? en : "");
     }
     if (r.type === "number" && v && typeof v === "object") return h("span", { text: String(v.value) + (v.tol ? " ± " + v.tol : "") });
     if (Array.isArray(v)) return h("span", { text: v.join(" / ") });

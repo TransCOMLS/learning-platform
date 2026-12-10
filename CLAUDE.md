@@ -163,6 +163,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `enter` lists draft exams as `state:"waiting"` → lobby "ลงทะเบียนเสร็จสิ้น", chip "รอเปิดระบบสอบ", re-checks every 60 s (`#exam-recheck`).
   Written answers not marked yet (owner 2026-12-11, no e-mail — everyone has an account): the result page and the list ask again every
   `WAIT_CHECK` (1 min, tab visible) and when the tab comes back, repaint only on change; marked → `#exam-marked` "ตรวจข้อเขียนเสร็จแล้ว".
+  One language only (owner 2026-12-11): a question / option / intro with only Thai or only English is shown in that language in every
+  mode (`pair()`; multi answers fall back per option); server and import accept either. Test fixture `examData(…, {oneLang:true})`.
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
