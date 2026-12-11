@@ -1590,6 +1590,18 @@ ACTIONS.sendCodes = { staff: true, fn: function (p, ctx) {
   return { sent: sent, failed: failed, skipped: skipped, inExam: inExam };
 } };
 
+/** A new code shown once on the staff screen, for when the invite mail never arrives (owner 2026-12-11).
+    The old code stops at once; only the hash + last 4 are stored; the code itself is not logged. */
+ACTIONS.showCode = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  if (inExam_(r.id)) fail_('in_exam'); // a new code would stop the one they are using
+  var code = newCode_();
+  locked_(function () { table_('Candidates').update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4) }); }); // sentAt = mailed: unchanged
+  log_(ctx.email, 'showCode', r.id, { course: r.courseId });
+  return { code: prettyCode_(code) };
+} };
+
 ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
   var r = candidateRow_(p.id);
   need_(ctx, r.courseId);

@@ -1160,6 +1160,7 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .staff-pick input { width: 20px; height: 20px; margin: 0; }
 .staff-cand-name { font-weight: 600; }
 .staff-code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.staff-shown .staff-shown-code { margin: 6px 0; font-size: 1.6rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); font-variant-numeric: tabular-nums; }
 .staff-grants { margin: 0; padding-left: 1.1em; }
 .staff-bad { color: var(--error); font-weight: 600; }
 .staff-cand-list .staff-table { width: max-content; min-width: 100%; }

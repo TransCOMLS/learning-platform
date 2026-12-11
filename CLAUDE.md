@@ -175,6 +175,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   codes right after `addCandidates` (returns `ids`) in chunks of 40 under a guarded `App.busy`. Mails (`requestCode`, invites) are HTML in the main
   site's email layout (`mailLayout_`, `inviteMail_`, plain `body` kept); footer `CONTACT_` in Code.gs must match `js/config.js` `contact`
   (test `tests/unit/exam-mail.js`).
+  Show code on screen (owner 2026-12-11: when the invite mail never arrives): staff action `showCode {id}` (`need_` = admin, the course's
+  managers and proctors) makes a new code, returns it once (only hash + last 4 stored, `sentAt` unchanged, Log `showCode` without the code),
+  refused `in_exam`; people tab row button `[data-act=show]` → confirm → `#cand-shown` (`#cand-shown-code`, copy, hide). Tests: unit/exam-people.js, e2e/staff.js.
   Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - One sign-in (owner 2026-12-09; spec `docs/superpowers/specs/2026-12-09-accounts-design.md`, plan `…/plans/2026-12-09-accounts.md`;

@@ -1347,6 +1347,7 @@
     var sendB = btn(t("staff.cand.send"), { id: "cand-send" });
     var resendB = btn(t("staff.cand.resend"), { id: "cand-resend" }, "btn-outline");
     var listBox = h("div", { id: "cand-list", class: "staff-cand-list" });
+    var shown = h("div", { class: "staff-msg", "aria-live": "polite" });
     var count = h("h3", { text: t("staff.cand.title") });
 
     function chosen() {
@@ -1374,7 +1375,8 @@
         var gs = (p.grants || []).filter(function (g) { return g.examId === ex.id; });
         cells.push(gs.length ? h("ul", { class: "staff-grants" }, gs.map(function (g) { return h("li", { text: grantText(g) }); })) : "—");
         var acts = h("div", { class: "staff-row-end" }, [
-          btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm")
+          btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm"),
+          btn(t("staff.cand.show"), { "data-act": "show", "aria-label": t("staff.cand.showOne", { name: p.name }) }, "btn-outline btn-sm")
         ]);
         if (!p.confirmed) {
           acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
@@ -1387,6 +1389,7 @@
           if (!b) return;
           if (b.getAttribute("data-act") === "grant") return openGrant(p);
           if (b.getAttribute("data-act") === "merge") return openMerge(p);
+          if (b.getAttribute("data-act") === "show") return showCode(p, b);
           if (b.getAttribute("data-act") === "confirm") {
             busy(b, true);
             return Api.call("confirmCandidate", { id: p.id }).then(fresh(function () { App.toast(t("staff.cand.confirmed", { name: p.name })); load(); }),
@@ -1412,6 +1415,28 @@
         exams = c ? c.exams.filter(function (e) { return e.state !== "draft" || e.id === ex.id; }) : [ex];
         drawList();
       }), function (e) { fail(msg, e); });
+    }
+    /* the invite mail never arrived: a new code shown once on this screen for staff to read out (owner 2026-12-11).
+       The old code stops at once; refused while the person is in the middle of an exam. */
+    function showCode(p, b) {
+      App.confirm({ title: t("staff.cand.showOne", { name: p.name }), text: t("staff.cand.showText"), ok: t("staff.cand.showOk") }).then(function (ok) {
+        if (!ok) return;
+        clear(msg); clear(shown);
+        busy(b, true);
+        Api.call("showCode", { id: p.id }).then(fresh(function (r) {
+          busy(b, false);
+          var codeEl = h("p", { id: "cand-shown-code", class: "staff-shown-code", text: r.code });
+          shown.appendChild(h("div", { id: "cand-shown", class: "notice staff-shown", role: "status" }, [
+            h("p", { text: t("staff.cand.shownFor", { name: p.name, email: p.email }) }), codeEl,
+            h("p", { class: "hint", text: t("staff.cand.shownHint") }),
+            h("div", { class: "staff-row-end" }, [
+              btn(t("staff.cand.shownCopy"), { id: "cand-shown-copy", onclick: function () { UI.copy(r.code, codeEl); App.toast(t("staff.cand.shownCopied")); } }, "btn-outline btn-sm"),
+              btn(t("staff.cand.shownClose"), { id: "cand-shown-close", onclick: function () { clear(shown); } }, "btn-outline btn-sm")
+            ])
+          ]));
+          load();
+        }), function (e) { busy(b, false); fail(msg, e); });
+      });
     }
     function send(resend) {
       var ids = chosen();
@@ -1622,7 +1647,7 @@
       h("p", { class: "hint", text: t("staff.cand.hint") }),
       quota,
       h("div", { class: "staff-row-end" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), sendB, resendB]),
-      msg, listBox
+      msg, shown, listBox
     ]));
     box.appendChild(grantBox);
     box.appendChild(mergeBox);
