@@ -303,6 +303,10 @@ format/rules sections, the vocab+lesson checks of `tests/unit/content.js`, exist
 `=== FILE: content/<folder>/<id>.json ===` + a json block); `node tools/import-content.js <reply> [--dry] [--force]` takes only new
 `content/vocab|lessons/*.json`, forces `review.status` draft, adds them to `content/index.json`, runs the content checks (test
 `tests/unit/import-content.js`). Imported drafts still go through the AI review and fixes before `checked`.
+UI/UX handoff (owner 2026-12-11, second AI = UI/UX reviewer; it proposes, the owner approves, Claude implements on a branch):
+`node tools/ui-brief.js` → `review/ui-brief.zip` (brief.md: deliverable format, hard rules, CLAUDE.md design bullets, both themes'
+tokens, ids/classes used by tests + manual (do not rename); `screens/` 10 learner pages × phone light/dark + PC light, a learner two
+weeks in from `tests/lib/learner.js`, shared with e2e/site.js). Test `tests/unit/ui-brief.js`.
 `node tools/review-sheet.js [id]` → `review/<id>.html` (git-ignored; A4, TH Sarabun New; vocab, lessons and the placement
 test, every answer and explanation listed) for the reviewers.
 Change a shape → bump `SCHEMA` in store.js and add a migration.
