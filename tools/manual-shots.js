@@ -299,13 +299,21 @@ const SCENES = {
   },
   async candidates() {
     let c, e;
-    const t = await open({ as: OWNER, height: 1200, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); people(t, c, 6, 4); } });
+    const t = await open({ as: OWNER, height: 1200, seed: t => {
+      c = course(t); e = exam(t, c.id, { open: true });
+      const list = people(t, c, 6, 3);
+      /* one person has made an account, one got the code on screen: the status column shows every state */
+      t.s.call("setupAccount", { code: codeFor(t, list[0].email), name: list[0].name, org: "", password: "a long pass phrase 1" });
+      t.s.call("showCode", { id: list[3].id }, t.admin);
+    } });
     const p = t.page;
     await p.goto(srv.url + "#staff/exam/" + e.exam.id + "/people");
     await p.waitForSelector("#cand-list");
     await shotEl(p, "s-people-add", "#cand-file", { to: "#cand-check", marks: [{ sel: "#cand-file", n: 1 }, { sel: "#cand-template", n: 2 },
       { sel: "#cand-paste", n: 3 }, { sel: "#cand-check", n: 4 }] });
-    await shotEl(p, "s-people-list", "#cand-all", { to: "#cand-list", maxH: 1200, marks: [{ sel: "#cand-all", n: 1 }, { sel: "#cand-send", n: 2 }] });
+    await p.addStyleTag({ content: "#cand-summary{margin-bottom:30px}" }); /* room for markers 2–3 above the buttons */
+    await shotEl(p, "s-people-list", "#cand-summary", { to: "#cand-list", maxH: 1200, marks: [{ sel: "#cand-all", n: 1 }, { sel: "#cand-pick-new", n: 2, side: "top" },
+      { sel: "#cand-send", n: 3, side: EN ? "left" : "top" }] }); /* English buttons wrap: send starts the second row */
     await t.ctx.close();
   },
   async live() {
