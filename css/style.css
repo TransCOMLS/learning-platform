@@ -1036,6 +1036,8 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .dash-stat-n { font-size: 1.75rem; font-weight: 700; line-height: 1.2; color: var(--accent); font-variant-numeric: tabular-nums; }
 .dash-stat-label { font-size: .9375rem; color: var(--muted); }
 .staff-course-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.staff-cand-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.staff-cand-summary { margin: 4px 0 10px; font-weight: 600; }
 .staff-chip-open { background: var(--success-soft); color: var(--success); border-color: var(--success-line); }
 @media (min-width: 1024px) {
   .panel[data-route="staff"] { max-width: none; }

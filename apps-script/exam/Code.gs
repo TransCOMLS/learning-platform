@@ -1466,8 +1466,11 @@ ACTIONS.candidates = { staff: true, fn: function (p, ctx) {
   var exams = table_('Exams').rows().filter(function (e) { return e.courseId === p.courseId; }).map(function (e) { return e.id; });
   var atts = table_('Attempts').rows().filter(function (a) { return exams.indexOf(a.examId) > -1; });
   var grants = table_('Grants').rows();
+  var pw = {}; // who has made an account (set a password): the code reached them (owner 2026-12-11: no needless resends)
+  table_('_passwords').rows().forEach(function (x) { if (str_(x.hash)) pw[normEmail_(x.email)] = 1; });
   return table_('Candidates').rows().filter(function (r) { return r.courseId === p.courseId; }).map(function (r) {
     var o = candidateObj_(r);
+    o.account = !!pw[normEmail_(r.email)];
     o.exams = {};
     exams.forEach(function (eid) {
       var mine = atts.filter(function (a) { return a.examId === eid && a.candidateId === r.id; }).sort(function (a, b) { return Number(a.n) - Number(b.n); });

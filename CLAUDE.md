@@ -179,6 +179,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Show code on screen (owner 2026-12-11: when the invite mail never arrives): staff action `showCode {id}` (`need_` = admin, the course's
   managers and proctors) makes a new code, returns it once (only hash + last 4 stored, `sentAt` unchanged, Log `showCode` without the code),
   refused `in_exam`; people tab row button `[data-act=show]` → confirm → `#cand-shown` (`#cand-shown-code`, copy, hide). Tests: unit/exam-people.js, e2e/staff.js.
+  Code status (owner 2026-12-11, no needless resends): `candidates` returns `account` (email has a password); people tab column สถานะ
+  (`.staff-cand-status`: ยังไม่ได้รับโค้ด / ส่งอีเมลแล้ว + time / แสดงโค้ดบนจอแล้ว, + สร้างบัญชีแล้ว), `#cand-summary` counts, `#cand-pick-new` ticks people without a code.
   Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - One sign-in (owner 2026-12-09; spec `docs/superpowers/specs/2026-12-09-accounts-design.md`, plan `…/plans/2026-12-09-accounts.md`;

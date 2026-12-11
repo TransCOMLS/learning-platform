@@ -146,4 +146,15 @@ check("showCode refused while the person is in the middle of an exam", () => {
   eq(s.g.ctx.findByCode_(code).id, id, "the code in use still works");
 });
 
+check("candidates says who has an account (made after the code arrived), so staff need not send again", () => {
+  const s = withPeople();
+  eq(s.people.map(p => p.account), [false, false]);
+  s.call("sendCodes", { courseId: s.courseId, ids: [s.people[0].id] }, s.admin);
+  const code = codeIn(s.g.mails[s.g.mails.length - 1]);
+  const r = s.call("setupAccount", { code, name: "สมชาย ใจดี", org: "", password: "a long pass phrase 1" });
+  assert(r.ok, JSON.stringify(r));
+  const list = s.call("candidates", { courseId: s.courseId }, s.admin).data;
+  eq(list.map(p => p.account), [true, false]);
+});
+
 run("exam-people").then(f => process.exit(f ? 1 : 0));
