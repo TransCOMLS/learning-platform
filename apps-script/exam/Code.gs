@@ -300,6 +300,7 @@ function purgeDueLocked_() {
 
 var SESSION_MS_ = 12 * 3600 * 1000;
 var MAIL_NAME_ = 'TransCOM Learning Platform';
+var MAIL_GAP_MS_ = 1500;
 
 /* ---------- Branded email layout (same look as the main site's emails: www.prathaitranslation.com Code.gs mailLayout_) ----------
    Table-based HTML with inline styles (Gmail, Outlook, Apple Mail, phones). The plain-text `body` stays as the fallback.
@@ -364,19 +365,20 @@ function mailDate_(from, to, th) {
   return one(a, true, true) + ' – ' + one(b, true, true);
 }
 
+/* Deliverability (owner 2026-12-11: Gmail bounced the invites as likely spam): no hidden preheader text and no links in the
+   header or footer — contacts are plain text; a mail carries only the links it needs. `o.preheader` is ignored. */
 function mailLayout_(o) {
-  var F = MAIL_FONT_, c = CONTACT_, link = 'color:#ffffff;text-decoration:none;font-weight:600';
+  var F = MAIL_FONT_, c = CONTACT_, strong = 'color:#ffffff;font-weight:600';
   var h = '';
-  if (o.preheader) h += '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' + h_(o.preheader) + '</div>';
   h += '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3f9;padding:24px 12px">' +
     '<tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border-collapse:separate">';
   // header: navy band with the crest and the platform's name, gold line under it (as the site's hero)
   h += '<tr><td style="background:#01417b;border-radius:16px 16px 0 0;border-bottom:4px solid #c9a040;padding:18px 24px">' +
-    '<a href="' + h_(SITE_) + '" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
     '<td style="padding-right:14px;line-height:0"><img src="' + h_(SITE_) + 'img/crest-160.png" width="56" height="56" alt="" ' +
     'style="display:block;width:56px;height:56px;border:0;background:#ffffff;border-radius:50%"></td>' +
     '<td style="font-family:' + F + ';color:#ffffff"><div style="font-size:22px;font-weight:700;line-height:1.1">TransCOM</div>' +
-    '<div style="font-size:15px;color:#e8d29a;line-height:1.3">Learning Platform</div></td></tr></table></a></td></tr>';
+    '<div style="font-size:15px;color:#e8d29a;line-height:1.3">Learning Platform</div></td></tr></table></td></tr>';
   // card
   h += '<tr><td style="background:#ffffff;padding:28px 28px 8px;font-family:' + F + ';font-size:15px;line-height:1.65;color:#1d2433">';
   h += '<h1 style="margin:0 0 14px;font-size:22px;line-height:1.35;color:#01417b;font-family:' + F + '">' + h_(o.title) + '</h1>';
@@ -385,11 +387,11 @@ function mailLayout_(o) {
   // footer (contacts as on the main site's emails)
   h += '<tr><td style="background:#0f1b2e;border-radius:0 0 16px 16px;padding:20px 28px;font-family:' + F + ';font-size:13px;line-height:1.8;color:#b8c4d6">' +
     '<span style="color:#ffffff;font-weight:700;font-size:15px">TransCOM Learning Platform</span> · ภาษาอังกฤษเพื่อการทำงาน<br>' +
-    '☎ <a href="tel:' + h_(c.phoneTel) + '" style="' + link + '">' + h_(c.phoneDisplay) + '</a> &nbsp;·&nbsp; ' +
-    'LINE <a href="' + h_(c.lineUrl) + '" style="' + link + '">' + h_(c.lineId) + '</a> &nbsp;·&nbsp; ' +
-    '<a href="mailto:' + h_(c.email) + '" style="' + link + '">' + h_(c.email) + '</a><br>' +
-    '<a href="' + h_(SITE_) + '" style="' + link + '">' + h_(SITE_.replace(/^https:\/\/|\/$/g, '')) + '</a> &nbsp;·&nbsp; ' +
-    '<a href="' + h_(c.mainSite) + '" style="' + link + '">' + h_(c.mainSite.replace(/^https:\/\/|\/$/g, '')) + '</a> &nbsp;·&nbsp; ' + h_(c.hours) + '<br>' +
+    '☎ <span style="' + strong + '">' + h_(c.phoneDisplay) + '</span> &nbsp;·&nbsp; ' +
+    'LINE <span style="' + strong + '">' + h_(c.lineId) + '</span> &nbsp;·&nbsp; ' +
+    '<span style="' + strong + '">' + h_(c.email) + '</span><br>' +
+    '<span style="' + strong + '">' + h_(SITE_.replace(/^https:\/\/|\/$/g, '')) + '</span> &nbsp;·&nbsp; ' +
+    '<span style="' + strong + '">' + h_(c.mainSite.replace(/^https:\/\/|\/$/g, '')) + '</span> &nbsp;·&nbsp; ' + h_(c.hours) + '<br>' +
     '<span style="color:#7f8ba0;font-size:12px">อีเมลฉบับนี้ส่งจากระบบอัตโนมัติ หากมีคำถาม ติดต่อ TransCOM ตามช่องทางด้านบน · ' +
     'This email was sent automatically. Contact TransCOM above if you have any questions.</span></td></tr>';
   h += '</table></td></tr></table>';
@@ -1518,7 +1520,7 @@ function newCode_() {
 function prettyCode_(c) { return c.slice(0, 4) + '-' + c.slice(4); }
 
 function inviteMail_(course, person, code) {
-  var link = SITE_ + '?code=' + code + '#exam';
+  var link = SITE_ + '#exam'; // never the code in a link: Gmail took that for phishing (owner 2026-12-11)
   var th = str_(course.nameTh) || str_(course.nameEn), en = str_(course.nameEn) || str_(course.nameTh);
   var end = day_(course.deleteAfter), privacy = SITE_ + '#privacy';
   var from = day_(course.startDate), to = day_(course.endDate);
@@ -1530,14 +1532,14 @@ function inviteMail_(course, person, code) {
     subject: 'โค้ดเข้าสอบ ' + th + ' · Your exam code',
     body: 'เรียน ' + person.name + '\n\n' +
       'โค้ดเข้าสอบของคุณสำหรับหลักสูตร “' + th + '” คือ  ' + code + '\n' +
-      'เปิดลิงก์นี้เพื่อเข้าสอบ: ' + link + '\n' +
+      'เปิด ' + link + ' แล้วกรอกโค้ดนี้เพื่อเข้าสอบ\n' +
       'ใช้โค้ดนี้ได้ทุกชุดสอบในหลักสูตร (ก่อนและหลังอบรม) โปรดเก็บไว้และอย่าให้ผู้อื่น\n\n' +
       'TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
       'และเก็บไว้ถึง ' + end + ' (1 ปีหลังจบหลักสูตร) อ่านนโยบายความเป็นส่วนตัว: ' + privacy + '\n\n' +
       '———\n\n' +
       'Dear ' + person.name + ',\n\n' +
       'Your exam code for the course “' + en + '” is  ' + code + '\n' +
-      'Open this link to sit the exam: ' + link + '\n' +
+      'Open ' + link + ' and enter this code to sit the exam.\n' +
       'The code works for every exam in this course (before and after the training). Please keep it to yourself.\n\n' +
       'TransCOM is the data controller for this exam. We keep your name, email, organisation, answers and scores to run the exam and report ' +
       'results to the course organiser, until ' + end + ' (one year after the course). Privacy policy: ' + privacy + '\n\n' +
@@ -1551,7 +1553,7 @@ function inviteMail_(course, person, code) {
         mailRows_(rowsTh),
         mailCode_(code, 'โค้ดเข้าสอบ · Exam code'),
         mailButton_('เข้าสอบ · Start the exam', link),
-        mailP_('หรือเปิด <a href="' + h_(SITE_) + '#exam" style="color:#01417b">' + h_(SITE_.replace(/^https:\/\//, '')) + '</a> แล้วกรอกโค้ดด้านบน', true),
+        mailP_('กดปุ่มแล้วกรอกโค้ดด้านบน หรือพิมพ์ ' + h_(SITE_.replace(/^https:\/\//, '')) + ' ในเบราว์เซอร์ · Press the button and enter the code above.', true),
         mailP_('TransCOM เป็นผู้ควบคุมข้อมูลส่วนบุคคลของการสอบนี้ เก็บชื่อ อีเมล หน่วยงาน คำตอบ และคะแนน เพื่อจัดสอบและแจ้งผลแก่ผู้จัดอบรม ' +
           'และเก็บไว้ถึง ' + h_(mailDate_(end, '', true) || end) + ' (1 ปีหลังจบหลักสูตร) อ่าน<a href="' + h_(privacy) + '" style="color:#01417b">นโยบายความเป็นส่วนตัว</a>', true),
         mailH2_('In English'),
@@ -1576,11 +1578,13 @@ ACTIONS.sendCodes = { staff: true, fn: function (p, ctx) {
   var sent = 0, failed = 0, skipped = 0, inExam = 0, busy = {}, t0 = now_();
   // a new code would stop the old one at once: never for someone in the middle of an exam
   table_('Attempts').rows().forEach(function (a) { if (a.state === 'in_progress' && t0 <= Number(a.dueAt) + GRACE_MS_) busy[a.candidateId] = true; });
+  var mailed = 0;
   list.forEach(function (r) {
     // anyone who already has a code (emailed, or a walk-in's shown on screen) keeps it unless staff ask to resend
     if (!p.resend && (r.sentAt || str_(r.codeHash))) { skipped++; return; }
     if (busy[r.id]) { inExam++; return; }
     var code = newCode_();
+    if (mailed++) Utilities.sleep(MAIL_GAP_MS_); // a gap between mails: a burst of identical mails looks like spam
     try { MailApp.sendEmail(inviteMail_(course, candidateObj_(r), prettyCode_(code))); } // outside the lock: mail is slow
     catch (e) { failed++; return; }
     locked_(function () { t.update(r.id, { codeHash: codeHash_(code), codeLast4: code.slice(-4), sentAt: now_() }); });

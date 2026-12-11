@@ -39,7 +39,7 @@ check("sendCodes mails each person once; the sheet keeps only hash + last 4", ()
   const code = codeIn(m);
   assert(CODE_RE.test(code), code);
   eq(m.name, "TransCOM Learning Platform");
-  assert(m.body.includes("https://learn.prathaitranslation.com/?code=" + code + "#exam"), "link");
+  assert(m.body.includes("https://learn.prathaitranslation.com/#exam") && !m.body.includes("?code="), "link without the code");
   assert(m.body.includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา") && m.body.includes("Artistic Swimming Judges"), "course name");
   assert(/TransCOM/.test(m.body) && /ผู้ควบคุมข้อมูลส่วนบุคคล/.test(m.body) && /data controller/.test(m.body), "controller notice");
   assert(m.body.includes("https://learn.prathaitranslation.com/#privacy"), "privacy link");
