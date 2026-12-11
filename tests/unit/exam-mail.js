@@ -76,6 +76,12 @@ check("invite mail looks less like phishing: no code in any link, no hidden text
   assert(m.body.includes("https://learn.prathaitranslation.com/#exam"), "plain text tells where to go");
 });
 
+check("invite subject never carries the course name (Gmail bounced every mail once one subject was flagged)", () => {
+  const m = invited().mail;
+  eq(m.subject, "โค้ดเข้าสอบของคุณ · Your exam code");
+  assert(m.body.includes("“"), "course name still in the text");
+});
+
 check("sendCodes pauses between mails so a batch does not leave in one burst", () => {
   const s = world();
   const pauses = [];

@@ -1529,7 +1529,7 @@ function inviteMail_(course, person, code) {
   if (mailDate_(from, to, true)) { rowsTh.push(['วันที่อบรม', mailDate_(from, to, true)]); rowsEn.push(['Dates', mailDate_(from, to, false)]); }
   return {
     to: person.email, name: MAIL_NAME_,
-    subject: 'โค้ดเข้าสอบ ' + th + ' · Your exam code',
+    subject: 'โค้ดเข้าสอบของคุณ · Your exam code', // no course name: Gmail rejected every mail once that subject was flagged (owner 2026-12-11)
     body: 'เรียน ' + person.name + '\n\n' +
       'โค้ดเข้าสอบของคุณสำหรับหลักสูตร “' + th + '” คือ  ' + code + '\n' +
       'เปิด ' + link + ' แล้วกรอกโค้ดนี้เพื่อเข้าสอบ\n' +
