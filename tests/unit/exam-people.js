@@ -39,7 +39,7 @@ check("sendCodes mails each person once; the sheet keeps only hash + last 4", ()
   const code = codeIn(m);
   assert(CODE_RE.test(code), code);
   eq(m.name, "TransCOM Learning Platform");
-  assert(m.body.includes("https://learn.prathaitranslation.com/?code=" + code + "#exam"), "link");
+  assert(m.body.includes("https://learn.prathaitranslation.com/#exam") && !m.body.includes("?code="), "link without the code");
   assert(m.body.includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา") && m.body.includes("Artistic Swimming Judges"), "course name");
   assert(/TransCOM/.test(m.body) && /ผู้ควบคุมข้อมูลส่วนบุคคล/.test(m.body) && /data controller/.test(m.body), "controller notice");
   assert(m.body.includes("https://learn.prathaitranslation.com/#privacy"), "privacy link");
@@ -144,6 +144,17 @@ check("showCode refused while the person is in the middle of an exam", () => {
   eq(s.call("start", { code, examId: s.exam.exam.id }).ok, true);
   eq(s.call("showCode", { id }, s.admin).error, "in_exam");
   eq(s.g.ctx.findByCode_(code).id, id, "the code in use still works");
+});
+
+check("candidates says who has an account (made after the code arrived), so staff need not send again", () => {
+  const s = withPeople();
+  eq(s.people.map(p => p.account), [false, false]);
+  s.call("sendCodes", { courseId: s.courseId, ids: [s.people[0].id] }, s.admin);
+  const code = codeIn(s.g.mails[s.g.mails.length - 1]);
+  const r = s.call("setupAccount", { code, name: "สมชาย ใจดี", org: "", password: "a long pass phrase 1" });
+  assert(r.ok, JSON.stringify(r));
+  const list = s.call("candidates", { courseId: s.courseId }, s.admin).data;
+  eq(list.map(p => p.account), [true, false]);
 });
 
 run("exam-people").then(f => process.exit(f ? 1 : 0));

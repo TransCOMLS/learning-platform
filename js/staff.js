@@ -1328,6 +1328,13 @@
     if (a.attempts > 1) s += " · " + t("staff.cand.attempts", { n: a.attempts });
     return s;
   }
+  function statusCell(p) {
+    var code = !p.codeLast4 ? chip(t("staff.cand.st.none"), "exam-st-waiting")
+      : p.sentAt ? chip(t("staff.cand.st.mailed"), "") : chip(t("staff.cand.st.shown"), "");
+    return h("div", { class: "staff-cand-status" }, [code,
+      p.codeLast4 && p.sentAt ? h("span", { class: "staff-sub", text: fmtTime(p.sentAt) }) : null,
+      p.account ? chip(t("staff.cand.st.account"), "staff-chip-open") : null]);
+  }
   function grantText(g) {
     var s = g.kind === "extra_time" ? t("staff.grant.extraIs", { n: g.minutes }) : t("staff.grant.retakeIs");
     if (g.reason) s += " — " + g.reason;
@@ -1346,6 +1353,8 @@
     var all = h("input", { type: "checkbox", id: "cand-all" });
     var sendB = btn(t("staff.cand.send"), { id: "cand-send" });
     var resendB = btn(t("staff.cand.resend"), { id: "cand-resend" }, "btn-outline");
+    var pickNewB = btn(t("staff.cand.pickNew"), { id: "cand-pick-new" }, "btn-outline");
+    var summary = h("p", { id: "cand-summary", class: "staff-cand-summary", "aria-live": "polite" });
     var listBox = h("div", { id: "cand-list", class: "staff-cand-list" });
     var shown = h("div", { class: "staff-msg", "aria-live": "polite" });
     var count = h("h3", { text: t("staff.cand.title") });
@@ -1357,8 +1366,14 @@
       clear(listBox);
       count.textContent = t("staff.cand.titleN", { n: people.length });
       all.checked = false;
+      /* who already has a code / an account, so nobody gets a needless resend (owner 2026-12-11) */
+      var withCode = people.filter(function (p) { return p.codeLast4; }).length;
+      var parts = [t("staff.cand.sumCode", { n: withCode }), t("staff.cand.sumNoCode", { n: people.length - withCode })];
+      if (people.some(function (p) { return typeof p.account === "boolean"; })) parts.push(t("staff.cand.sumAccount", { n: people.filter(function (p) { return p.account; }).length }));
+      summary.textContent = people.length ? parts.join(" · ") : "";
+      pickNewB.hidden = !people.length || withCode === people.length;
       if (!people.length) { listBox.appendChild(h("p", { class: "muted", text: t("staff.cand.none") })); return; }
-      var cols = [t("staff.cand.pick"), t("staff.cand.name"), t("staff.email"), t("staff.cand.code"), t("staff.cand.sent")]
+      var cols = [t("staff.cand.pick"), t("staff.cand.name"), t("staff.email"), t("staff.cand.code"), t("staff.cand.status")]
         .concat(exams.map(function (e) { return kindText(e.kind) + (e.id === ex.id ? " " + t("staff.cand.thisExam") : ""); }))
         .concat([t("staff.cand.grants"), t("staff.cand.actions")]);
       var rows = people.map(function (p) {
@@ -1370,7 +1385,7 @@
             p.confirmed || !sameEmail(p) ? null : chip(t("staff.cand.sameEmail"), "staff-same-email")]),
           h("span", { class: "staff-cand-email", text: p.email }),
           h("span", { class: "staff-code", text: p.codeLast4 ? "••••-" + p.codeLast4 : t("staff.cand.noCode") }),
-          fmtTime(p.sentAt) || "—"
+          statusCell(p)
         ].concat(exams.map(function (e) { return attemptText(p.exams && p.exams[e.id]); }));
         var gs = (p.grants || []).filter(function (g) { return g.examId === ex.id; });
         cells.push(gs.length ? h("ul", { class: "staff-grants" }, gs.map(function (g) { return h("li", { text: grantText(g) }); })) : "—");
@@ -1460,6 +1475,13 @@
     }
     sendB.addEventListener("click", function () { send(false); });
     resendB.addEventListener("click", function () { send(true); });
+    pickNewB.addEventListener("click", function () {
+      people.forEach(function (p) {
+        var c = listBox.querySelector('tr[data-cand="' + p.id + '"] input[type=checkbox]');
+        if (c) c.checked = !p.codeLast4;
+      });
+      all.checked = false;
+    });
     all.addEventListener("change", function () {
       [].forEach.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]"), function (c) { c.checked = all.checked; });
     });
@@ -1645,8 +1667,8 @@
     box.appendChild(h("section", { class: "card staff-form" }, [
       h("div", { class: "staff-head" }, [count]),
       h("p", { class: "hint", text: t("staff.cand.hint") }),
-      quota,
-      h("div", { class: "staff-row-end" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), sendB, resendB]),
+      quota, summary,
+      h("div", { class: "staff-row-end" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), pickNewB, sendB, resendB]),
       msg, shown, listBox
     ]));
     box.appendChild(grantBox);

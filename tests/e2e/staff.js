@@ -483,6 +483,33 @@ check("send codes → 2 mails; code from mail enters on #exam in a second page",
   await t.ctx.close();
 });
 
+check("people tab shows each person's code status and account; one button picks those without a code", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "มีบัญชี แล้ว", email: "a@example.com" }, { name: "ได้อีเมล อย่างเดียว", email: "b@example.com" },
+      { name: "แสดง บนจอ", email: "c@example.com" }, { name: "ยัง ไม่ได้", email: "d@example.com" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids: ids.slice(0, 2) }, t.admin);
+    const code = /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(t.s.g.mails.find(m => m.to === "a@example.com").body)[1];
+    if (!t.s.call("setupAccount", { code, name: "มีบัญชี แล้ว", org: "", password: "a long pass phrase 1" }).ok) throw new Error("setupAccount");
+    t.s.call("showCode", { id: ids[2] }, t.admin);
+  } });
+  await peopleTab(t, e.exam.id);
+  const sum = await t.page.textContent("#cand-summary");
+  assert(/ได้รับโค้ดแล้ว 3 คน/.test(sum) && /ยังไม่ได้รับโค้ด 1 คน/.test(sum) && /สร้างบัญชีแล้ว 1 คน/.test(sum), sum);
+  const row = i => t.page.textContent(`[data-cand="${ids[i]}"] .staff-cand-status`);
+  assert(/ส่งอีเมลแล้ว/.test(await row(0)) && /สร้างบัญชีแล้ว/.test(await row(0)), await row(0));
+  assert(/ส่งอีเมลแล้ว/.test(await row(1)) && !/สร้างบัญชีแล้ว/.test(await row(1)), await row(1));
+  assert(/แสดงโค้ดบนจอแล้ว/.test(await row(2)), await row(2));
+  assert(/ยังไม่ได้รับโค้ด/.test(await row(3)), await row(3));
+  await t.page.click("#cand-pick-new");
+  const ticked = await t.page.$$eval("tr[data-cand] input[type=checkbox]:checked", els => els.map(x => x.closest("tr").getAttribute("data-cand")));
+  eq(ticked, [ids[3]], "only the person without a code");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("resend invalidates old", async () => {
   let c, e, ids;
   const t = await newPage({ as: OWNER, seed: t => {

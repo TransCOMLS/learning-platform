@@ -173,11 +173,14 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   (ลำดับ / คำนำหน้า / ชื่อ / นามสกุล / อีเมล / หน่วยงาน, bilingual headings; made by `tools/make-people-template.py`, openpyxl; test fixtures
   `tests/fixtures/people.xlsx`, `inline.xlsx`, `participants.xlsx` (made-up people)); `#cand-send-now` (ticked) sends
   codes right after `addCandidates` (returns `ids`) in chunks of 40 under a guarded `App.busy`. Mails (`requestCode`, invites) are HTML in the main
-  site's email layout (`mailLayout_`, `inviteMail_`, plain `body` kept); footer `CONTACT_` in Code.gs must match `js/config.js` `contact`
+  site's email layout (`mailLayout_`, `inviteMail_`, plain `body` kept; owner 2026-12-11, Gmail bounced the invites as likely spam: no hidden
+  preheader, header/footer without links (contacts as text), invite link `#exam` without the code, invite subject without the course name — Gmail then rejected every mail with that subject, `sendCodes` sleeps `MAIL_GAP_MS_` 1.5 s between mails); footer `CONTACT_` in Code.gs must match `js/config.js` `contact`
   (test `tests/unit/exam-mail.js`).
   Show code on screen (owner 2026-12-11: when the invite mail never arrives): staff action `showCode {id}` (`need_` = admin, the course's
   managers and proctors) makes a new code, returns it once (only hash + last 4 stored, `sentAt` unchanged, Log `showCode` without the code),
   refused `in_exam`; people tab row button `[data-act=show]` → confirm → `#cand-shown` (`#cand-shown-code`, copy, hide). Tests: unit/exam-people.js, e2e/staff.js.
+  Code status (owner 2026-12-11, no needless resends): `candidates` returns `account` (email has a password); people tab column สถานะ
+  (`.staff-cand-status`: ยังไม่ได้รับโค้ด / ส่งอีเมลแล้ว + time / แสดงโค้ดบนจอแล้ว, + สร้างบัญชีแล้ว), `#cand-summary` counts, `#cand-pick-new` ticks people without a code.
   Scripts load on demand on those routes. Tests: `tests/unit/exam-*.js` (Code.gs on a mock),
   `tests/e2e/exam.js`, `tests/e2e/staff.js`.
 - One sign-in (owner 2026-12-09; spec `docs/superpowers/specs/2026-12-09-accounts-design.md`, plan `…/plans/2026-12-09-accounts.md`;

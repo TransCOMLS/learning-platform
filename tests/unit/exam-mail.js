@@ -38,7 +38,7 @@ check("invite mail: HTML in the main site's layout, with the code, the button li
   assert(html.includes("https://learn.prathaitranslation.com/img/crest-160.png"), "crest in the header");
   assert(html.includes("TransCOM Learning Platform"), "platform name");
   assert(html.includes(">" + code + "<"), "code shown on its own");
-  assert(html.includes('href="https://learn.prathaitranslation.com/?code=' + code + '#exam"'), "button link");
+  assert(html.includes('href="https://learn.prathaitranslation.com/#exam"'), "button link");
   assert(html.includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา") && html.includes("Artistic Swimming Judges"), "course names");
   assert(html.includes("เรียน สมชาย ใจดี") && html.includes("Dear สมชาย ใจดี"), "greeting in both languages");
   assert(/ผู้ควบคุมข้อมูลส่วนบุคคล/.test(html) && /data controller/.test(html), "controller notice");
@@ -54,13 +54,43 @@ check("invite mail dates: Thai in the Buddhist era, English in the Common era", 
   assert(!/2026-12-1[15]/.test(html), "no ISO dates in the HTML");
 });
 
-check("invite mail footer carries the shop's contacts from js/config.js", () => {
+check("invite mail footer carries the shop's contacts from js/config.js, as plain text", () => {
   const html = invited().mail.htmlBody, c = cfg.contact;
-  assert(html.includes(c.phoneDisplay) && html.includes('href="tel:' + c.phoneTel + '"'), "phone");
-  assert(html.includes(c.email) && html.includes("mailto:" + c.email), "email");
-  assert(html.includes(c.lineId) && html.includes(c.lineUrl), "LINE");
+  assert(html.includes(c.phoneDisplay), "phone");
+  assert(html.includes(c.email), "email");
+  assert(html.includes(c.lineId), "LINE");
   assert(html.includes(c.hours), "hours");
-  assert(html.includes(cfg.mainSiteUrl), "main site");
+  assert(html.includes(cfg.mainSiteUrl.replace(/^https:\/\/|\/$/g, "")), "main site");
+  assert(!/href="(tel:|mailto:|https:\/\/line\.me)/.test(html), "no tel / mailto / LINE links");
+});
+
+/* Gmail bounced the 11 Dec invites as likely spam (owner 2026-12-11): a code inside a link, hidden text and many links
+   look like phishing. The code is only shown as text; the mail carries few links and no hidden preheader. */
+check("invite mail looks less like phishing: no code in any link, no hidden text, at most 3 links", () => {
+  const m = invited().mail, html = m.htmlBody, code = codeIn(m);
+  assert(!html.includes("?code=") && !m.body.includes("?code="), "no code in links (HTML or text)");
+  const hrefs = html.match(/href="[^"]*"/g) || [];
+  assert(!hrefs.some(h => h.includes(code)), "code never in an href");
+  assert(hrefs.length <= 3, "links: " + hrefs.join(" "));
+  assert(!/display:\s*none|opacity:\s*0|color:\s*transparent/.test(html), "no hidden preheader");
+  assert(m.body.includes("https://learn.prathaitranslation.com/#exam"), "plain text tells where to go");
+});
+
+check("invite subject never carries the course name (Gmail bounced every mail once one subject was flagged)", () => {
+  const m = invited().mail;
+  eq(m.subject, "โค้ดเข้าสอบของคุณ · Your exam code");
+  assert(m.body.includes("“"), "course name still in the text");
+});
+
+check("sendCodes pauses between mails so a batch does not leave in one burst", () => {
+  const s = world();
+  const pauses = [];
+  s.g.ctx.Utilities.sleep = ms => pauses.push(ms);
+  const r = s.call("addCandidates", { courseId: s.courseId, rows: [
+    { name: "ก", email: "a@example.com" }, { name: "ข", email: "b@example.com" }, { name: "ค", email: "c@example.com" }] }, s.admin).data;
+  eq(s.call("sendCodes", { courseId: s.courseId, ids: r.ids }, s.admin).data.sent, 3);
+  eq(pauses.length, 2, "a pause between mails, none before the first");
+  assert(pauses.every(ms => ms >= 1000), "at least a second: " + pauses);
 });
 
 check("invite mail escapes the person's name", () => {
