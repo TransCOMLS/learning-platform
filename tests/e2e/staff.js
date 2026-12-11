@@ -512,6 +512,38 @@ check("resend invalidates old", async () => {
   await t.ctx.close();
 });
 
+check("show code on screen: a mail that never arrived → staff read a new code to the person; no mail, old code stops", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+  } });
+  const old = codeFor(t, "a@example.com"), mails = t.s.g.mails.length;
+  await peopleTab(t, e.exam.id);
+  t.page.removeAllListeners("dialog");
+  await t.page.click(`[data-cand="${ids[0]}"] [data-act=show]`);
+  await t.page.waitForSelector("#confirm-dialog[open]");
+  assert(/โค้ดเดิมจะใช้ไม่ได้/.test(await t.page.textContent("#confirm-text")));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForSelector("#cand-shown-code");
+  const code = (await t.page.textContent("#cand-shown-code")).trim();
+  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), code);
+  assert(code !== old);
+  assert((await t.page.textContent("#cand-shown")).includes("สมชาย ใจดี"), "names the person");
+  eq(t.s.g.mails.length, mails, "no mail");
+  await t.page.waitForFunction(l4 => document.querySelector("#cand-list").textContent.includes("••••-" + l4), code.slice(-4));
+  assert(await t.page.isVisible("#cand-shown-copy"));
+  const p = await examinee(t, old);
+  await p.waitForSelector(".exam-error:not([hidden])");
+  const p2 = await examinee(t, code);
+  await p2.waitForFunction(() => window.Exam._state().view === "list");
+  await t.page.screenshot({ path: path.join(SHOTS, "staff-show-code.png"), fullPage: true });
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("grant extra time shows on the examinee timer after reload", async () => {
   let c, e, ids;
   const t = await newPage({ as: OWNER, seed: t => {

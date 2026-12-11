@@ -102,4 +102,48 @@ check("removeCandidate removes someone without attempts; proctor of another cour
   eq(s.call("removeCandidate", { id: s.people[0].id }, pt).error, "forbidden");
 });
 
+check("showCode: staff of the course get a new code on screen; old code stops, no mail, logged", () => {
+  const s = withPeople();
+  const id = s.people[0].id;
+  s.call("sendCodes", { courseId: s.courseId, ids: [id] }, s.admin);
+  const old = codeIn(s.g.mails[s.g.mails.length - 1]);
+  const mails = s.g.mails.length;
+  const r = s.call("showCode", { id }, s.admin);
+  eq(r.ok, true);
+  assert(CODE_RE.test(r.data.code), r.data.code);
+  assert(r.data.code !== old);
+  eq(s.g.mails.length, mails, "no mail sent");
+  eq(s.g.ctx.findByCode_(old), null);
+  eq(s.g.ctx.findByCode_(r.data.code).id, id);
+  const p = s.call("candidates", { courseId: s.courseId }, s.admin).data.find(x => x.id === id);
+  eq(p.codeLast4, r.data.code.slice(-4));
+  const sheet = JSON.stringify(s.g.sheet("Candidates").data);
+  assert(!sheet.includes(r.data.code.replace("-", "")), "no code in the sheet");
+  const log = s.g.ctx.table_("Log").rows().filter(x => x.action === "showCode");
+  eq(log.length, 1); eq(log[0].target, id); eq(log[0].email, "owner@example.com");
+  assert(!log[0].detail.includes(r.data.code.slice(0, 4)), "code not logged");
+});
+
+check("showCode: the course's proctor and manager may; another course's proctor may not", () => {
+  const s = withPeople();
+  const id = s.people[1].id;
+  s.call("saveStaff", { email: "pr@example.com", role: "proctor", courses: [s.courseId] }, s.admin);
+  s.call("saveStaff", { email: "mg@example.com", role: "manager", courses: [s.courseId] }, s.admin);
+  s.call("saveStaff", { email: "other@example.com", role: "proctor", courses: ["OTHER"] }, s.admin);
+  eq(s.call("showCode", { id }, s.signIn("pr@example.com")).ok, true);
+  eq(s.call("showCode", { id }, s.signIn("mg@example.com")).ok, true);
+  eq(s.call("showCode", { id }, s.signIn("other@example.com")).error, "forbidden");
+  eq(s.call("showCode", { id: "nope" }, s.admin).error, "not_found");
+});
+
+check("showCode refused while the person is in the middle of an exam", () => {
+  const s = withPeople();
+  const id = s.people[0].id;
+  const code = s.call("showCode", { id }, s.admin).data.code;
+  s.call("setExamState", { id: s.exam.exam.id, state: "open" }, s.admin);
+  eq(s.call("start", { code, examId: s.exam.exam.id }).ok, true);
+  eq(s.call("showCode", { id }, s.admin).error, "in_exam");
+  eq(s.g.ctx.findByCode_(code).id, id, "the code in use still works");
+});
+
 run("exam-people").then(f => process.exit(f ? 1 : 0));
