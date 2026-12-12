@@ -904,17 +904,54 @@ function scoreAttempt_(questions, attempt) {
   return { auto: auto, per: per, total: Math.round(total * 100) / 100, max: max, pendingCount: pending };
 }
 
-/** pass | fail | pending | none. */
+var RULE_TYPES_ = ['score', 'count', 'percent'];
+
+/** One rule {type, value} against a total, a maximum and a count of full-mark questions. */
+function ruleOk_(rule, total, max, full) {
+  var v = Number(rule.value) || 0;
+  if (rule.type === 'score') return total >= v - 1e-9;
+  if (rule.type === 'percent') return max > 0 && total * 100 / max >= v - 1e-9;
+  if (rule.type === 'count') return full >= v;
+  return true;
+}
+function fullMarks_(sc, questions) {
+  return questions.filter(function (q) { return sc.per[q.id] !== undefined && sc.per[q.id] >= Number(q.points); }).length;
+}
+/** The per-section rules of a pass rule, or null when it has none (owner 2026-12-12, option ข.). */
+function secRules_(rule) {
+  var s = rule && rule.sections;
+  return s && typeof s === 'object' && !Array.isArray(s) && Object.keys(s).length ? s : null;
+}
+/** {sectionId: {total, max, full, n, ok}} for each section that has a rule; ok null while an answer there waits for marking. */
+function sectionResults_(rule, sc, questions) {
+  var secs = secRules_(rule);
+  if (!secs) return null;
+  var out = {};
+  Object.keys(secs).forEach(function (sid) {
+    var sq = (questions || []).filter(function (q) { return q.sectionId === sid; });
+    var total = 0, max = 0, waiting = false;
+    sq.forEach(function (q) {
+      max += Number(q.points) || 0;
+      if (sc.per[q.id] === undefined) waiting = true; // scoreAttempt_ leaves out only answers waiting for marking
+      else total += sc.per[q.id];
+    });
+    total = Math.round(total * 100) / 100;
+    var full = fullMarks_(sc, sq);
+    out[sid] = { total: total, max: max, full: full, n: sq.length, ok: waiting ? null : ruleOk_(secs[sid], total, max, full) };
+  });
+  return out;
+}
+
+/** pass | fail | pending | none. Overall rule (if any) and every section rule must pass. */
 function passOf_(rule, sc, questions) {
-  if (!rule || !rule.type || rule.type === 'none') return 'none';
+  var all = !!rule && RULE_TYPES_.indexOf(rule.type) > -1, secs = secRules_(rule);
+  if (!all && !secs) return 'none';
   if (sc.pendingCount > 0) return 'pending';
-  var v = Number(rule.value) || 0, ok;
-  if (rule.type === 'score') ok = sc.total >= v - 1e-9;
-  else if (rule.type === 'percent') ok = sc.max > 0 && sc.total * 100 / sc.max >= v - 1e-9;
-  else if (rule.type === 'count') {
-    var full = (questions || []).filter(function (q) { return sc.per[q.id] !== undefined && sc.per[q.id] >= Number(q.points); }).length;
-    ok = full >= v;
-  } else return 'none';
+  var ok = !all || ruleOk_(rule, sc.total, sc.max, fullMarks_(sc, questions || []));
+  if (ok && secs) {
+    var res = sectionResults_(rule, sc, questions);
+    ok = Object.keys(res).every(function (k) { return res[k].ok; });
+  }
   return ok ? 'pass' : 'fail';
 }
 
@@ -1077,6 +1114,16 @@ function cleanSettings_(p, e) {
     var v = Number(r.value);
     if (t !== 'none' && (!isFinite(v) || v < 0 || (t === 'percent' && v > 100))) fail_('bad_rule');
     out.passRule = t === 'none' ? { type: 'none' } : { type: t, value: v };
+    if (r.sections !== undefined && r.sections !== null) {
+      if (typeof r.sections !== 'object' || Array.isArray(r.sections) || Object.keys(r.sections).length > 50) fail_('bad_rule');
+      var secs = {};
+      Object.keys(r.sections).forEach(function (k) {
+        var x = r.sections[k] || {}, st = String(x.type || ''), sv = Number(x.value);
+        if (RULE_TYPES_.indexOf(st) < 0 || !isFinite(sv) || sv < 0 || (st === 'percent' && sv > 100)) fail_('bad_rule');
+        secs[String(k)] = { type: st, value: sv };
+      });
+      if (Object.keys(secs).length) out.passRule.sections = secs; // section ids are checked (or mapped) by the caller
+    }
   }
   ['showScore', 'showAnswers', 'shuffleQuestions', 'shuffleOptions'].forEach(function (k) { if (p[k] !== undefined) out[k] = !!p[k]; });
   return out;
@@ -1257,6 +1304,14 @@ ACTIONS.saveExam = { staff: true, fn: function (p, ctx) {
     return { id: id, examId: examId, order: i + 1, titleTh: str_(s.titleTh, 200).trim(), titleEn: str_(s.titleEn, 200).trim(),
       introTh: str_(s.introTh).trim(), introEn: str_(s.introEn).trim() };
   });
+  if (secRules_(row.passRule)) { // the page keys section rules by its own section ids: move them onto the stored ones
+    var mapped = {};
+    Object.keys(row.passRule.sections).forEach(function (k) {
+      if (secMap[k]) mapped[secMap[k]] = row.passRule.sections[k];
+      else if (!oldSecs.some(function (r) { return r.id === k; })) fail_('bad_rule'); // a removed part just loses its rule
+    });
+    if (Object.keys(mapped).length) row.passRule.sections = mapped; else delete row.passRule.sections;
+  }
   var orderIn = {};
   var qRows = clean.map(function (c, i) {
     var q = qsIn[i];
@@ -1303,12 +1358,17 @@ ACTIONS.copyExam = { staff: true, fn: function (p, ctx) {
   need_(ctx, src.exam.courseId);
   var kind = ['pre', 'post', 'other'].indexOf(p.kind) > -1 ? p.kind : src.exam.kind;
   var e = src.exam, newId = id_('E'), secMap = {};
+  src.sections.forEach(function (s) { secMap[s.id] = id_('S'); });
+  var rule = Object.assign({}, e.passRule);
+  if (secRules_(rule)) {
+    rule.sections = {};
+    Object.keys(e.passRule.sections).forEach(function (k) { if (secMap[k]) rule.sections[secMap[k]] = e.passRule.sections[k]; });
+  }
   table_('Exams').insert({ id: newId, courseId: e.courseId, kind: kind, titleTh: e.titleTh, titleEn: e.titleEn, introTh: e.introTh, introEn: e.introEn,
-    minutes: e.minutes, closeAt: '', passRule: e.passRule, showScore: e.showScore, showAnswers: false, shuffleQuestions: e.shuffleQuestions,
+    minutes: e.minutes, closeAt: '', passRule: rule, showScore: e.showScore, showAnswers: false, shuffleQuestions: e.shuffleQuestions,
     shuffleOptions: e.shuffleOptions, state: 'draft', openedAt: '', copiedFrom: e.id, sharedCode: '', sharedOn: false, updatedAt: now_() });
   var S = table_('Sections'), Q = table_('Questions');
   src.sections.forEach(function (s) {
-    secMap[s.id] = id_('S');
     S.insert(Object.assign({}, s, { id: secMap[s.id], examId: newId }));
   });
   src.questions.forEach(function (q) {
@@ -1362,6 +1422,10 @@ ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
   var r = examRow_(p.id);
   need_(ctx, r.courseId);
   var patch = cleanSettings_(p, r);
+  if (patch.passRule && secRules_(patch.passRule)) {
+    var have = table_('Sections').rows().filter(function (s) { return s.examId === r.id; }).map(function (s) { return s.id; });
+    if (Object.keys(patch.passRule.sections).some(function (k) { return have.indexOf(k) < 0; })) fail_('bad_rule');
+  }
   if (patch.showAnswers && r.kind === 'pre' && postOpen_(r.courseId)) fail_('answers_locked');
   var sharedCode;
   if (p.sharedOn !== undefined) {
@@ -1789,6 +1853,8 @@ ACTIONS.report = { staff: true, fn: function (p, ctx) {
     o.submittedAt = num_(a.submittedAt); o.total = sc.total; o.max = sc.max; o.result = result;
     o.percent = sc.max > 0 ? round1_(sc.total * 100 / sc.max) : '';
     o.answers = json_(a.answers, {}) || {}; o.per = sc.per;
+    var parts = sectionResults_(e.passRule, sc, qs);
+    if (parts) o.sections = parts;
     if (sc.pendingCount > 0) pending++;
     else scored.push(o);
     return o;
@@ -1962,8 +2028,12 @@ function examPublic_(e, cand) {
   return o;
 }
 function scoreView_(e, a) {
-  var sc = scoreAttempt_(examQuestions_(e.id), a);
-  return { shown: true, total: sc.total, max: sc.max, result: str_(a.result), pending: sc.pendingCount };
+  var qs = examQuestions_(e.id), sc = scoreAttempt_(qs, a);
+  var out = { shown: true, total: sc.total, max: sc.max, result: str_(a.result), pending: sc.pendingCount };
+  var res = sectionResults_(e.passRule, sc, qs);
+  if (res) out.sections = table_('Sections').rows().filter(function (s) { return s.examId === e.id && res[s.id]; }).map(sectionObj_).sort(byOrder_)
+    .map(function (s) { return Object.assign({ id: s.id, titleTh: s.titleTh, titleEn: s.titleEn, rule: e.passRule.sections[s.id] }, res[s.id]); });
+  return out;
 }
 
 /** One course of a candidate, for the lobby: {candidateId, course, exams}. */
