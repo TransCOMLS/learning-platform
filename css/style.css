@@ -937,6 +937,11 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .exam-res-pass { background: var(--success-soft); color: var(--success); border-color: var(--success-line); }
 .exam-res-fail { background: var(--error-soft); color: var(--error); border-color: var(--error-line); }
 .exam-res-pending { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-line); }
+.exam-parts { margin-top: 12px; }
+.exam-parts-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.exam-part { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; display: grid; gap: 4px; }
+.exam-part > p { margin: 0; }
+.exam-part-name { font-weight: 700; }
 .exam-meta { color: var(--muted); font-size: .9375rem; }
 .exam-card-result { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 600; }
 .exam-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -1087,6 +1092,11 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .staff-sections { display: grid; gap: 16px; }
 .staff-section { display: grid; gap: 12px; margin: 0; border-top: 4px solid var(--accent); }
 .staff-section > * { margin: 0; }
+.staff-sec-rules { display: grid; gap: 12px; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+.staff-sec-rules > legend { font-weight: 700; padding: 0 4px; }
+.staff-sec-rules > .hint { margin: 0; }
+.staff-sec-rule { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.staff-sec-name { margin: 0; font-weight: 600; }
 .staff-q { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-soft); min-width: 0; }
 .staff-q > * { margin: 0; min-width: 0; }
 .staff-q-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
@@ -1206,6 +1216,7 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .report-items .staff-table td:nth-child(3) { min-width: 14em; }
 .report-people .staff-table td:nth-child(2) { min-width: 10em; }
 .report-people .staff-table td:nth-child(n+4), .report-items .staff-table td:nth-child(4) { white-space: nowrap; }
+.report-result { display: grid; gap: 2px; white-space: normal; min-width: 12em; }
 .report-body h3 { margin: 20px 0 8px; }
 /* Bars (live progress, histogram, item rates): plain CSS, every bar has its number in text beside it. */
 .report-bar { display: block; height: 10px; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; min-width: 60px; }

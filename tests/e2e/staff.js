@@ -793,6 +793,41 @@ check("report: summary, items, people; CSV download starts with BOM and has the 
   await t.ctx.close();
 });
 
+check("pass mark per part: set on the settings tab, shown on the report and in the CSV", async () => {
+  let c, e, att;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    att = submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com"); // part 1: q1 + q2 full marks; part 2: the written one waits
+  } });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/settings");
+  await t.page.waitForSelector("#set-sec-rules");
+  eq(await t.page.locator(".staff-sec-rule").count(), 2, "one row per part");
+  assert(/3 ข้อ คะแนนเต็ม 5/.test(await t.page.textContent(".staff-sec-rule >> nth=0")), "part info");
+  assert(await t.page.locator("#set-secValue-0").isHidden(), "value hidden while no rule");
+  await t.page.selectOption("#set-secType-0", "count");
+  await t.page.fill("#set-secValue-0", "3");
+  await t.page.selectOption("#set-secType-1", "score");
+  await t.page.fill("#set-secValue-1", "2");
+  await t.page.click("#set-save");
+  await t.page.waitForFunction(() => !document.querySelector("#set-save").disabled);
+  const stored = t.s.g.ctx.examObj_(t.s.g.ctx.table_("Exams").get(e.exam.id)).passRule;
+  eq(stored.type, "percent", "the whole-exam mark stays");
+  eq(Object.values(stored.sections), [{ type: "count", value: 3 }, { type: "score", value: 2 }]);
+  t.s.call("grade", { attemptId: att, qid: e.questions[5].id, points: 4 }, t.admin);
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
+  await t.page.waitForSelector("#report-people");
+  const sec = await t.page.textContent("#report-sections");
+  assert(/ถูกอย่างน้อย 3 ข้อ/.test(sec) && /อย่างน้อย 2 คะแนน/.test(sec), "rules in the part table: " + sec);
+  const res = await t.page.textContent("#report-people .report-result");
+  assert(/ไม่ผ่าน/.test(res) && /ส่วนที่ 1 กติกา: ไม่ผ่าน/.test(res) && /ส่วนที่ 2 ท่า: ผ่าน/.test(res), "result with parts: " + res);
+  const [dl] = await Promise.all([t.page.waitForEvent("download"), t.page.click("#report-csv-people")]);
+  const lines = fs.readFileSync(await dl.path()).slice(3).toString("utf8").split("\r\n").filter(Boolean);
+  assert(lines[0].includes('"ส่วนที่ 1 กติกา: คะแนน","ส่วนที่ 1 กติกา: ข้อที่ได้เต็ม","ส่วนที่ 1 กติกา: ผล"'), "part columns: " + lines[0]);
+  assert(lines[1].endsWith('"3","2","ไม่ผ่าน","4","0","ผ่าน"'), "part values: " + lines[1]);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("live shows in-progress with answered count", async () => {
   let c, e, code, att;
   const t = await newPage({ as: OWNER, seed: t => {

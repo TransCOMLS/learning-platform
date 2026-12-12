@@ -782,6 +782,19 @@
       drawResult(e, r, !!(before && before.pending) && !r.pending);
     }, function () { /* keep the page */ });
   }
+  /* per-part results when the exam has a pass mark per part (owner 2026-12-12): every part listed must pass */
+  function partsList(parts) {
+    return h("div", { id: "exam-parts", class: "exam-parts" }, [bi("exam.parts", null, "h3", "bi-block"),
+      h("ul", { class: "exam-parts-list" }, parts.map(function (x, i) {
+        var rule = x.rule || {}, pct = x.max > 0 ? Math.round(x.total * 1000 / x.max) / 10 : 0;
+        var vars = { total: x.total, max: x.max, full: x.full, n: x.n, pct: pct, value: rule.value };
+        var res = x.ok === null || x.ok === undefined ? "pending" : x.ok ? "pass" : "fail";
+        return h("li", { class: "exam-part" }, [
+          (x.titleTh || x.titleEn) ? pair(x.titleTh, x.titleEn, "p", "exam-part-name") : bi("exam.partN", { n: i + 1 }, "p", "exam-part-name"),
+          bi("exam.partRule." + (rule.type || "score"), vars, "p", "bi-block hint"),
+          h("p", {}, [h("span", { class: "exam-chip exam-res-" + res }, [bi("exam.res." + res)])])]);
+      }))]);
+  }
   function drawResult(e, r, marked) {
     var back = h("div", { class: "exam-actions" }, [btn("exam.backList", { id: "exam-back", onclick: function () { S.attempt = null; refreshList(); } }, "btn-outline")]);
     S.result = r;
@@ -794,6 +807,7 @@
         h("strong", { id: "exam-score", class: "exam-score", text: r.total + " / " + r.max })]));
       if (r.result) box.appendChild(h("p", {}, [h("span", { class: "exam-chip exam-res-" + r.result }, [bi("exam.res." + r.result)])]));
       if (r.pending) box.appendChild(bi("exam.pendingNote", { n: r.pending }, "p", "bi-block hint"));
+      if (r.sections && r.sections.length) box.appendChild(partsList(r.sections));
     }
     var kids = [bi("exam.resultTitle", null, "h2", "bi-block"), box];
     if (r.review && r.review.length) {
