@@ -129,6 +129,19 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function stamp(ms) { if (!ms) return ""; var d = new Date(Number(ms)); return isoDay(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  /* parts with their own pass mark (owner 2026-12-12), in paper order: [{id, name, rule}] */
+  function ruledParts(r) {
+    var secs = r.exam && r.exam.passRule && r.exam.passRule.sections;
+    if (!secs || typeof secs !== "object") return [];
+    return r.sections.filter(function (s) { return secs[s.id]; }).map(function (s, i) {
+      return { id: s.id, name: loc(s, "title") || App.t("staff.secN", { n: i + 1 }), rule: secs[s.id] };
+    });
+  }
+  function partRes(o) { return App.t("exam.res." + (o.ok === null || o.ok === undefined ? "pending" : o.ok ? "pass" : "fail")); }
+  function partsLine(r, p) {
+    return ruledParts(r).filter(function (x) { return p.sections && p.sections[x.id]; })
+      .map(function (x) { return App.t("staff.rep.partLine", { part: x.name, result: partRes(p.sections[x.id]) }); }).join(" · ");
+  }
   function resultOf(p) {
     if (!p.attempts) return App.t("staff.rep.notStarted");
     if (p.state !== "submitted") return App.t("staff.rep.inProgress");
@@ -165,9 +178,14 @@
   }
 
   function peopleCsv(r) {
-    var rows = [["ลำดับ", "ชื่อ–สกุล", "หน่วยงาน", "คะแนน", "คะแนนเต็ม", "ร้อยละ", "ผล", "เริ่มสอบ", "ส่งคำตอบ", "ออกจากหน้าสอบ (ครั้ง)", "จำนวนครั้งที่สอบ"]];
+    var parts = ruledParts(r), t = App.t;
+    var head = ["ลำดับ", "ชื่อ–สกุล", "หน่วยงาน", "คะแนน", "คะแนนเต็ม", "ร้อยละ", "ผล", "เริ่มสอบ", "ส่งคำตอบ", "ออกจากหน้าสอบ (ครั้ง)", "จำนวนครั้งที่สอบ"];
+    parts.forEach(function (x) { head.push(t("staff.rep.csvScore", { part: x.name }), t("staff.rep.csvFull", { part: x.name }), t("staff.rep.csvResult", { part: x.name })); });
+    var rows = [head];
     r.people.forEach(function (p, i) {
-      rows.push([i + 1, p.name, p.org, p.total, p.max, p.percent, resultOf(p), stamp(p.startedAt), stamp(p.submittedAt), p.attempts ? p.leaves : "", p.attempts]);
+      var row = [i + 1, p.name, p.org, p.total, p.max, p.percent, resultOf(p), stamp(p.startedAt), stamp(p.submittedAt), p.attempts ? p.leaves : "", p.attempts];
+      parts.forEach(function (x) { var o = p.sections && p.sections[x.id]; row.push(o ? o.total : "", o ? o.full : "", o ? partRes(o) : ""); });
+      rows.push(row);
     });
     return csv(rows);
   }
@@ -202,9 +220,13 @@
     var sheet = h("div", { id: "print-sheet", class: "print-sheet" }, [
       h("h1", { text: loc(r.exam, "title") }),
       h("p", { class: "print-who", text: p.name + (p.org ? " · " + p.org : "") }),
-      h("p", { text: t("staff.rep.printTotal", { total: p.total, max: p.max, percent: p.percent, result: resultOf(p) }) }),
+      h("p", { text: t("staff.rep.printTotal", { total: p.total, max: p.max, percent: p.percent, result: resultOf(p) }) })
+    ].concat(ruledParts(r).filter(function (x) { return p.sections && p.sections[x.id]; }).map(function (x) {
+      var o = p.sections[x.id];
+      return h("p", { class: "print-part", text: t("staff.rep.printPart", { part: x.name, total: o.total, max: o.max, full: o.full, n: o.n, result: partRes(o) }) });
+    })).concat([
       h("p", { text: t("staff.rep.printWhen", { when: stamp(p.submittedAt) }) })
-    ].concat(kids));
+    ]).concat(kids));
     document.body.appendChild(sheet);
     document.body.classList.add("has-print-sheet");
     window.addEventListener("afterprint", function done() {
@@ -326,8 +348,20 @@
       body.appendChild(h("div", { class: "staff-row-end report-actions" }, [dlP, dlI]));
 
       body.appendChild(h("h3", { text: t("staff.rep.sections") }));
-      body.appendChild(h("div", { id: "report-sections" }, [S.table([t("staff.rep.section"), t("staff.rep.mean"), t("staff.rep.full")],
-        r.sections.map(function (s) { return [loc(s, "title"), dash(s.mean), s.max]; }))]));
+      var parts = ruledParts(r), ruleOf = {};
+      parts.forEach(function (x) { ruleOf[x.id] = x.rule; });
+      var secHead = [t("staff.rep.section"), t("staff.rep.mean"), t("staff.rep.full")];
+      if (parts.length) secHead.push(t("staff.rep.rule"), t("staff.rep.passedN"));
+      body.appendChild(h("div", { id: "report-sections" }, [S.table(secHead,
+        r.sections.map(function (s) {
+          var row = [loc(s, "title"), dash(s.mean), s.max];
+          if (parts.length) {
+            var ru = ruleOf[s.id];
+            row.push(ru ? t("staff.rep.ruleText." + ru.type, { value: ru.value }) : "—",
+              ru ? r.people.filter(function (p) { return p.sections && p.sections[s.id] && p.sections[s.id].ok === true; }).length : "—");
+          }
+          return row;
+        }))]));
 
       var qOf = {};
       r.questions.forEach(function (q) { qOf[q.id] = q; });
@@ -357,7 +391,8 @@
             pr.addEventListener("click", function () { printPerson(r, p); });
           }
           return [i + 1, p.name, p.org, p.total === "" ? "—" : p.total + "/" + p.max + (p.percent === "" ? "" : " (" + p.percent + "%)"),
-            resultOf(p), stamp(p.submittedAt) || "—", p.attempts ? p.leaves : "—", pr || ""];
+            parts.length && p.sections ? h("span", { class: "report-result" }, [h("span", { text: resultOf(p) }), h("span", { class: "hint report-parts", text: partsLine(r, p) })]) : resultOf(p),
+            stamp(p.submittedAt) || "—", p.attempts ? p.leaves : "—", pr || ""];
         }))]));
     }
   }

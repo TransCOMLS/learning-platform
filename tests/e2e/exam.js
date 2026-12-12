@@ -320,6 +320,32 @@ check("result with score: total / max and pending", async () => {
   await t.ctx.close();
 });
 
+check("pass mark per part: each part listed with its result, the exam fails when one part fails", async () => {
+  const t = await newPage();
+  const ids = t.s.g.ctx.table_("Sections").rows().filter(r => r.examId === t.examId).sort((a, b) => a.order - b.order).map(r => r.id);
+  eq(t.s.call("examSettings", { id: t.examId, passRule: { type: "none", sections: { [ids[0]]: { type: "count", value: 1 }, [ids[1]]: { type: "score", value: 3 } } } }, t.admin).ok, true);
+  const att = doneByBackend(t, t.code); // q1 wrong, q2 right (part 1: 1 full mark); q6 written waits (part 2)
+  await enter(t.page, t.code);
+  await t.page.click(".exam-card [data-result]");
+  await view(t.page, "result");
+  await t.page.waitForSelector("#exam-parts");
+  const parts = await t.page.locator(".exam-part").allTextContents();
+  eq(parts.length, 2);
+  assert(/ส่วนที่ 1 กติกา/.test(parts[0]) && /ถูก 1 จาก 3 ข้อ · เกณฑ์ 1 ข้อ/.test(parts[0]) && /ผ่าน/.test(parts[0]), "part 1: " + parts[0]);
+  assert(/รอตรวจ/.test(parts[1]), "part 2 waits: " + parts[1]);
+  t.s.call("grade", { attemptId: att, qid: t.q.q6, points: 2 }, t.admin);
+  await t.page.reload();
+  await enter(t.page, t.code);
+  await t.page.click(".exam-card [data-result]");
+  await view(t.page, "result");
+  await t.page.waitForSelector("#exam-parts");
+  assert(/ไม่ผ่าน/.test(await t.page.textContent(".exam-result > p .exam-chip")), "the exam fails");
+  const p2 = await t.page.locator(".exam-part").nth(1).textContent();
+  assert(/2 \/ 7 คะแนน · เกณฑ์ 3 คะแนน/.test(p2) && /ไม่ผ่าน/.test(p2), "part 2: " + p2);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("a question or option in one language only is shown in that language whatever the examinee picks", async () => {
   const t = await newPage({ oneLang: true, showAnswers: true });
   const { page, q } = t;

@@ -165,6 +165,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `WAIT_CHECK` (1 min, tab visible) and when the tab comes back, repaint only on change; marked → `#exam-marked` "ตรวจข้อเขียนเสร็จแล้ว".
   One language only (owner 2026-12-11): a question / option / intro with only Thai or only English is shown in that language in every
   mode (`pair()`; multi answers fall back per option); server and import accept either. Test fixture `examData(…, {oneLang:true})`.
+  Pass mark per part (owner 2026-12-12, option ข.): Exams `passRule` may carry `sections: {sectionId: {type: count|score|percent, value}}`
+  (overall `type` may be none); `passOf_` = overall rule (if set) AND every part rule; `sectionResults_` → {total, max, full, n, ok (null while
+  a written answer there waits)}; saveExam maps the page's section ids (a removed part drops its rule, an unknown id → `bad_rule`), copyExam
+  moves them to the new ids, examSettings refuses unknown ids. Shown in `result`/lobby (`sections` list), report `people[].sections`, CSV
+  part columns, printable result; staff settings `#set-sec-rules` (`#set-secType-<i>`, `#set-secValue-<i>`, only with 2+ parts); exam.js
+  `#exam-parts`. Tests: unit/exam-sections-pass.js, e2e exam + staff "pass mark per part".
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's

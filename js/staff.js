@@ -1112,17 +1112,38 @@
     var rule = e.passRule || { type: "none" };
     var pType = h("select", { id: "set-passType", class: "exam-input" }, ["none", "percent", "score", "count"].map(function (x) { return h("option", { value: x, text: t("staff.pass." + x) }); }));
     pType.value = rule.type;
+    if ((ed.full.sections || []).length > 1) pType.options[0].textContent = t("staff.pass.noneAll");
     var pValue = input({ id: "set-passValue", type: "number", min: "0", step: "any", inputmode: "decimal", value: rule.value !== undefined ? String(rule.value) : null });
     var valueField = field(t("staff.passValue"), pValue);
     var showValue = function () { valueField.hidden = pType.value === "none"; };
     pType.addEventListener("change", showValue); showValue();
+    /* per-part rules (owner 2026-12-12): shown when the exam has two parts or more; every part with a rule must pass */
+    var stored = ed.full.sections || [], secRules = (rule.sections && typeof rule.sections === "object") ? rule.sections : {};
+    var parts = stored.length > 1 ? stored.map(function (sec, i) {
+      var sq = (ed.full.questions || []).filter(function (q) { return q.sectionId === sec.id; });
+      var max = sq.reduce(function (x, q) { return x + (Number(q.points) || 0); }, 0);
+      var r0 = secRules[sec.id] || { type: "none" };
+      var st = h("select", { id: "set-secType-" + i, class: "exam-input" }, ["none", "count", "percent", "score"].map(function (x) {
+        return h("option", { value: x, text: t(x === "none" ? "staff.secPass.none" : "staff.pass." + x) }); }));
+      st.value = r0.type;
+      var sv = input({ id: "set-secValue-" + i, type: "number", min: "0", step: "any", inputmode: "decimal", value: r0.value !== undefined ? String(r0.value) : null });
+      var vf = field(t("staff.passValue"), sv);
+      var sync = function () { vf.hidden = st.value === "none"; };
+      st.addEventListener("change", sync); sync();
+      return { id: sec.id, type: st, value: sv, el: h("div", { class: "staff-sec-rule" }, [
+        h("p", { class: "staff-sec-name", text: (nm(sec, "title") || t("staff.secN", { n: i + 1 })) + " · " + t("staff.secInfo", { n: sq.length, max: max }) }),
+        h("div", { class: "staff-row" }, [field(t("staff.passType"), st), vf])]) };
+    }) : [];
     var save = h("button", { type: "submit", id: "set-save", class: "btn btn-primary", text: t("staff.saveSettings") });
     box.appendChild(h("form", { class: "card staff-form", novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
       clear(msg);
       busy(save, true);
       var ca = closeAt.value ? new Date(closeAt.value).getTime() : "";
-      Api.call("examSettings", { id: ed.id, minutes: Number(minutes.value), closeAt: ca, passRule: { type: pType.value, value: Number(pValue.value) },
+      var passRule = { type: pType.value, value: Number(pValue.value) }, secs = {};
+      parts.forEach(function (x) { if (x.type.value !== "none") secs[x.id] = { type: x.type.value, value: Number(x.value.value) }; });
+      if (Object.keys(secs).length) passRule.sections = secs;
+      Api.call("examSettings", { id: ed.id, minutes: Number(minutes.value), closeAt: ca, passRule: passRule,
         showScore: box.querySelector("#set-showScore").checked, showAnswers: box.querySelector("#set-showAnswers").checked,
         shuffleQuestions: box.querySelector("#set-shuffleQuestions").checked, shuffleOptions: box.querySelector("#set-shuffleOptions").checked })
         .then(function (r) {
@@ -1133,7 +1154,9 @@
         }, function (err) { busy(save, false); fail(msg, err); });
     } }, [h("h3", { text: t("staff.tab.settings") }),
       h("div", { class: "staff-row" }, [field(t("staff.minutes"), minutes), field(t("staff.closeAt"), closeAt, t("staff.closeAtHint"))]),
-      h("div", { class: "staff-row" }, [field(t("staff.passType"), pType), valueField]),
+      h("div", { class: "staff-row" }, [field(t(parts.length ? "staff.passTypeAll" : "staff.passType"), pType), valueField]),
+      parts.length ? h("fieldset", { id: "set-sec-rules", class: "staff-sec-rules" }, [h("legend", { text: t("staff.secPass") }),
+        h("p", { class: "hint", text: t("staff.secPassHint") })].concat(parts.map(function (x) { return x.el; }))) : null,
       h("div", { class: "choice-list" }, [check("set-showScore", t("staff.showScore"), e.showScore), check("set-showAnswers", t("staff.showAnswers"), e.showAnswers),
         check("set-shuffleQuestions", t("staff.shuffleQuestions"), e.shuffleQuestions), check("set-shuffleOptions", t("staff.shuffleOptions"), e.shuffleOptions)]),
       e.kind === "pre" ? h("p", { class: "hint", text: t("staff.answersPreHint") }) : null,
