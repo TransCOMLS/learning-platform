@@ -171,6 +171,11 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   moves them to the new ids, examSettings refuses unknown ids. Shown in `result`/lobby (`sections` list), report `people[].sections`, CSV
   part columns, printable result; staff settings `#set-sec-rules` (`#set-secType-<i>`, `#set-secValue-<i>`, only with 2+ parts); exam.js
   `#exam-parts`. Tests: unit/exam-sections-pass.js, e2e exam + staff "pass mark per part".
+  Big exams (owner 2026-12-13: a 100-question save timed out as "ระบบขัดข้อง"): Code.gs `table_.saveMany(objs, removeIds)` writes all rows of a
+  table in one read + batched `setValues` (call under the lock) — used by saveExam and copyExam (100 new questions: 320 sheet reads → 20).
+  `ExamApi.call(action, payload, {timeout})`: past a custom timeout it rejects with code `slow` ("still working, don't press again, reopen in
+  1–2 min", `staff.err.slow`), not `offline`; staff.js `BIG` = 180 s for saveExam / copyExam / saveKeys, busy text `staff.savingMany` above 30 questions.
+  Tests: unit/exam-bulk.js (read counts via `tests/lib/gas.js` `reads`), unit/exam-api-slow.js.
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's

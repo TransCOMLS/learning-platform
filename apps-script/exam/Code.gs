@@ -200,6 +200,23 @@ function table_(name) {
       var r = rowOf(id);
       if (r) sh.deleteRow(r._row);
       return !!r;
+    },
+    /** Many upserts and removals with one read (owner 2026-12-13: 100 questions timed out — each get/insert re-read the
+     *  sheet, and every read makes Apps Script send the writes queued so far). Existing rows are rewritten whole (merged),
+     *  new ones appended in one write, removed ones deleted bottom-up. Call it under the script lock. */
+    saveMany: function (objs, removeIds) {
+      var h = head(), l = all(), at = {}, fresh = [];
+      l.forEach(function (r) { at[String(r[key])] = r; });
+      (objs || []).forEach(function (o) {
+        var r = at[String(o[key])];
+        if (r) {
+          var m = Object.assign({}, r, o);
+          sh.getRange(r._row, 1, 1, h.length).setValues([h.map(function (k) { return cell_(m[k]); })]);
+        } else fresh.push(h.map(function (k) { return cell_(o[k]); }));
+      });
+      if (fresh.length) sh.getRange(l.length + 2, 1, fresh.length, h.length).setValues(fresh);
+      (removeIds || []).map(function (id) { return at[String(id)]; }).filter(Boolean)
+        .sort(function (a, b) { return b._row - a._row; }).forEach(function (r) { sh.deleteRow(r._row); });
     }
   };
 }
@@ -1325,10 +1342,8 @@ ACTIONS.saveExam = { staff: true, fn: function (p, ctx) {
     if (isNew) E.insert(Object.assign(row, { id: examId, courseId: ex.courseId, state: 'draft', openedAt: '', copiedFrom: '', sharedCode: '', sharedOn: false }));
     else E.update(examId, row);
     var keepS = secRows.map(function (r) { return r.id; }), keepQ = qRows.map(function (r) { return r.id; });
-    oldSecs.forEach(function (r) { if (keepS.indexOf(r.id) < 0) S.remove(r.id); });
-    oldQs.forEach(function (r) { if (keepQ.indexOf(r.id) < 0) Q.remove(r.id); });
-    secRows.forEach(function (r) { if (S.get(r.id)) S.update(r.id, r); else S.insert(r); });
-    qRows.forEach(function (r) { if (Q.get(r.id)) Q.update(r.id, qRow_(r)); else Q.insert(qRow_(r)); });
+    S.saveMany(secRows, oldSecs.filter(function (r) { return keepS.indexOf(r.id) < 0; }).map(function (r) { return r.id; }));
+    Q.saveMany(qRows.map(qRow_), oldQs.filter(function (r) { return keepQ.indexOf(r.id) < 0; }).map(function (r) { return r.id; }));
   } finally { lock.releaseLock(); }
   log_(ctx.email, 'saveExam', examId, { questions: qRows.length });
   return examFull_(examId);
@@ -1368,11 +1383,11 @@ ACTIONS.copyExam = { staff: true, fn: function (p, ctx) {
     minutes: e.minutes, closeAt: '', passRule: rule, showScore: e.showScore, showAnswers: false, shuffleQuestions: e.shuffleQuestions,
     shuffleOptions: e.shuffleOptions, state: 'draft', openedAt: '', copiedFrom: e.id, sharedCode: '', sharedOn: false, updatedAt: now_() });
   var S = table_('Sections'), Q = table_('Questions');
-  src.sections.forEach(function (s) {
-    S.insert(Object.assign({}, s, { id: secMap[s.id], examId: newId }));
-  });
-  src.questions.forEach(function (q) {
-    Q.insert(qRow_(Object.assign({}, q, { id: id_('Q'), examId: newId, sectionId: secMap[q.sectionId] || q.sectionId })));
+  locked_(function () { // saveMany appends after the rows it read: no other write may slip in between
+    S.saveMany(src.sections.map(function (s) { return Object.assign({}, s, { id: secMap[s.id], examId: newId }); }));
+    Q.saveMany(src.questions.map(function (q) {
+      return qRow_(Object.assign({}, q, { id: id_('Q'), examId: newId, sectionId: secMap[q.sectionId] || q.sectionId }));
+    }));
   });
   log_(ctx.email, 'copyExam', newId, { from: e.id, kind: kind });
   return examFull_(newId);
