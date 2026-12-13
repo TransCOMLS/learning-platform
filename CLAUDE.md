@@ -403,6 +403,9 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Speed + button feedback (owner 2026-12-10; part 1 done 2026-12-10: every `.btn` has a press effect and `[aria-busy=true]` shows a
       spinner ring (CSS) — server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js; part 2 next week): busy state on every server button, faster sign-in (session/role
       cache, login returns me) — `docs/superpowers/specs/2026-12-10-speed-and-feedback-plan.md`.
+- [ ] Staff page title by role (owner 2026-12-13, noted for later — not before the 15 Dec post-test): the `#staff` h1 (`staff.title`
+      "สำหรับผู้คุมสอบ" / "For proctors", also `nav.staff`) should name the signed-in person's role as "<role> Dashboard", e.g.
+      admin / course manager (หน่วยงานควบคุมหลักสูตร) / proctor, in Thai and English; set it from `me` in staff.js, keep the strings in both files.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
