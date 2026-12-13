@@ -176,6 +176,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `ExamApi.call(action, payload, {timeout})`: past a custom timeout it rejects with code `slow` ("still working, don't press again, reopen in
   1–2 min", `staff.err.slow`), not `offline`; staff.js `BIG` = 180 s for saveExam / copyExam / saveKeys, busy text `staff.savingMany` above 30 questions.
   Tests: unit/exam-bulk.js (read counts via `tests/lib/gas.js` `reads`), unit/exam-api-slow.js.
+  Sending (owner 2026-12-13: at time-up the last in the server's queue waited past 25 s, saw ✗ and pressed again and again): exam.js `send()`
+  waits `SUBMIT_WAIT` 120 s for the last save and the submit, and on `slow` / `server` / a save still under way (`unsaved`) tries again by
+  itself after `RETRY`, up to `SUBMIT_TRIES` 3 (a sent paper answers `done` = sent); ✗ only when offline or every try failed. Client only.
+  `ExamApi.call` rejects with the timeout before aborting (an aborted fetch's error used to win → `offline`). `Exam._tune` = shorter waits for tests.
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
