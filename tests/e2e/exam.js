@@ -640,6 +640,62 @@ check("submit offline shows the cross and keeps the paper", async () => {
   await t.ctx.close();
 });
 
+/* Owner 2026-12-13: when everyone is sent at time-up, the last in the queue waited past 25 s and saw ✗, then pressed again and
+   again. Sending now waits longer and tries again by itself; a cross only when the line is really down or every try failed. */
+async function submitOnce(t, firstAnswer) {
+  await enter(t.page, t.code);
+  await begin(t.page);
+  await t.page.check(`input[name="q-${t.q.q1}"][value="a"]`);
+  await waitSaved(t.page);
+  await t.page.evaluate(() => window.Exam._tune({ submitWait: 1500, retry: 200 }));
+  let n = 0;
+  await t.ctx.route(API, async r => {
+    if (!/"action":"submit"/.test(r.request().postData() || "")) return r.fallback();
+    n++;
+    return firstAnswer(r, n);
+  });
+  await t.page.click("#exam-next");
+  await t.page.click("#exam-submit");
+  await t.page.click("#confirm-ok");
+  return () => n;
+}
+check("submit: a slow server is waited for and tried again, no cross", async () => {
+  const t = await newPage();
+  const calls = await submitOnce(t, async (r, n) => {
+    if (n === 1) { await new Promise(x => setTimeout(x, 2500)); return r.abort().catch(() => {}); }
+    return r.fallback();
+  });
+  await t.page.waitForFunction(() => window.Exam._state().view === "result", null, { timeout: 15000 }).catch(async () => {
+    throw new Error("stuck: " + JSON.stringify(await state(t.page)) + " calls " + calls() + " failed " + !!(await t.page.$("#busy-dialog.is-failed")) + " errors " + t.page.errors.join(" | "));
+  });
+  eq(await t.page.$("#busy-dialog.is-failed"), null, "no cross");
+  eq(calls(), 2, "tried twice");
+  eq(t.s.g.ctx.table_("Attempts").rows()[0].state, "submitted");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+check("submit: a passing server error is tried again by itself", async () => {
+  const t = await newPage();
+  const calls = await submitOnce(t, (r, n) => n === 1
+    ? r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ok: false, error: "server", ref: "E-1" }) })
+    : r.fallback());
+  await view(t.page, "result");
+  eq(calls(), 2, "tried twice");
+  eq(t.s.g.ctx.table_("Attempts").rows()[0].state, "submitted");
+  await t.ctx.close();
+});
+check("submit: after three failed tries the cross shows and the paper stays", async () => {
+  const t = await newPage();
+  const calls = await submitOnce(t, r =>
+    r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ok: false, error: "server", ref: "E-1" }) }));
+  await t.page.waitForSelector("#busy-dialog.is-failed");
+  eq(calls(), 3, "three tries");
+  await t.page.click("#busy-ok");
+  eq((await state(t.page)).view, "take", "paper still open");
+  eq(t.s.g.ctx.table_("Attempts").rows()[0].state, "in_progress");
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);

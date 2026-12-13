@@ -10,6 +10,10 @@
      language; a key without one follows the site language (App.t). */
   function t(k, v) { return App.t(k, v, Object.prototype.hasOwnProperty.call(STR, k + ".en") ? "th" : null); }
   var SAVE_QUIET = 2000, RETRY = 5000;
+  /* Sending (owner 2026-12-13): at time-up everyone is sent at once and the server takes them one by one, so the last ones
+     waited past the usual 25 s and saw a cross. Sending waits up to SUBMIT_WAIT and tries again by itself up to SUBMIT_TRIES
+     times (a second submit of a sent paper answers "done", which counts as sent). */
+  var SUBMIT_WAIT = 120000, SUBMIT_TRIES = 3;
 
   var S = {
     view: "code", code: "", info: null, exam: null, error: null,
@@ -493,7 +497,7 @@
     saveTimer = setTimeout(flush, ms);
   }
   /* sends what changed; resolves true once the server has everything */
-  function flush() {
+  function flush(wait) {
     clearTimeout(saveTimer);
     if (!S.attempt) return Promise.resolve(false);
     if (inflight) { saveTimer = setTimeout(flush, 300); return Promise.resolve(false); }
@@ -502,7 +506,8 @@
     keys.forEach(function (k) { snap[k] = S.pending[k]; });
     inflight = true;
     var id = S.attempt.id;
-    return Api.call("save", Object.assign(auth(S.exam), { attemptId: id, answers: snap, leaves: S.leaves })).then(function (r) {
+    return Api.call("save", Object.assign(auth(S.exam), { attemptId: id, answers: snap, leaves: S.leaves }),
+      typeof wait === "number" ? { timeout: wait } : undefined).then(function (r) {
       inflight = false;
       if (!S.attempt || S.attempt.id !== id) return false;
       S.offset = r.serverNow - Date.now();
@@ -699,19 +704,30 @@
     if (auto) App.toast(plain("exam.timeUp"));
     if (!App.busy.isOpen()) App.busy.open({ title: plain("busy.uploading"), text: plain("busy.dontClose"), guard: true, delay: 0 });
     var sb = document.getElementById("exam-submit"); busy(sb, true);
-    var id = S.attempt.id;
-    flush().then(function (ok) {
-      if (S.view !== "take" || !S.attempt || S.attempt.id !== id) return;
-      if (!ok && Object.keys(S.pending).length) throw { code: "offline" };
-      return Api.call("submit", Object.assign(auth(S.exam), { attemptId: id })).then(finished);
-    }).catch(function (e) {
+    var id = S.attempt.id, tries = 0;
+    var here = function () { return S.view === "take" && S.attempt && S.attempt.id === id; };
+    function once() {
+      tries++;
+      return flush(SUBMIT_WAIT).then(function (ok) {
+        if (!here()) return;
+        if (!ok && Object.keys(S.pending).length) throw { code: S.saving === "offline" ? "offline" : "unsaved" };
+        return Api.call("submit", Object.assign(auth(S.exam), { attemptId: id }), { timeout: SUBMIT_WAIT }).then(finished);
+      }).catch(function (e) {
+        if (e && e.code === "done") return finished();
+        // slow, a passing server error (e.g. the queue was full) or a save still under way: wait a moment and send again
+        var again = e && (e.code === "slow" || e.code === "server" || e.code === "unsaved");
+        if (again && here() && tries < SUBMIT_TRIES) return new Promise(function (r) { setTimeout(r, RETRY); }).then(once);
+        throw e;
+      });
+    }
+    once().catch(function (e) {
       if (e && e.code === "done") return finished();
       if (codeGone(e)) return;
       setSaving("offline");
       if (auto || remaining() <= 0) { setTimeout(function () { S.submitting = false; if (S.view === "take") send(true); }, RETRY); return; }
       S.submitting = false;
       busy(sb, false);
-      App.busy.fail({ title: plain("busy.uploadFailed"), text: plain(e && e.code && e.code !== "offline" ? errKey(e) : "busy.uploadFailedText") });
+      App.busy.fail({ title: plain("busy.uploadFailed"), text: plain(e && e.code && e.code !== "offline" && e.code !== "unsaved" ? errKey(e) : "busy.uploadFailedText") });
     });
   }
   /* The code no longer works (staff sent a new one): stop saving — retrying a wrong code would pause everyone's codes —
@@ -869,7 +885,8 @@
     watchVideos(box);
   }
 
-  window.Exam = { renderPaper: renderPaper, _state: function () {
+  window.Exam = { renderPaper: renderPaper, _tune: function (o) { /* tests only: shorter waits */
+    if (o.submitWait) SUBMIT_WAIT = o.submitWait; if (o.retry) RETRY = o.retry; }, _state: function () {
     return { view: S.view, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, dueAt: S.attempt ? S.attempt.dueAt : null };
   } };
 })();

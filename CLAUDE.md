@@ -176,6 +176,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `ExamApi.call(action, payload, {timeout})`: past a custom timeout it rejects with code `slow` ("still working, don't press again, reopen in
   1–2 min", `staff.err.slow`), not `offline`; staff.js `BIG` = 180 s for saveExam / copyExam / saveKeys, busy text `staff.savingMany` above 30 questions.
   Tests: unit/exam-bulk.js (read counts via `tests/lib/gas.js` `reads`), unit/exam-api-slow.js.
+  Sending (owner 2026-12-13: at time-up the last in the server's queue waited past 25 s, saw ✗ and pressed again and again): exam.js `send()`
+  waits `SUBMIT_WAIT` 120 s for the last save and the submit, and on `slow` / `server` / a save still under way (`unsaved`) tries again by
+  itself after `RETRY`, up to `SUBMIT_TRIES` 3 (a sent paper answers `done` = sent); ✗ only when offline or every try failed. Client only.
+  `ExamApi.call` rejects with the timeout before aborting (an aborted fetch's error used to win → `offline`). `Exam._tune` = shorter waits for tests.
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
@@ -411,6 +415,11 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Staff page title by role (owner 2026-12-13, noted for later — not before the 15 Dec post-test): the `#staff` h1 (`staff.title`
       "สำหรับผู้คุมสอบ" / "For proctors", also `nav.staff`) should name the signed-in person's role as "<role> Dashboard", e.g.
       admin / course manager (หน่วยงานควบคุมหลักสูตร) / proctor, in Thai and English; set it from `me` in staff.js, keep the strings in both files.
+- [ ] Shared code = examinee at once (owner 2026-12-13, plan only — after the 15 Dec post-test): the shared code is for examinees
+      only, so `enterShared` should save the row with `confirmed: true` (no "To confirm" chip, no confirm step on the people tab).
+      An email already in the course still gets `{exists:true}` (no second row, no take-over of someone's attempt). Keep
+      `confirmCandidate` for old unconfirmed rows; registration ahead (`source:"reg"`) unchanged unless the owner asks. Update the
+      settings card text ("They show as To confirm…"), manuals (TH + EN, shots), README, tests unit/exam-*.js + e2e staff/exam.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

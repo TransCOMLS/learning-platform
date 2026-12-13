@@ -30,7 +30,8 @@
     var req = fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body,
       signal: ctrl ? ctrl.signal : undefined, redirect: "follow", credentials: "omit" });
     var timeout = new Promise(function (_, reject) {
-      timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(fail(opts.timeout ? "slow" : "offline")); }, opts.timeout || TIMEOUT);
+      // reject first: an aborted fetch rejects at once too, and its error must not win the race
+      timer = setTimeout(function () { reject(fail(opts.timeout ? "slow" : "offline")); if (ctrl) ctrl.abort(); }, opts.timeout || TIMEOUT);
     });
     return Promise.race([req, timeout])
       .then(function (r) { return r.json(); }, function (e) { throw e && e.code ? e : fail("offline"); })
