@@ -24,6 +24,7 @@ function sheetsParse(x) {
 function load(opts) {
   const triggers = [];
   const writes = []; // every setValues: {sheet, r, c, nr, nc}
+  const reads = []; // every getValues: {sheet} (each read makes Apps Script send the writes queued so far — slow)
   const lock = { held: false, taken: 0, nested: 0 }; // script lock: taken = acquisitions, nested = waitLock while already held
   opts = opts || {};
   const owner = opts.owner || "owner@example.com";
@@ -46,6 +47,7 @@ function load(opts) {
       if (c + nc - 1 > sh.maxCols) throw new Error("The coordinates of the range are outside the dimensions of the sheet.");
       const api = {
         getValues() {
+          reads.push({ sheet: sh.name });
           const out = [];
           for (let i = 0; i < nr; i++) {
             const row = sh.data[r - 1 + i] || [], o = [];
@@ -161,7 +163,7 @@ function load(opts) {
   ctx.now_ = () => nowMs();
 
   const g = {
-    ctx, sheets, mails, props, cache, drive, triggers, writes, lock,
+    ctx, sheets, mails, props, cache, drive, triggers, writes, reads, lock,
     now(ms) { clock = ms; },
     tick(ms) { clock = nowMs() + ms; },
     sheet: n => sheets[n] || null,

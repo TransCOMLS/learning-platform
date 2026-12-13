@@ -1,6 +1,8 @@
 /* exam-api.js — talks to the exam Web App (apps-script/exam/Code.gs). Loaded only on #exam and #staff.
    ExamApi.call(action, payload) → Promise<data>; it rejects with an Error whose .code is the server's error
-   code, "offline" (no connection, or no answer in 25 s) or "not_setup" (APP_CONFIG.examApi is empty). */
+   code, "offline" (no connection, or no answer in 25 s) or "not_setup" (APP_CONFIG.examApi is empty).
+   ExamApi.call(action, payload, {timeout: ms}) waits longer (big saves) and rejects with "slow" when even that runs out:
+   the server may still be working, so the page says so instead of "cannot connect" (owner 2026-12-13). */
 (function () {
   "use strict";
   var CFG = window.APP_CONFIG || {};
@@ -16,7 +18,8 @@
   function staffToken() { return Store.get("staffToken", null); }
   function setStaffToken(t) { if (t) Store.set("staffToken", t); else Store.remove("staffToken"); }
 
-  function call(action, payload) {
+  function call(action, payload, opts) {
+    opts = opts || {};
     var url = CFG.examApi;
     if (!url) return Promise.reject(fail("not_setup"));
     if (navigator.onLine === false) return Promise.reject(fail("offline"));
@@ -27,7 +30,7 @@
     var req = fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body,
       signal: ctrl ? ctrl.signal : undefined, redirect: "follow", credentials: "omit" });
     var timeout = new Promise(function (_, reject) {
-      timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(fail("offline")); }, TIMEOUT);
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(fail(opts.timeout ? "slow" : "offline")); }, opts.timeout || TIMEOUT);
     });
     return Promise.race([req, timeout])
       .then(function (r) { return r.json(); }, function (e) { throw e && e.code ? e : fail("offline"); })

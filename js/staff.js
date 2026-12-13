@@ -29,7 +29,9 @@
     return t(has("staff.err." + code) ? "staff.err." + code : "staff.err.server");
   }
   /* the loading pop-up for slow calls; errors stay on the page next to where they happened */
-  function slow(p, title) { return App.busy.wrap(p, { title: title, inline: function () { return true; } }); }
+  function slow(p, title, text) { return App.busy.wrap(p, { title: title, text: text, inline: function () { return true; } }); }
+  /* saves that grow with the number of questions: wait up to 3 minutes (Apps Script allows 6) */
+  var BIG = { timeout: 180000 };
   function slot() { return h("div", { class: "staff-msg", "aria-live": "polite" }); }
   function showError(box, e) {
     clear(box);
@@ -604,7 +606,7 @@
       var kind = kindSelect("copy-kind", e.kind === "pre" ? "post" : e.kind);
       var go = btn(t("staff.copyGo"), { id: "copy-go", onclick: function () {
         busy(go, true);
-        Api.call("copyExam", { id: e.id, kind: kind.value }).then(function (full) {
+        Api.call("copyExam", { id: e.id, kind: kind.value }, BIG).then(function (full) {
           S.edits[full.exam.id] = editOf(full);
           nav("exam/" + full.exam.id);
         }, function (err) { busy(go, false); fail(msg, err); });
@@ -923,7 +925,7 @@
       var bad = localCheck(m);
       if (bad) return showError(msg, bad);
       busy(save, true);
-      slow(Api.call("saveExam", examOut(m)), t("staff.reg.saving")).then(function (full) {
+      slow(Api.call("saveExam", examOut(m), BIG), t("staff.reg.saving"), flat(m).length > 30 ? t("staff.savingMany", { n: flat(m).length }) : null).then(function (full) {
         S.edits[ed.id] = editOf(full);
         App.toast(t("staff.saved"));
         renderExam(box.parentNode, ed.id, "edit");
@@ -1087,7 +1089,7 @@
       App.confirm({ title: t("staff.saveKeys"), text: t("staff.rescoreText"), ok: t("staff.saveKeysOk") }).then(function (ok) {
         if (!ok) return;
         busy(save, true);
-        Api.call("saveKeys", { examId: ed.id, questions: flat(m).map(function (x) { return { id: x.q.id, key: keyOut(x.q), points: Number(x.q.points) }; }) })
+        Api.call("saveKeys", { examId: ed.id, questions: flat(m).map(function (x) { return { id: x.q.id, key: keyOut(x.q), points: Number(x.q.points) }; }) }, BIG)
           .then(function (r) {
             S.edits[ed.id] = editOf(r.exam);
             App.toast(t("staff.keysSaved", { n: r.rescored }));
