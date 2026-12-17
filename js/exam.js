@@ -1231,7 +1231,7 @@
     box.textContent = "";
     box.classList.add("exam-paper");
     box.setAttribute("data-lang", "both");
-    var n = 0, keep = S.answers;
+    var n = paper.start ? paper.start - 1 : 0, keep = S.answers; /* start: number of the first question (staff live preview of one question) */
     S.answers = {};
     (paper.sections || []).forEach(function (sec) {
       var part = h("section", { class: "exam-section" }, [pair(sec.titleTh, sec.titleEn, "h3", "bi-block"),

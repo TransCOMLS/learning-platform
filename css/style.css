@@ -1177,8 +1177,8 @@ body.exam-taking #exam-root { padding-bottom: calc(72px + env(safe-area-inset-bo
 .course-side .staff-person-lines { overflow-wrap: anywhere; }
 .course-panel { display: grid; gap: 10px; }
 .course-panel-title { margin: 0; }
-.exam-bar { height: 8px; margin: 8px 0 2px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; }
-.exam-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.staff-sub-bar { height: 8px; margin: 8px 0 2px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; }
+.staff-sub-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .exam-card-go { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
 .exam-card-go a { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 8px; white-space: nowrap; }
 .staff-cand-tools { display: grid; gap: 10px; }
@@ -1338,6 +1338,31 @@ body.exam-taking #exam-root { padding-bottom: calc(72px + env(safe-area-inset-bo
 .staff-cand-list .staff-table td .staff-grants li { white-space: normal; min-width: 12em; }
 .staff-cand-list .staff-row-end { flex-wrap: nowrap; }
 .staff-form > *, .staff-tab-body > *, .staff-cand-list { min-width: 0; max-width: 100%; }
+/* exam editor (roadmap item 9): list | edit | live preview; the list from 1280 px, the preview from 1440 px */
+.ed-grid { display: grid; gap: 16px; min-width: 0; }
+.ed-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.ed-main > * { margin: 0; min-width: 0; }
+.ed-list, .ed-live { display: none; }
+.ed-list h3, .ed-live h3 { margin: 0 0 8px; font-size: 1.0625rem; }
+.ed-list-sec { margin: 12px 0 4px; font-size: .875rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-list-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ed-list-q { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); column-gap: 6px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ed-list-q:hover { background: var(--bg-soft); }
+.ed-list-q:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 1px; }
+.ed-list-q[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--gold); }
+.ed-list-n { font-weight: 700; color: var(--accent); }
+.ed-list-tx, .ed-list-ty { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ed-list-ty { grid-column: 2; font-size: .8125rem; color: var(--muted); }
+.ed-live .hint { margin: 0 0 8px; }
+@media (min-width: 1280px) {
+  .ed-grid { grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+  .ed-list { display: block; position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow: auto; padding: 14px 10px; }
+  .ed-main .staff-q.is-cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+}
+@media (min-width: 1440px) {
+  .ed-grid { grid-template-columns: 260px minmax(0, 1fr) minmax(0, .8fr); }
+  .ed-live { display: block; position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow: auto; }
+}
 /* phones: each person is a card; the column name sits beside each value */
 @media (max-width: 767px) {
   .staff-cand-list .staff-table, .staff-cand-list .staff-table tbody, .staff-cand-list .staff-table tr, .staff-cand-list .staff-table td { display: block; width: auto; min-width: 0; max-width: none; }

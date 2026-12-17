@@ -257,11 +257,15 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Wide screens (owner 2026-12-17, roadmap item 8, mockup `review/mockups/dashboard-layout.html`): ≥1024px the staff page grows to 1640 px;
   `#dash-fold` folds the sidebar to a 72 px icon column (Store `staffMini`, names stay as `title`). Course page = `.course-head` (title, dates,
   organiser, open-count chip; `#course-edit-btn`, `#course-new-exam-btn`) + `#course-stats` tiles (`#course-n-exams/examinees/submitted/doing`) +
-  `.course-grid` (≥1280px: `.course-main` exams in 2 columns with a submitted bar `.exam-bar` and tab links `.exam-card-go`, new-exam form, parts;
+  `.course-grid` (≥1280px: `.course-main` exams in 2 columns with a submitted bar `.staff-sub-bar` and tab links `.exam-card-go`, new-exam form, parts;
   `.course-side` 380 px: team, registration, retention, cancel). People tab: `#cand-search`, `#cand-filter` chips (all / nocode / notsent /
   pending), `#cand-picked`, `#cand-nomatch`, `#cand-add-card` jump link; select all acts on shown rows only; below 768px each row is a card
   (`td[data-label]`). The PC/phone table rules sit after the base `.staff-cand-list` rules (order matters). Code.gs `me.pending`
   (admins) and `courses[].candidates` are optional — tiles/counts hide until the owner redeploys. Forms and permissions unchanged.
+  Exam editor (roadmap item 9): `editor(outer, ed)` = `.ed-grid` [`nav#ed-list` (≥1280px; per part `.ed-list-sec` + `button.ed-list-q[data-q=uid]`,
+  aria-current on the question being edited, a click scrolls to its card) · `.ed-main` (the cards, all stacked as before; `.staff-q.is-cur`) ·
+  `aside#ed-live` (≥1440px only: that one question through `Exam.renderPaper({start, sections})`, redrawn 300 ms after typing)]. `renderPaper`
+  numbers from `paper.start`. Below 1280px the editor is unchanged; `#ed-preview` still opens the whole paper.
 - Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
   with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. English edition (owner 2026-12-09): `docs/manual/exam-manual-en.html` (Sarabun, smaller size) → `exam-manual-en.pdf`, pictures `docs/manual/img-en/` from `node tools/manual-shots.js --en` (English UI, English made-up names), PDF `node tools/make-manual.js --en`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab; `data-t-href="nav.manualHref"` (app.js `applyStrings`) points the link at the edition of the page language).

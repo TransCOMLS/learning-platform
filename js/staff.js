@@ -667,8 +667,8 @@
     var of = c && typeof c.candidates === "number" ? c.candidates : e.counts.started;
     if (!of || e.state === "draft") return null;
     var pct = Math.min(100, Math.round(100 * e.counts.submitted / of));
-    var bar = h("span", { class: "exam-bar-fill" }); bar.style.width = pct + "%";
-    return h("div", { class: "exam-bar", role: "img", "aria-label": t("staff.barLabel", { s: e.counts.submitted, n: of }) }, [bar]);
+    var bar = h("span", { class: "staff-sub-bar-fill" }); bar.style.width = pct + "%";
+    return h("div", { class: "staff-sub-bar", role: "img", "aria-label": t("staff.barLabel", { s: e.counts.submitted, n: of }) }, [bar]);
   }
   function openOf(c) { return (c.exams || []).filter(function (e) { return e.state === "open"; }).length; }
   function kindSelect(id, value) {
@@ -895,8 +895,59 @@
     wrap.appendChild(toggle); wrap.appendChild(panel);
     return wrap;
   }
-  function editor(box, ed) {
+  function editor(outer, ed) {
     var m = ed.model, e = m.exam;
+    /* PC (roadmap item 9): question list | edit cards | live preview of the question being edited (preview ≥1440px; CSS hides both below 1024) */
+    var box = h("div", { class: "ed-main" });
+    var listBox = h("nav", { id: "ed-list", class: "card ed-list", "aria-label": t("staff.ed.list") });
+    var livePaper = h("div", { id: "ed-live-paper" });
+    var live = h("aside", { id: "ed-live", class: "card ed-live", "aria-label": t("staff.ed.live") }, [h("h3", { text: t("staff.ed.live") }), h("p", { class: "hint", text: t("staff.ed.liveHint") }), livePaper]);
+    outer.appendChild(h("div", { class: "ed-grid" }, [listBox, box, live]));
+    var cur = null, timer = null;
+    var findQ = function (uid) { return flat(m).filter(function (x) { return x.q.uid === uid; })[0]; };
+    var drawList = function () {
+      clear(listBox);
+      listBox.appendChild(h("h3", { text: t("staff.ed.list") }));
+      if (!flat(m).length) { listBox.appendChild(h("p", { class: "hint", text: t("staff.ed.none") })); return; }
+      m.sections.forEach(function (s, si) {
+        var title = (App.lang() === "en" ? s.titleEn || s.titleTh : s.titleTh || s.titleEn) || "";
+        listBox.appendChild(h("p", { class: "ed-list-sec", text: t("staff.section", { n: si + 1 }) + (title ? " · " + title : "") + " (" + s.qs.length + ")" }));
+        listBox.appendChild(h("ul", { class: "ed-list-qs" }, s.qs.map(function (q) {
+          var text = (App.lang() === "en" ? q.textEn || q.textTh : q.textTh || q.textEn) || t("staff.ed.empty");
+          return h("li", null, [h("button", { type: "button", class: "ed-list-q", "data-q": q.uid, "aria-current": q.uid === cur ? "true" : null, onclick: function () { setCur(q.uid, true); } }, [
+            h("span", { class: "ed-list-n", text: String(numberOf(m, q)) }), h("span", { class: "ed-list-tx", text: text }),
+            h("span", { class: "ed-list-ty", text: t("staff.type." + q.type) })])]);
+        })));
+      });
+    };
+    var drawLive = function () {
+      if (!live.offsetWidth) return; /* hidden below 1440 px: skip the work (and YouTube frames) */
+      clear(livePaper);
+      var x = cur && findQ(cur);
+      if (!x) { livePaper.appendChild(h("p", { class: "hint", text: t("staff.ed.none") })); return; }
+      var p = paperOf(m), id = "p" + cur, one = null;
+      p.sections.forEach(function (sec) { sec.questions.forEach(function (q) { if (q.id === id) one = { titleTh: sec.titleTh, titleEn: sec.titleEn, introTh: "", introEn: "", questions: [q] }; }); });
+      window.Exam.renderPaper({ start: numberOf(m, x.q), sections: [one] }, livePaper);
+    };
+    var mark = function () {
+      [].forEach.call(box.querySelectorAll(".staff-q"), function (c) { c.classList.toggle("is-cur", c.getAttribute("data-uid") === String(cur)); });
+      [].forEach.call(listBox.querySelectorAll("[data-q]"), function (b) { if (b.getAttribute("data-q") === String(cur)) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    };
+    var setCur = function (uid, jump) {
+      cur = uid; mark(); drawLive();
+      if (jump) { var c = box.querySelector('.staff-q[data-uid="' + uid + '"]'); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); }
+    };
+    var sync = function () {
+      if (!cur || !findQ(cur)) cur = flat(m).length ? flat(m)[0].q.uid : null;
+      drawList(); mark(); drawLive();
+    };
+    box.addEventListener("focusin", function (ev) {
+      var c = ev.target.closest && ev.target.closest(".staff-q");
+      if (c && Number(c.getAttribute("data-uid")) !== cur) setCur(Number(c.getAttribute("data-uid")), false);
+    });
+    var later = function () { clearTimeout(timer); timer = setTimeout(function () { drawList(); mark(); drawLive(); }, 300); };
+    box.addEventListener("input", later); box.addEventListener("change", later);
+    if (window.matchMedia) { var mq = window.matchMedia("(min-width: 1440px)"); var onMq = function () { drawLive(); }; if (mq.addEventListener) mq.addEventListener("change", onMq); }
     var dirty = function () { setDirty(ed, true); };
     var bind = function (obj, key, el) { el.value = obj[key] || ""; el.addEventListener("input", function () { obj[key] = el.value; dirty(); }); return el; };
     box.appendChild(h("div", { class: "card staff-form" }, [h("h3", { text: t("staff.examInfo") }),
@@ -904,7 +955,7 @@
       field(t("staff.introTh"), bind(e, "introTh", area({ id: "ed-introTh" }))), field(t("staff.introEn"), bind(e, "introEn", area({ id: "ed-introEn", lang: "en" })))]));
     var secBox = h("div", { class: "staff-sections" });
     box.appendChild(secBox);
-    var redraw = function () { clear(secBox); m.sections.forEach(function (s, si) { secBox.appendChild(sectionEl(s, si)); }); };
+    var redraw = function () { clear(secBox); m.sections.forEach(function (s, si) { secBox.appendChild(sectionEl(s, si)); }); sync(); };
     var sectionEl = function (s, si) {
       var acts = h("div", { class: "staff-q-acts" }, [
         si > 0 ? btn(t("staff.up"), { "data-act": "upS", "aria-label": t("staff.upSection", { n: si + 1 }), onclick: function () { m.sections.splice(si - 1, 0, m.sections.splice(si, 1)[0]); dirty(); redraw(); } }, "btn-outline btn-sm") : null,
@@ -977,7 +1028,7 @@
       slow(Api.call("saveExam", examOut(m), BIG), t("staff.reg.saving"), flat(m).length > 30 ? t("staff.savingMany", { n: flat(m).length }) : null).then(function (full) {
         S.edits[ed.id] = editOf(full);
         App.toast(t("staff.saved"));
-        renderExam(box.parentNode, ed.id, "edit");
+        renderExam(outer.parentNode, ed.id, "edit");
       }, function (err) { busy(save, false); fail(msg, err); });
     });
     prev.addEventListener("click", function () {
