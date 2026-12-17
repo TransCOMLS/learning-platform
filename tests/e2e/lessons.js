@@ -93,7 +93,7 @@ check("learners see reviewed and checked lessons (not drafts); lessons listed by
   assert(all.length >= 16, "16 or more lessons");
   const heads = await page.locator("#lessons-root .section-title").evaluateAll(els => els.map(e => e.firstChild.textContent));
   eq(heads, ["ระดับ ปูพื้น", "ระดับ A1", "ระดับ A2"]);
-  eq(await page.textContent("#lessons-root .level-count"), " · เรียนจบแล้ว 0 จาก 11 บท");
+  eq(await page.textContent("#lessons-root .level-count"), " · เรียนจบแล้ว 0 จาก 14 บท");
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-01");
   eq(page.errors, []);
   await ctx.close();
@@ -102,13 +102,13 @@ check("learners see reviewed and checked lessons (not drafts); lessons listed by
 check("next lesson: lower levels first, the learner's tracks next, placement level respected; done lessons show stars", async () => {
   const { ctx, page } = await newPage({ init: () => {
     const done = {};
-    ["s-01", "s-02", "s-03", "s-04", "s-05", "s-06", "s-07", "s-08", "s-09", "s-10", "s-11", "a1-01", "a1-02", "a1-06", "a1-07", "a1-08"].forEach(id => { done[id] = { done: true, best: 7, n: 7 }; });
+    ["s-01", "s-02", "s-03", "s-04", "s-05", "s-06", "s-07", "s-08", "s-09", "s-10", "s-11", "s-12", "s-13", "s-14", "a1-01", "a1-02", "a1-06", "a1-07", "a1-08"].forEach(id => { done[id] = { done: true, best: 7, n: 7 }; });
     done["s-02"].best = 4; /* 4/7 = 57 % → 2 stars */
     localStorage.setItem("tl.lessons", JSON.stringify(done));
     localStorage.setItem("tl.tracks", JSON.stringify(["daily"]));
   } });
   await open(page, "lessons");
-  /* left in A1: a1-03, a1-04 (aquatics), a1-09 and a1-10 (daily) → the learner's track first */
+  /* left in A1: a1-03, a1-04, a1-05 (aquatics), a1-09, a1-10 (daily), a1-11…a1-15 (core / kids) → the learner's track first */
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/a1-09");
   assert(await page.isVisible(".lesson-card.is-done"));
   eq(await page.locator('.lesson-card[href="#lessons/s-01"] .star.is-on').count(), 3);

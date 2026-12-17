@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-12",
+  "title": "ภาษาอังกฤษในห้องเรียน",
+  "titleEn": "Classroom English",
+  "level": "S",
+  "tracks": [
+    "kids",
+    "daily"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 2 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เข้าใจคำสั่งที่ครูใช้บ่อยในห้องเรียน เช่น Open your books.",
+    "ขอความช่วยเหลือในห้องเรียนได้ เช่น ขอยืมของ ถามความหมาย ขอให้พูดอีกครั้ง"
+  ],
+  "vocab": [
+    "classroom"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนประโยคที่ได้ยินและใช้บ่อยในห้องเรียน ทั้งคำสั่งของครู และประโยคที่ผู้เรียนใช้ขอความช่วยเหลือ ใช้ได้ทั้งเด็กที่โรงเรียนและผู้ใหญ่ที่เข้าคอร์สภาษาอังกฤษ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Open your books, please.",
+          "th": "เปิดหนังสือด้วยค่ะ/ครับ"
+        },
+        {
+          "en": "Close your books.",
+          "th": "ปิดหนังสือ"
+        },
+        {
+          "en": "Listen and repeat.",
+          "th": "ฟังแล้วพูดตาม"
+        },
+        {
+          "en": "Put your hand up.",
+          "th": "ยกมือขึ้น"
+        },
+        {
+          "en": "Can I borrow a pencil, please?",
+          "th": "ขอยืมดินสอหน่อยได้ไหม"
+        },
+        {
+          "en": "What does this word mean?",
+          "th": "คำนี้แปลว่าอะไร"
+        },
+        {
+          "en": "Can you say that again, please?",
+          "th": "ช่วยพูดอีกครั้งได้ไหม"
+        },
+        {
+          "en": "How do you spell it?",
+          "th": "คำนี้สะกดอย่างไร"
+        },
+        {
+          "en": "I don't understand.",
+          "th": "ฉันไม่เข้าใจ"
+        },
+        {
+          "en": "I've finished.",
+          "th": "ฉันทำเสร็จแล้ว"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "ประโยคคำสั่ง · Can I …? / Can you …?",
+      "text": "คำสั่งในภาษาอังกฤษขึ้นต้นด้วยกริยาเลย ไม่ต้องมีประธาน เช่น Open your books. ใส่ please ให้สุภาพ ขออนุญาตทำเองใช้ Can I + กริยา ขอให้คนอื่นทำให้ใช้ Can you + กริยา",
+      "compare": [
+        {
+          "wrong": "You open the book.",
+          "right": "Open your books, please.",
+          "why": "คำสั่งขึ้นต้นด้วยกริยา ไม่ต้องมี You และใส่ please ให้สุภาพ"
+        },
+        {
+          "wrong": "Can I borrow pencil?",
+          "right": "Can I borrow a pencil, please?",
+          "why": "ดินสอหนึ่งแท่งต้องใส่ a"
+        },
+        {
+          "wrong": "What mean this word?",
+          "right": "What does this word mean?",
+          "why": "คำถามใช้ What does … mean?"
+        },
+        {
+          "wrong": "Teacher, again!",
+          "right": "Can you say that again, please?",
+          "why": "ขอให้ครูพูดซ้ำอย่างสุภาพใช้ Can you … please?"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง",
+      "text": "ออกเสียงท้ายคำให้ชัด และขึ้นเสียงท้ายคำถาม Yes/No",
+      "items": [
+        {
+          "en": "book",
+          "note": "เสียง k ท้ายเบา ๆ: บุ๊ก"
+        },
+        {
+          "en": "pencil",
+          "note": "เน้นพยางค์แรก: เพ็น-เซิ่ล"
+        },
+        {
+          "en": "repeat",
+          "note": "เน้นพยางค์หลัง: รี-พีท"
+        },
+        {
+          "en": "borrow",
+          "note": "เน้นพยางค์แรก: บ๊อ-โร่"
+        },
+        {
+          "en": "Can I borrow a pencil, please?",
+          "note": "คำถาม Yes/No ขึ้นเสียงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ในห้องเรียน",
+      "lines": [
+        {
+          "who": "Ms Dao",
+          "en": "Good morning, class. Open your books to page ten, please.",
+          "th": "สวัสดีตอนเช้าค่ะนักเรียน เปิดหนังสือหน้า 10 ด้วยค่ะ"
+        },
+        {
+          "who": "Ton",
+          "en": "Excuse me, Ms Dao. I don't have my book.",
+          "th": "ขอโทษครับครูดาว ผมไม่ได้เอาหนังสือมา"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "That's OK. Share with Ploy.",
+          "th": "ไม่เป็นไรจ้ะ ดูกับพลอยนะ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Here you are, Ton.",
+          "th": "นี่จ้ะต้น"
+        },
+        {
+          "who": "Ton",
+          "en": "Thank you. Ms Dao, what does 'kite' mean?",
+          "th": "ขอบคุณ ครูครับ kite แปลว่าอะไรครับ"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "It's a toy. You fly it in the sky. Listen and repeat: kite.",
+          "th": "เป็นของเล่นที่ลอยอยู่บนฟ้าจ้ะ (ว่าว) ฟังแล้วพูดตามนะ kite"
+        },
+        {
+          "who": "Ton",
+          "en": "Kite. How do you spell it?",
+          "th": "ไคท์ สะกดอย่างไรครับ"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "K-I-T-E.",
+          "th": "เค-ไอ-ที-อี"
+        }
+      ],
+      "note": {
+        "text": "Here you are. ใช้ตอนยื่นของให้คนอื่น ส่วน That's OK. แปลว่าไม่เป็นไร"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่คำสั่งกับความหมาย",
+          "pairs": [
+            [
+              "Open your books.",
+              "เปิดหนังสือ"
+            ],
+            [
+              "Close your books.",
+              "ปิดหนังสือ"
+            ],
+            [
+              "Listen and repeat.",
+              "ฟังแล้วพูดตาม"
+            ],
+            [
+              "Put your hand up.",
+              "ยกมือขึ้น"
+            ],
+            [
+              "Line up.",
+              "เข้าแถว"
+            ]
+          ],
+          "explain": "คำสั่งในห้องเรียนขึ้นต้นด้วยกริยา เช่น open (เปิด), close (ปิด), listen (ฟัง), put up (ยกขึ้น), line up (เข้าแถว)"
+        },
+        {
+          "type": "choice",
+          "q": "ไม่มีดินสอ อยากขอยืมเพื่อน พูดว่าอะไร",
+          "options": [
+            {
+              "text": "Can I borrow a pencil, please?"
+            },
+            {
+              "text": "Can you borrow a pencil?",
+              "why": "Can you … ขอให้เพื่อนเป็นคนยืม ไม่ใช่เราขอยืม"
+            },
+            {
+              "text": "Give pencil.",
+              "why": "ห้วนเกินไปและขาด a กับ please"
+            }
+          ],
+          "answer": 0,
+          "explain": "ขอยืมของใช้ Can I borrow + ของ + please? สุภาพและถูกต้อง"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: ถามความหมายของคำ",
+          "sentence": "What does this word ___?",
+          "answers": [
+            "mean"
+          ],
+          "explain": "ถามความหมายใช้ What does … mean? หลัง does ใช้กริยารูปเดิม mean"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: ช่วยพูดอีกครั้งได้ไหม",
+          "answer": "Can you say that again please",
+          "explain": "ขอให้คนอื่นทำอะไรให้ใช้ Can you + กริยา … และใส่ please ท้ายประโยค"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "ฟังแล้วพูดตาม"
+            },
+            {
+              "text": "ฟังแล้วเขียน",
+              "why": "เขียนคือ write ไม่ใช่ repeat"
+            },
+            {
+              "text": "อ่านแล้วตอบ",
+              "why": "อ่านคือ read ตอบคือ answer"
+            }
+          ],
+          "answer": 0,
+          "explain": "Listen and repeat. แปลว่าฟังแล้วพูดตาม repeat คือพูดซ้ำ",
+          "say": "Listen and repeat."
+        },
+        {
+          "type": "choice",
+          "q": "ทำแบบฝึกหัดเสร็จแล้ว บอกครูว่าอะไร",
+          "options": [
+            {
+              "text": "I've finished."
+            },
+            {
+              "text": "I finish yesterday.",
+              "why": "yesterday คือเมื่อวาน ไม่ใช่เพิ่งเสร็จตอนนี้"
+            },
+            {
+              "text": "I'm finishing tomorrow.",
+              "why": "tomorrow คือพรุ่งนี้ แปลว่ายังไม่เสร็จ"
+            }
+          ],
+          "answer": 0,
+          "explain": "I've finished. = ฉันทำเสร็จแล้ว (เพิ่งเสร็จตอนนี้)"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: ถามการสะกดคำ",
+          "sentence": "How do you ___ it?",
+          "answers": [
+            "spell"
+          ],
+          "explain": "ถามว่าสะกดอย่างไรใช้ How do you spell it? spell = สะกด"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ขอความช่วยเหลือในห้องเรียน",
+      "prompt": "ลองพูดหรือเขียน 3 ประโยคที่ใช้ในห้องเรียน: ขอยืมของ ถามความหมายของคำ และขอให้พูดอีกครั้ง",
+      "model": [
+        "Can I borrow an eraser, please?",
+        "What does 'homework' mean?",
+        "Can you say that again, please?"
+      ],
+      "checklist": [
+        "ใช้ Can I … ตอนขอยืมของ",
+        "ใช้ What does … mean? ตอนถามความหมาย",
+        "ใส่ please ให้สุภาพ"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกกับ AI",
+      "prompt": "You are my English teacher in a beginner class. Give me simple classroom instructions one at a time (for example: Open your books, Listen and repeat). I will answer or ask for help in English, like 'Can you say that again, please?'. Use very short, easy sentences and correct my mistakes gently."
+    }
+  ]
+}

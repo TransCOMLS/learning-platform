@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "clothes-weather",
+  "title": "อากาศและเสื้อผ้า",
+  "titleEn": "Weather and clothes",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 4 ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำที่ไม่มีใน WordNet 3.0 (วลีหรือคำย่อ ตรวจความหมายจากคำประกอบ): what's the weather like"
+  },
+  "words": [
+    {
+      "id": "weather-like",
+      "en": "what's the weather like",
+      "pos": "phrase",
+      "th": "อากาศเป็นอย่างไร",
+      "ex": "What's the weather like today?",
+      "exTh": "วันนี้อากาศเป็นอย่างไร"
+    },
+    {
+      "id": "hot",
+      "en": "hot",
+      "pos": "adjective",
+      "th": "ร้อน",
+      "ex": "It's very hot in April.",
+      "exTh": "เดือนเมษายนร้อนมาก"
+    },
+    {
+      "id": "cold",
+      "en": "cold",
+      "pos": "adjective",
+      "th": "หนาว",
+      "ex": "It's cold in the mountains.",
+      "exTh": "บนภูเขาอากาศหนาว"
+    },
+    {
+      "id": "warm",
+      "en": "warm",
+      "pos": "adjective",
+      "th": "อบอุ่น",
+      "ex": "The water is warm.",
+      "exTh": "น้ำอุ่น"
+    },
+    {
+      "id": "cool",
+      "en": "cool",
+      "pos": "adjective",
+      "th": "เย็นสบาย",
+      "ex": "It's cool in the evening.",
+      "exTh": "ตอนเย็นอากาศเย็นสบาย"
+    },
+    {
+      "id": "sunny",
+      "en": "sunny",
+      "pos": "adjective",
+      "th": "แดดออก",
+      "ex": "It's sunny today.",
+      "exTh": "วันนี้แดดออก"
+    },
+    {
+      "id": "rainy",
+      "en": "rainy",
+      "pos": "adjective",
+      "th": "ฝนตก (ทั้งวัน)",
+      "ex": "It's a rainy day, so we stay at home.",
+      "exTh": "วันนี้ฝนตก เราเลยอยู่บ้าน",
+      "tip": "ฝนกำลังตกตอนนี้พูดว่า It's raining."
+    },
+    {
+      "id": "cloudy",
+      "en": "cloudy",
+      "pos": "adjective",
+      "th": "มีเมฆมาก",
+      "ex": "It's cloudy, but it isn't raining.",
+      "exTh": "มีเมฆมาก แต่ฝนไม่ตก"
+    },
+    {
+      "id": "windy",
+      "en": "windy",
+      "pos": "adjective",
+      "th": "ลมแรง",
+      "ex": "It's windy. Hold your hat!",
+      "exTh": "ลมแรง จับหมวกไว้นะ!"
+    },
+    {
+      "id": "storm",
+      "en": "storm",
+      "pos": "noun",
+      "th": "พายุ",
+      "ex": "There is a storm tonight.",
+      "exTh": "คืนนี้มีพายุ"
+    },
+    {
+      "id": "umbrella",
+      "en": "umbrella",
+      "pos": "noun",
+      "th": "ร่ม",
+      "ex": "Take an umbrella with you.",
+      "exTh": "เอาร่มไปด้วยนะ"
+    },
+    {
+      "id": "raincoat",
+      "en": "raincoat",
+      "pos": "noun",
+      "th": "เสื้อกันฝน",
+      "ex": "Put on your raincoat.",
+      "exTh": "ใส่เสื้อกันฝนด้วย"
+    },
+    {
+      "id": "jacket",
+      "en": "jacket",
+      "pos": "noun",
+      "th": "เสื้อแจ็กเก็ต",
+      "ex": "I need a jacket. It's cold.",
+      "exTh": "ฉันต้องใส่เสื้อแจ็กเก็ต อากาศหนาว"
+    },
+    {
+      "id": "t-shirt",
+      "en": "T-shirt",
+      "pos": "noun",
+      "th": "เสื้อยืด",
+      "ex": "I wear a T-shirt at home.",
+      "exTh": "ฉันใส่เสื้อยืดอยู่บ้าน"
+    },
+    {
+      "id": "shorts",
+      "en": "shorts",
+      "pos": "noun",
+      "th": "กางเกงขาสั้น",
+      "ex": "It's hot, so I'm wearing shorts.",
+      "exTh": "อากาศร้อน ฉันเลยใส่กางเกงขาสั้น",
+      "tip": "ใช้รูป -s เสมอ: my shorts are…"
+    },
+    {
+      "id": "trousers",
+      "en": "trousers",
+      "pos": "noun",
+      "th": "กางเกงขายาว",
+      "ex": "These trousers are too long.",
+      "exTh": "กางเกงตัวนี้ยาวเกินไป",
+      "usuk": "UK trousers · US pants"
+    },
+    {
+      "id": "dress",
+      "en": "dress",
+      "pos": "noun",
+      "th": "ชุดเดรส",
+      "ex": "She is wearing a blue dress.",
+      "exTh": "เธอใส่ชุดเดรสสีฟ้า"
+    },
+    {
+      "id": "skirt",
+      "en": "skirt",
+      "pos": "noun",
+      "th": "กระโปรง",
+      "ex": "My school skirt is dark blue.",
+      "exTh": "กระโปรงนักเรียนของฉันสีกรมท่า"
+    },
+    {
+      "id": "hat",
+      "en": "hat",
+      "pos": "noun",
+      "th": "หมวก",
+      "ex": "Wear a hat in the sun.",
+      "exTh": "ใส่หมวกเวลาอยู่กลางแดด"
+    },
+    {
+      "id": "socks",
+      "en": "socks",
+      "pos": "noun",
+      "th": "ถุงเท้า",
+      "ex": "My socks are white.",
+      "exTh": "ถุงเท้าของฉันสีขาว"
+    },
+    {
+      "id": "trainers",
+      "en": "trainers",
+      "pos": "noun",
+      "th": "รองเท้าผ้าใบ",
+      "ex": "I wear trainers for PE.",
+      "exTh": "ฉันใส่รองเท้าผ้าใบในคาบพลศึกษา",
+      "usuk": "UK trainers · US sneakers"
+    },
+    {
+      "id": "sandals",
+      "en": "sandals",
+      "pos": "noun",
+      "th": "รองเท้าแตะ",
+      "ex": "I wear sandals at the beach.",
+      "exTh": "ฉันใส่รองเท้าแตะที่ชายหาด"
+    },
+    {
+      "id": "wear",
+      "en": "wear",
+      "pos": "verb",
+      "th": "สวมใส่ (อยู่)",
+      "ex": "I wear glasses.",
+      "exTh": "ฉันใส่แว่นตา",
+      "tip": "wear = ใส่อยู่ ส่วน put on = ลงมือสวม"
+    },
+    {
+      "id": "put-on",
+      "en": "put on",
+      "pos": "phrase",
+      "th": "สวม (ลงมือใส่)",
+      "ex": "Put on your shoes, please.",
+      "exTh": "ใส่รองเท้าด้วย"
+    },
+    {
+      "id": "take-off",
+      "en": "take off",
+      "pos": "phrase",
+      "th": "ถอด",
+      "ex": "Take off your shoes at the door.",
+      "exTh": "ถอดรองเท้าที่ประตู"
+    },
+    {
+      "id": "season",
+      "en": "season",
+      "pos": "noun",
+      "th": "ฤดู",
+      "ex": "Thailand has a hot season and a rainy season.",
+      "exTh": "ประเทศไทยมีฤดูร้อนและฤดูฝน"
+    }
+  ]
+}

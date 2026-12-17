@@ -447,12 +447,15 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [x] One sign-in for staff and examinees (owner 2026-12-09, release 2 after the grouped menu): see "One sign-in" above.
       The owner deploys the new Code.gs (paste → `setup()` → new version) before the 15 Dec post-test; the 11 Dec pre-test runs on
       invite codes as before.
-- [ ] Wider Starter + A1 content (owner 2026-12-09, starts next week; younger relatives will learn too): family, home, food,
+- [x] Wider Starter + A1 content (owner 2026-12-09, starts next week; younger relatives will learn too): family, home, food,
       body, feelings, free time, school … — `docs/superpowers/specs/2026-12-09-wider-beginner-plan.md` (owner answered 2026-12-10: primary-school children, some school English,
       usual children's interests, hide the AI part for them → `kids` interest choice first, then the lessons).
       2026-12-17: batch 0 (`kids` interest, AI part hidden) + batch 1 live as `checked`: lessons s-08 family, s-09 animals (kids),
       s-10 food and drinks, s-11 body and feelings + vocab family, animals (kids), food-drink, body-feelings (100 words) → 24 lessons,
-      22 sets, 616 words. Batches 2–4 (classroom, toys, home; friends, hobbies, school day; weather/clothes, sports day, a1-05) remain.
+      22 sets, 616 words. Batches 2–4 live as `checked` the same day: s-12 classroom (kids + daily, with AI), s-13 toys (kids), s-14 home,
+      a1-11 likes/dislikes, a1-12 hobbies (can), a1-13 school day (kids), a1-14 weather/clothes, a1-15 sports day + swimming lessons (kids),
+      a1-05 events and times (aquatics, swimming) + vocab classroom, toys-games, home-rooms, hobbies, school-subjects, clothes-weather,
+      sports-play (188 words) → 33 lessons, 29 sets, 804 words.
 - [x] Speed + button feedback (owner 2026-12-10). Part 1 (2026-12-10): every `.btn` has a press effect and `[aria-busy=true]` shows a
       spinner ring (CSS); server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js.
       Part 2 (2026-12-17, needs the Code.gs redeploy): `sessionOf_(token)` remembers a checked session in CacheService (`sess:<tokenHash>`

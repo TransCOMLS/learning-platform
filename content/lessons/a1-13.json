@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-13",
+  "title": "วันหนึ่งที่โรงเรียน",
+  "titleEn": "My school day",
+  "level": "A1",
+  "tracks": [
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 3 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกชื่อวิชาและเล่ากิจวัตรวันเรียนได้",
+    "บอกเวลาและความถี่ด้วย at + เวลา และ always / usually / sometimes / never"
+  ],
+  "vocab": [
+    "school-subjects",
+    "time-dates"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนชื่อวิชา และเล่าว่าวันหนึ่งที่โรงเรียนทำอะไรบ้าง ตื่นกี่โมง เรียนวิชาอะไร ใช้ Present Simple (กริยาปกติ) เพราะเป็นสิ่งที่ทำเป็นประจำ"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I get up at six o'clock.",
+          "th": "ฉันตื่นตอนหกโมง"
+        },
+        {
+          "en": "I go to school by bus.",
+          "th": "ฉันไปโรงเรียนโดยรถบัส"
+        },
+        {
+          "en": "School starts at eight.",
+          "th": "โรงเรียนเข้าแปดโมง"
+        },
+        {
+          "en": "My favourite subject is science.",
+          "th": "วิชาที่ชอบที่สุดคือวิทยาศาสตร์"
+        },
+        {
+          "en": "We have maths on Monday.",
+          "th": "เรามีวิชาคณิตศาสตร์วันจันทร์"
+        },
+        {
+          "en": "Maths is difficult, but art is easy.",
+          "th": "คณิตยาก แต่ศิลปะง่าย"
+        },
+        {
+          "en": "I always have lunch with my friends.",
+          "th": "ฉันกินข้าวกลางวันกับเพื่อนเสมอ"
+        },
+        {
+          "en": "I never go to bed late.",
+          "th": "ฉันไม่เคยเข้านอนดึก"
+        },
+        {
+          "en": "What time do you get home?",
+          "th": "คุณถึงบ้านกี่โมง"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "at + เวลา · on + วัน · always / usually / sometimes / never",
+      "text": "บอกเวลาใช้ at: at seven o'clock บอกวันใช้ on: on Monday คำบอกความถี่ always (เสมอ) usually (ปกติ) sometimes (บางครั้ง) never (ไม่เคย) วางหน้ากริยาปกติ แต่วางหลัง is / am / are",
+      "compare": [
+        {
+          "wrong": "I get up in six o'clock.",
+          "right": "I get up at six o'clock.",
+          "why": "หน้าเวลาใช้ at"
+        },
+        {
+          "wrong": "We have art in Friday.",
+          "right": "We have art on Friday.",
+          "why": "หน้าวันใช้ on"
+        },
+        {
+          "wrong": "I go always to school by bus.",
+          "right": "I always go to school by bus.",
+          "why": "always วางหน้ากริยา go"
+        },
+        {
+          "wrong": "She is late never.",
+          "right": "She is never late.",
+          "why": "คำบอกความถี่วางหลัง is"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง",
+      "text": "ฝึกคำที่คนไทยมักออกเสียงผิด",
+      "items": [
+        {
+          "en": "science",
+          "note": "เสียงแรกเป็น s ไม่ใช่ sc: ไซ-เอินซ์"
+        },
+        {
+          "en": "maths",
+          "note": "ท้ายเป็นเสียง ths: แมธส์"
+        },
+        {
+          "en": "subject",
+          "note": "เน้นพยางค์แรกเมื่อเป็นคำนาม: ซั๊บ-เจ็คท์"
+        },
+        {
+          "en": "usually",
+          "note": "ยู-ฉวล-ลี่ ไม่ใช่ ยู-ซู-อัล-ลี่"
+        },
+        {
+          "en": "What time do you get home?",
+          "note": "คำถาม Wh- ลงเสียงท้ายประโยค ↘"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ตารางเรียน",
+      "lines": [
+        {
+          "who": "Ben",
+          "en": "What's your favourite subject, Ploy?",
+          "th": "พลอยชอบวิชาอะไรที่สุด"
+        },
+        {
+          "who": "Ploy",
+          "en": "Science! It's fun. What about you?",
+          "th": "วิทยาศาสตร์ สนุกดี แล้วเบนล่ะ"
+        },
+        {
+          "who": "Ben",
+          "en": "I like PE and art. Maths is difficult for me.",
+          "th": "เราชอบพละกับศิลปะ คณิตยากสำหรับเรา"
+        },
+        {
+          "who": "Ploy",
+          "en": "We have maths on Monday and Thursday.",
+          "th": "เรามีคณิตวันจันทร์กับวันพฤหัส"
+        },
+        {
+          "who": "Ben",
+          "en": "Oh no! What time does school start?",
+          "th": "แย่จัง โรงเรียนเข้ากี่โมงนะ"
+        },
+        {
+          "who": "Ploy",
+          "en": "At eight o'clock. I usually get up at six.",
+          "th": "แปดโมง ปกติเราตื่นหกโมง"
+        },
+        {
+          "who": "Ben",
+          "en": "I sometimes get up late!",
+          "th": "เราตื่นสายบางครั้ง!"
+        }
+      ],
+      "note": {
+        "text": "What about you? ใช้ถามกลับว่าแล้วคุณล่ะ ส่วน for me แปลว่าสำหรับฉัน"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่วิชากับความหมาย",
+          "pairs": [
+            [
+              "maths",
+              "คณิตศาสตร์"
+            ],
+            [
+              "science",
+              "วิทยาศาสตร์"
+            ],
+            [
+              "history",
+              "ประวัติศาสตร์"
+            ],
+            [
+              "art",
+              "ศิลปะ"
+            ],
+            [
+              "PE",
+              "พลศึกษา"
+            ]
+          ],
+          "explain": "ชื่อวิชา: maths คณิตศาสตร์ (US: math), science วิทยาศาสตร์, history ประวัติศาสตร์, art ศิลปะ, PE พลศึกษา"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนถูก",
+          "options": [
+            {
+              "text": "I get up at seven o'clock."
+            },
+            {
+              "text": "I get up on seven o'clock.",
+              "why": "on ใช้กับวัน ไม่ใช่เวลา"
+            },
+            {
+              "text": "I get up in seven o'clock.",
+              "why": "หน้าเวลาใช้ at"
+            }
+          ],
+          "answer": 0,
+          "explain": "บอกเวลาใช้ at + เวลา"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: เรามีวิชาภาษาอังกฤษวันอังคาร",
+          "sentence": "We have English ___ Tuesday.",
+          "answers": [
+            "on"
+          ],
+          "explain": "หน้าวันใช้ on: on Tuesday"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: ฉันไปโรงเรียนโดยรถบัสเสมอ",
+          "answer": "I always go to school by bus",
+          "explain": "always วางหน้ากริยา go"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "โรงเรียนเลิกสามโมงครึ่ง"
+            },
+            {
+              "text": "โรงเรียนเข้าสามโมงครึ่ง",
+              "why": "finishes แปลว่าเลิก ไม่ใช่เข้า"
+            },
+            {
+              "text": "ฉันถึงบ้านสามโมงครึ่ง",
+              "why": "ประโยคพูดถึง school ไม่ใช่ I get home"
+            }
+          ],
+          "answer": 0,
+          "explain": "School finishes at half past three. = โรงเรียนเลิกสามโมงครึ่ง half past three = 3:30",
+          "say": "School finishes at half past three."
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนถูก",
+          "options": [
+            {
+              "text": "She is never late."
+            },
+            {
+              "text": "She never is late.",
+              "why": "คำบอกความถี่วางหลัง is"
+            },
+            {
+              "text": "She is late never.",
+              "why": "never ต้องอยู่ระหว่าง is กับ late"
+            }
+          ],
+          "answer": 0,
+          "explain": "คำบอกความถี่วางหลัง is / am / are"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: วิชาที่ชอบที่สุดของฉันคือศิลปะ",
+          "sentence": "My ___ subject is art.",
+          "answers": [
+            "favourite",
+            "favorite"
+          ],
+          "explain": "favourite (US: favorite) = ที่ชอบที่สุด"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เล่าวันเรียนของฉัน",
+      "prompt": "เขียน 5 ประโยคเล่าวันเรียนของเธอ: ตื่นกี่โมง ไปโรงเรียนอย่างไร โรงเรียนเข้ากี่โมง ชอบวิชาอะไร และกลับถึงบ้านกี่โมง",
+      "model": [
+        "I get up at six o'clock.",
+        "I go to school by car.",
+        "School starts at eight.",
+        "My favourite subject is English.",
+        "I get home at four o'clock."
+      ],
+      "checklist": [
+        "ใช้ at หน้าเวลา และ on หน้าวัน",
+        "ใช้กริยาปกติ (Present Simple) เพราะทำทุกวัน",
+        "ใช้ always / usually / sometimes / never อย่างน้อยหนึ่งคำ"
+      ]
+    }
+  ]
+}

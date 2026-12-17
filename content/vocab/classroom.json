@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "classroom",
+  "title": "ในห้องเรียน",
+  "titleEn": "In the classroom",
+  "level": "S",
+  "tracks": [
+    "kids",
+    "daily"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 2 ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำที่ไม่มีใน WordNet 3.0 (วลีหรือคำย่อ ตรวจความหมายจากคำประกอบ): put your hand up, what does it mean"
+  },
+  "words": [
+    {
+      "id": "teacher",
+      "en": "teacher",
+      "pos": "noun",
+      "th": "ครู",
+      "ex": "My teacher is very kind.",
+      "exTh": "ครูของฉันใจดีมาก"
+    },
+    {
+      "id": "student",
+      "en": "student",
+      "pos": "noun",
+      "th": "นักเรียน",
+      "ex": "There are thirty students in my class.",
+      "exTh": "ห้องของฉันมีนักเรียนสามสิบคน"
+    },
+    {
+      "id": "classroom",
+      "en": "classroom",
+      "pos": "noun",
+      "th": "ห้องเรียน",
+      "ex": "Our classroom is on the second floor.",
+      "exTh": "ห้องเรียนของเราอยู่ชั้นสอง"
+    },
+    {
+      "id": "board",
+      "en": "board",
+      "pos": "noun",
+      "th": "กระดาน",
+      "ex": "Please look at the board.",
+      "exTh": "ดูที่กระดานนะ"
+    },
+    {
+      "id": "ruler",
+      "en": "ruler",
+      "pos": "noun",
+      "th": "ไม้บรรทัด",
+      "ex": "Can I borrow your ruler?",
+      "exTh": "ขอยืมไม้บรรทัดหน่อยได้ไหม"
+    },
+    {
+      "id": "eraser",
+      "en": "eraser",
+      "pos": "noun",
+      "th": "ยางลบ",
+      "ex": "I need an eraser.",
+      "exTh": "ฉันต้องการยางลบ",
+      "usuk": "US eraser · UK rubber"
+    },
+    {
+      "id": "scissors",
+      "en": "scissors",
+      "pos": "noun",
+      "th": "กรรไกร",
+      "ex": "Use the scissors carefully.",
+      "exTh": "ใช้กรรไกรอย่างระวังนะ",
+      "tip": "ใช้รูป -s เสมอ: a pair of scissors (กรรไกรหนึ่งอัน)"
+    },
+    {
+      "id": "glue",
+      "en": "glue",
+      "pos": "noun",
+      "th": "กาว",
+      "ex": "Put some glue on the paper.",
+      "exTh": "ทากาวบนกระดาษหน่อย"
+    },
+    {
+      "id": "bag",
+      "en": "bag",
+      "pos": "noun",
+      "th": "กระเป๋า",
+      "ex": "My bag is under the desk.",
+      "exTh": "กระเป๋าของฉันอยู่ใต้โต๊ะ"
+    },
+    {
+      "id": "page",
+      "en": "page",
+      "pos": "noun",
+      "th": "หน้า (ของหนังสือ)",
+      "ex": "Open your books at page ten.",
+      "exTh": "เปิดหนังสือหน้าสิบ",
+      "tip": "US มักพูดว่า open to page ten"
+    },
+    {
+      "id": "homework",
+      "en": "homework",
+      "pos": "noun",
+      "th": "การบ้าน",
+      "ex": "I do my homework after dinner.",
+      "exTh": "ฉันทำการบ้านหลังกินข้าวเย็น",
+      "tip": "นับไม่ได้ ไม่เติม -s: a lot of homework"
+    },
+    {
+      "id": "question",
+      "en": "question",
+      "pos": "noun",
+      "th": "คำถาม",
+      "ex": "Can I ask a question?",
+      "exTh": "ขอถามคำถามได้ไหม"
+    },
+    {
+      "id": "answer",
+      "en": "answer",
+      "pos": "noun",
+      "th": "คำตอบ",
+      "ex": "Is this the right answer?",
+      "exTh": "นี่คือคำตอบที่ถูกไหม"
+    },
+    {
+      "id": "open",
+      "en": "open",
+      "pos": "verb",
+      "th": "เปิด",
+      "ex": "Open your books, please.",
+      "exTh": "เปิดหนังสือด้วย"
+    },
+    {
+      "id": "close",
+      "en": "close",
+      "pos": "verb",
+      "th": "ปิด",
+      "ex": "Close the door, please.",
+      "exTh": "ปิดประตูด้วย"
+    },
+    {
+      "id": "repeat",
+      "en": "repeat",
+      "pos": "verb",
+      "th": "พูดซ้ำ",
+      "ex": "Can you repeat that, please?",
+      "exTh": "พูดอีกครั้งได้ไหม"
+    },
+    {
+      "id": "spell",
+      "en": "spell",
+      "pos": "verb",
+      "th": "สะกด",
+      "ex": "How do you spell your name?",
+      "exTh": "ชื่อของคุณสะกดอย่างไร"
+    },
+    {
+      "id": "put-hand-up",
+      "en": "put your hand up",
+      "pos": "phrase",
+      "th": "ยกมือ",
+      "ex": "Put your hand up if you know the answer.",
+      "exTh": "ใครรู้คำตอบให้ยกมือ",
+      "tip": "พูดว่า raise your hand ก็ได้"
+    },
+    {
+      "id": "borrow",
+      "en": "borrow",
+      "pos": "verb",
+      "th": "ขอยืม",
+      "ex": "Can I borrow a pencil?",
+      "exTh": "ขอยืมดินสอหน่อยได้ไหม"
+    },
+    {
+      "id": "what-mean",
+      "en": "what does it mean",
+      "pos": "phrase",
+      "th": "หมายความว่าอะไร",
+      "ex": "Sorry, what does it mean?",
+      "exTh": "ขอโทษ คำนี้หมายความว่าอะไร"
+    },
+    {
+      "id": "again",
+      "en": "again",
+      "pos": "adverb",
+      "th": "อีกครั้ง",
+      "ex": "Say it again, please.",
+      "exTh": "พูดอีกครั้งได้ไหม"
+    },
+    {
+      "id": "quiet",
+      "en": "quiet",
+      "pos": "adjective",
+      "th": "เงียบ",
+      "ex": "Please be quiet.",
+      "exTh": "เงียบหน่อยนะ"
+    },
+    {
+      "id": "line-up",
+      "en": "line up",
+      "pos": "phrase",
+      "th": "เข้าแถว",
+      "ex": "Please line up at the door.",
+      "exTh": "เข้าแถวที่ประตูด้วย"
+    },
+    {
+      "id": "break",
+      "en": "break",
+      "pos": "noun",
+      "th": "เวลาพัก",
+      "ex": "We play football at break.",
+      "exTh": "เราเล่นฟุตบอลตอนพัก",
+      "usuk": "UK break · US recess"
+    },
+    {
+      "id": "partner",
+      "en": "partner",
+      "pos": "noun",
+      "th": "คู่ (ที่ทำงานด้วยกัน)",
+      "ex": "Work with a partner.",
+      "exTh": "ทำงานกับคู่ของคุณ"
+    },
+    {
+      "id": "finish",
+      "en": "finish",
+      "pos": "verb",
+      "th": "ทำเสร็จ",
+      "ex": "Have you finished?",
+      "exTh": "ทำเสร็จหรือยัง"
+    }
+  ]
+}

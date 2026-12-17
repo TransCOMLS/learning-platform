@@ -1,0 +1,314 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-11",
+  "title": "เพื่อนของฉัน: ชอบและไม่ชอบ",
+  "titleEn": "My friends and me: likes and dislikes",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 3 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกสิ่งที่ชอบและไม่ชอบด้วย like / love / don't like + -ing",
+    "ถามและเล่าว่าเพื่อนชอบอะไรด้วย Does … like …? และ He/She likes …"
+  ],
+  "vocab": [
+    "hobbies",
+    "family"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนการบอกว่าชอบหรือไม่ชอบทำอะไร ถามเพื่อนว่าชอบอะไร และเล่าเรื่องเพื่อนให้คนอื่นฟัง ระวังกริยาเติม -s เมื่อพูดถึง he / she"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I like drawing.",
+          "th": "ฉันชอบวาดรูป"
+        },
+        {
+          "en": "I love music.",
+          "th": "ฉันชอบดนตรีมาก"
+        },
+        {
+          "en": "I don't like cooking.",
+          "th": "ฉันไม่ชอบทำอาหาร"
+        },
+        {
+          "en": "What do you like doing?",
+          "th": "คุณชอบทำอะไร"
+        },
+        {
+          "en": "Do you like football?",
+          "th": "คุณชอบฟุตบอลไหม"
+        },
+        {
+          "en": "Yes, I do. / No, I don't.",
+          "th": "ชอบ / ไม่ชอบ"
+        },
+        {
+          "en": "This is my best friend, Mint.",
+          "th": "นี่คือมิ้นท์ เพื่อนสนิทของฉัน"
+        },
+        {
+          "en": "She likes dancing.",
+          "th": "เธอชอบเต้น"
+        },
+        {
+          "en": "He doesn't like cats.",
+          "th": "เขาไม่ชอบแมว"
+        },
+        {
+          "en": "We both like films.",
+          "th": "เราทั้งคู่ชอบดูหนัง"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "like + -ing · he/she likes",
+      "text": "ชอบทำอะไรใช้ like / love + กริยาเติม -ing เช่น I like swimming. พูดถึง he / she / ชื่อคนหนึ่งคน กริยาเติม -s: She likes … ปฏิเสธใช้ doesn't like ถามใช้ Does she like …?",
+      "compare": [
+        {
+          "wrong": "She like dancing.",
+          "right": "She likes dancing.",
+          "why": "ประธานคือ she กริยาต้องเติม -s"
+        },
+        {
+          "wrong": "He don't like cats.",
+          "right": "He doesn't like cats.",
+          "why": "he / she ใช้ doesn't ไม่ใช่ don't"
+        },
+        {
+          "wrong": "Does she likes music?",
+          "right": "Does she like music?",
+          "why": "หลัง Does ใช้กริยารูปเดิม ไม่เติม -s"
+        },
+        {
+          "wrong": "I like play football.",
+          "right": "I like playing football.",
+          "why": "หลัง like ใช้กริยาเติม -ing"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: -s ท้ายกริยา",
+      "text": "เสียง -s ท้ายกริยาต้องออกให้ได้ยิน เพราะบอกว่าพูดถึงคนอื่น",
+      "items": [
+        {
+          "en": "likes",
+          "note": "ท้ายเป็นเสียง s: ไลคส์"
+        },
+        {
+          "en": "loves",
+          "note": "ท้ายเป็นเสียง z: เลิฟซ์"
+        },
+        {
+          "en": "watches",
+          "note": "ท้ายเป็น -iz: ว็อช-ชิซ"
+        },
+        {
+          "en": "drawing",
+          "note": "เน้นพยางค์แรก: ดรอ-อิ้ง"
+        },
+        {
+          "en": "Do you like football?",
+          "note": "คำถาม Yes/No ขึ้นเสียงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: เพื่อนใหม่",
+      "lines": [
+        {
+          "who": "Ploy",
+          "en": "Ben, this is my best friend, Mint.",
+          "th": "เบน นี่มิ้นท์ เพื่อนสนิทของเรา"
+        },
+        {
+          "who": "Ben",
+          "en": "Hi, Mint. What do you like doing?",
+          "th": "หวัดดีมิ้นท์ เธอชอบทำอะไร"
+        },
+        {
+          "who": "Mint",
+          "en": "I love dancing and I like drawing.",
+          "th": "เราชอบเต้นมาก แล้วก็ชอบวาดรูป"
+        },
+        {
+          "who": "Ben",
+          "en": "Do you like football?",
+          "th": "ชอบฟุตบอลไหม"
+        },
+        {
+          "who": "Mint",
+          "en": "No, I don't. But Ploy likes football.",
+          "th": "ไม่ชอบ แต่พลอยชอบฟุตบอลนะ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Yes, I do! And Ben likes football too.",
+          "th": "ใช่ เราชอบ! เบนก็ชอบฟุตบอลเหมือนกัน"
+        },
+        {
+          "who": "Ben",
+          "en": "Let's play after school!",
+          "th": "เลิกเรียนแล้วไปเล่นกันเถอะ"
+        }
+      ],
+      "note": {
+        "text": "ตอบคำถาม Do you like …? สั้น ๆ ว่า Yes, I do. หรือ No, I don't. ไม่ต้องพูดซ้ำทั้งประโยค"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่กิจกรรมกับความหมาย",
+          "pairs": [
+            [
+              "drawing",
+              "การวาดรูป"
+            ],
+            [
+              "dancing",
+              "การเต้น"
+            ],
+            [
+              "cooking",
+              "การทำอาหาร"
+            ],
+            [
+              "singing",
+              "การร้องเพลง"
+            ],
+            [
+              "swimming",
+              "การว่ายน้ำ"
+            ]
+          ],
+          "explain": "กริยาเติม -ing ใช้เป็นชื่อกิจกรรมได้ เช่น drawing (การวาดรูป) ใช้หลัง like / love"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนถูก",
+          "options": [
+            {
+              "text": "She likes dancing."
+            },
+            {
+              "text": "She like dancing.",
+              "why": "ประธาน she กริยาต้องเติม -s"
+            },
+            {
+              "text": "She likes dance.",
+              "why": "หลัง likes ควรใช้กริยาเติม -ing: dancing"
+            }
+          ],
+          "answer": 0,
+          "explain": "he / she + likes + กริยา -ing"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: เขาไม่ชอบแมว",
+          "sentence": "He ___ like cats.",
+          "answers": [
+            "doesn't",
+            "does not"
+          ],
+          "explain": "he / she ปฏิเสธใช้ doesn't + กริยารูปเดิม"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นคำถาม: คุณชอบทำอะไร",
+          "answer": "What do you like doing",
+          "explain": "คำถามถามกิจกรรมที่ชอบ: What do you like doing?"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "เธอชอบร้องเพลงมาก"
+            },
+            {
+              "text": "เธอไม่ชอบร้องเพลง",
+              "why": "ไม่ชอบต้องมี doesn't"
+            },
+            {
+              "text": "ฉันชอบร้องเพลงมาก",
+              "why": "ประโยคพูดถึง she ไม่ใช่ I"
+            }
+          ],
+          "answer": 0,
+          "explain": "She loves singing. = เธอชอบร้องเพลงมาก love แรงกว่า like",
+          "say": "She loves singing."
+        },
+        {
+          "type": "choice",
+          "q": "เพื่อนถามว่า Do you like cooking? คุณไม่ชอบ ตอบว่าอะไร",
+          "options": [
+            {
+              "text": "No, I don't."
+            },
+            {
+              "text": "No, I doesn't.",
+              "why": "I ใช้ don't ไม่ใช่ doesn't"
+            },
+            {
+              "text": "No, I not like.",
+              "why": "ประโยคไม่ถูกไวยากรณ์"
+            }
+          ],
+          "answer": 0,
+          "explain": "ตอบคำถาม Do you …? สั้น ๆ: Yes, I do. / No, I don't."
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: มิ้นท์ชอบดูหนังไหม",
+          "sentence": "___ Mint like films?",
+          "answers": [
+            "Does",
+            "does"
+          ],
+          "explain": "ถามถึงคนหนึ่งคน (he / she / ชื่อ) ขึ้นต้นด้วย Does"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: แนะนำเพื่อนสนิท",
+      "prompt": "เขียน 4 ประโยคแนะนำเพื่อนสนิทหรือคนในครอบครัว 1 คน: ชื่ออะไร ชอบทำอะไร ไม่ชอบอะไร และพวกคุณชอบอะไรเหมือนกัน (ใช้ชื่อสมมติก็ได้)",
+      "model": [
+        "This is my best friend, Ton.",
+        "He likes playing football.",
+        "He doesn't like cooking.",
+        "We both like watching films."
+      ],
+      "checklist": [
+        "เติม -s ที่กริยาเมื่อพูดถึง he / she",
+        "ใช้ doesn't กับ he / she",
+        "ใช้กริยา -ing หลัง like"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกกับ AI",
+      "prompt": "I am learning English at A1 level. Ask me about the things I like and don't like doing, and then ask about my best friend's likes and dislikes. Ask one short question at a time. Correct my grammar, especially 'he likes / she doesn't like', and give me one better sentence after each answer."
+    }
+  ]
+}

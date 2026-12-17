@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-12",
+  "title": "งานอดิเรกและเวลาว่าง",
+  "titleEn": "Free time and hobbies",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 3 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เล่าว่าทำอะไรในเวลาว่าง",
+    "บอกว่าทำอะไรได้หรือไม่ได้ด้วย can / can't และถามคนอื่นได้"
+  ],
+  "vocab": [
+    "hobbies"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนการเล่าเรื่องงานอดิเรก ทำอะไรในเวลาว่าง และบอกความสามารถด้วย can / can't เช่น I can swim. I can't play the piano."
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "What do you do in your free time?",
+          "th": "เวลาว่างคุณทำอะไร"
+        },
+        {
+          "en": "In my free time, I take photos.",
+          "th": "เวลาว่างฉันถ่ายรูป"
+        },
+        {
+          "en": "My hobby is gardening.",
+          "th": "งานอดิเรกของฉันคือทำสวน"
+        },
+        {
+          "en": "Can you play the guitar?",
+          "th": "คุณเล่นกีตาร์เป็นไหม"
+        },
+        {
+          "en": "Yes, I can. / No, I can't.",
+          "th": "เป็น / ไม่เป็น"
+        },
+        {
+          "en": "I can sing, but I can't dance.",
+          "th": "ฉันร้องเพลงได้ แต่เต้นไม่เป็น"
+        },
+        {
+          "en": "I'm good at drawing.",
+          "th": "ฉันวาดรูปเก่ง"
+        },
+        {
+          "en": "I play football every Saturday.",
+          "th": "ฉันเล่นฟุตบอลทุกวันเสาร์"
+        },
+        {
+          "en": "I'm in the music club.",
+          "th": "ฉันอยู่ชมรมดนตรี"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "can / can't · play the + เครื่องดนตรี",
+      "text": "บอกว่าทำได้ใช้ can + กริยารูปเดิม ทำไม่ได้ใช้ can't ใช้ได้กับทุกประธาน ไม่ต้องเติม -s ถามใช้ Can you …? เล่นเครื่องดนตรีใส่ the: play the guitar ส่วนกีฬาไม่ต้องมี the: play football",
+      "compare": [
+        {
+          "wrong": "She cans swim.",
+          "right": "She can swim.",
+          "why": "can ไม่เติม -s แม้ประธานเป็น she"
+        },
+        {
+          "wrong": "I can to ride a bike.",
+          "right": "I can ride a bike.",
+          "why": "หลัง can ไม่ต้องมี to"
+        },
+        {
+          "wrong": "I play piano.",
+          "right": "I play the piano.",
+          "why": "เครื่องดนตรีใส่ the"
+        },
+        {
+          "wrong": "I can good at drawing.",
+          "right": "I'm good at drawing.",
+          "why": "เก่งเรื่องอะไรใช้ be good at ไม่ใช่ can"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: can / can't",
+      "text": "can ในประโยคบอกเล่ามักออกเสียงเบาและสั้น ส่วน can't ออกเสียงชัดและเน้น จึงฟังต่างกัน",
+      "items": [
+        {
+          "en": "I can swim.",
+          "note": "can เบาและสั้น เน้นที่ swim"
+        },
+        {
+          "en": "I can't swim.",
+          "note": "เน้น can't และออกเสียง t ท้ายเบา ๆ"
+        },
+        {
+          "en": "guitar",
+          "note": "เน้นพยางค์หลัง: กิ-ทาร์"
+        },
+        {
+          "en": "photos",
+          "note": "เน้นพยางค์แรก: โฟ-โท่ซ์"
+        },
+        {
+          "en": "Can you play the guitar?",
+          "note": "คำถาม Yes/No ขึ้นเสียงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ชมรมหลังเลิกเรียน",
+      "lines": [
+        {
+          "who": "Ms Dao",
+          "en": "What do you do in your free time, Ton?",
+          "th": "เวลาว่างต้นทำอะไรจ๊ะ"
+        },
+        {
+          "who": "Ton",
+          "en": "I play football and I take photos.",
+          "th": "ผมเล่นฟุตบอลแล้วก็ถ่ายรูปครับ"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "Can you play the guitar?",
+          "th": "เล่นกีตาร์เป็นไหม"
+        },
+        {
+          "who": "Ton",
+          "en": "No, I can't. But I can sing.",
+          "th": "ไม่เป็นครับ แต่ร้องเพลงได้"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "Great! Do you want to join the music club?",
+          "th": "ดีเลย อยากเข้าชมรมดนตรีไหม"
+        },
+        {
+          "who": "Ton",
+          "en": "Yes, please! When is it?",
+          "th": "อยากครับ ชมรมมีวันไหนครับ"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "Every Wednesday after school.",
+          "th": "ทุกวันพุธหลังเลิกเรียนจ้ะ"
+        }
+      ],
+      "note": {
+        "text": "Yes, please! ใช้ตอบรับข้อเสนอแบบสุภาพและดีใจ ส่วน after school แปลว่าหลังเลิกเรียน"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่งานอดิเรกกับความหมาย",
+          "pairs": [
+            [
+              "take photos",
+              "ถ่ายรูป"
+            ],
+            [
+              "go fishing",
+              "ไปตกปลา"
+            ],
+            [
+              "ride a bike",
+              "ขี่จักรยาน"
+            ],
+            [
+              "play the piano",
+              "เล่นเปียโน"
+            ],
+            [
+              "gardening",
+              "การทำสวน"
+            ]
+          ],
+          "explain": "งานอดิเรกที่พบบ่อยมักเป็นกริยา + คำนาม เช่น take photos, go fishing, ride a bike"
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนถูก",
+          "options": [
+            {
+              "text": "He can play the guitar."
+            },
+            {
+              "text": "He cans play the guitar.",
+              "why": "can ไม่เติม -s"
+            },
+            {
+              "text": "He can plays the guitar.",
+              "why": "หลัง can ใช้กริยารูปเดิม"
+            }
+          ],
+          "answer": 0,
+          "explain": "can + กริยารูปเดิม ใช้กับทุกประธาน"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: ฉันร้องเพลงได้ แต่เต้นไม่เป็น",
+          "sentence": "I can sing, but I ___ dance.",
+          "answers": [
+            "can't",
+            "cannot"
+          ],
+          "explain": "ทำไม่ได้ใช้ can't (หรือ cannot) + กริยารูปเดิม"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นคำถาม: เวลาว่างคุณทำอะไร",
+          "answer": "What do you do in your free time",
+          "explain": "ถามเรื่องเวลาว่าง: What do you do in your free time?"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "ฉันว่ายน้ำไม่เป็น"
+            },
+            {
+              "text": "ฉันว่ายน้ำเป็น",
+              "why": "ได้ยิน can't ซึ่งแปลว่าทำไม่ได้"
+            },
+            {
+              "text": "ฉันชอบว่ายน้ำ",
+              "why": "ชอบคือ like ไม่ใช่ can"
+            }
+          ],
+          "answer": 0,
+          "explain": "I can't swim. = ฉันว่ายน้ำไม่เป็น can't ออกเสียงชัดกว่า can",
+          "say": "I can't swim."
+        },
+        {
+          "type": "choice",
+          "q": "เพื่อนถามว่า Can you ride a bike? คุณขี่เป็น ตอบว่าอะไร",
+          "options": [
+            {
+              "text": "Yes, I can."
+            },
+            {
+              "text": "Yes, I do.",
+              "why": "ถามด้วย Can ต้องตอบด้วย can"
+            },
+            {
+              "text": "Yes, I am.",
+              "why": "ถามด้วย Can ต้องตอบด้วย can ไม่ใช่ am"
+            }
+          ],
+          "answer": 0,
+          "explain": "ตอบคำถาม Can you …? สั้น ๆ: Yes, I can. / No, I can't."
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: ฉันวาดรูปเก่ง",
+          "sentence": "I'm good ___ drawing.",
+          "answers": [
+            "at"
+          ],
+          "explain": "เก่งเรื่องอะไรใช้ be good at + คำนามหรือกริยา -ing"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เล่าเรื่องงานอดิเรก",
+      "prompt": "เขียน 4 ประโยคเรื่องเวลาว่างของคุณ: ทำอะไร ทำบ่อยแค่ไหน สิ่งที่ทำได้ และสิ่งที่ทำไม่ได้",
+      "model": [
+        "In my free time, I take photos.",
+        "I go fishing every Sunday.",
+        "I can ride a bike.",
+        "I can't play the piano."
+      ],
+      "checklist": [
+        "ใช้ can / can't + กริยารูปเดิม",
+        "ใส่ the หน้าเครื่องดนตรี",
+        "บอกความถี่ เช่น every Sunday"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกกับ AI",
+      "prompt": "I am learning English at A1 level. Talk with me about hobbies and free time. Ask me what I do in my free time and what I can or can't do, one short question at a time. Then tell me about your own (imaginary) hobbies in simple English. Correct my mistakes with 'can' and 'play the'."
+    }
+  ]
+}

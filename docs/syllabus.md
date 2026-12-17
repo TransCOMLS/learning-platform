@@ -47,7 +47,7 @@
 | b1-09 Masters swimmers and age groups | มาสเตอร์ส |
 | บทใหม่ (ยังไม่กำหนดรหัส) | ว่ายน้ำ: วันแข่งขัน ห้องเรียกตัว ผลัด · กระโดดน้ำ: ใบแจ้งท่ากระโดดและคะแนน · กระโดดน้ำสูง: แท่นกระโดดและความปลอดภัย · โปโลน้ำ: วันแข่งขันและโต๊ะเจ้าหน้าที่ · ว่ายน้ำลีลา: ท่าบังคับ ท่าอิสระ และเพลง · ว่ายน้ำโอเพ่นวอเตอร์: เส้นทาง ทุ่น จุดให้น้ำ |
 
-สัญลักษณ์: ★ = ชุดแรกที่จะทำในช่วงที่ 3 · ✓ = เขียนแล้ว เปิดให้ผู้เรียนใช้ (ณ 8 ธันวาคม พ.ศ. 2569: 20 บท)
+สัญลักษณ์: ★ = ชุดแรกที่จะทำในช่วงที่ 3 · ✓ = เขียนแล้ว เปิดให้ผู้เรียนใช้ (ณ 17 ธันวาคม พ.ศ. 2569: 33 บท)
 
 ---
 
@@ -66,6 +66,9 @@
 | s-09 ✓ | สัตว์ที่ฉันชอบ (เด็ก) | เรียกชื่อสัตว์ บอกว่าชอบ/ไม่ชอบ บอกว่าสัตว์ทำอะไรได้ | “I like cat”, “can swims”, “mouses” |
 | s-10 ✓ | อาหารและเครื่องดื่มที่ฉันชอบ (ใช้ร่วม) | บอกว่าชอบ/ไม่ชอบ ขอของสุภาพ บอกว่าหิว/กระหายน้ำ | “I no like”, “I hungry”, “Give me water” |
 | s-11 ✓ | ร่างกายและความรู้สึกของฉัน (ใช้ร่วม) | บอกว่าเจ็บตรงไหน บอกความรู้สึก ถามว่าเป็นอะไร | “I'm feel sad”, “My head hurt” |
+| s-12 ✓ | ภาษาอังกฤษในห้องเรียน (เด็ก + ผู้ใหญ่ที่เรียนในชั้น) | เข้าใจคำสั่งครู ขอยืมของ ถามความหมาย ขอให้พูดซ้ำ | “You open the book”, “What mean…?” |
+| s-13 ✓ | ของเล่นและการเล่น (เด็ก) | เรียกชื่อของเล่น ชวนเพื่อนเล่น ผลัดกันเล่น | “Let's playing”, “It's me turn” |
+| s-14 ✓ | บ้านและห้องของฉัน (ใช้ร่วม) | บอกว่ามีห้องอะไร บอกตำแหน่งของ in/on/under/next to | “It have two bedrooms”, “on table” |
 
 ## A1 — เอาตัวรอดและสร้างความมั่นใจ
 | รหัส | บท | สาย | หลังเรียนแล้วทำได้ | ไวยากรณ์ / ออกเสียง | จุดที่คนไทยมักพลาด |
@@ -74,12 +77,17 @@
 | a1-02 ★ ✓ | Thai names and addresses in English | core office | เขียนชื่อ-ที่อยู่ไทยเป็นภาษาอังกฤษในแบบฟอร์ม | ลำดับที่อยู่ | สลับชื่อ-นามสกุล, วันที่ US 12/01 vs UK 01/12 |
 | a1-03 ★ ✓ | The world of aquatics | aquatics | เรียกชื่อ 7 ประเภทกีฬาทางน้ำ ท่าว่าย รอบแข่ง และตอบคำถามผู้มาเยือน | play/swim, ชื่อกีฬาไม่ใส่ the, พหูพจน์ (goggles) | “water polo” ไม่ใช่ “polo water” |
 | a1-04 ★ ✓ | At the registration desk | aquatics | ต้อนรับทีม รับลงทะเบียน แจกบัตรประจำตัว (accreditation) | Can I have…? / Here you are | “What you want?” ห้วนเกินไป |
-| a1-05 | Events and times | aquatics | อ่านชื่อรายการแข่ง (50m freestyle, heats, final) และตารางเวลา | ตัวเลข+หน่วย, at/on/in | อ่าน 4x100m |
+| a1-05 ✓ | Events and times | aquatics | อ่านชื่อรายการแข่ง (50m freestyle, heats, final) และตารางเวลา | ตัวเลข+หน่วย, at/on/in | อ่าน 4x100m |
 | a1-06 ✓ | Instructions and signs at work | office aquatics | เข้าใจป้ายและคำสั่งสั้น ๆ (No running, Officials only) | imperative, must | “Open the light” → turn on |
 | a1-07 ✓ | My job and my day | core | เล่ากิจวัตรและหน้าที่งาน | present simple (-s) | “He go to work” |
 | a1-08 ✓ | Seeing a doctor | daily | บอกอาการ ถามวิธีใช้ยา | I have a… | “I'm headache” |
 | a1-09 ✓ | Shopping | daily | ถามราคา ขอลอง ขอเปลี่ยน/คืนของ | How much is/are…? / Can I…? | “How much this?” |
 | a1-10 ✓ | At a restaurant | daily | จองโต๊ะ สั่งอาหาร บอกว่าแพ้อาหาร ขอบิล | I'd like… / Could I have…? | “I want…” ห้วนเกินไป |
+| a1-11 ✓ | My friends and me: likes and dislikes | core kids | บอกสิ่งที่ชอบ/ไม่ชอบ ถามและเล่าเรื่องเพื่อน | like + -ing, he/she likes, doesn't | “She like…”, “He don't…” |
+| a1-12 ✓ | Free time and hobbies | core kids | เล่างานอดิเรก บอกสิ่งที่ทำได้/ไม่ได้ | can / can't, play the + เครื่องดนตรี | “She cans…”, “I can to…” |
+| a1-13 ✓ | My school day | kids | บอกชื่อวิชา เล่ากิจวัตรวันเรียน | at + เวลา, on + วัน, always/usually/sometimes/never | “in six o'clock”, “I go always…” |
+| a1-14 ✓ | Weather and clothes | core kids | ถาม-บอกอากาศ บอกว่าใส่อะไร | It's + อากาศ, I'm wearing…, put on / take off | “Today is hot”, “It's rain”, “a trousers” |
+| a1-15 ✓ | Sports day and swimming lessons | kids | เข้าใจคำสั่งโค้ช เชียร์ บอกผลการแข่ง | Don't + กริยา, first/second/third, came | “No run!”, “I am one” |
 
 ## A2 — สื่อสารโต้ตอบและเล่าเรื่อง
 | รหัส | บท | สาย | หลังเรียนแล้วทำได้ | ไวยากรณ์ / ออกเสียง | จุดที่คนไทยมักพลาด |
