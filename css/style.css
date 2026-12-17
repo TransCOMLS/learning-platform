@@ -915,6 +915,37 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .exam-code-input { font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; max-width: 320px; }
 .exam-code-warn { color: var(--error); font-weight: 600; margin: 4px 0 0; }
 .exam-code-warn:empty { display: none; }
+
+/* certificate check #verify (owner 2026-12-17, approved mockup) */
+#verify-root { display: grid; gap: 16px; max-width: 760px; }
+.verify-form { display: grid; gap: 8px; }
+.verify-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.verify-row .verify-input { flex: 1 1 240px; width: auto; min-width: 0; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.verify-out:empty { display: none; }
+.verify-result { padding: 0; overflow: hidden; }
+.verify-banner { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.verify-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem; font-weight: 700; flex: none; color: var(--on-accent); background: var(--muted); }
+.verify-banner strong { display: block; font-size: 1.125rem; }
+.verify-banner span:not(.verify-icon) { color: var(--muted); font-size: .9375rem; }
+.verify-result.is-ok .verify-banner { background: var(--success-soft); }
+.verify-result.is-ok .verify-icon { background: var(--success); }
+.verify-result.is-ok strong { color: var(--success); }
+.verify-result.is-expired .verify-banner { background: var(--warn-bg); }
+.verify-result.is-expired .verify-icon { background: var(--warn-text); }
+.verify-result.is-expired strong { color: var(--warn-text); }
+.verify-result.is-revoked .verify-banner { background: var(--error-soft); }
+.verify-result.is-revoked .verify-icon { background: var(--error); }
+.verify-result.is-revoked strong { color: var(--error); }
+.verify-result.is-none .verify-banner { background: var(--bg-soft); border-bottom: 0; }
+.verify-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; margin: 0; padding: 16px; }
+.verify-kv dt { color: var(--muted); white-space: nowrap; }
+.verify-kv dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.verify-kv dd small { display: block; font-weight: 400; color: var(--muted); }
+.verify-kv .verify-name { font-size: 1.25rem; color: var(--accent); }
+.verify-kv .verify-code { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.verify-parts { margin: 0; padding-left: 1.2em; }
+.verify-note { margin: 0; padding: 12px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: .9375rem; }
+@media (max-width: 520px) { .verify-kv { grid-template-columns: 1fr; gap: 2px; } .verify-kv dd { margin-bottom: 10px; } }
 .exam-textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
 .exam-code-form .btn { margin-top: 8px; }
 .exam-error { margin: 12px 0; }

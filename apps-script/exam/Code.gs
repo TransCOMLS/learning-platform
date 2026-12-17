@@ -1713,6 +1713,23 @@ ACTIONS.removeCertName = { staff: true, roles: ['admin'], fn: function (p, ctx) 
   return certStaffObj_(table_('Certificates').get(r.code));
 } };
 
+/** Public certificate check (owner 2026-12-17, option ก.: the association can check too). No email, organisation or score.
+ *  300 unknown numbers an hour (everyone together) pause the check until the next hour. */
+var VERIFY_MISSES_ = 300;
+ACTIONS.verifyCert = { fn: function (p) {
+  var cache = CacheService.getScriptCache(), k = 'vmiss:' + Math.floor(now_() / 3600000), miss = Number(cache.get(k)) || 0;
+  if (miss >= VERIFY_MISSES_) fail_('busy');
+  var code = certCodeOf_(p.code), r = code ? table_('Certificates').get(code) : null;
+  if (!r) { cache.put(k, String(miss + 1), 3700); fail_('not_found'); }
+  var exp = num_(r.expiresAt), state = str_(r.state);
+  if (state === 'valid' && exp && exp < now_()) state = 'expired';
+  var removed = bool_(r.nameRemoved);
+  return { code: prettyCert_(r.code), state: state, name: removed ? '' : str_(r.name), nameRemoved: removed,
+    courseTh: str_(r.courseTh), courseEn: str_(r.courseEn), organiser: str_(r.organiser), startDate: day_(r.startDate), endDate: day_(r.endDate),
+    examTh: str_(r.examTh), examEn: str_(r.examEn), parts: json_(r.parts, null), issuedAt: num_(r.issuedAt), expiresAt: exp,
+    revokedAt: state === 'revoked' ? num_(r.revokedAt) : '' };
+} };
+
 var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 var IMAGE_MAX_ = 5 * 1024 * 1024;
 

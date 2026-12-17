@@ -235,4 +235,49 @@ check("the template cannot be removed while a certificate drawn on it can still 
   eq(s.call("certTemplate", { courseId: s.courseId, base64: PDF }, s.admin).ok, true);
 });
 
+/* ---------- task 3: public check ---------- */
+check("verifyCert: anyone checks a number (dashes, spaces, case do not matter); no email, org or score", () => {
+  const s = sat("parts");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const c = certs(s).find(x => x.email === "one@example.com");
+  const typed = (c.code.slice(0, 4) + " " + c.code.slice(4, 8) + "-" + c.code.slice(8)).toLowerCase();
+  const r = s.call("verifyCert", { code: typed });
+  assert(r.ok, JSON.stringify(r));
+  const d = r.data;
+  eq([d.state, d.name, d.examEn, d.courseTh], ["valid", "นางสาว สมมุติ ผ่านส่วนแรก", "Post-test", "หลักสูตรผู้ตัดสินว่ายน้ำลีลา"]);
+  eq(d.code, c.code.slice(0, 4) + "-" + c.code.slice(4, 8) + "-" + c.code.slice(8));
+  eq(d.parts.length, 1);
+  assert(d.expiresAt > d.issuedAt, "expiry given");
+  const text = JSON.stringify(d);
+  assert(!/@/.test(text) && !("email" in d) && !("org" in d) && !("score" in d) && !("candidateId" in d), text);
+});
+
+check("verifyCert: expired after the end date, revoked with its date, name hidden once removed", () => {
+  const s = sat("parts", { years: 1 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const [code, other] = certs(s).map(c => c.code);
+  s.call("revokeCert", { code, reason: "ออกผิดคน" }, s.admin);
+  s.call("removeCertName", { code }, s.admin);
+  const r = s.call("verifyCert", { code }).data;
+  eq([r.state, r.name, r.nameRemoved], ["revoked", "", true]);
+  assert(r.revokedAt > 0);
+  assert(!("reason" in r), "the reason is internal");
+  eq(s.call("verifyCert", { code: other }).data.revokedAt, "");
+  s.g.tick(400 * 86400000);
+  eq(s.call("verifyCert", { code: other }).data.state, "expired");
+  eq(s.call("verifyCert", { code }).data.state, "revoked", "revoked stays revoked");
+});
+
+check("verifyCert: unknown or malformed → not_found; 300 misses in an hour → busy for everyone", () => {
+  const s = sat("whole");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  eq(s.call("verifyCert", { code: "abc" }).error, "not_found");
+  for (let i = 0; i < 298; i++) s.call("verifyCert", { code: "2222-2222-2222" });
+  eq(s.call("verifyCert", { code: certs(s)[0].code }).ok, true, "a right number does not count");
+  eq(s.call("verifyCert", { code: "3333-3333-3333" }).error, "not_found", "the 300th miss");
+  eq(s.call("verifyCert", { code: certs(s)[0].code }).error, "busy");
+  s.g.tick(3600000);
+  eq(s.call("verifyCert", { code: certs(s)[0].code }).ok, true, "next hour");
+});
+
 run("exam-certs");

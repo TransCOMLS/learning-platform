@@ -278,7 +278,7 @@
     });
     return loading[src];
   }
-  var LAZY = { login: ["js/exam-api.js", "js/login.js"], exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/exam-import.js", "js/xlsx-read.js", "js/staff-results.js", "js/staff.js"] };
+  var LAZY = { verify: ["js/exam-api.js", "js/verify.js"], login: ["js/exam-api.js", "js/login.js"], exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/exam-import.js", "js/xlsx-read.js", "js/staff-results.js", "js/staff.js"] };
   function loadPage(name) {
     var list = LAZY[name];
     list.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve())
@@ -670,6 +670,8 @@
   /* ---------- start ---------- */
   function init() {
     try { var q = new URLSearchParams(location.search).get("lang"); if (LANGS.indexOf(q) !== -1) saveLang(q); } catch (e) { /* old browser */ }
+    /* a certificate's QR (?verify=CODE) opens the check page even without the #verify part */
+    try { if (new URLSearchParams(location.search).get("verify") && !location.hash) history.replaceState(history.state, "", location.pathname + location.search + "#verify"); } catch (e) { /* old browser */ }
     applyLang();
     applyStrings(doc);
     $$("[data-main-site]").forEach(function (a) { a.href = CFG.mainSiteUrl; });
