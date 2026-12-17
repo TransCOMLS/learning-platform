@@ -490,7 +490,7 @@ check("shared code: name + email → personal code shown, then the exam starts; 
   await layout(t.page, "shared list");
   await begin(t.page);
   const row = t.s.g.ctx.table_("Candidates").rows().find(r => r.email === "walkin@example.com");
-  eq(row.source, "shared"); eq(row.confirmed, false);
+  eq(row.source, "shared"); eq(row.confirmed, true);
   eq(t.s.g.ctx.table_("Attempts").rows()[0].candidateId, row.id);
   // someone tries the same email again
   await t.page.goto(srv.url + "?code=" + shared + "#exam");

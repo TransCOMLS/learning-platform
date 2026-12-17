@@ -1411,7 +1411,7 @@
         var cells = [
           h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
           h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
-            p.source === "reg" ? chip(t("staff.cand.fromReg"), "staff-from-reg") : null,
+            p.source === "reg" ? chip(t("staff.cand.fromReg"), "staff-from-reg") : p.source === "shared" ? chip(t("staff.cand.fromReg"), "staff-from-shared") : null,
             p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending"),
             p.confirmed || !sameEmail(p) ? null : chip(t("staff.cand.sameEmail"), "staff-same-email")]),
           h("span", { class: "staff-cand-email", text: p.email }),
@@ -1424,8 +1424,9 @@
           btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm"),
           btn(t("staff.cand.show"), { "data-act": "show", "aria-label": t("staff.cand.showOne", { name: p.name }) }, "btn-outline btn-sm")
         ]);
-        if (!p.confirmed) {
-          acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
+        // rows from the shared code are confirmed at once (owner 2026-12-13) but can still be merged into a listed person
+        if (!p.confirmed) acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
+        if (!p.confirmed || p.source === "shared") {
           if (people.some(function (o) { return o.id !== p.id; })) acts.appendChild(btn(t("staff.cand.merge"), { "data-act": "merge", "aria-label": t("staff.cand.mergeOne", { name: p.name }) }, "btn-outline btn-sm"));
         }
         var hasAtt = p.exams && Object.keys(p.exams).length;

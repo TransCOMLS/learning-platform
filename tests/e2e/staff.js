@@ -630,7 +630,7 @@ function submitted(t, c, e, name, email) {
   return a.id;
 }
 
-check("shared code: turn on shows the code once; walk-in shows as pending; confirm one, merge the other", async () => {
+check("shared code: turn on shows the code once; walk-ins are examinees at once (no confirm step); merge still works", async () => {
   let c, e, listed;
   const t = await newPage({ as: OWNER, seed: t => {
     c = course(t); e = exam(t, c.id, { open: true });
@@ -655,10 +655,12 @@ check("shared code: turn on shows the code once; walk-in shows as pending; confi
   await peopleTab(t, e.exam.id);
   const people = t.s.call("candidates", { courseId: c.id }, t.admin).data;
   const fresh = people.find(p => p.email === "new@example.com").id, dup = people.find(p => p.email === "somchai.phone@example.com").id;
-  await t.page.waitForSelector(`[data-cand="${fresh}"] .staff-pending`);
-  eq(await t.page.locator(".staff-pending").count(), 2);
-  await t.page.click(`[data-cand="${fresh}"] [data-act=confirm]`);
-  await t.page.waitForFunction(id => !document.querySelector(`[data-cand="${id}"] .staff-pending`), fresh);
+  await t.page.waitForSelector(`[data-cand="${fresh}"] .staff-from-shared`);
+  eq(people.filter(p => p.source === "shared").map(p => p.confirmed), [true, true], "confirmed at once (owner 2026-12-13)");
+  eq(await t.page.locator(".staff-pending").count(), 0, "no To confirm chip");
+  eq(await t.page.locator("[data-act=confirm]").count(), 0, "no confirm button");
+  eq(await t.page.locator(".staff-from-shared").count(), 2, "walk-ins marked self-registered");
+  eq(await t.page.locator(`[data-cand="${listed}"] [data-act=merge]`).count(), 0, "listed people have no merge button");
   await t.page.click(`[data-cand="${dup}"] [data-act=merge]`);
   await t.page.waitForSelector("#merge-into");
   await t.page.selectOption("#merge-into", listed);
@@ -1310,7 +1312,7 @@ for (const width of [1366, 390, 320]) {
       await page.waitForSelector("#shared-code");
       await layout(page, "settings"); await shot("settings");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
-      await page.waitForSelector(".staff-pending");
+      await page.waitForSelector(".staff-from-shared");
       await layout(page, "people"); await shot("people");
       await page.setInputFiles("#cand-file", FIX("people.xlsx"));
       await page.waitForSelector(".staff-cand-preview");

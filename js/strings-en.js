@@ -1110,7 +1110,7 @@ window.STR_EN = {
   "staff.err.conflict": "Can't merge: both people have taken the same exam.",
   "staff.err.bad_merge": "The person to merge into is not valid.",
   "staff.shared.title": "Shared code (backup plan)",
-  "staff.shared.hint": "Use when examinees didn't get their code by email: announce the shared code in the exam room; examinees enter their own name and email and can start at once. They show as \"To confirm\"; confirm them or merge them with the list on the Examinees tab later.",
+  "staff.shared.hint": "Use when examinees didn't get their code by email: announce the shared code in the exam room; examinees enter their own name and email and can start at once. They are examinees straight away, with no confirm step (marked \"Self-registered\" on the Examinees tab); if one is someone already on the list, use \"Merge with the list\".",
   "staff.shared.isOn": "Status: shared code on",
   "staff.shared.isOff": "Status: off",
   "staff.shared.code": "Shared code for this exam",

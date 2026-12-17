@@ -311,6 +311,14 @@ function purgeDueLocked_() {
     if (people || answers || reasons || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers, reasons: reasons });
   });
   purgeAccounts_();
+  purgeSessions_();
+}
+
+/** Daily: expired sessions go in one write (they used to be cleared on every sign-in, which read and rewrote the sheet). */
+function purgeSessions_() {
+  var S = table_('_sessions'), t = now_();
+  var old = S.rows().filter(function (r) { return !(Number(r.expiresAt) > t); }).map(function (r) { return r.tokenHash; });
+  if (old.length) S.saveMany([], old);
 }
 
 /* ===================================================================== auth */
@@ -436,6 +444,15 @@ var STAFF_ROLES_ = ['admin', 'manager', 'proctor'];
 function staffOf_(email) {
   email = normEmail_(email);
   if (!email) return null;
+  var k = 'role:' + hash_(email), c = cacheJson_(k);
+  if (c) return c.none ? null : c;
+  var o = staffRow_(email);
+  cachePut_(k, o || { none: true }, ROLE_CACHE_SEC_);
+  return o;
+}
+/** Forget a remembered role: call after every change to that person's Staff row. */
+function forgetRole_(email) { CacheService.getScriptCache().remove('role:' + hash_(normEmail_(email))); }
+function staffRow_(email) {
   var st = table_('Staff').get(email);
   if (bootAdmins_().indexOf(email) > -1) return { email: email, role: 'admin', courses: [], manages: [], name: st ? String(st.name || '') : '' };
   if (!st || STAFF_ROLES_.indexOf(st.role) < 0) return null;
@@ -445,12 +462,31 @@ function staffOf_(email) {
   return { email: email, role: st.role, courses: courses, manages: manages, name: String(st.name || '') };
 }
 
+/* Speed (owner 2026-12-10, part 2): a checked session is remembered for 10 min and a staff role for 5 min (CacheService),
+   so most calls read neither _sessions nor Staff. Whatever ends a session (endSession_) or changes a Staff row (forgetRole_)
+   forgets it at once; a role typed straight into the sheet takes up to 5 min. */
+var SESS_CACHE_SEC_ = 600, ROLE_CACHE_SEC_ = 300;
+/** {email, exp} of a live session, or null. */
+function sessionOf_(token) {
+  if (!token || typeof token !== 'string' || token.length > 200) return null;
+  var h = hash_(token), k = 'sess:' + h, c = cacheJson_(k);
+  if (!c) {
+    var s = table_('_sessions').get(h);
+    if (!s) return null;
+    c = { email: normEmail_(s.email), exp: Number(s.expiresAt) || 0 };
+    if (c.exp > now_()) cachePut_(k, c, Math.max(1, Math.min(SESS_CACHE_SEC_, Math.ceil((c.exp - now_()) / 1000))));
+  }
+  return c.exp < now_() ? null : c;
+}
+/** Removes one session row and forgets it. */
+function endSession_(S, tokenHash) {
+  S.remove(tokenHash);
+  CacheService.getScriptCache().remove('sess:' + tokenHash);
+}
 /** Signed-in staff for a session token, or null. */
 function staffCtx_(token) {
-  if (!token || typeof token !== 'string' || token.length > 200) return null;
-  var s = table_('_sessions').get(hash_(token));
-  if (!s || Number(s.expiresAt) < now_()) return null;
-  return staffOf_(s.email);
+  var s = sessionOf_(token);
+  return s ? staffOf_(s.email) : null;
 }
 
 /** Admin passes; a manager only for a course they manage. */
@@ -527,8 +563,7 @@ var PW_MISSES_ = 5;
 
 function newSession_(email) {
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  var sessions = table_('_sessions');
-  sessions.rows().forEach(function (r) { if (Number(r.expiresAt) < now_()) sessions.remove(r.tokenHash); });
+  var sessions = table_('_sessions'); // expired rows are cleared by the daily purge (purgeSessions_)
   sessions.insert({ tokenHash: hash_(token), email: email, expiresAt: now_() + SESSION_MS_ });
   return token;
 }
@@ -579,13 +614,13 @@ ACTIONS.setPassword = { staff: true, fn: function (p, ctx, req) {
   var t = table_('_passwords'), row = { email: ctx.email, hash: pwMake_(pw), setAt: now_() };
   if (t.get(ctx.email)) t.update(ctx.email, row); else t.insert(row);
   var mine = hash_(req.token), s = table_('_sessions');
-  s.rows().forEach(function (r) { if (normEmail_(r.email) === ctx.email && r.tokenHash !== mine) s.remove(r.tokenHash); });
+  s.rows().forEach(function (r) { if (normEmail_(r.email) === ctx.email && r.tokenHash !== mine) endSession_(s, r.tokenHash); });
   log_(ctx.email, 'setPassword', ctx.email);
   return { hasPassword: true };
 } };
 
 ACTIONS.logout = { staff: true, fn: function (p, ctx, req) {
-  table_('_sessions').remove(hash_(req.token));
+  endSession_(table_('_sessions'), hash_(req.token));
   return {};
 } };
 
@@ -630,6 +665,7 @@ ACTIONS.saveStaff = { staff: true, roles: ['admin'], fn: function (p, ctx) {
     if (t.get(email)) t.update(email, row);
     else t.insert(Object.assign(row, { addedBy: ctx.email, addedAt: now_() }));
   }
+  forgetRole_(email);
   if (role !== 'none' && table_('Accounts').get(email)) table_('Accounts').update(email, { approvedAt: now_() }); // a sign-up approved
   var out = { invited: false };
   if (p.invite && role !== 'none') { // owner 2026-12-09: the system emails the invite; a failed mail never undoes the save
@@ -708,7 +744,7 @@ function staffInviteMail_(person, role, courseIds, hasPw) {
 /** Ends every session of one email. */
 function dropSessions_(email) {
   var s = table_('_sessions');
-  s.rows().forEach(function (r) { if (normEmail_(r.email) === email) s.remove(r.tokenHash); });
+  s.rows().forEach(function (r) { if (normEmail_(r.email) === email) endSession_(s, r.tokenHash); });
 }
 
 /* ---------- one sign-in for staff and examinees (owner 2026-12-09) ----------
@@ -721,10 +757,8 @@ var PENDING_DAYS_ = 90;
 
 /** The email of a live session, or null. */
 function sessionEmail_(token) {
-  if (!token || typeof token !== 'string' || token.length > 200) return null;
-  var s = table_('_sessions').get(hash_(token));
-  if (!s || Number(s.expiresAt) < now_()) return null;
-  return normEmail_(s.email);
+  var s = sessionOf_(token);
+  return s ? s.email : null;
 }
 function userCtx_(token) { var e = sessionEmail_(token); return e ? { email: e } : null; }
 
@@ -793,7 +827,7 @@ ACTIONS.setupAccount = { fn: function (p, ctx, req) {
     var P = table_('_passwords'), row = { email: email, hash: pwMake_(pw), setAt: now_() };
     if (P.get(email)) P.update(email, row); else P.insert(row);
     var keep = token ? hash_(token) : '', S = table_('_sessions');
-    S.rows().forEach(function (r) { if (normEmail_(r.email) === email && r.tokenHash !== keep) S.remove(r.tokenHash); });
+    S.rows().forEach(function (r) { if (normEmail_(r.email) === email && r.tokenHash !== keep) endSession_(S, r.tokenHash); });
     if (!token) token = newSession_(email);
     log_(email, 'setupAccount', email, { source: had ? 'update' : source });
     return { token: token, me: meOf_(email) };
@@ -811,7 +845,7 @@ ACTIONS.updateProfile = { user: true, fn: function (p, ctx) {
     if (A.get(email)) A.update(email, { name: name, org: org });
     else A.insert({ email: email, name: name, org: org, createdAt: now_(), source: 'profile', approvedAt: '' });
     var St = table_('Staff');
-    if (St.get(email)) St.update(email, { name: name });
+    if (St.get(email)) { St.update(email, { name: name }); forgetRole_(email); }
     log_(email, 'updateProfile', email, {});
     return meOf_(email);
   });
@@ -1210,6 +1244,7 @@ ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
     if (ctx.role === 'manager') { // the organisation that made it manages it
       var S = table_('Staff'), me = S.get(ctx.email), m = json_(me && me.manages, []);
       m.push(id); S.update(ctx.email, { manages: m });
+      forgetRole_(ctx.email);
     }
   }
   else { id = c.id; t.update(id, row); }
@@ -1266,6 +1301,7 @@ ACTIONS.saveCourseMember = { staff: true, fn: function (p, ctx) {
       if (r) t.update(email, row);
       else t.insert(Object.assign(row, { name: name, addedBy: ctx.email, addedAt: now_() }));
     }
+    forgetRole_(email);
     if (role !== 'none' && table_('Accounts').get(email)) table_('Accounts').update(email, { approvedAt: now_() });
     var out = { invited: false };
     if (p.invite && role !== 'none') {
@@ -2098,13 +2134,14 @@ ACTIONS.enterShared = { fn: function (p) {
   if (regs >= 300) fail_('busy');
   var lock = lock_(30000);
   try {
+    // The shared code is for examinees only (owner 2026-12-13): the row is confirmed at once.
     // An email already in the course (owner 2026-12-08, option ก): "already registered" — the person types their own
     // code or asks for a new one by email (resendCode). No second row.
     var C = table_('Candidates');
     if (inCourse_(e.courseId, email)) return { exists: true };
     var code = newCode_();
     C.insert({ id: id_('P'), courseId: e.courseId, name: name, email: email, org: str_(p.org, 150).trim(), codeHash: codeHash_(code),
-      codeLast4: code.slice(-4), sentAt: '', source: 'shared', confirmed: false, createdAt: t });
+      codeLast4: code.slice(-4), sentAt: '', source: 'shared', confirmed: true, createdAt: t });
     cache.put(rk, String(regs + 1), 3700);
   } finally { lock.releaseLock(); }
   return { code: prettyCode_(code), examId: e.id };

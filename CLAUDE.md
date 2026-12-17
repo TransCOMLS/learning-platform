@@ -412,17 +412,22 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Wider Starter + A1 content (owner 2026-12-09, starts next week; younger relatives will learn too): family, home, food,
       body, feelings, free time, school … — `docs/superpowers/specs/2026-12-09-wider-beginner-plan.md` (owner answered 2026-12-10: primary-school children, some school English,
       usual children's interests, hide the AI part for them → `kids` interest choice first, then the lessons).
-- [ ] Speed + button feedback (owner 2026-12-10; part 1 done 2026-12-10: every `.btn` has a press effect and `[aria-busy=true]` shows a
-      spinner ring (CSS) — server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js; part 2 next week): busy state on every server button, faster sign-in (session/role
-      cache, login returns me) — `docs/superpowers/specs/2026-12-10-speed-and-feedback-plan.md`.
+- [x] Speed + button feedback (owner 2026-12-10). Part 1 (2026-12-10): every `.btn` has a press effect and `[aria-busy=true]` shows a
+      spinner ring (CSS); server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js.
+      Part 2 (2026-12-17, needs the Code.gs redeploy): `sessionOf_(token)` remembers a checked session in CacheService (`sess:<tokenHash>`
+      → {email, exp}, 10 min, never past expiry) and `staffOf_` a staff role (`role:<hash(email)>`, 5 min; null cached too). Every session
+      removal goes through `endSession_(S, hash)` (forgets the cache); every Staff write calls `forgetRole_(email)` (saveStaff,
+      saveCourseMember, a manager's new course, updateProfile) — a role typed straight into the sheet takes up to 5 min. Expired sessions
+      are cleared by `purgeSessions_` in the daily purge (one `saveMany`), not on every sign-in. `login` / `verifyCode` / `setupAccount`
+      already return `me` (no second call). Not done (no measurements from the live deployment): lock-free reads, showing cached
+      lists on the page. Test: unit/exam-speed.js (sheet reads via `tests/lib/gas.js` `reads`).
 - [x] Staff page title by role (owner 2026-12-13, done 2026-12-17): staff.js `heading()` (called by `frame()`) sets the `#staff` h1 and the tab
       title from `me.role` — `staff.dash.admin|manager|proctor` ("แดชบอร์ดผู้ดูแลระบบ" / "Administrator Dashboard" …); `staff.title` while
       signed out; the menu link `nav.staff` is unchanged. Manual pictures still show the old heading (reshoot with roadmap item 11).
-- [ ] Shared code = examinee at once (owner 2026-12-13, plan only — after the 15 Dec post-test): the shared code is for examinees
-      only, so `enterShared` should save the row with `confirmed: true` (no "To confirm" chip, no confirm step on the people tab).
-      An email already in the course still gets `{exists:true}` (no second row, no take-over of someone's attempt). Keep
-      `confirmCandidate` for old unconfirmed rows; registration ahead (`source:"reg"`) unchanged unless the owner asks. Update the
-      settings card text ("They show as To confirm…"), manuals (TH + EN, shots), README, tests unit/exam-*.js + e2e staff/exam.
+- [x] Shared code = examinee at once (owner 2026-12-13, done 2026-12-17, needs the Code.gs redeploy): `enterShared` saves the row with
+      `confirmed: true` (no "To confirm" chip, no confirm button); people tab marks it `.staff-from-shared` ("ลงทะเบียนเอง") and keeps
+      the merge button for shared rows (someone who used another email than their invite). An email already in the course still gets
+      `{exists:true}`. `confirmCandidate` stays for old unconfirmed rows and for registration ahead (`source:"reg"`, unchanged).
 - Update roadmap (owner 2026-12-17): `docs/superpowers/plans/2026-12-17-update-roadmap.md` — every open item with difficulty, time, deploy need, order.
 - [ ] Examinee dashboard (owner 2026-12-17, mockup approved; plan only): overview, my exams, results (preliminary / official, per part), my certificates — Railway plan doc §9ก, roadmap item 5ก; built with the certificates.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
