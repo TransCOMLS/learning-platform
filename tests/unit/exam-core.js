@@ -4,9 +4,9 @@ const { check, assert, eq, run } = require("../lib/harness");
 const { load } = require("../lib/gas");
 
 const LAYOUT = {
-  Courses: ["id", "nameTh", "nameEn", "organiser", "startDate", "endDate", "deleteAfter", "state", "createdBy", "createdAt", "regCode", "regOn", "regUntil"],
+  Courses: ["id", "nameTh", "nameEn", "organiser", "startDate", "endDate", "deleteAfter", "state", "createdBy", "createdAt", "regCode", "regOn", "regUntil", "certYears", "certTemplate", "certLayout"],
   Exams: ["id", "courseId", "kind", "titleTh", "titleEn", "introTh", "introEn", "minutes", "closeAt", "passRule", "showScore", "showAnswers",
-    "shuffleQuestions", "shuffleOptions", "state", "openedAt", "copiedFrom", "sharedCode", "sharedOn", "updatedAt"],
+    "shuffleQuestions", "shuffleOptions", "state", "openedAt", "copiedFrom", "sharedCode", "sharedOn", "updatedAt", "certMode", "officialAt"],
   Sections: ["id", "examId", "order", "titleTh", "titleEn", "introTh", "introEn"],
   Questions: ["id", "examId", "sectionId", "order", "type", "textTh", "textEn", "media", "options", "key", "points", "guide", "explainTh", "explainEn"],
   Candidates: ["id", "courseId", "name", "email", "org", "codeHash", "codeLast4", "sentAt", "source", "confirmed", "createdAt"],
@@ -18,7 +18,9 @@ const LAYOUT = {
   ErrorLog: ["at", "ref", "action", "message", "stack"],
   _sessions: ["tokenHash", "email", "expiresAt"],
   _passwords: ["email", "hash", "setAt"],
-  Accounts: ["email", "name", "org", "createdAt", "source", "approvedAt"]
+  Accounts: ["email", "name", "org", "createdAt", "source", "approvedAt"],
+  Certificates: ["code", "courseId", "examId", "candidateId", "email", "name", "courseTh", "courseEn", "organiser", "startDate", "endDate",
+    "examTh", "examEn", "parts", "issuedAt", "expiresAt", "state", "revokedAt", "reason", "nameRemoved"]
 };
 
 check("setup creates every sheet with headers and is idempotent", () => {

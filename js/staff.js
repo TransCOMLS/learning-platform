@@ -109,18 +109,24 @@
   function personLines(items) {
     return h("ul", { class: "staff-person-lines" }, items.filter(Boolean).map(function (x) { return h("li", { class: "staff-person-line", text: x }); }));
   }
+  /* the page heading (and tab title) names the signed-in person's role: "<role> Dashboard" (owner 2026-12-13) */
+  function heading() {
+    var h1 = document.querySelector("#page-staff > h1"), key = S.me && STR["staff.dash." + S.me.role] ? "staff.dash." + S.me.role : "staff.title";
+    if (h1) h1.textContent = t(key);
+    if (S.me && App.route && App.route().name === "staff") document.title = t("title.page", { page: t(key) });
+  }
   function frame() {
-    clear(root);
+    clear(root); heading();
     var body = h("div", { class: "staff-body dash-main", id: "dash-main" });
     if (!S.me) { root.appendChild(body); return body; }
-    root.appendChild(h("div", { class: "dash" }, [side(), body]));
+    root.appendChild(h("div", { class: "dash" + (mini() ? " is-mini" : "") }, [side(), body]));
     return body;
   }
   function side() {
     var me = S.me, name = String(me.name || "").trim() || me.email;
     var ic = function (name) { return UI.navIcon(name, "dash-ic"); };
     var link = function (href, text, id, icon) {
-      return h("li", null, [h("a", { class: "dash-link", href: href, id: id || null }, [ic(icon), h("span", { class: "dash-link-text", text: text })])]);
+      return h("li", null, [h("a", { class: "dash-link", href: href, id: id || null, title: text }, [ic(icon), h("span", { class: "dash-link-text", text: text })])]);
     };
     var group = function (id, title, items) {
       if (!title) return h("div", { class: "dash-group dash-group-solo" }, [h("ul", null, items)]);
@@ -137,11 +143,14 @@
     var acct = [link("#staff/profile", t("prof.title"), "staff-profile-link", "profile"),
       link("#staff/password", t(me.hasPassword ? "staff.pw.change" : "staff.pw.set"), "staff-pw-link", "password")];
     if (me.examinee) acct.push(link("#exam", t("staff.toExam"), "staff-to-exam", "exam"));
-    acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "staff-logout", onclick: logout }, [ic("logout"), h("span", { class: "dash-link-text", text: t("staff.logout") })])]));
+    acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "staff-logout", title: t("staff.logout"), onclick: logout }, [ic("logout"), h("span", { class: "dash-link-text", text: t("staff.logout") })])]));
     groups.push(group("account", "dash.g.account", acct));
+    /* PC: fold the sidebar to icons for more room (roadmap item 8); remembered on this device */
+    groups.push(h("div", { class: "dash-fold-row" }, [h("button", { type: "button", class: "dash-link dash-fold", id: "dash-fold", "aria-pressed": mini() ? "true" : "false",
+      title: t(mini() ? "dash.unfold" : "dash.fold"), onclick: function () { setMini(!mini()); } }, [ic("fold"), h("span", { class: "dash-link-text", text: t("dash.fold") })])]));
     return h("aside", { class: "dash-side" }, [
       h("div", { class: "dash-me" }, [h("span", { class: "dash-avatar", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }),
-        h("div", { class: "dash-me-text" }, [h("p", { class: "dash-name", text: name }),
+        h("div", { class: "dash-me-text" }, [h("p", { class: "dash-name", title: name, text: name }),
           name === me.email ? null : h("p", { class: "dash-email", title: me.email, text: me.email }),
           h("p", { class: "dash-role staff-who", text: roleText(me.role) })])]),
       /* phones/tablets: the menu folds behind one button that names the current page (owner 2026-12-11: the chip row was hard to use) */
@@ -149,6 +158,13 @@
         UI.navIcon("menu", "dash-ic"), h("span", { class: "dash-menu-text" }, [h("span", { class: "dash-menu-label", text: t("dash.menu") }),
           h("span", { class: "dash-menu-current", id: "dash-menu-current", text: t("dash.overview") })]), h("span", { class: "dash-menu-caret", "aria-hidden": "true" })]),
       h("nav", { class: "dash-nav", id: "dash-nav", "aria-label": t("dash.label") }, groups)]);
+  }
+  function mini() { return !!(window.Store && Store.get("staffMini")); }
+  function setMini(on) {
+    if (window.Store) { if (on) Store.set("staffMini", true); else Store.remove("staffMini"); }
+    var dash = root && root.querySelector(".dash"), b = root && root.querySelector("#dash-fold");
+    if (dash) dash.classList.toggle("is-mini", on);
+    if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = t(on ? "dash.unfold" : "dash.fold"); }
   }
   function toggleNav(open) {
     var side = root && root.querySelector(".dash-side"), btn = side && side.querySelector("#dash-menu-btn");
@@ -309,7 +325,6 @@
       body.appendChild(h("div", { class: "staff-head" }, [h("h2", { text: t("dash.overview") })]));
       body.appendChild(msg);
       var maker = admin || S.me.role === "manager";
-      var openOf = function (c) { return (c.exams || []).filter(function (e) { return e.state === "open"; }).length; };
       var sum = function (f) { return list.reduce(function (n, c) { return n + (f(c) || 0); }, 0); };
       var stat = function (id, n, label) {
         return h("div", { class: "dash-stat", id: id }, [h("span", { class: "dash-stat-n", text: String(n) }), h("span", { class: "dash-stat-label", text: t(label) })]);
@@ -404,25 +419,46 @@
       var c = list.filter(function (x) { return x.id === id; })[0];
       body.appendChild(h("a", { class: "btn-link staff-back", href: "#staff", text: t("staff.backCourses") }));
       if (!c) { body.appendChild(msg); showError(msg, { code: "not_found" }); return done("course", id); }
-      var title = h("h2"), meta = h("p", { class: "exam-meta" });
+      /* roadmap item 8 (owner 2026-12-17, approved mockup): head with the actions, number tiles, then two columns on PC —
+         exams on the left; team, registration and keeping on the right */
+      var title = h("h2", { class: "course-title" }), meta = h("p", { class: "exam-meta course-meta" });
       function head() {
         title.textContent = nm(c, "name");
-        meta.textContent = t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) + (c.organiser ? " · " + c.organiser : "");
+        clear(meta);
+        meta.appendChild(h("span", { class: "nowrap", text: t("staff.dates", { from: fmtDay(c.startDate), to: fmtDay(c.endDate) }) }));
+        if (c.organiser) meta.appendChild(h("span", { class: "course-org", text: c.organiser }));
+        if (c.state === "archived") meta.appendChild(chip(t("staff.course.archived"), "exam-st-waiting"));
+        else if (openOf(c)) meta.appendChild(chip(t("staff.openCount", { n: openOf(c) }), "staff-chip-open"));
       }
       head();
-      body.appendChild(title);
-      body.appendChild(meta);
-      if (c.state !== "archived") body.appendChild(editCourseCard(c, head));
+      var edit = c.state !== "archived" ? editCourseCard(c, head) : null;
+      var newExam = newExamForm(c.id);
+      var newBtn = btn(t("staff.newExamBtn"), { id: "course-new-exam-btn", onclick: function () {
+        newExam.scrollIntoView({ block: "start" }); var k = document.getElementById("exam-new-kind"); if (k) k.focus({ preventScroll: true });
+      } });
+      body.appendChild(h("div", { class: "course-head" }, [h("div", { class: "course-head-text" }, [title, meta]),
+        h("div", { class: "course-head-acts" }, [edit ? edit.toggle : null, newBtn])]));
+      if (edit) body.appendChild(edit.form);
+      var sum = function (k) { return c.exams.reduce(function (n, e) { return n + ((e.counts && e.counts[k]) || 0); }, 0); };
+      var tile = function (id, n, label) { return h("div", { class: "dash-stat", id: id }, [h("span", { class: "dash-stat-n", text: String(n) }), h("span", { class: "dash-stat-label", text: label })]); };
+      body.appendChild(h("div", { class: "dash-stats", id: "course-stats" }, [
+        tile("course-n-exams", c.exams.length, t("staff.stat.exams")),
+        typeof c.candidates === "number" ? tile("course-n-examinees", c.candidates, t("staff.stat.examinees")) : null,
+        tile("course-n-submitted", sum("submitted"), t("staff.stat.submitted")),
+        tile("course-n-doing", Math.max(0, sum("started") - sum("submitted")), t("staff.stat.doing"))]));
       body.appendChild(msg);
-      if (manages(c)) { body.appendChild(teamCard(c)); body.appendChild(cancelCard(c)); }
-      body.appendChild(regCard(c));
-      body.appendChild(keepCard(c));
-      var listBox = h("div", { class: "staff-list" });
+      var mainCol = h("div", { class: "course-main" }), sideCol = h("div", { class: "course-side" });
+      var listBox = h("div", { class: "staff-list course-exams" });
       if (!c.exams.length) listBox.appendChild(h("p", { class: "notice", text: t("staff.noExams") }));
-      c.exams.forEach(function (e) { listBox.appendChild(examCard(e, msg)); });
-      body.appendChild(listBox);
-      body.appendChild(newExamForm(c.id));
-      (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); body.appendChild(box); fn(box, c); });
+      c.exams.forEach(function (e) { listBox.appendChild(examCard(e, msg, c)); });
+      mainCol.appendChild(h("section", { class: "course-panel" }, [h("h3", { class: "course-panel-title", text: t("staff.examsTitle") }), listBox]));
+      mainCol.appendChild(newExam);
+      (window.StaffCourseParts || []).forEach(function (fn) { var box = h("section", { class: "staff-course-part" }); mainCol.appendChild(box); fn(box, c); });
+      if (manages(c)) sideCol.appendChild(teamCard(c));
+      sideCol.appendChild(regCard(c));
+      sideCol.appendChild(keepCard(c));
+      if (manages(c)) sideCol.appendChild(cancelCard(c));
+      body.appendChild(h("div", { class: "course-grid" }, [mainCol, sideCol]));
       done("course", id);
     }), fresh(function (e) { clear(body); body.appendChild(msg); fail(msg, e); }));
   }
@@ -453,7 +489,7 @@
       if (form.hidden) { form.hidden = false; toggle.setAttribute("aria-expanded", "true"); f.nameTh.focus(); } else close();
     } }, "btn-outline");
     function close() { form.hidden = true; clear(msg); toggle.setAttribute("aria-expanded", "false"); }
-    return h("div", { class: "staff-new" }, [toggle, form]);
+    return { toggle: toggle, form: form };
   }
   /* The course's team: its managers (the organisation) and proctors. Admins and the course's managers add, move and remove them. */
   function teamCard(c) {
@@ -595,7 +631,7 @@
       h("div", { class: "staff-row staff-row-end" }, [field(t("staff.keep.label"), date), save]), msg
     ]);
   }
-  function examCard(e, msg) {
+  function examCard(e, msg, c) {
     var copyBox = h("div", { class: "staff-copy" });
     var copyBtn = btn(t("staff.copy"), { "data-copy": e.id, "aria-expanded": "false", onclick: function () {
       var old = document.getElementById("copy-kind");
@@ -618,10 +654,23 @@
       h("div", { class: "exam-card-meta" }, [chip(kindText(e.kind)), chip(stateText(e.state), "exam-st exam-st-" + e.state)]),
       h("h3", { class: "exam-card-title", text: nm(e, "title") }),
       h("p", { class: "exam-meta", text: t("staff.examCounts", { q: e.counts.questions, s: e.counts.submitted, n: e.counts.started }) }),
+      examBar(e, c),
       h("div", { class: "exam-actions" }, [h("a", { class: "btn btn-primary btn-sm", href: "#staff/exam/" + e.id, text: t(e.state === "draft" ? "staff.openEdit" : "staff.openView") }), copyBtn]),
+      h("nav", { class: "exam-card-go", "aria-label": t("staff.goLabel", { name: nm(e, "title") || t("staff.untitled") }) }, ["people"].concat(e.state === "draft" ? [] : ["live", "report"]).map(function (k) {
+        return h("a", { class: "btn-link", href: "#staff/exam/" + e.id + "/" + k, text: t("staff.tab." + k) });
+      })),
       copyBox
     ]);
   }
+  /* how many have sent the paper, out of the course's examinees (or of those who started, when the count is not known) */
+  function examBar(e, c) {
+    var of = c && typeof c.candidates === "number" ? c.candidates : e.counts.started;
+    if (!of || e.state === "draft") return null;
+    var pct = Math.min(100, Math.round(100 * e.counts.submitted / of));
+    var bar = h("span", { class: "staff-sub-bar-fill" }); bar.style.width = pct + "%";
+    return h("div", { class: "staff-sub-bar", role: "img", "aria-label": t("staff.barLabel", { s: e.counts.submitted, n: of }) }, [bar]);
+  }
+  function openOf(c) { return (c.exams || []).filter(function (e) { return e.state === "open"; }).length; }
   function kindSelect(id, value) {
     var s = h("select", { id: id, class: "exam-input" }, ["pre", "post", "other"].map(function (k) { return h("option", { value: k, text: kindText(k) }); }));
     s.value = value || "pre";
@@ -846,8 +895,59 @@
     wrap.appendChild(toggle); wrap.appendChild(panel);
     return wrap;
   }
-  function editor(box, ed) {
+  function editor(outer, ed) {
     var m = ed.model, e = m.exam;
+    /* PC (roadmap item 9): question list | edit cards | live preview of the question being edited (preview ≥1440px; CSS hides both below 1024) */
+    var box = h("div", { class: "ed-main" });
+    var listBox = h("nav", { id: "ed-list", class: "card ed-list", "aria-label": t("staff.ed.list") });
+    var livePaper = h("div", { id: "ed-live-paper" });
+    var live = h("aside", { id: "ed-live", class: "card ed-live", "aria-label": t("staff.ed.live") }, [h("h3", { text: t("staff.ed.live") }), h("p", { class: "hint", text: t("staff.ed.liveHint") }), livePaper]);
+    outer.appendChild(h("div", { class: "ed-grid" }, [listBox, box, live]));
+    var cur = null, timer = null;
+    var findQ = function (uid) { return flat(m).filter(function (x) { return x.q.uid === uid; })[0]; };
+    var drawList = function () {
+      clear(listBox);
+      listBox.appendChild(h("h3", { text: t("staff.ed.list") }));
+      if (!flat(m).length) { listBox.appendChild(h("p", { class: "hint", text: t("staff.ed.none") })); return; }
+      m.sections.forEach(function (s, si) {
+        var title = (App.lang() === "en" ? s.titleEn || s.titleTh : s.titleTh || s.titleEn) || "";
+        listBox.appendChild(h("p", { class: "ed-list-sec", text: t("staff.section", { n: si + 1 }) + (title ? " · " + title : "") + " (" + s.qs.length + ")" }));
+        listBox.appendChild(h("ul", { class: "ed-list-qs" }, s.qs.map(function (q) {
+          var text = (App.lang() === "en" ? q.textEn || q.textTh : q.textTh || q.textEn) || t("staff.ed.empty");
+          return h("li", null, [h("button", { type: "button", class: "ed-list-q", "data-q": q.uid, "aria-current": q.uid === cur ? "true" : null, onclick: function () { setCur(q.uid, true); } }, [
+            h("span", { class: "ed-list-n", text: String(numberOf(m, q)) }), h("span", { class: "ed-list-tx", text: text }),
+            h("span", { class: "ed-list-ty", text: t("staff.type." + q.type) })])]);
+        })));
+      });
+    };
+    var drawLive = function () {
+      if (!live.offsetWidth) return; /* hidden below 1440 px: skip the work (and YouTube frames) */
+      clear(livePaper);
+      var x = cur && findQ(cur);
+      if (!x) { livePaper.appendChild(h("p", { class: "hint", text: t("staff.ed.none") })); return; }
+      var p = paperOf(m), id = "p" + cur, one = null;
+      p.sections.forEach(function (sec) { sec.questions.forEach(function (q) { if (q.id === id) one = { titleTh: sec.titleTh, titleEn: sec.titleEn, introTh: "", introEn: "", questions: [q] }; }); });
+      window.Exam.renderPaper({ start: numberOf(m, x.q), sections: [one] }, livePaper);
+    };
+    var mark = function () {
+      [].forEach.call(box.querySelectorAll(".staff-q"), function (c) { c.classList.toggle("is-cur", c.getAttribute("data-uid") === String(cur)); });
+      [].forEach.call(listBox.querySelectorAll("[data-q]"), function (b) { if (b.getAttribute("data-q") === String(cur)) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    };
+    var setCur = function (uid, jump) {
+      cur = uid; mark(); drawLive();
+      if (jump) { var c = box.querySelector('.staff-q[data-uid="' + uid + '"]'); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); }
+    };
+    var sync = function () {
+      if (!cur || !findQ(cur)) cur = flat(m).length ? flat(m)[0].q.uid : null;
+      drawList(); mark(); drawLive();
+    };
+    box.addEventListener("focusin", function (ev) {
+      var c = ev.target.closest && ev.target.closest(".staff-q");
+      if (c && Number(c.getAttribute("data-uid")) !== cur) setCur(Number(c.getAttribute("data-uid")), false);
+    });
+    var later = function () { clearTimeout(timer); timer = setTimeout(function () { drawList(); mark(); drawLive(); }, 300); };
+    box.addEventListener("input", later); box.addEventListener("change", later);
+    if (window.matchMedia) { var mq = window.matchMedia("(min-width: 1440px)"); var onMq = function () { drawLive(); }; if (mq.addEventListener) mq.addEventListener("change", onMq); }
     var dirty = function () { setDirty(ed, true); };
     var bind = function (obj, key, el) { el.value = obj[key] || ""; el.addEventListener("input", function () { obj[key] = el.value; dirty(); }); return el; };
     box.appendChild(h("div", { class: "card staff-form" }, [h("h3", { text: t("staff.examInfo") }),
@@ -855,7 +955,7 @@
       field(t("staff.introTh"), bind(e, "introTh", area({ id: "ed-introTh" }))), field(t("staff.introEn"), bind(e, "introEn", area({ id: "ed-introEn", lang: "en" })))]));
     var secBox = h("div", { class: "staff-sections" });
     box.appendChild(secBox);
-    var redraw = function () { clear(secBox); m.sections.forEach(function (s, si) { secBox.appendChild(sectionEl(s, si)); }); };
+    var redraw = function () { clear(secBox); m.sections.forEach(function (s, si) { secBox.appendChild(sectionEl(s, si)); }); sync(); };
     var sectionEl = function (s, si) {
       var acts = h("div", { class: "staff-q-acts" }, [
         si > 0 ? btn(t("staff.up"), { "data-act": "upS", "aria-label": t("staff.upSection", { n: si + 1 }), onclick: function () { m.sections.splice(si - 1, 0, m.sections.splice(si, 1)[0]); dirty(); redraw(); } }, "btn-outline btn-sm") : null,
@@ -928,7 +1028,7 @@
       slow(Api.call("saveExam", examOut(m), BIG), t("staff.reg.saving"), flat(m).length > 30 ? t("staff.savingMany", { n: flat(m).length }) : null).then(function (full) {
         S.edits[ed.id] = editOf(full);
         App.toast(t("staff.saved"));
-        renderExam(box.parentNode, ed.id, "edit");
+        renderExam(outer.parentNode, ed.id, "edit");
       }, function (err) { busy(save, false); fail(msg, err); });
     });
     prev.addEventListener("click", function () {
@@ -1136,6 +1236,10 @@
         h("p", { class: "staff-sec-name", text: (nm(sec, "title") || t("staff.secN", { n: i + 1 })) + " · " + t("staff.secInfo", { n: sq.length, max: max }) }),
         h("div", { class: "staff-row" }, [field(t("staff.passType"), st), vf])]) };
     }) : [];
+    /* certificate for this exam (owner 2026-12-17): none · whole exam · passed parts (needs 2+ parts, each with a pass mark) */
+    var certMode = h("select", { id: "set-certMode", class: "exam-input" }, ["none", "whole", "parts"].map(function (x) {
+      return h("option", { value: x, text: t("staff.certMode." + x), disabled: x === "parts" && stored.length < 2 ? true : null }); }));
+    certMode.value = e.certMode || "none";
     var save = h("button", { type: "submit", id: "set-save", class: "btn btn-primary", text: t("staff.saveSettings") });
     box.appendChild(h("form", { class: "card staff-form", novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
@@ -1147,11 +1251,12 @@
       if (Object.keys(secs).length) passRule.sections = secs;
       Api.call("examSettings", { id: ed.id, minutes: Number(minutes.value), closeAt: ca, passRule: passRule,
         showScore: box.querySelector("#set-showScore").checked, showAnswers: box.querySelector("#set-showAnswers").checked,
-        shuffleQuestions: box.querySelector("#set-shuffleQuestions").checked, shuffleOptions: box.querySelector("#set-shuffleOptions").checked })
+        shuffleQuestions: box.querySelector("#set-shuffleQuestions").checked, shuffleOptions: box.querySelector("#set-shuffleOptions").checked,
+        certMode: certMode.value })
         .then(function (r) {
           busy(save, false);
           ed.full.exam = r.exam;
-          ["minutes", "closeAt", "passRule", "showScore", "showAnswers", "shuffleQuestions", "shuffleOptions", "updatedAt"].forEach(function (k) { e[k] = r.exam[k]; });
+          ["minutes", "closeAt", "passRule", "showScore", "showAnswers", "shuffleQuestions", "shuffleOptions", "certMode", "updatedAt"].forEach(function (k) { e[k] = r.exam[k]; });
           App.toast(r.rescored ? t("staff.settingsSavedN", { n: r.rescored }) : t("staff.settingsSaved"));
         }, function (err) { busy(save, false); fail(msg, err); });
     } }, [h("h3", { text: t("staff.tab.settings") }),
@@ -1159,6 +1264,7 @@
       h("div", { class: "staff-row" }, [field(t(parts.length ? "staff.passTypeAll" : "staff.passType"), pType), valueField]),
       parts.length ? h("fieldset", { id: "set-sec-rules", class: "staff-sec-rules" }, [h("legend", { text: t("staff.secPass") }),
         h("p", { class: "hint", text: t("staff.secPassHint") })].concat(parts.map(function (x) { return x.el; }))) : null,
+      field(t("staff.certMode"), certMode, t("staff.certModeHint")),
       h("div", { class: "choice-list" }, [check("set-showScore", t("staff.showScore"), e.showScore), check("set-showAnswers", t("staff.showAnswers"), e.showAnswers),
         check("set-shuffleQuestions", t("staff.shuffleQuestions"), e.shuffleQuestions), check("set-shuffleOptions", t("staff.shuffleOptions"), e.shuffleOptions)]),
       e.kind === "pre" ? h("p", { class: "hint", text: t("staff.answersPreHint") }) : null,
@@ -1383,9 +1489,48 @@
     var listBox = h("div", { id: "cand-list", class: "staff-cand-list" });
     var shown = h("div", { class: "staff-msg", "aria-live": "polite" });
     var count = h("h3", { text: t("staff.cand.title") });
+    /* roadmap item 8: search + filter chips + how many are ticked; select all and sending act only on the people shown */
+    var search = input({ id: "cand-search", type: "search", autocomplete: "off", placeholder: t("staff.cand.searchHint") });
+    var filter = "all", filterBar = h("div", { id: "cand-filter", class: "staff-filter", role: "group", "aria-label": t("staff.cand.filterLabel") });
+    var picked = h("p", { id: "cand-picked", class: "staff-picked", "aria-live": "polite" });
+    var noMatch = h("p", { id: "cand-nomatch", class: "muted", hidden: true, text: t("staff.cand.nomatch") });
+    var FILTERS = {
+      all: function () { return true; },
+      nocode: function (p) { return !p.codeLast4; },
+      notsent: function (p) { var a = p.exams && p.exams[ex.id]; return !a || a.state === "in_progress"; },
+      pending: function (p) { var a = p.exams && p.exams[ex.id]; return !!(a && a.result === "pending"); }
+    };
+    function drawFilters() {
+      clear(filterBar);
+      Object.keys(FILTERS).forEach(function (k) {
+        if (k === "pending" && !people.some(FILTERS.pending) && filter !== "pending") return;
+        var n = people.filter(FILTERS[k]).length;
+        filterBar.appendChild(h("button", { type: "button", class: "staff-filter-chip", "data-filter": k, "aria-pressed": filter === k ? "true" : "false",
+          text: t("staff.cand.f." + k, { n: n }), onclick: function () { filter = k; drawFilters(); applyFilter(); } }));
+      });
+    }
+    function matches(p) {
+      var q = search.value.trim().toLowerCase();
+      if (!FILTERS[filter](p)) return false;
+      return !q || [p.name, p.email, p.org].some(function (v) { return String(v || "").toLowerCase().indexOf(q) >= 0; });
+    }
+    function applyFilter() {
+      var n = 0;
+      people.forEach(function (p) {
+        var tr = listBox.querySelector('tr[data-cand="' + p.id + '"]');
+        if (!tr) return;
+        var ok = matches(p); tr.hidden = !ok; if (ok) n++;
+      });
+      noMatch.hidden = !people.length || n > 0;
+      all.checked = false;
+      countPicked();
+    }
+    function countPicked() { var n = chosen().length; picked.textContent = n ? t("staff.cand.picked", { n: n }) : ""; }
+    search.addEventListener("input", applyFilter);
+    listBox.addEventListener("change", countPicked);
 
     function chosen() {
-      return [].slice.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]:checked")).map(function (c) { return c.closest("tr").getAttribute("data-cand"); });
+      return [].slice.call(listBox.querySelectorAll("tr[data-cand]:not([hidden]) input[type=checkbox]:checked")).map(function (c) { return c.closest("tr").getAttribute("data-cand"); });
     }
     function drawList() {
       clear(listBox);
@@ -1397,7 +1542,8 @@
       if (people.some(function (p) { return typeof p.account === "boolean"; })) parts.push(t("staff.cand.sumAccount", { n: people.filter(function (p) { return p.account; }).length }));
       summary.textContent = people.length ? parts.join(" · ") : "";
       pickNewB.hidden = !people.length || withCode === people.length;
-      if (!people.length) { listBox.appendChild(h("p", { class: "muted", text: t("staff.cand.none") })); return; }
+      drawFilters();
+      if (!people.length) { listBox.appendChild(h("p", { class: "muted", text: t("staff.cand.none") })); countPicked(); return; }
       var cols = [t("staff.cand.pick"), t("staff.cand.name"), t("staff.email"), t("staff.cand.code"), t("staff.cand.status")]
         .concat(exams.map(function (e) { return kindText(e.kind) + (e.id === ex.id ? " " + t("staff.cand.thisExam") : ""); }))
         .concat([t("staff.cand.grants"), t("staff.cand.actions")]);
@@ -1405,7 +1551,7 @@
         var cells = [
           h("label", { class: "staff-pick" }, [h("input", { type: "checkbox", "aria-label": t("staff.cand.pickOne", { name: p.name }) })]),
           h("div", null, [h("span", { class: "staff-cand-name", text: p.name }), p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
-            p.source === "reg" ? chip(t("staff.cand.fromReg"), "staff-from-reg") : null,
+            p.source === "reg" ? chip(t("staff.cand.fromReg"), "staff-from-reg") : p.source === "shared" ? chip(t("staff.cand.fromReg"), "staff-from-shared") : null,
             p.confirmed ? null : chip(t("staff.cand.pending"), "staff-pending"),
             p.confirmed || !sameEmail(p) ? null : chip(t("staff.cand.sameEmail"), "staff-same-email")]),
           h("span", { class: "staff-cand-email", text: p.email }),
@@ -1418,8 +1564,9 @@
           btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm"),
           btn(t("staff.cand.show"), { "data-act": "show", "aria-label": t("staff.cand.showOne", { name: p.name }) }, "btn-outline btn-sm")
         ]);
-        if (!p.confirmed) {
-          acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
+        // rows from the shared code are confirmed at once (owner 2026-12-13) but can still be merged into a listed person
+        if (!p.confirmed) acts.appendChild(btn(t("staff.cand.confirm"), { "data-act": "confirm", "aria-label": t("staff.cand.confirmOne", { name: p.name }) }, "btn-outline btn-sm"));
+        if (!p.confirmed || p.source === "shared") {
           if (people.some(function (o) { return o.id !== p.id; })) acts.appendChild(btn(t("staff.cand.merge"), { "data-act": "merge", "aria-label": t("staff.cand.mergeOne", { name: p.name }) }, "btn-outline btn-sm"));
         }
         var hasAtt = p.exams && Object.keys(p.exams).length;
@@ -1444,9 +1591,11 @@
         return { id: p.id, cells: cells };
       });
       var head = h("tr", null, cols.map(function (c) { return h("th", { scope: "col", text: c }); }));
-      var body = rows.map(function (r) { return h("tr", { class: "staff-cand", "data-cand": r.id }, r.cells.map(function (c) { return h("td", null, [typeof c === "object" ? c : String(c)]); })); });
+      /* data-label: the column name shown beside each value when rows become cards on phones */
+      var body = rows.map(function (r) { return h("tr", { class: "staff-cand", "data-cand": r.id }, r.cells.map(function (c, i) { return h("td", { "data-label": cols[i] }, [typeof c === "object" ? c : String(c)]); })); });
       listBox.appendChild(h("div", { class: "staff-table-wrap", tabindex: "0", role: "region", "aria-label": t("staff.cand.title") },
         [h("table", { class: "staff-table" }, [h("thead", null, [head]), h("tbody", null, body)])]));
+      applyFilter();
     }
     function load() {
       return slow(Promise.all([Api.call("candidates", { courseId: courseId }), Api.call("courses")])).then(fresh(function (r) {
@@ -1506,9 +1655,11 @@
         if (c) c.checked = !p.codeLast4;
       });
       all.checked = false;
+      countPicked();
     });
     all.addEventListener("change", function () {
-      [].forEach.call(listBox.querySelectorAll("tr[data-cand] input[type=checkbox]"), function (c) { c.checked = all.checked; });
+      [].forEach.call(listBox.querySelectorAll("tr[data-cand]:not([hidden]) input[type=checkbox]"), function (c) { c.checked = all.checked; });
+      countPicked();
     });
 
     /* merge: a self-registered person is someone already on the list → their attempts move there */
@@ -1690,15 +1841,18 @@
 
     showQuota();
     box.appendChild(h("section", { class: "card staff-form" }, [
-      h("div", { class: "staff-head" }, [count]),
+      h("div", { class: "staff-head" }, [count, h("a", { class: "btn btn-outline btn-sm", href: "#cand-add-card", text: t("staff.cand.addJump"), onclick: function (ev) {
+        ev.preventDefault(); var c = document.getElementById("cand-add-card"); c.scrollIntoView({ block: "start" }); file.focus({ preventScroll: true });
+      } })]),
       h("p", { class: "hint", text: t("staff.cand.hint") }),
       quota, summary,
-      h("div", { class: "staff-row-end" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), pickNewB, sendB, resendB]),
-      msg, shown, listBox
+      h("div", { class: "staff-cand-tools" }, [field(t("staff.cand.search"), search), filterBar]),
+      h("div", { class: "staff-row-end staff-cand-bar" }, [h("label", { class: "choice staff-check" }, [all, h("span", { text: t("staff.cand.all") })]), picked, pickNewB, sendB, resendB]),
+      msg, shown, listBox, noMatch
     ]));
     box.appendChild(grantBox);
     box.appendChild(mergeBox);
-    box.appendChild(h("section", { class: "card staff-form" }, [
+    box.appendChild(h("section", { class: "card staff-form", id: "cand-add-card" }, [
       h("h3", { text: t("staff.cand.addTitle") }),
       field(t("staff.cand.file"), file, t("staff.cand.fileHint")),
       h("div", { class: "staff-row-end" }, [template]),
@@ -1729,7 +1883,8 @@
   window.Staff = {
     open: function (view, param) { nav(view === "courses" ? "" : view + (param ? "/" + param : "")); },
     addTab: function (id, label, render) { extraTabs.push({ id: id, label: label, render: render }); },
-    h: { table: table, field: field, tabs: tabs, btn: btn, busy: busy, slot: slot, fail: fail, errText: errText, clear: clear },
+    h: { table: table, field: field, tabs: tabs, btn: btn, busy: busy, slot: slot, fail: fail, errText: errText, clear: clear,
+      canManage: function (courseId) { return !!S.me && manages({ id: courseId }); }, isAdmin: function () { return !!S.me && S.me.role === "admin"; } },
     _state: function () { return { view: S.view, param: S.param }; }
   };
 })();

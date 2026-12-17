@@ -86,7 +86,13 @@ check("owner signs in on #login with the mailed code, sets a password there, ret
   assert(typeof tok === "string" && tok.length > 20, "token kept");
   await t.page.goto(srv.url + "#staff");
   await viewIs(t.page, "courses");
+  await t.page.locator("#staff-new-course").waitFor();
   assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
+  eq(await t.page.textContent("#page-staff > h1"), "แดชบอร์ดผู้ดูแลระบบ", "page title names the role");
+  assert(/แดชบอร์ดผู้ดูแลระบบ/.test(await t.page.title()), "tab title too");
+  await t.page.click("#lang-btn");
+  eq(await t.page.textContent("#page-staff > h1"), "Administrator Dashboard");
+  await t.page.click("#lang-btn");
   await t.page.reload();
   await viewIs(t.page, "courses");
   // change it: the current password is asked
@@ -345,7 +351,10 @@ check("a proctor who is also an examinee gets a link to their exams", async () =
   // signed in by an emailed code, no password yet: the exam page asks for one first, then lists the course
   await t.page.waitForFunction(() => window.Exam && window.Exam._state().view === "account");
   await t.page.fill("#acct-pw", "both pass 123"); await t.page.fill("#acct-pw2", "both pass 123"); await t.page.click("#acct-save");
-  await t.page.waitForFunction(() => window.Exam._state().view === "list");
+  await t.page.waitForFunction(() => window.Exam._state().view === "dash");
+  eq(await t.page.getAttribute("#xd-to-staff", "href"), "#staff", "a way back to the staff dashboard");
+  await t.page.click("#xd-exams");
+  await t.page.waitForFunction(() => window.Exam._state().tab === "exams");
   eq(await t.page.locator(".exam-card").count(), 1);
   eq(t.page.errors, []);
   await t.ctx.close();
@@ -625,7 +634,7 @@ function submitted(t, c, e, name, email) {
   return a.id;
 }
 
-check("shared code: turn on shows the code once; walk-in shows as pending; confirm one, merge the other", async () => {
+check("shared code: turn on shows the code once; walk-ins are examinees at once (no confirm step); merge still works", async () => {
   let c, e, listed;
   const t = await newPage({ as: OWNER, seed: t => {
     c = course(t); e = exam(t, c.id, { open: true });
@@ -650,10 +659,12 @@ check("shared code: turn on shows the code once; walk-in shows as pending; confi
   await peopleTab(t, e.exam.id);
   const people = t.s.call("candidates", { courseId: c.id }, t.admin).data;
   const fresh = people.find(p => p.email === "new@example.com").id, dup = people.find(p => p.email === "somchai.phone@example.com").id;
-  await t.page.waitForSelector(`[data-cand="${fresh}"] .staff-pending`);
-  eq(await t.page.locator(".staff-pending").count(), 2);
-  await t.page.click(`[data-cand="${fresh}"] [data-act=confirm]`);
-  await t.page.waitForFunction(id => !document.querySelector(`[data-cand="${id}"] .staff-pending`), fresh);
+  await t.page.waitForSelector(`[data-cand="${fresh}"] .staff-from-shared`);
+  eq(people.filter(p => p.source === "shared").map(p => p.confirmed), [true, true], "confirmed at once (owner 2026-12-13)");
+  eq(await t.page.locator(".staff-pending").count(), 0, "no To confirm chip");
+  eq(await t.page.locator("[data-act=confirm]").count(), 0, "no confirm button");
+  eq(await t.page.locator(".staff-from-shared").count(), 2, "walk-ins marked self-registered");
+  eq(await t.page.locator(`[data-cand="${listed}"] [data-act=merge]`).count(), 0, "listed people have no merge button");
   await t.page.click(`[data-cand="${dup}"] [data-act=merge]`);
   await t.page.waitForSelector("#merge-into");
   await t.page.selectOption("#merge-into", listed);
@@ -863,6 +874,56 @@ check("live shows in-progress with answered count", async () => {
   await t.ctx.close();
 });
 
+check("live view: tiles, people to watch first, rings, search and filter chips; fits phone and 24-inch screens", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    submitted(t, c, e, "สมหญิง ส่งแล้ว", "b@example.com");
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ออกบ่อย", email: "w@example.com", org: "หน่วย ก" },
+      { name: "สมใจ ตั้งใจสอบ", email: "d@example.com", org: "หน่วย ข" }, { name: "สมศรี ยังไม่มา", email: "n@example.com", org: "หน่วย ค" }] }, t.admin);
+    const list = t.s.call("candidates", { courseId: c.id }, t.admin).data;
+    const ids = ["w@example.com", "d@example.com"].map(m => list.find(x => x.email === m).id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+    [["w@example.com", 3], ["d@example.com", 0]].forEach(([m, leaves]) => {
+      const code = codeFor(t, m);
+      const att = t.s.call("start", { code, examId: e.exam.id }).data.attempt;
+      t.s.call("save", { code, attemptId: att.id, answers: { [e.questions[0].id]: "a", [e.questions[1].id]: "t", [e.questions[2].id]: "a" }, leaves });
+    });
+  } });
+  await t.page.setViewportSize({ width: 1920, height: 1000 });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/live");
+  await t.page.waitForSelector(".live-row");
+  const n = id => t.page.textContent("#live-n-" + id).then(s => s.trim());
+  eq([await n("watch"), await n("doing"), await n("done"), await n("none")], ["1", "2", "1", "1"], "tiles: watch, doing, done, not started");
+  const names = await t.page.locator(".live-row .live-name").allTextContents();
+  eq(names[0], "สมชาย ออกบ่อย", "the person to watch comes first: " + names.join(", "));
+  eq(names[names.length - 1], "สมหญิง ส่งแล้ว", "submitted last");
+  const w = t.page.locator(".live-row", { hasText: "สมชาย ออกบ่อย" });
+  assert(await w.evaluate(el => el.classList.contains("is-watch")), "marked to watch");
+  assert(/ออกจากหน้าสอบ 3 ครั้ง/.test(await w.textContent()), "leaves chip");
+  eq(await w.locator(".live-ring").getAttribute("style"), "--p:50", "ring at 3 of 6 answered");
+  eq(await w.locator(".live-ring").evaluate(el => Math.round(el.getBoundingClientRect().width)), 48, "48 px ring");
+  await t.page.click('#live-filter [data-filter="none"]');
+  eq(await t.page.locator(".live-row:visible").count(), 1, "filter: not started only");
+  await t.page.click('#live-filter [data-filter="all"]');
+  await t.page.fill("#live-search", "หน่วย ข");
+  eq(await t.page.locator(".live-row:visible").count(), 1, "search by organisation");
+  await t.page.fill("#live-search", "ไม่มีใครชื่อนี้");
+  assert(await t.page.isVisible("#live-nomatch"), "no-match note");
+  await t.page.fill("#live-search", "");
+  eq(await t.page.locator(".live-row:visible").count(), 4);
+  const cols = await t.page.evaluate(() => getComputedStyle(document.querySelector(".live-list")).gridTemplateColumns.split(" ").length);
+  assert(cols >= 3, "several cards a row at 1920: " + cols);
+  const wraps = await t.page.evaluate(() => [...document.querySelectorAll(".live-name, .live-meta")].filter(el => el.scrollHeight > el.clientHeight + 2 || getComputedStyle(el).whiteSpace !== "nowrap").length);
+  eq(wraps, 0, "names and meta lines stay on one line");
+  await t.page.screenshot({ path: path.join(SHOTS, "staff-live-1920.png") });
+  await t.page.setViewportSize({ width: 320, height: 800 });
+  eq(await t.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll at 320");
+  await t.page.screenshot({ path: path.join(SHOTS, "staff-live-320.png"), fullPage: true });
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("histogram bins exact", async () => {
   let c, e, att;
   const t = await newPage({ as: OWNER, seed: t => {
@@ -996,6 +1057,7 @@ check("manager: creates a course with its team in one go; sees only own courses;
   eq(await page.locator(".staff-course").count(), 0, "another organisation's course is not shown");
   eq(await page.locator("#staff-people-link").count(), 0, "the whole staff list stays with admins");
   assert(/หน่วยงานควบคุมหลักสูตร/.test(await page.textContent(".staff-who")), "role shown");
+  eq(await page.textContent("#page-staff > h1"), "แดชบอร์ดหน่วยงานควบคุมหลักสูตร");
   await page.click("#staff-new-course");
   await page.fill("#course-nameTh", "รุ่นที่ 2");
   await page.fill("#course-organiser", "สมาคมสมมุติ");
@@ -1015,6 +1077,7 @@ check("manager: creates a course with its team in one go; sees only own courses;
   eq(t.s.g.mails.filter(m => m.to === "p1@club.example" || m.to === "co@club.example").length, 2);
   await page.goto(srv.url + "#staff");
   await viewIs(page, "courses");
+  await page.locator(".staff-course").first().waitFor();
   eq(await page.locator(".staff-course").count(), 1);
   eq(page.errors, []);
   await t.ctx.close();
@@ -1058,6 +1121,7 @@ check("proctor: no team card and no cancel button; admin's staff form offers the
   await t.page.goto(srv.url + "#staff/course/" + c.id);
   await t.page.waitForSelector("#course-keep");
   eq(await t.page.locator("#course-team, #course-cancel").count(), 0);
+  eq(await t.page.textContent("#page-staff > h1"), "แดชบอร์ดผู้คุมสอบ");
   await t.ctx.close();
   const a = await newPage({ as: OWNER, seed: t => { c = course(t); } });
   await a.page.goto(srv.url + "#staff/staff");
@@ -1303,7 +1367,7 @@ for (const width of [1366, 390, 320]) {
       await page.waitForSelector("#shared-code");
       await layout(page, "settings"); await shot("settings");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/people");
-      await page.waitForSelector(".staff-pending");
+      await page.waitForSelector(".staff-from-shared");
       await layout(page, "people"); await shot("people");
       await page.setInputFiles("#cand-file", FIX("people.xlsx"));
       await page.waitForSelector(".staff-cand-preview");
@@ -1574,6 +1638,134 @@ check("my details: the sidebar link opens the form; saving renames the person in
   eq(t.s.g.ctx.table_("Accounts").get(OWNER).org, "สมาคมสมมุติ");
   eq(await t.page.getAttribute("#staff-profile-link", "aria-current"), "page", "still marked after the menu is redrawn");
   eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+/* ---------- roadmap item 8 (owner 2026-12-17, approved mockup): wide dashboard, folding sidebar, course page in two columns,
+   people tab with search, filters and a selection count ---------- */
+check("wide dashboard: course page has a head with actions, number tiles and two columns on PC; the sidebar folds to icons and stays folded", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, width: 1366, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }, { name: "สมหญิง รักน้ำ", email: "b@example.com" }] }, t.admin);
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await viewIs(page, "course");
+  await page.waitForSelector("#course-stats");
+  assert((await page.locator("main").boundingBox()).width > 1250, "the page uses the wide screen");
+  eq(await page.textContent("#course-n-exams .dash-stat-n"), "1");
+  eq(await page.textContent("#course-n-examinees .dash-stat-n"), "2");
+  assert(await page.isVisible(".course-head #course-edit-btn"), "edit button in the head");
+  const main = await page.locator(".course-main").boundingBox(), side = await page.locator(".course-side").boundingBox();
+  assert(side.x > main.x + main.width - 1 && Math.abs(side.y - main.y) < 2, "two columns " + JSON.stringify([main, side]));
+  eq(await page.locator(".course-side #course-team, .course-side #reg-card").count(), 2, "team and registration on the right");
+  assert(await page.isVisible(`.staff-exam-card a[href="#staff/exam/${e.exam.id}/people"]`), "a shortcut to the people tab");
+  await page.click("#course-new-exam-btn");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "exam-new-kind");
+  // fold the sidebar: icons only, names stay for screen readers and as a tooltip; remembered after a reload
+  assert(await page.isVisible("#dash-fold"));
+  eq(await page.getAttribute("#dash-fold", "aria-pressed"), "false");
+  await page.click("#dash-fold");
+  await page.waitForSelector(".dash.is-mini");
+  eq(await page.getAttribute("#dash-fold", "aria-pressed"), "true");
+  assert((await page.locator(".dash-side").boundingBox()).width < 100, "narrow sidebar");
+  eq(await page.getAttribute("#dash-overview", "title"), "ภาพรวม");
+  assert((await page.locator("#dash-overview .dash-link-text").boundingBox()).width <= 1, "names hidden (kept for screen readers)");
+  await page.reload();
+  await viewIs(page, "course");
+  await page.waitForSelector(".dash.is-mini");
+  await page.click("#dash-fold");
+  eq(await page.locator(".dash.is-mini").count(), 0);
+  await page.screenshot({ path: path.join(SHOTS, "staff-course-wide.png") });
+  // phones: one column, no fold button, no sideways scroll
+  await page.setViewportSize({ width: 390, height: 800 });
+  eq(await page.isVisible("#dash-fold"), false);
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("people tab: search and the filter chips narrow the list; select all ticks only the people shown; the count follows; no sideways table on PC", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, width: 1366, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com", org: "สโมสรหนึ่ง" },
+      { name: "สมหญิง รักน้ำ", email: "b@example.com" }, { name: "วิไล ว่ายเก่ง", email: "c@example.com" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids: ids.slice(0, 2) }, t.admin);
+  } });
+  const { page } = t;
+  await peopleTab(t, e.exam.id);
+  await page.waitForSelector("tr[data-cand]");
+  const shown = () => page.locator("tr[data-cand]:visible").count();
+  eq(await shown(), 3);
+  await page.fill("#cand-search", "สมหญิง");
+  eq(await shown(), 1, "search by name");
+  await page.fill("#cand-search", "สโมสร");
+  eq(await shown(), 1, "search by organisation");
+  await page.fill("#cand-search", "");
+  eq(await shown(), 3);
+  assert((await page.textContent('#cand-filter [data-filter="nocode"]')).includes("1"), "count on the chip");
+  await page.click('#cand-filter [data-filter="nocode"]');
+  eq(await page.getAttribute('#cand-filter [data-filter="nocode"]', "aria-pressed"), "true");
+  eq(await shown(), 1, "only the person without a code");
+  await page.check("#cand-all");
+  eq((await page.textContent("#cand-picked")).trim(), "เลือก 1 คน");
+  await page.click('#cand-filter [data-filter="all"]');
+  eq(await page.locator("tr[data-cand] input[type=checkbox]:checked").count(), 1, "select all ticked only the person shown");
+  await page.fill("#cand-search", "ไม่มีใครชื่อนี้");
+  assert(await page.isVisible("#cand-nomatch"), "a note when nobody matches");
+  await page.fill("#cand-search", "");
+  await page.screenshot({ path: path.join(SHOTS, "staff-people-wide.png") });
+  eq(await page.$eval("#cand-list .staff-table-wrap", w => [w.scrollWidth, w.clientWidth]).then(([a, b]) => a <= b + 1), true, "table fits on a PC");
+  await page.setViewportSize({ width: 390, height: 800 });
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll on a phone");
+  eq(await page.$eval("#cand-list .staff-table-wrap", w => w.scrollWidth <= w.clientWidth + 1), true, "rows become cards on a phone");
+  await page.screenshot({ path: path.join(SHOTS, "staff-people-390.png"), fullPage: true });
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("exam editor on a wide screen: question list, the edit cards and a live preview of the question being edited", async () => {
+  let c, ex;
+  const t = await newPage({ as: OWNER, seed: t => { c = course(t); ex = exam(t, c.id); } });
+  const { page } = t;
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto(srv.url + "#staff/exam/" + ex.exam.id);
+  await page.waitForSelector(".staff-q");
+  const nq = await page.locator(".staff-q").count();
+  assert(nq >= 2, "the sample exam has 2+ questions");
+  const w = sel => page.$eval(sel, e => e.getBoundingClientRect().width).catch(() => 0);
+  assert(await w("#ed-list") > 1 && await w("#ed-live") > 1, "list and preview shown on a 24-inch screen");
+  eq(await page.locator("#ed-list [data-q]").count(), nq, "one list entry per question");
+  const x = sel => page.$eval(sel, e => e.getBoundingClientRect().left);
+  assert(await x("#ed-list") < await x(".ed-main") && await x(".ed-main") < await x("#ed-live"), "list | edit | preview");
+  await page.waitForSelector("#ed-live .exam-q");
+  eq(await page.locator("#ed-live .exam-q").count(), 1, "the preview shows one question");
+  assert((await page.textContent("#ed-live .exam-q-legend")).includes("1"), "question 1 first");
+  await page.locator("#ed-list [data-q]").nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll(".staff-q")[1].classList.contains("is-cur"));
+  eq(await page.getAttribute("#ed-list [aria-current=true]", "data-q"), await page.locator(".staff-q").nth(1).getAttribute("data-uid"));
+  assert((await page.textContent("#ed-live .exam-q-legend")).includes("2"), "preview follows the list");
+  await page.locator(".staff-q").nth(1).locator("[data-f=textTh]").fill("คำถามทดลองตัวอย่างสด");
+  await page.waitForFunction(() => document.getElementById("ed-live").textContent.includes("คำถามทดลองตัวอย่างสด"));
+  await page.waitForFunction(() => document.querySelector("#ed-list [aria-current=true]").textContent.includes("คำถามทดลอง"));
+  await page.locator(".staff-q").nth(0).locator("[data-f=textEn]").focus();
+  await page.waitForFunction(() => document.querySelectorAll(".staff-q")[0].classList.contains("is-cur"), null, { timeout: 3000 });
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll at 1920");
+  await page.screenshot({ path: path.join(SHOTS, "staff-editor-1920.png") });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  assert(await w("#ed-list") > 1, "list stays at 1366");
+  eq(await w("#ed-live"), 0, "no side preview at 1366 (the preview button still works)");
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll at 1366");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  eq(await w("#ed-list"), 0, "no list at 1024: the edit cards keep the room");
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll at 1024");
+  await page.setViewportSize({ width: 390, height: 800 });
+  eq(await w("#ed-list"), 0, "no list on a phone");
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll at 390");
+  eq(page.errors, []);
   await t.ctx.close();
 });
 

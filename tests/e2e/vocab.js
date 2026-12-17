@@ -320,6 +320,36 @@ check("settings: accent picks the UK voice", async () => {
   await ctx.close();
 });
 
+check("wide screens: word counts beside today's card; the open set shows its words with remembered ones ticked", async () => {
+  const seedSrs = () => { const now = Date.now(); localStorage.setItem("tl.srs", JSON.stringify({
+    "work-basics.meeting": { reps: 5, interval: 30, ease: 2.5, lapses: 0, due: now + 9e8, last: now },
+    "work-basics.deadline": { reps: 1, interval: 1, ease: 2.5, lapses: 0, due: now + 8e7, last: now } })); };
+  const { ctx, page } = await newPage({ width: 1366, init: seedSrs });
+  await open(page, "vocab");
+  assert(await page.isVisible("#vocab-stats"), "counts shown on PC");
+  eq(await page.textContent("#vocab-stats .is-known b"), "1", "one word remembered");
+  eq(await page.textContent("#vocab-stats .is-learning b"), "1", "one word learning");
+  const card = page.locator('.set-card[data-set="work-basics"]');
+  if (!(await card.evaluate(c => c.classList.contains("is-open")))) await card.locator(".set-head").click();
+  assert(await card.locator(".set-words").isVisible(), "the open set lists its words");
+  eq(await card.locator(".set-word.is-known").count(), 1, "remembered word ticked");
+  const full = await card.evaluate(c => c.getBoundingClientRect().width / c.parentElement.getBoundingClientRect().width);
+  assert(full > 0.95, "the open set spans the row");
+  await layoutOk(page, "1366 vocab");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("phone: no counts card and no word list in a set", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await open(page, "vocab");
+  assert(!(await page.isVisible("#vocab-stats")), "counts hidden on phones");
+  const open1 = page.locator(".set-card.is-open .set-words");
+  if (await open1.count()) assert(!(await open1.isVisible()), "word list hidden on phones");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
 for (const width of [390, 320, 768, 1366]) {
   for (const scheme of ["light", "dark"]) {
     check(`${width}px ${scheme}: vocab pages fit and look right`, async () => {

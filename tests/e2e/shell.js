@@ -148,7 +148,7 @@ check("PC menu: groups open one at a time, close with Escape / outside click / a
   eq(await page.getAttribute("#nav-btn-learn", "aria-expanded"), "true");
   for (const r of ["lessons", "vocab", "placement", "progress"]) assert(await page.isVisible('#nav-drop-learn a[href="#' + r + '"]'), r);
   { const items = await page.$$eval(".nav-drop .drop-link", (as) => as.map((a) => ({ svg: !!a.querySelector(".nav-ic svg"), desc: (a.querySelector(".nav-desc") || {}).textContent || "" })));
-    eq(items.length, 12, "twelve items in the drop-downs");
+    eq(items.length, 13, "thirteen items in the drop-downs (incl. certificate check)");
     assert(items.every((x) => x.svg && x.desc.trim().length > 5), "every drop-down item has an icon and a description");
     eq(await page.locator(".nav-group-btn .nav-ic-sm svg").count(), 3, "each group button has an icon");
     eq((await page.textContent('#nav-drop-learn a[href="#lessons"] .nav-desc')).trim(), "สถานการณ์จริง บทสนทนา และแบบฝึก"); }
@@ -212,7 +212,7 @@ check("more menu opens, closes with Escape and outside click, links work", async
     eq(await page.locator('#more-menu .more-head:has([data-t="nav.group.' + g + '"]) svg').count(), 1, "icon on heading " + g);
   }
   { const items = await page.$$eval("#more-menu .more-link", (as) => as.map((a) => ({ svg: !!a.querySelector(".nav-ic svg"), desc: (a.querySelector(".nav-desc") || {}).textContent || "" })));
-    eq(items.length, 9, "nine items in the more menu");
+    eq(items.length, 10, "ten items in the more menu (incl. certificate check)");
     assert(items.every((x) => x.svg && x.desc.trim().length > 5), "every more-menu item has an icon and a description"); }
   assert(await page.isVisible('#more-menu a[href="#staff"]'), "staff link in the exam group");
   await page.keyboard.press("Escape");

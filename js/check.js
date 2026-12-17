@@ -41,7 +41,31 @@
     return words.slice(1).concat(words[0]);
   }
 
-  var Check = { norm: norm, fill: fill, order: order, tiles: tiles, match: match, scramble: scramble };
+  /* code boxes (exam code, certificate number): what the box should show while someone types.
+     Upper case, a dash after every 4 characters (typed dashes and spaces do not matter), at most `len` characters.
+     O I L 0 1 are not in any code: they stay visible and come back in `bad` so the page can say so.
+     Thai letters (keyboard left in Thai) are dropped and flagged in `thai`. A pasted link is left alone.
+     `caret` = where the cursor goes when it was at `at` in the raw text. */
+  var CODE_OK = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", CODE_BAD = "OIL01";
+  function code(raw, len, at) {
+    raw = String(raw == null ? "" : raw); len = len || 8;
+    if (at == null) at = raw.length;
+    if (/[/=?#:]/.test(raw)) return { value: raw, bad: [], thai: false, link: true, len: 0, caret: at };
+    var out = "", bad = [], thai = false, before = 0;
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw.charAt(i).toUpperCase();
+      if (/[\u0E00-\u0E7F]/.test(ch)) { thai = true; continue; }
+      if (CODE_OK.indexOf(ch) < 0 && CODE_BAD.indexOf(ch) < 0) continue;
+      if (out.length >= len) break;
+      if (CODE_BAD.indexOf(ch) > -1 && bad.indexOf(ch) < 0) bad.push(ch);
+      out += ch;
+      if (i < at) before++;
+    }
+    var value = out.replace(/(.{4})(?=.)/g, "$1-");
+    return { value: value, bad: bad, thai: thai, link: false, len: out.length, caret: before + Math.floor(Math.max(before - 1, 0) / 4) };
+  }
+
+  var Check = { norm: norm, fill: fill, order: order, tiles: tiles, match: match, scramble: scramble, code: code };
   if (typeof module !== "undefined" && module.exports) module.exports = Check;
   else root.Check = Check;
 })(typeof window !== "undefined" ? window : this);

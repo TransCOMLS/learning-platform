@@ -23,7 +23,7 @@
   <meta property="og:image" content="https://learn.prathaitranslation.com/img/icon-512.png">
   <meta property="og:image:alt" content="TransCOM Learning Platform">
   <link rel="preload" href="css/fonts/th-sarabun-new-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261213b">
+  <link rel="stylesheet" href="css/style.css?v=20261217l">
   <script>
     /* Theme before first paint (no white flash). Same rule as js/app.js; value written by Store as JSON. */
     (function () {
@@ -34,23 +34,23 @@
       try { if (JSON.parse(localStorage.getItem("tl.lang")) === "en" || /[?&]lang=en\b/.test(location.search)) document.documentElement.lang = "en"; } catch (e) { /* storage blocked */ }
     })();
   </script>
-  <script src="js/config.js?v=20261213b" defer></script>
-  <script src="js/strings.js?v=20261213b" defer></script>
-  <script src="js/strings-en.js?v=20261213b" defer></script>
-  <script src="js/store.js?v=20261213b" defer></script>
-  <script src="js/stats.js?v=20261213b" defer></script>
-  <script src="js/srs.js?v=20261213b" defer></script>
-  <script src="js/speech.js?v=20261213b" defer></script>
-  <script src="js/content.js?v=20261213b" defer></script>
-  <script src="js/check.js?v=20261213b" defer></script>
-  <script src="js/levels.js?v=20261213b" defer></script>
-  <script src="js/app.js?v=20261213b" defer></script>
-  <script src="js/ui.js?v=20261213b" defer></script>
-  <script src="js/vocab.js?v=20261213b" defer></script>
-  <script src="js/lesson.js?v=20261213b" defer></script>
-  <script src="js/placement.js?v=20261213b" defer></script>
-  <script src="js/progress.js?v=20261213b" defer></script>
-  <script src="js/home.js?v=20261213b" defer></script>
+  <script src="js/config.js?v=20261217l" defer></script>
+  <script src="js/strings.js?v=20261217l" defer></script>
+  <script src="js/strings-en.js?v=20261217l" defer></script>
+  <script src="js/store.js?v=20261217l" defer></script>
+  <script src="js/stats.js?v=20261217l" defer></script>
+  <script src="js/srs.js?v=20261217l" defer></script>
+  <script src="js/speech.js?v=20261217l" defer></script>
+  <script src="js/content.js?v=20261217l" defer></script>
+  <script src="js/check.js?v=20261217l" defer></script>
+  <script src="js/levels.js?v=20261217l" defer></script>
+  <script src="js/app.js?v=20261217l" defer></script>
+  <script src="js/ui.js?v=20261217l" defer></script>
+  <script src="js/vocab.js?v=20261217l" defer></script>
+  <script src="js/lesson.js?v=20261217l" defer></script>
+  <script src="js/placement.js?v=20261217l" defer></script>
+  <script src="js/progress.js?v=20261217l" defer></script>
+  <script src="js/home.js?v=20261217l" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-t="a11y.skip"></a>
@@ -78,6 +78,7 @@
             <li><a class="drop-link nav-item" href="#login" data-route-link="login"><span class="nav-ic" data-icon="login"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.login"></span></span><span class="nav-desc" data-t="nav.desc.login"></span></span></a></li>
             <li><a class="drop-link nav-item" href="#exam" data-route-link="exam"><span class="nav-ic" data-icon="exam"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.exam"></span></span><span class="nav-desc" data-t="nav.desc.exam"></span></span></a></li>
             <li><a class="drop-link nav-item" href="#staff" data-route-link="staff"><span class="nav-ic" data-icon="staff"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.staff"></span></span><span class="nav-desc" data-t="nav.desc.staff"></span></span></a></li>
+            <li><a class="drop-link nav-item" href="#verify" data-route-link="verify"><span class="nav-ic" data-icon="verify"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.verify"></span></span><span class="nav-desc" data-t="nav.desc.verify"></span></span></a></li>
             <li><a class="drop-link nav-item" href="docs/manual/exam-manual.pdf" data-t-href="nav.manualHref" target="_blank" rel="noopener"><span class="nav-ic" data-icon="manual"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.manual"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-desc" data-t="nav.desc.manual"></span></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
           </ul>
         </div>
@@ -113,6 +114,7 @@
         <li><a class="more-link nav-item" href="#login" data-route-link="login"><span class="nav-ic" data-icon="login"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.login"></span></span><span class="nav-desc" data-t="nav.desc.login"></span></span></a></li>
         <li><a class="more-link nav-item" href="#exam" data-route-link="exam"><span class="nav-ic" data-icon="exam"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.exam"></span></span><span class="nav-desc" data-t="nav.desc.exam"></span></span></a></li>
         <li><a class="more-link nav-item" href="#staff" data-route-link="staff"><span class="nav-ic" data-icon="staff"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.staff"></span></span><span class="nav-desc" data-t="nav.desc.staff"></span></span></a></li>
+        <li><a class="more-link nav-item" href="#verify" data-route-link="verify"><span class="nav-ic" data-icon="verify"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.verify"></span></span><span class="nav-desc" data-t="nav.desc.verify"></span></span></a></li>
         <li><a class="more-link nav-item" href="docs/manual/exam-manual.pdf" data-t-href="nav.manualHref" target="_blank" rel="noopener"><span class="nav-ic" data-icon="manual"></span><span class="nav-txt"><span class="nav-name"><span data-t="nav.manual"></span> <svg class="ic-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-desc" data-t="nav.desc.manual"></span></span><span class="sr-only" data-t="a11y.newTab"></span></a></li>
       </ul>
       <p class="more-head"><span class="nav-ic-sm" data-icon="g-help"></span><span data-t="nav.group.help"></span></p>
@@ -214,6 +216,13 @@
     <section class="panel" id="page-staff" data-route="staff" data-title="nav.staff" hidden>
       <h1 data-t="staff.title"></h1>
       <div id="staff-root"></div>
+    </section>
+
+    <!-- ===== Certificate check: anyone, no sign-in (owner 2026-12-17) ===== -->
+    <section class="panel" id="page-verify" data-route="verify" data-title="nav.verify" hidden>
+      <h1 data-t="verify.title"></h1>
+      <p class="lead" data-t="verify.lead"></p>
+      <div id="verify-root"></div>
     </section>
 
     <!-- ===== Lessons (Phase 3) ===== -->
@@ -365,11 +374,11 @@
       <h2 class="privacy-part" id="privacy-exam" data-t="privacy.partExam"></h2>
       <p class="muted" data-t="privacy.partExamLead"></p>
       <h3 data-t="privacy.e1h"></h3><p data-t="privacy.e1"></p>
-      <h3 data-t="privacy.e2h"></h3><ul><li data-t="privacy.e2a"></li><li data-t="privacy.e2b"></li><li data-t="privacy.e2c"></li><li data-t="privacy.e2d"></li></ul>
+      <h3 data-t="privacy.e2h"></h3><ul><li data-t="privacy.e2a"></li><li data-t="privacy.e2b"></li><li data-t="privacy.e2c"></li><li data-t="privacy.e2d"></li><li data-t="privacy.e2e"></li></ul>
       <h3 data-t="privacy.e3h"></h3><p data-t="privacy.e3"></p>
       <h3 data-t="privacy.e4h"></h3><p data-t="privacy.e4"></p>
       <h3 data-t="privacy.e5h"></h3><p data-t="privacy.e5"></p>
-      <h3 data-t="privacy.e6h"></h3><p data-t="privacy.e6a"></p><p data-t="privacy.e6b"></p>
+      <h3 data-t="privacy.e6h"></h3><p data-t="privacy.e6a"></p><p data-t="privacy.e6b"></p><p data-t="privacy.e6c"></p>
       <h3 data-t="privacy.e7h"></h3><p data-t="privacy.e7"></p>
       <h2 class="privacy-part" id="privacy-general" data-t="privacy.partAll"></h2>
       <h3 data-t="privacy.g1h"></h3><p data-t="privacy.g1"></p>

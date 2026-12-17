@@ -217,7 +217,7 @@ check("self-register and start", () => {
   assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(r.data.code), "personal code");
   assert(r.data.code !== code);
   const me = s.call("candidates", { courseId: s.courseId }, s.admin).data.find(p => p.email === "new@example.com");
-  eq(me.name, "ผู้สอบ ใหม่"); eq(me.source, "shared"); eq(me.confirmed, false); eq(me.org, "สโมสร");
+  eq(me.name, "ผู้สอบ ใหม่"); eq(me.source, "shared"); eq(me.confirmed, true, "shared code = examinee at once (owner 2026-12-13)"); eq(me.org, "สโมสร");
   const e = s.call("enter", { code: r.data.code }).data;
   eq(e.candidate.name, "ผู้สอบ ใหม่");
   assert(s.call("start", { code: r.data.code, examId: s.examId }).ok, "starts at once");

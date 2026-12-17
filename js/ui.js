@@ -29,6 +29,7 @@
     "g-learn": "M2.5 9L12 4.5 21.5 9 12 13.5zM6.5 11v4.5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V11M21.5 9v5.5",
     "g-exam": "M9 3.5h6v3H9zM9 5H6.5a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H15M8.5 13.5l2.5 2.5 4.5-4.5",
     "g-help": CIRCLE + "M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2 1-1.2 1.8v.5M12 17.2v.1",
+    fold: "M11 6l-6 6 6 6M18 6l-6 6 6 6",
     /* learning */
     lessons: "M3 5.5c2.8-1 6-1 9 1 3-2 6.2-2 9-1V19c-2.8-1-6-1-9 1-3-2-6.2-2-9-1zM12 6.5V20",
     vocab: "M8 3.5h10.5A1.5 1.5 0 0 1 20 5v12M4 8.5A1.5 1.5 0 0 1 5.5 7h9A1.5 1.5 0 0 1 16 8.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 19.5zM7.3 17.5l2.7-7 2.7 7M8.3 15h3.4",
@@ -38,6 +39,7 @@
     login: "M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H3.5",
     exam: "M6 3.5h8l5 5v11A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-14.5A1.5 1.5 0 0 1 6 3.5zM14 3.5v5h5M8.5 13.5l2 2 4-4M8.5 18h6",
     staff: "M12 3l7.5 3v5.5c0 4.5-3.2 7.9-7.5 9.5-4.3-1.6-7.5-5-7.5-9.5V6zM8.8 12l2.2 2.2 4.2-4.4",
+    verify: "M12 3l2.3 1.7 2.9-.1.9 2.7 2.3 1.7-.9 2.7.9 2.7-2.3 1.7-.9 2.7-2.9-.1L12 21l-2.3-1.7-2.9.1-.9-2.7L3.6 15l.9-2.7-.9-2.7 2.3-1.7.9-2.7 2.9.1zM8.8 12l2.2 2.2 4.2-4.4",
     manual: "M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 21H19v-3M9 7h6M9 10.5h4",
     /* help */
     settings: "M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1M15 4.5v4M9 10v4M17 15.5v4",
@@ -53,7 +55,11 @@
     pending: CIRCLE + "M12 7v5l3.5 2",
     profile: "M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5zM9 12.5a2 2 0 1 0 0-4a2 2 0 1 0 0 4zM5.8 16c.5-1.4 1.7-2.2 3.2-2.2s2.7.8 3.2 2.2M15 10h3M15 13.5h3",
     password: "M8 15.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7zM11.5 12H21M18 12v3M21 12v2",
-    logout: "M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"
+    logout: "M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9",
+    /* feedback marks (owner 2026-12-17: small animated icons; the line draws itself, see .mark-ic in style.css) */
+    ok: "M5 12.5l4.5 4.5L19 7.5",
+    no: "M7 7l10 10M17 7L7 17",
+    flame: "M12 21c-3.6 0-6-2.4-6-5.6 0-2.8 1.8-4.6 3.2-6.2.3 1.6 1.1 2.6 2.2 3 0-3 1.2-5.6 3.6-8.2.4 2.6 1.4 4.2 2.6 5.8 1 1.4 1.4 2.8 1.4 4.6 0 3.6-2.6 6.6-7 6.6z"
   };
   function icon(name) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -64,6 +70,13 @@
     svg.appendChild(p);
     return svg;
   }
+  /* ✓ / ✗ in front of feedback; the path has pathLength 1 so CSS can draw it (off under reduced motion) */
+  function markIcon(ok) {
+    var s = icon(ok ? "ok" : "no"); s.firstChild.setAttribute("pathLength", "1");
+    return h("span", { class: "mark-ic " + (ok ? "is-ok" : "is-no"), "aria-hidden": "true" }, [s]);
+  }
+  /* "right n in a row" badge with a small flame */
+  function streak(text) { return h("span", { class: "streak" }, [h("span", { class: "streak-ic", "aria-hidden": "true" }, [icon("flame")]), h("span", { text: text })]); }
   /* an icon tile for a menu item (<span class="nav-ic">) */
   function navIcon(name, cls) { return h("span", { class: cls || "nav-ic", "aria-hidden": "true" }, [icon(name)]); }
   /* fill every <span data-icon="name"> that is still empty (the menus in index.html) */
@@ -98,6 +111,6 @@
   }
   /* the sport a word in a shared aquatics set belongs to */
   function sportTag(w) { return w.sport ? h("span", { class: "word-sport", text: window.App.t("sport." + w.sport) }) : null; }
-  window.UI = { topicChips: topicChips, sportTag: sportTag, h: h, speakBtn: speakBtn, icon: icon, icons: ICONS, navIcon: navIcon, fillIcons: fillIcons, en: en, shuffle: shuffle, clear: clear, copy: copy };
+  window.UI = { topicChips: topicChips, sportTag: sportTag, h: h, speakBtn: speakBtn, icon: icon, icons: ICONS, markIcon: markIcon, streak: streak, navIcon: navIcon, fillIcons: fillIcons, en: en, shuffle: shuffle, clear: clear, copy: copy };
   fillIcons(document);   // app.js starts before this file loads, so the menus in index.html get their icons here
 })();

@@ -99,6 +99,7 @@ function load(opts) {
   File.prototype = {
     getId() { return this.id; }, getName() { return this.name; }, getSize() { return this.size; }, getMimeType() { return this.type; },
     setTrashed(v) { this.trashed = v; }, isTrashed() { return this.trashed; },
+    getBlob() { const f = this; return { getBytes: () => f.bytes, getContentType: () => f.type, getName: () => f.name }; },
     setSharing(a) { if (drive.blockSharing) throw new Error("policy"); this.sharing = a; }
   };
 

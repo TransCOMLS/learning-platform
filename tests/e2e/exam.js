@@ -93,6 +93,29 @@ check("code link prefills and enters", async () => {
   await t.ctx.close();
 });
 
+check("code box adds the dashes, flags O I L 0 1 and a Thai keyboard, and enters with a code typed without dashes", async () => {
+  const t = await newPage();
+  await t.page.goto(srv.url + "#exam");
+  await t.page.waitForSelector("#exam-code");
+  await t.page.type("#exam-code", "ab2o");
+  eq(await t.page.inputValue("#exam-code"), "AB2O");
+  assert(/O/.test(await t.page.textContent("#exam-code-warn")), "names the letter no code uses");
+  await t.page.click("#exam-enter");
+  eq((await state(t.page)).view, "code", "not sent while the code has a letter no code uses");
+  await t.page.fill("#exam-code", "");
+  await t.page.type("#exam-code", "ฟิ");
+  assert(/ภาษาอังกฤษ/.test(await t.page.textContent("#exam-code-warn")), "asks to switch the keyboard");
+  eq(await t.page.inputValue("#exam-code"), "");
+  await t.page.fill("#exam-code", "");
+  await t.page.type("#exam-code", t.code.replace("-", "").toLowerCase());
+  eq(await t.page.inputValue("#exam-code"), t.code, "dash added, upper case");
+  eq(await t.page.textContent("#exam-code-warn"), "", "no warning for a good code");
+  await t.page.click("#exam-enter");
+  await t.page.waitForSelector(".exam-card");
+  eq(t.page.errors.filter(e => !/status of 200|Failed to load/.test(e)), []);
+  await t.ctx.close();
+});
+
 check("bad code shows message", async () => {
   const t = await newPage();
   await t.page.goto(srv.url + "#exam");
@@ -467,7 +490,7 @@ check("shared code: name + email → personal code shown, then the exam starts; 
   await layout(t.page, "shared list");
   await begin(t.page);
   const row = t.s.g.ctx.table_("Candidates").rows().find(r => r.email === "walkin@example.com");
-  eq(row.source, "shared"); eq(row.confirmed, false);
+  eq(row.source, "shared"); eq(row.confirmed, true);
   eq(t.s.g.ctx.table_("Attempts").rows()[0].candidateId, row.id);
   // someone tries the same email again
   await t.page.goto(srv.url + "?code=" + shared + "#exam");
@@ -696,6 +719,81 @@ check("submit: after three failed tries the cross shows and the paper stays", as
   await t.ctx.close();
 });
 
+/* exam page uses the screen (owner 2026-12-17, approved mockup): PC side panel; phone top bar + number sheet; mark a question */
+check("PC: side panel holds timer, saved state, progress, numbers by part and send; marks survive a reload", async () => {
+  const t = await newPage({ width: 1366, height: 900 });
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  assert(await page.isVisible("#exam-side"), "side panel");
+  eq(await page.evaluate(() => getComputedStyle(document.getElementById("exam-side")).position), "sticky");
+  for (const sel of ["#exam-timer", "#exam-save", "#exam-progress", "#exam-nav", "#exam-send"]) {
+    eq(await page.evaluate(s => !!document.querySelector("#exam-side " + s), sel), true, sel + " inside the side panel");
+  }
+  assert(!(await page.isVisible("#exam-sheet-btn")), "no sheet button on PC");
+  eq(await page.locator("#exam-nav .exam-nav-part").count(), 2, "numbers grouped by part");
+  eq(await page.locator("#exam-nav .exam-nav-part").nth(1).locator(".exam-nav-btn").count(), 3);
+  assert((await page.textContent("#exam-progress")).includes("0 / 6"), "nothing answered");
+  await page.check(`input[name="q-${q.q1}"][value="a"]`);
+  assert((await page.textContent("#exam-progress")).includes("1 / 6"), "one answered");
+  const w = await page.evaluate(() => document.querySelector("#exam-progress .exam-prog-fill").style.width);
+  assert(/^16\.6/.test(w), "bar width " + w);
+  const flag = page.locator(`#qbox-${q.q2} .exam-flag-btn`);
+  eq(await flag.getAttribute("aria-pressed"), "false");
+  await flag.click();
+  eq(await flag.getAttribute("aria-pressed"), "true");
+  assert(await page.locator(`#exam-nav [data-q="${q.q2}"]`).evaluate(b => b.classList.contains("is-flag")), "number marked");
+  assert(/ทำเครื่องหมาย/.test(await page.locator(`#exam-nav [data-q="${q.q2}"]`).getAttribute("aria-label")), "label says marked");
+  await page.locator(`#exam-nav [data-q="${q.q5}"]`).click();
+  eq(await page.evaluate(() => window.Exam._state().section), 1, "number goes to its part");
+  assert(await page.locator(`#exam-nav [data-q="${q.q5}"]`).evaluate(b => b.classList.contains("is-here")), "current number");
+  assert(await page.locator(`#qbox-${q.q5}`).evaluate(b => b.classList.contains("is-cur")), "current card");
+  await waitSaved(page);
+  await page.reload();
+  await view(page, "list");
+  await page.click(".exam-card [data-start]");
+  await view(page, "take");
+  assert(await page.locator(`#exam-nav [data-q="${q.q2}"]`).evaluate(b => b.classList.contains("is-flag")), "mark kept after reload");
+  await page.click("#exam-send");
+  await page.waitForSelector("#confirm-dialog[open]");
+  const text = await page.textContent("#confirm-dialog");
+  assert(/ทำเครื่องหมายไว้.*2/.test(text), "confirm lists the marked question: " + text);
+  await page.click("#confirm-cancel");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("phone: top bar with timer and count, the number sheet, fixed part buttons, no tab bar while taking", async () => {
+  const t = await newPage({ width: 390, height: 800 });
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  assert(await page.isVisible("#exam-timer"), "timer");
+  assert(await page.isVisible("#exam-sheet-btn"), "number button");
+  assert(!(await page.isVisible("#exam-nav")), "numbers folded away");
+  assert(!(await page.isVisible(".bottom-nav")), "tab bar hidden");
+  eq(await page.evaluate(() => getComputedStyle(document.querySelector(".exam-steps")).position), "fixed");
+  assert(/1\b/.test(await page.textContent("#exam-sheet-btn")), "shows question 1");
+  await page.check(`input[name="q-${q.q1}"][value="a"]`);
+  assert((await page.textContent(".exam-status")).includes("1/6") || (await page.textContent(".exam-status")).includes("1 / 6"), "count");
+  await page.click("#exam-sheet-btn");
+  eq(await page.getAttribute("#exam-sheet-btn", "aria-expanded"), "true");
+  assert(await page.isVisible("#exam-nav"), "sheet open");
+  await page.keyboard.press("Escape");
+  eq(await page.getAttribute("#exam-sheet-btn", "aria-expanded"), "false");
+  assert(!(await page.isVisible("#exam-nav")), "Escape closes");
+  await page.click("#exam-sheet-btn");
+  await page.locator(`#exam-nav [data-q="${q.q5}"]`).click();
+  assert(!(await page.isVisible("#exam-nav")), "choosing closes the sheet");
+  eq(await page.evaluate(() => window.Exam._state().section), 1);
+  assert(/5\b/.test(await page.textContent("#exam-sheet-btn")), "shows question 5");
+  await page.goto(srv.url + "#home");
+  await page.waitForFunction(() => !document.body.classList.contains("exam-taking"));
+  assert(await page.isVisible(".bottom-nav"), "tab bar back on other pages");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
@@ -761,12 +859,14 @@ check("first visit by code: the account step is required, then the list; later t
   await page.waitForFunction(() => window.Exam._state().view === "list");
   assert(await page.evaluate(() => !!localStorage.getItem("tl.staffToken")), "signed in");
   assert(t.s.call("login", { email: "p0@example.com", password: "exam pass 123" }).ok, "password works");
-  // a later visit without the code: the session lobby
+  // a later visit without the code: the examinee dashboard (owner 2026-12-17), the open exam on top
   await page.goto(srv.url + "#exam");
   await page.reload();
-  await view(page, "list");
-  assert((await page.textContent("#exam-root")).includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา"), "course shown");
-  await begin(page);
+  await view(page, "dash");
+  assert((await page.textContent("#xd-now")).includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา"), "course shown");
+  await page.click("#xd-start");
+  if ((await state(page)).view === "notice") await page.click("#exam-begin");
+  await view(page, "take");
   eq(page.errors, []);
   await t.ctx.close();
 });
@@ -801,8 +901,9 @@ check("session lobby: two courses, each with its exams under its name; starting 
   s.call("addCandidates", { courseId: c2.id, rows: [{ name: "สมชาย ใจดี", email: "p0@example.com" }] }, t.admin);
   const tok = s.call("login", { email: "p0@example.com", password: "account pass 0" }).data.token;
   await page.addInitScript(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), tok);
-  await page.goto(srv.url + "#exam");
-  await view(page, "list");
+  await page.goto(srv.url + "#exam/exams");
+  await view(page, "dash");
+  eq((await state(page)).tab, "exams");
   eq(await page.locator(".exam-group").count(), 2, "two courses");
   eq(await page.locator(".exam-card").count(), 2, "one exam each");
   assert((await page.locator(".exam-group").nth(1).textContent()).includes("หลักสูตรที่สอง"));

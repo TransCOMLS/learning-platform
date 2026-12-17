@@ -50,11 +50,20 @@
     var q = today();
     var n = q.due.length + q.fresh.length;
     var srs = Store.get("srs", {}) || {};
-    el.appendChild(h("div", { class: "card today-card" }, [
-      h("h2", { text: t("vocab.today") }),
-      h("p", { class: "today-count", text: n ? t("vocab.todayDue", { due: q.due.length, fresh: q.fresh.length }) : t("vocab.todayDone") }),
-      n ? h("a", { class: "btn btn-primary", href: "#vocab/review", text: t("vocab.start", { n: n }) }) : null,
-      h("p", { class: "hint", text: t("vocab.todayHint") })
+    /* PC (≥1024, owner 2026-12-17, roadmap item 12): today card and word counts side by side (.vocab-top); the counts
+       (#vocab-stats) show only there. Sets are 2 columns (3 from 1440); the open set spans the row and lists its words. */
+    var total = 0, known = 0, learning = 0;
+    allWords().forEach(function (w) { total++; var st = srs[w.gid]; if (SRS.remembered(st)) known++; else if (st) learning++; });
+    el.appendChild(h("div", { class: "vocab-top" }, [
+      h("div", { class: "card today-card" }, [
+        h("div", { class: "today-info" }, [
+          h("h2", { text: t("vocab.today") }),
+          h("p", { class: "today-count", text: n ? t("vocab.todayDue", { due: q.due.length, fresh: q.fresh.length }) : t("vocab.todayDone") }),
+          h("p", { class: "hint", text: t("vocab.todayHint") })]),
+        n ? h("a", { class: "btn btn-primary", href: "#vocab/review", text: t("vocab.start", { n: n }) }) : null
+      ]),
+      h("div", { class: "card vocab-stats", id: "vocab-stats", role: "group", "aria-label": t("vocab.statsLabel") }, [
+        stat(known, "vocab.statKnown", "is-known"), stat(learning, "vocab.statLearning", "is-learning"), stat(total - known - learning, "vocab.statNew", "is-new")])
     ]));
     el.appendChild(h("h2", { class: "section-title", text: t("vocab.sets") }));
     /* owner 2026-12-03: sets start folded so the page stays short; tapping one opens it and folds the one open before */
@@ -70,6 +79,11 @@
         en(s.titleEn, "set-title-en"),
         h("p", { class: "set-meta", text: t("vocab.setRemembered", { a: rem, b: s.words.length }) }),
         h("div", { class: "bar", role: "presentation" }, [h("span", { style: "width:" + pct + "%" })]),
+        h("ul", { class: "set-words", lang: "en" }, s.words.map(function (w) {
+          var ok = SRS.remembered(srs[w.gid]);
+          return h("li", { class: "set-word" + (ok ? " is-known" : "") }, [h("span", { class: "set-word-en", text: (ok ? "✓ " : "") + w.en }),
+            h("span", { class: "set-word-th", lang: "th", text: w.th })]);
+        })),
         h("div", { class: "set-actions" }, [
           h("a", { class: "btn btn-outline btn-sm", href: "#vocab/set/" + s.id, text: t("vocab.browse") }),
           h("a", { class: "btn btn-outline btn-sm", href: "#vocab/quiz/" + s.id, text: t("vocab.quiz") })
@@ -83,13 +97,17 @@
           h("span", { class: "set-title", text: s.title }),
           h("span", { class: "set-head-meta", text: t("vocab.setWords", { n: s.words.length }) + (rem ? " · " + t("vocab.setRemembered", { a: rem, b: s.words.length }) : "") })
         ]),
-        h("span", { class: "set-chev", "aria-hidden": "true" })
+        h("span", { class: "set-chev", "aria-hidden": "true" }),
+        h("span", { class: "set-head-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + pct + "%" })])
       ]);
       card.appendChild(head);
       card.appendChild(body);
       grid.appendChild(card);
     });
     el.appendChild(grid);
+  }
+  function stat(n, key, cls) {
+    return h("p", { class: "vstat " + cls }, [h("b", { text: String(n) }), h("span", { text: t(key) })]);
   }
   var openSet = null;   /* the set card shown in full on the overview (only one at a time) */
   function toggleSet(grid, id) {
@@ -183,7 +201,7 @@
     el.appendChild(backLink());
     el.appendChild(h("div", { class: "session-top" }, [
       h("span", { text: t("review.count", { i: session.i + 1, n: session.queue.length }) }),
-      session.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: session.streak }) }) : null,
+      session.streak >= 2 ? UI.streak(t("lessons.streak", { n: session.streak })) : null,
       isNew ? h("span", { class: "chip chip-new", text: t("review.new") }) : null
     ]));
     el.appendChild(h("div", { class: "bar", role: "presentation" }, [h("span", { style: "width:" + Math.round(session.i / session.queue.length * 100) + "%" })]));
@@ -215,8 +233,8 @@
       var ok = q.chosen === q.w;
       var when = q.next.minutes ? t("review.min", { n: q.next.minutes }) : t("review.day", { n: q.next.days });
       card.appendChild(h("div", { class: "feedback " + (ok ? "is-right" : "is-wrong") + (q.fresh ? " is-fresh" : ""), role: "status", tabindex: "-1", id: "review-feedback" }, [
-        h("p", { class: "feedback-title" }, [(ok ? "✓ " : "✗ ") + t(ok ? "quiz.right" : "quiz.wrong"),
-          ok && session.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: session.streak }) }) : null]),
+        h("p", { class: "feedback-title" }, [UI.markIcon(ok), t(ok ? "quiz.right" : "quiz.wrong"),
+          ok && session.streak >= 2 ? UI.streak(t("lessons.streak", { n: session.streak })) : null]),
         ok ? null : h("p", { class: "feedback-answer", text: t("quiz.answerWas", { answer: optionText(reviewOpt(q), q.w) }) }),
         h("ul", { class: "why" }, explain(reviewOpt(q), q.chosen).map(function (line) { return h("li", { text: line }); })),
         h("div", { class: "review-word" }, [h("p", {}, [en(w.ex), " ", speakBtn(w.ex)]), h("p", { class: "muted", text: w.exTh })]),
@@ -349,7 +367,7 @@
     if (quiz.answered) {
       var ok = q.chosen === q.w;
       card.appendChild(h("div", { class: "feedback " + (ok ? "is-right" : "is-wrong"), role: "status", tabindex: "-1", id: "quiz-feedback" }, [
-        h("p", { class: "feedback-title", text: (ok ? "✓ " : "✗ ") + t(ok ? "quiz.right" : "quiz.wrong") }),
+        h("p", { class: "feedback-title" }, [UI.markIcon(ok), t(ok ? "quiz.right" : "quiz.wrong")]),
         ok ? null : h("p", { class: "feedback-answer", text: t("quiz.answerWas", { answer: optionText(q, q.w) }) }),
         h("ul", { class: "why" }, explain(q, q.chosen).map(function (line) { return h("li", { text: line }); }))
       ]));

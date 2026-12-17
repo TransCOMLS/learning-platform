@@ -251,16 +251,27 @@
      Refreshes every 15 s while the page is visible; stops while hidden or once the tab is left. */
   var R = window.StaffResults = Object.assign({ liveMs: 15000 }, window.StaffResults || {}, { bins: bins, _liveCalls: 0 });
 
+  /* roadmap item 10: tiles (to watch / taking / submitted / not started), search + filter chips, one card per person with a
+     48 px ring of answered questions. "To watch" = taking the exam and left the exam page WATCH_LEAVES times or more.
+     Uses only what `live` already returns (no Code.gs change). */
+  var WATCH_LEAVES = 2, LOW_MS = 5 * 60000;
   function liveTab(box, full) {
     var Api = window.ExamApi, S = window.Staff.h, h = UI.h, t = App.t;
     var msg = S.slot(), counts = h("p", { id: "live-counts", class: "exam-meta" }), list = h("div", { id: "live-list", "aria-live": "polite" });
-    var when = h("p", { class: "hint", id: "live-when" }), timer = null, busy = false;
+    var when = h("span", { id: "live-when" }), timer = null, busy = false, last = null, filter = "all";
     var again = S.btn(t("staff.live.refresh"), { id: "live-refresh" }, "btn-outline btn-sm");
     again.addEventListener("click", function () { load(); });
-    box.appendChild(h("p", { class: "hint", text: t("staff.live.hint") }));
-    box.appendChild(h("div", { class: "staff-row-end" }, [when, again]));
-    box.appendChild(msg); box.appendChild(counts); box.appendChild(list);
+    var tiles = h("div", { class: "dash-stats live-stats" });
+    var search = h("input", { id: "live-search", class: "exam-input", type: "search", autocomplete: "off", placeholder: t("staff.live.searchHint") });
+    var searchLab = h("label", { for: "live-search", class: "sr-only", text: t("staff.live.search") });
+    var filterBar = h("div", { id: "live-filter", class: "staff-filter", role: "group", "aria-label": t("staff.cand.filterLabel") });
+    var noMatch = h("p", { id: "live-nomatch", class: "muted", hidden: true, text: t("staff.cand.nomatch") });
+    box.appendChild(h("div", { class: "live-upd" }, [h("span", { class: "live-dot", "aria-hidden": "true" }), when, h("span", { class: "hint", text: t("staff.live.hint") }), again]));
+    box.appendChild(msg); box.appendChild(tiles); box.appendChild(counts);
+    box.appendChild(h("div", { class: "staff-cand-tools live-tools" }, [h("div", { class: "staff-field" }, [searchLab, search]), filterBar]));
+    box.appendChild(list); box.appendChild(noMatch);
     list.appendChild(h("p", { class: "hint", text: t("exam.loading") }));
+    search.addEventListener("input", applyFilter);
 
     function stop() { if (timer) { clearTimeout(timer); timer = null; } }
     function plan() { stop(); if (!document.hidden && box.isConnected) timer = setTimeout(load, R.liveMs); }
@@ -278,31 +289,77 @@
       Api.call("live", { examId: full.exam.id }).then(function (r) { busy = false; S.clear(msg); draw(r); plan(); },
         function (e) { busy = false; S.fail(msg, e); plan(); });
     }
-    function stateText(p) {
-      if (p.state === "in_progress") return t("staff.live.doing");
-      if (p.state === "submitted") return t("staff.live.done");
-      return t("staff.live.notStarted");
+    function kind(p) {
+      if (p.state === "in_progress") return (p.leaves || 0) >= WATCH_LEAVES ? "watch" : "doing";
+      return p.state === "submitted" ? "done" : "none";
     }
+    var FILTERS = {
+      all: function () { return true; },
+      watch: function (p) { return kind(p) === "watch"; },
+      doing: function (p) { return p.state === "in_progress"; },
+      none: function (p) { return kind(p) === "none"; },
+      done: function (p) { return kind(p) === "done"; }
+    };
+    function drawFilters(people) {
+      S.clear(filterBar);
+      Object.keys(FILTERS).forEach(function (k) {
+        var n = people.filter(FILTERS[k]).length;
+        if (k === "watch" && !n && filter !== "watch") return;
+        filterBar.appendChild(h("button", { type: "button", class: "staff-filter-chip", "data-filter": k, "aria-pressed": filter === k ? "true" : "false",
+          text: t("staff.live.f." + k, { n: n }), onclick: function () { filter = k; drawFilters(people); applyFilter(); } }));
+      });
+    }
+    function applyFilter() {
+      if (!last) return;
+      var q = search.value.trim().toLowerCase(), shown = 0;
+      last.forEach(function (p) {
+        var li = list.querySelector('[data-cand="' + p.candidateId + '"]');
+        if (!li) return;
+        var ok = FILTERS[filter](p) && (!q || [p.name, p.org].some(function (v) { return String(v || "").toLowerCase().indexOf(q) >= 0; }));
+        li.hidden = !ok; if (ok) shown++;
+      });
+      noMatch.hidden = !last.length || shown > 0;
+    }
+    function tile(id, n, label, cls) {
+      return h("div", { class: "dash-stat live-stat " + cls }, [h("span", { class: "dash-stat-n", id: "live-n-" + id, text: String(n) }), h("span", { class: "dash-stat-label", text: t(label) })]);
+    }
+    function stateText(k) { return t(k === "doing" || k === "watch" ? "staff.live.doing" : k === "done" ? "staff.live.done" : "staff.live.notStarted"); }
     function draw(r) {
-      var c = r.counts;
+      var c = r.counts, people = r.people.slice();
+      var by = { watch: 0, doing: 0, none: 0, done: 0 };
+      people.forEach(function (p) { by[kind(p)]++; });
+      S.clear(tiles);
+      [tile("watch", by.watch, "staff.live.watch", "is-watch"), tile("doing", c.inProgress, "staff.live.doing", "is-doing"),
+        tile("done", c.submitted, "staff.live.done", "is-done"), tile("none", c.notStarted, "staff.live.notStarted", "is-none")].forEach(function (x) { tiles.appendChild(x); });
       counts.textContent = t("staff.live.counts", { doing: c.inProgress, done: c.submitted, none: c.notStarted, all: c.invited });
       when.textContent = t("staff.live.at", { time: new Date().toLocaleTimeString(App.locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
       S.clear(list);
-      if (!r.people.length) { list.appendChild(h("p", { class: "staff-empty", text: t("staff.live.none") })); return; }
-      var order = { in_progress: 0, "": 1, submitted: 2 };
-      var people = r.people.slice().sort(function (a, b) { return order[a.state] - order[b.state] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+      last = people;
+      drawFilters(people);
+      if (!people.length) { list.appendChild(h("p", { class: "staff-empty", text: t("staff.live.none") })); noMatch.hidden = true; return; }
+      var order = { watch: 0, doing: 1, none: 2, done: 3 };
+      people.sort(function (a, b) { return order[kind(a)] - order[kind(b)] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
       list.appendChild(h("ul", { class: "live-list" }, people.map(function (p) {
+        var k = kind(p), pct = p.total ? Math.round(p.answered * 100 / p.total) : 0;
         var bits = [t("staff.live.answered", { n: p.answered, total: p.total })];
-        if (p.remainingMs !== null) bits.push(t("staff.live.left", { min: Math.ceil(p.remainingMs / 60000) }));
-        if (p.leaves) bits.push(t("staff.live.leaves", { n: p.leaves }));
-        var pct = p.total ? Math.round(p.answered * 100 / p.total) : 0;
-        return h("li", { class: "live-row card live-" + (p.state || "none"), "data-cand": p.candidateId }, [
-          h("div", { class: "live-top" }, [h("strong", { text: p.name }), h("span", { class: "chip" + (p.state === "in_progress" ? " chip-new" : ""), text: stateText(p) })]),
-          p.org ? h("span", { class: "staff-sub", text: p.org }) : null,
-          h("div", { class: "report-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + pct + "%" })]),
-          h("span", { class: "staff-sub", text: bits.join(" · ") })
+        if (p.state === "in_progress" && p.remainingMs !== null) bits.push(t("staff.live.left", { min: Math.ceil(p.remainingMs / 60000) }));
+        var flags = [];
+        if (k === "done") flags.push(h("span", { class: "chip staff-chip-open", text: stateText(k) }));
+        if (p.leaves) flags.push(h("span", { class: "chip " + (k === "watch" ? "live-chip-err" : "live-chip-warn"), text: t("staff.live.leaves", { n: p.leaves }) }));
+        if (p.state === "in_progress" && p.remainingMs !== null && p.remainingMs <= LOW_MS && p.answered < p.total)
+          flags.push(h("span", { class: "chip live-chip-warn", text: t("staff.live.low", { n: p.total - p.answered }) }));
+        return h("li", { class: "live-row card is-" + k + " live-" + (p.state || "none"), "data-cand": p.candidateId }, [
+          h("div", { class: "live-ring", style: "--p:" + pct, role: "img", "aria-label": t("staff.live.ring", { n: p.answered, total: p.total }) }, [h("b", { text: String(p.answered) })]),
+          h("div", { class: "live-body" }, [
+            h("div", { class: "live-top" }, [h("strong", { class: "live-name", title: p.name, text: p.name }),
+              k === "done" ? null : h("span", { class: "chip" + (k === "none" ? " live-chip-mute" : ""), text: stateText(k) })]),
+            p.org ? h("span", { class: "live-org", title: p.org, text: p.org }) : null,
+            h("span", { class: "live-meta", text: bits.join(" · ") })
+          ]),
+          flags.length ? h("div", { class: "live-flags" }, flags) : null
         ]);
       })));
+      applyFilter();
     }
     load();
   }
@@ -333,6 +390,7 @@
     function draw(r) {
       S.clear(body);
       var c = r.counts, st = r.stats;
+      if (window.StaffCerts) window.StaffCerts.announce(body, r, full.exam.id, full.exam.courseId);
       body.appendChild(h("div", { id: "report-summary", class: "report-stats" }, [
         stat(t("staff.rep.invited"), c.invited), stat(t("staff.rep.started"), c.started), stat(t("staff.rep.submitted"), c.submitted),
         stat(t("staff.rep.pending", { n: c.pending }), c.pending),

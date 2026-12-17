@@ -80,7 +80,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
   (vocab and lessons also show when `checked`; the placement test only when `reviewed`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
-- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), `#vocab/set/<id>` word list,
+- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), on ≥1024px (item 12) `.vocab-top` = today card + `#vocab-stats` (`.vstat.is-known|is-learning|is-new`: remembered / learning / not started over every word), sets 2 a row (3 at 1440), the open set spans the row and lists its words `.set-words` (`.set-word.is-known` ✓), closed sets show `.set-head-bar`; `#vocab/set/<id>` word list,
   `#vocab/review` session = multiple choice (owner 2026-12-07; no self-grading): a new word is shown in full once (`.review-learn`,
   `#review-try`), then asked (first time: meaning; later rotating meaning / word / listen — listen only with voices), 4 options
   (`.option[data-key]`, keys 1–4 on PC, Enter/Space goes on), why right/wrong at once (`#review-feedback`) + example; the SRS grade
@@ -91,6 +91,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
   `window.Vocab._quiz()/_session()` for tests.
 - `js/ui.js` — `window.UI` {h (element builder, text only), speakBtn, icon, en, shuffle, clear, copy} shared by vocab/lesson.
+  Animated icons (owner 2026-12-17, idea from a Lucide "icons in motion" page; our own paths, nothing copied): `UI.markIcon(ok)` = `.mark-ic.is-ok|is-no`
+  (✓ / ✗ path with `pathLength=1`, CSS `ic-draw` draws it) in every feedback title and on "task done"; `UI.streak(text)` = `.streak` badge with a
+  `.streak-ic` flame (`ic-flicker` once). Both still under reduced motion. Test: e2e/lessons "animated icons".
 - `js/check.js` — answer checking, pure (`window.Check`, Node): `fill` (case/space/quote/final-punctuation tolerant),
   `order`, `match`, `scramble` (never the answer order).
 - `js/lesson.js` — lessons page (`#lessons-root`): list by level + "next lesson" card (lowest level first, then the learner's
@@ -99,6 +102,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   listen skipped without voices; every
   answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
   `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
+  Wide screens (owner 2026-12-17, roadmap item 12, mockup `review/mockups/learner-wide.html`; phones/tablets unchanged): list = `.next-card`
+  banner (`.next-info` + `.next-side` button) and level heading count `.level-count` (all widths); ≥1024px lesson cards 2 a row, ≥1440px 3 and
+  the lessons/vocab pages grow to 1440 px. Lesson page = `.lesson-layout` [`nav#lesson-toc` (≥1024px: sticky; `a.toc-link` per `.lesson-part`
+  (ids `lsec-<i>`, practice keeps `#practice`), click scrolls without changing the address, `aria-current="location"` = the part at a third of the
+  screen, parts above the furthest reached get `.is-seen` ✓ (all when the lesson is done; nothing stored), `.toc-bar`, `.toc-count`) · `.lesson-main`
+  · `aside#lesson-aside` (≥1440px: goals + `#lesson-vocab` are moved there, moved back below)].
   Interactive parts (owner 2026-12-07: "more interactive and fun"): phrases "guess first" switch (`.guess-toggle` hides every Thai
   meaning, `.reveal-btn` per phrase); grammar = spot the mistake (right sentence hidden until `.fix-btn`); dialogue = chat bubbles
   (first speaker left, others right, email lines full width), "ฟังทั้งบท" `.play-all` (`.needs-speech`, reads lines in turn via
@@ -180,6 +189,17 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   waits `SUBMIT_WAIT` 120 s for the last save and the submit, and on `slow` / `server` / a save still under way (`unsaved`) tries again by
   itself after `RETRY`, up to `SUBMIT_TRIES` 3 (a sent paper answers `done` = sent); ✗ only when offline or every try failed. Client only.
   `ExamApi.call` rejects with the timeout before aborting (an aborted fetch's error used to win → `offline`). `Exam._tune` = shorter waits for tests.
+  Code box (owner 2026-12-17): `Check.code(raw, len, caret)` (pure, js/check.js) upper-cases, adds a dash every 4, keeps O I L 0 1 visible and
+  reports them (`bad`; `#exam-code-warn`, not sent), drops Thai letters and asks to switch the keyboard (`thai`; no Thai→Latin mapping, owner's
+  choice), leaves a pasted link alone. Use it for the future certificate-number box too (len 12).
+  Taking layout (owner 2026-12-17, roadmap item 7, mockup approved): `takeView()` = `.exam-take` (head, `aside#exam-side`, `.exam-main`).
+  PC ≥1024px: sticky side card (timer, `#exam-save`, `#exam-progress` bar "ตอบแล้ว n / m", `#exam-nav` numbers grouped by part
+  `.exam-nav-part`, legend, `#exam-send`); main 860 px. Phone/tablet: sticky `.exam-status` bar (timer, count, `#exam-sheet-btn` "ข้อ n ▾")
+  opens the bottom sheet `#exam-sheet` (numbers + legend + send; Escape / backdrop / a number closes it), part buttons `.exam-steps`
+  fixed at the bottom, bottom tab bar hidden (`body.exam-taking`). Current question `.is-cur` / nav `.is-here` follows focus and scroll
+  (`curLock` 600 ms after a jump). "Mark to come back" `.exam-flag-btn` (aria-pressed) → nav `.is-flag`; saved per attempt in Store
+  `examFlags` {attemptId, ids}, listed in the submit confirm, cleared when finished. Kept ids: `#exam-timer`, `#exam-nav`, `#exam-next`,
+  `#exam-prev`, `#exam-submit`, `qbox-*` (manual-shots).
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
@@ -243,8 +263,24 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   ≥1024px a sticky 260 px sidebar and the staff panel is full width (no 820 px cap), below that the same grouped list folds behind `#dash-menu-btn` (owner 2026-12-11: the chip row was hard to use on phones; shows "เมนู" + the current page `#dash-menu-current`, `aria-expanded`, `.dash-side.is-open`; Escape or choosing a page folds it).
   Overview link has no group title. Course / exam names follow the page language: staff.js `nm(o, base)` / `nmOther` (the other
   language shown small under it), staff-results.js `loc()`. Person cards list email / role / status on their own lines (`personLines`,
-  `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Code.gs `me.pending`
+  `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Wide screens (owner 2026-12-17, roadmap item 8, mockup `review/mockups/dashboard-layout.html`): ≥1024px the staff page grows to 1640 px;
+  `#dash-fold` folds the sidebar to a 72 px icon column (Store `staffMini`, names stay as `title`). Course page = `.course-head` (title, dates,
+  organiser, open-count chip; `#course-edit-btn`, `#course-new-exam-btn`) + `#course-stats` tiles (`#course-n-exams/examinees/submitted/doing`) +
+  `.course-grid` (≥1280px: `.course-main` exams in 2 columns with a submitted bar `.staff-sub-bar` and tab links `.exam-card-go`, new-exam form, parts;
+  `.course-side` 380 px: team, registration, retention, cancel). People tab: `#cand-search`, `#cand-filter` chips (all / nocode / notsent /
+  pending), `#cand-picked`, `#cand-nomatch`, `#cand-add-card` jump link; select all acts on shown rows only; below 768px each row is a card
+  (`td[data-label]`). The PC/phone table rules sit after the base `.staff-cand-list` rules (order matters). Code.gs `me.pending`
   (admins) and `courses[].candidates` are optional — tiles/counts hide until the owner redeploys. Forms and permissions unchanged.
+  Exam editor (roadmap item 9): `editor(outer, ed)` = `.ed-grid` [`nav#ed-list` (≥1280px; per part `.ed-list-sec` + `button.ed-list-q[data-q=uid]`,
+  aria-current on the question being edited, a click scrolls to its card) · `.ed-main` (the cards, all stacked as before; `.staff-q.is-cur`) ·
+  `aside#ed-live` (≥1440px only: that one question through `Exam.renderPaper({start, sections})`, redrawn 300 ms after typing)]. `renderPaper`
+  numbers from `paper.start`. Below 1280px the editor is unchanged; `#ed-preview` still opens the whole paper.
+  Live view (roadmap item 10, client only): staff-results.js `liveTab` = `.live-upd` (dot, `#live-when`, `#live-refresh`) + tiles
+  `.live-stats` (`#live-n-watch/doing/done/none`; watch = in progress with ≥ 2 leaves, `WATCH_LEAVES`) + the `#live-counts` line + `#live-search`
+  (name / organisation) + `#live-filter` chips (all / watch / doing / none / done; kept across the 15 s refresh) + `#live-nomatch`; cards
+  `li.live-row.is-<kind>[data-cand]` sorted watch → doing → not started → submitted, each with a 48 px ring `.live-ring` (`--p` = answered %),
+  name / organisation / "answered n/m · x min left" on one line each (ellipsis), chips for leaves and time almost up (`LOW_MS` 5 min).
+  Last-answer time and "disconnected" (10ก/10ข) need server changes — not done.
 - Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
   with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. English edition (owner 2026-12-09): `docs/manual/exam-manual-en.html` (Sarabun, smaller size) → `exam-manual-en.pdf`, pictures `docs/manual/img-en/` from `node tools/manual-shots.js --en` (English UI, English made-up names), PDF `node tools/make-manual.js --en`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab; `data-t-href="nav.manualHref"` (app.js `applyStrings`) points the link at the edition of the page language).
@@ -409,17 +445,44 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Wider Starter + A1 content (owner 2026-12-09, starts next week; younger relatives will learn too): family, home, food,
       body, feelings, free time, school … — `docs/superpowers/specs/2026-12-09-wider-beginner-plan.md` (owner answered 2026-12-10: primary-school children, some school English,
       usual children's interests, hide the AI part for them → `kids` interest choice first, then the lessons).
-- [ ] Speed + button feedback (owner 2026-12-10; part 1 done 2026-12-10: every `.btn` has a press effect and `[aria-busy=true]` shows a
-      spinner ring (CSS) — server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js; part 2 next week): busy state on every server button, faster sign-in (session/role
-      cache, login returns me) — `docs/superpowers/specs/2026-12-10-speed-and-feedback-plan.md`.
-- [ ] Staff page title by role (owner 2026-12-13, noted for later — not before the 15 Dec post-test): the `#staff` h1 (`staff.title`
-      "สำหรับผู้คุมสอบ" / "For proctors", also `nav.staff`) should name the signed-in person's role as "<role> Dashboard", e.g.
-      admin / course manager (หน่วยงานควบคุมหลักสูตร) / proctor, in Thai and English; set it from `me` in staff.js, keep the strings in both files.
-- [ ] Shared code = examinee at once (owner 2026-12-13, plan only — after the 15 Dec post-test): the shared code is for examinees
-      only, so `enterShared` should save the row with `confirmed: true` (no "To confirm" chip, no confirm step on the people tab).
-      An email already in the course still gets `{exists:true}` (no second row, no take-over of someone's attempt). Keep
-      `confirmCandidate` for old unconfirmed rows; registration ahead (`source:"reg"`) unchanged unless the owner asks. Update the
-      settings card text ("They show as To confirm…"), manuals (TH + EN, shots), README, tests unit/exam-*.js + e2e staff/exam.
+- [x] Speed + button feedback (owner 2026-12-10). Part 1 (2026-12-10): every `.btn` has a press effect and `[aria-busy=true]` shows a
+      spinner ring (CSS); server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js.
+      Part 2 (2026-12-17, needs the Code.gs redeploy): `sessionOf_(token)` remembers a checked session in CacheService (`sess:<tokenHash>`
+      → {email, exp}, 10 min, never past expiry) and `staffOf_` a staff role (`role:<hash(email)>`, 5 min; null cached too). Every session
+      removal goes through `endSession_(S, hash)` (forgets the cache); every Staff write calls `forgetRole_(email)` (saveStaff,
+      saveCourseMember, a manager's new course, updateProfile) — a role typed straight into the sheet takes up to 5 min. Expired sessions
+      are cleared by `purgeSessions_` in the daily purge (one `saveMany`), not on every sign-in. `login` / `verifyCode` / `setupAccount`
+      already return `me` (no second call). Not done (no measurements from the live deployment): lock-free reads, showing cached
+      lists on the page. Test: unit/exam-speed.js (sheet reads via `tests/lib/gas.js` `reads`).
+- [x] Staff page title by role (owner 2026-12-13, done 2026-12-17): staff.js `heading()` (called by `frame()`) sets the `#staff` h1 and the tab
+      title from `me.role` — `staff.dash.admin|manager|proctor` ("แดชบอร์ดผู้ดูแลระบบ" / "Administrator Dashboard" …); `staff.title` while
+      signed out; the menu link `nav.staff` is unchanged. Manual pictures still show the old heading (reshoot with roadmap item 11).
+- [x] Shared code = examinee at once (owner 2026-12-13, done 2026-12-17, needs the Code.gs redeploy): `enterShared` saves the row with
+      `confirmed: true` (no "To confirm" chip, no confirm button); people tab marks it `.staff-from-shared` ("ลงทะเบียนเอง") and keeps
+      the merge button for shared rows (someone who used another email than their invite). An email already in the course still gets
+      `{exists:true}`. `confirmCandidate` stays for old unconfirmed rows and for registration ahead (`source:"reg"`, unchanged).
+- Update roadmap (owner 2026-12-17): `docs/superpowers/plans/2026-12-17-update-roadmap.md` — every open item with difficulty, time, deploy need, order.
+- [x] Certificates of Achievement + examinee dashboard (owner 2026-12-17, plan `docs/superpowers/plans/2026-12-17-certificates.md`,
+      needs the Code.gs redeploy + `setup()`): Courses `certYears` (0/'' = no end) + `certTemplate` (Drive id, private folder
+      `CERT_FOLDER_ID`; the template PDF has real signatures — never in the repo), Exams `certMode` none|whole|parts + `officialAt`, sheet
+      `Certificates` (never purged; code 12 chars `XXXX-XXXX-XXXX`). Actions `certTemplate`, `announce {examId, go?}` (summary, then issue /
+      revoke / replace so the sheet matches the results; `not_graded`, `no_template`; plain-text mail to everyone the first time, later only new
+      certs), `certList`, `revokeCert`, `removeCertName` (admin), public `verifyCert` (300 misses/h → `busy`; never email, org or score),
+      `myCerts`, `certData` (owner only, valid, not expired; + template base64), `myDash`. `report` gives `certSync`. Pages: `js/verify.js`
+      (`#verify`, `?verify=CODE` from the QR), `js/certificate.js` (PDF in the browser: `js/vendor/pdf-lib.min.js` (MIT, from the main site),
+      `js/qr.js` (main site's encoder, copied unchanged), text drawn on a canvas in Carlito (`css/fonts/carlito-*.woff2`, OFL, lossless) / Sarabun
+      and placed as PNG; none of these pre-cached), exam.js dashboard for signed-in examinees (`#exam`, `#exam/exams|results|certs`, ids
+      `#xd-*`; code-only entry unchanged), `js/staff-certs.js` (course card `#course-certs`, report card `#cert-announce`; settings `#set-certMode`).
+      Text layout editor (owner 2026-12-17, spec `docs/superpowers/specs/2026-12-17-cert-layout-design.md`, needs the redeploy + `setup()`): Courses
+      `certLayout` JSON {name, exam, foot: {x, y, size, color, align}, qr: {x, y, size, color}} (pt from bottom-left; `cleanCertLayout_` drops a bad
+      item; '' = defaults = the old fixed layout, `Certificate.defaults(W)`); actions `certLayout {courseId, layout|null}` and `certTemplateFile` (both
+      `needManage_`), `certData.layout`. `js/cert-layout.js` (`CertLayout.open(course, onDone)`, loaded by `#cert-layout-btn`, only with a template, not
+      for proctors): full-screen `#cl-dialog`, page 1 drawn by pdf.js (`js/vendor/pdf.min.js` + worker, pdfjs-dist 3.11.174, Apache-2.0, loaded only
+      here, not pre-cached), boxes `#cl-box-<item>` (drag, arrows 1/10 pt, centre snap), panel `#cl-size(-n)`, `#cl-align-*`, `#cl-color-<i>` / `#cl-color`,
+      `#cl-x`/`#cl-y`, `#cl-undo`, `#cl-long`, `#cl-preview` (downloads certificate-preview.pdf), `#cl-save`, `#cl-reset`. Tokens `--paper`, `--cl-box`, `--cl-sel`.
+      Purge: accounts with a live cert stay; a course's template is trashed (and its certs' emails cleared) only once the course is past
+      `deleteAfter` and no cert is live. Owner guide `apps-script/exam/README.md` 1.12. Tests: unit/exam-certs.js, e2e verify, certificate,
+      dashboard, staff-certs.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
