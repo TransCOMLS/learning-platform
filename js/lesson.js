@@ -27,10 +27,7 @@
     });
   }
   function progress() { return Store.get("lessons", {}) || {}; }
-  function mine(l) {
-    var tr = Store.get("tracks", []) || [];
-    return !tr.length || (l.tracks || []).indexOf("core") !== -1 || (l.tracks || []).some(function (x) { return tr.indexOf(x) !== -1; });
-  }
+  function mine(l) { return App.interests.fits(l.tracks); }
   /* next lesson: lowest level first; within a level, the learner's tracks first; skip finished ones */
   function nextLesson() {
     var p = progress();
@@ -325,8 +322,10 @@
     var vc = (l.vocab || []).length ? vocabCard(l) : null;
     if (vc) mainCol.appendChild(vc);
     var parts = [];
+    var kids = App.interests.kids();
     l.sections.forEach(function (s, i) {
       if (!render[s.kind]) return;
+      if (s.kind === "ai" && kids) return; /* owner 2026-12-10: no "ask AI" part for children */
       var node = render[s.kind](s, l);
       if (!node.id) node.id = "lsec-" + i;
       node.classList.add("lesson-part");

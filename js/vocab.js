@@ -23,9 +23,13 @@
     });
   }
   function order(list) {
-    var mine = Store.get("tracks", []) || [];
-    if (!mine.length) return list;
-    function score(s) { return (s.tracks || []).some(function (x) { return mine.indexOf(x) !== -1; }) ? 0 : 1; }
+    var mine = App.interests.chosen();
+    /* the learner's own areas first, then other sets that suit them, then the rest (e.g. children's sets for adults) */
+    function score(s) {
+      var tr = s.tracks || [];
+      if (tr.some(function (x) { return x !== "core" && mine.indexOf(x) !== -1; })) return 0;
+      return App.interests.fits(tr) ? 1 : 2;
+    }
     return list.map(function (s, i) { return { s: s, i: i }; })
       .sort(function (a, b) { return score(a.s) - score(b.s) || a.i - b.i; }).map(function (x) { return x.s; });
   }

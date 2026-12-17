@@ -2,7 +2,7 @@
 
 Owner 2026-12-09: next week (after the weekly usage quota resets) start making **more Starter and A1 lessons and words,
 covering a wider range of everyday topics**, because the owner's younger relatives (children / teenagers) will learn too.
-Nothing is built yet.
+Status 2026-12-17: batch 0 (kids setting) and batch 1 (s-08…s-11 + family, animals, food-drink, body-feelings) are done; batches 2–4 remain.
 
 ## Owner's answers (2026-12-10)
 1. The younger learners are **primary-school children**.

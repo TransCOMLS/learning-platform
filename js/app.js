@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261217l"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261217m"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
@@ -485,6 +485,18 @@
   function chosenTracks() {
     return (Store.get("tracks", []) || []).filter(function (x) { return (CFG.trackChoices || []).indexOf(x) !== -1; });
   }
+  /* does content with these tracks suit the learner's interests? (suggested first when true; everything stays open) */
+  function interestFits(tracks, chosen) {
+    tracks = tracks || []; chosen = chosen || chosenTracks();
+    var work = CFG.workTracks || [];
+    var kidsOnly = tracks.length && tracks.every(function (x) { return x === "kids"; });
+    var kids = chosen.indexOf("kids") !== -1;
+    if (tracks.some(function (x) { return x !== "kids" && x !== "core" && chosen.indexOf(x) !== -1; })) return true;
+    if (kids) return tracks.indexOf("kids") !== -1 || !tracks.some(function (x) { return work.indexOf(x) !== -1; });
+    if (kidsOnly) return false;
+    return !chosen.length || tracks.indexOf("core") !== -1;
+  }
+  function kidsMode() { return chosenTracks().indexOf("kids") !== -1; }
   function interestsAsked() { return Store.get("tracks", null) !== null; }
   function interestLabel() {
     var cur = chosenTracks();
@@ -724,7 +736,7 @@
     openDialog: openDialog,
     closeDialog: closeDialog,
     loadScript: loadScript,
-    interests: { picker: interestPicker, chosen: chosenTracks, asked: interestsAsked, label: interestLabel, save: saveInterests },
+    interests: { picker: interestPicker, chosen: chosenTracks, asked: interestsAsked, fits: interestFits, kids: kidsMode, label: interestLabel, save: saveInterests },
     counts: counts,
     refresh: refreshAll
   };

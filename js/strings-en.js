@@ -265,6 +265,8 @@ window.STR_EN = {
   "track.sales.text": "Presenting products, prices, following up customers",
   "track.daily": "Daily life and travel",
   "track.daily.text": "Shopping, asking the way, seeing a doctor, travelling abroad",
+  "track.kids": "For children (primary school)",
+  "track.kids.text": "Family, animals, food, toys, school (no ask-AI part)",
   "about.title": "About {appName}",
   "about.p1": "{appName} is a web app for Thai adults who need English at work and in daily life — shop staff, document work, office staff and sales. The aim is to communicate and understand for real, not to pass exams.",
   "about.p2": "Made by TransCOM, a document translation service. Completely free, no ads, no sign-up, and every part can be studied on your own.",

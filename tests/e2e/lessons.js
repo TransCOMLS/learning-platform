@@ -25,7 +25,7 @@ async function newPage(opts = {}) {
     serviceWorkers: "block", reducedMotion: opts.reduced === false ? "no-preference" : "reduce", permissions: ["clipboard-read", "clipboard-write"] });
   await ctx.route(/^https?:\/\/(?!localhost:8766)/, r => r.abort());
   await ctx.addInitScript(opts.speech === false ? noSpeech : fakeSpeech);
-  if (opts.init) await ctx.addInitScript(opts.init);
+  if (opts.init) await ctx.addInitScript(opts.init, opts.initArg);
   const page = await ctx.newPage();
   page.errors = [];
   page.on("pageerror", e => page.errors.push(e.message));
@@ -93,7 +93,7 @@ check("learners see reviewed and checked lessons (not drafts); lessons listed by
   assert(all.length >= 16, "16 or more lessons");
   const heads = await page.locator("#lessons-root .section-title").evaluateAll(els => els.map(e => e.firstChild.textContent));
   eq(heads, ["ระดับ ปูพื้น", "ระดับ A1", "ระดับ A2"]);
-  eq(await page.textContent("#lessons-root .level-count"), " · เรียนจบแล้ว 0 จาก 7 บท");
+  eq(await page.textContent("#lessons-root .level-count"), " · เรียนจบแล้ว 0 จาก 11 บท");
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-01");
   eq(page.errors, []);
   await ctx.close();
@@ -102,7 +102,7 @@ check("learners see reviewed and checked lessons (not drafts); lessons listed by
 check("next lesson: lower levels first, the learner's tracks next, placement level respected; done lessons show stars", async () => {
   const { ctx, page } = await newPage({ init: () => {
     const done = {};
-    ["s-01", "s-02", "s-03", "s-04", "s-05", "s-06", "s-07", "a1-01", "a1-02", "a1-06", "a1-07", "a1-08"].forEach(id => { done[id] = { done: true, best: 7, n: 7 }; });
+    ["s-01", "s-02", "s-03", "s-04", "s-05", "s-06", "s-07", "s-08", "s-09", "s-10", "s-11", "a1-01", "a1-02", "a1-06", "a1-07", "a1-08"].forEach(id => { done[id] = { done: true, best: 7, n: 7 }; });
     done["s-02"].best = 4; /* 4/7 = 57 % → 2 stars */
     localStorage.setItem("tl.lessons", JSON.stringify(done));
     localStorage.setItem("tl.tracks", JSON.stringify(["daily"]));
@@ -118,6 +118,38 @@ check("next lesson: lower levels first, the learner's tracks next, placement lev
   await page.reload();
   await page.waitForFunction(() => document.querySelector("#lessons-root .today-card"));
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/a2-07");
+  await ctx.close();
+});
+
+check("children (interest kids): no AI part, work lessons not suggested first; others never get kids-only lessons first", async () => {
+  const done = ids => { const o = {}; ids.forEach(id => { o[id] = { done: true, best: 5, n: 5 }; }); return JSON.stringify(o); };
+  /* kids: s-04 (core + office) is skipped for s-05 */
+  let { ctx, page } = await newPage({ init: d => { localStorage.setItem("tl.tracks", '["kids"]'); localStorage.setItem("tl.lessons", d); },
+    initArg: done(["s-01", "s-02", "s-03"]) });
+  await open(page, "lessons");
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-05");
+  assert(await page.isVisible('.lesson-card[href="#lessons/s-04"]'), "work lessons stay in the list");
+  await open(page, "lessons/a1-04");
+  await page.waitForSelector(".dialogue");
+  eq(await page.locator(".ai-card").count(), 0);
+  eq(page.errors, []);
+  await ctx.close();
+  /* the same learner without kids: s-04 next, the AI part is there */
+  ({ ctx, page } = await newPage({ init: d => localStorage.setItem("tl.lessons", d), initArg: done(["s-01", "s-02", "s-03"]) }));
+  await open(page, "lessons");
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-04");
+  await open(page, "lessons/a1-04");
+  await page.waitForSelector(".ai-card");
+  await ctx.close();
+  /* children's lesson s-09 (kids only): adults go on to s-10, children get s-09 */
+  const upTo8 = done(["s-01", "s-02", "s-03", "s-04", "s-05", "s-06", "s-07", "s-08"]);
+  ({ ctx, page } = await newPage({ init: d => localStorage.setItem("tl.lessons", d), initArg: upTo8 }));
+  await open(page, "lessons");
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-10");
+  await ctx.close();
+  ({ ctx, page } = await newPage({ init: d => { localStorage.setItem("tl.tracks", '["kids"]'); localStorage.setItem("tl.lessons", d); }, initArg: upTo8 }));
+  await open(page, "lessons");
+  eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-09");
   await ctx.close();
 });
 

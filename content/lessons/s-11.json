@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-11",
+  "title": "ร่างกายและความรู้สึกของฉัน",
+  "titleEn": "My body and how I feel",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เรียกชื่อส่วนต่าง ๆ ของร่างกายได้",
+    "บอกว่าเจ็บตรงไหนด้วย My … hurts.",
+    "บอกความรู้สึกและถามว่าเพื่อนเป็นอะไรได้"
+  ],
+  "vocab": [
+    "body-feelings",
+    "health"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนชื่อส่วนต่าง ๆ ของร่างกาย บอกว่าเจ็บตรงไหน และบอกความรู้สึก เช่น ดีใจ เศร้า ง่วง ใช้บอกครู พ่อแม่ หรือเพื่อนร่วมงานเมื่อไม่สบาย"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Are you OK?",
+          "th": "คุณโอเคไหม"
+        },
+        {
+          "en": "What's wrong?",
+          "th": "เป็นอะไรไป"
+        },
+        {
+          "en": "I'm fine, thank you.",
+          "th": "ฉันสบายดี ขอบคุณ"
+        },
+        {
+          "en": "I'm happy.",
+          "th": "ฉันมีความสุข / ฉันดีใจ"
+        },
+        {
+          "en": "I'm sad.",
+          "th": "ฉันเศร้า"
+        },
+        {
+          "en": "I feel sleepy.",
+          "th": "ฉันรู้สึกง่วง"
+        },
+        {
+          "en": "I'm scared.",
+          "th": "ฉันกลัว"
+        },
+        {
+          "en": "My head hurts.",
+          "th": "ฉันปวดศีรษะ"
+        },
+        {
+          "en": "My tooth hurts.",
+          "th": "ฉันปวดฟัน"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "I'm / I feel + ความรู้สึก · My … hurts",
+      "text": "บอกความรู้สึกใช้ I'm + คำคุณศัพท์ (I'm happy.) หรือ I feel + คำคุณศัพท์ (I feel sleepy.) อย่างใดอย่างหนึ่ง บอกว่าเจ็บตรงไหนใช้ My + ส่วนของร่างกาย + hurts ถ้าเจ็บหลายส่วน เช่น ขาทั้งสองข้าง ใช้ hurt ไม่เติม -s: My legs hurt.",
+      "compare": [
+        {
+          "wrong": "I'm feel sad.",
+          "right": "I feel sad.",
+          "why": "ใช้ I'm หรือ I feel อย่างใดอย่างหนึ่ง ไม่ใช้คู่กัน"
+        },
+        {
+          "wrong": "My head hurt.",
+          "right": "My head hurts.",
+          "why": "ศีรษะมีหนึ่งเดียว กริยาต้องเติม -s: hurts"
+        },
+        {
+          "wrong": "I am fear.",
+          "right": "I am scared.",
+          "why": "fear เป็นคำนาม (ความกลัว) หลัง am ใช้คำคุณศัพท์ scared"
+        },
+        {
+          "wrong": "I sad.",
+          "right": "I'm sad.",
+          "why": "ความรู้สึกเป็นคำคุณศัพท์ ต้องมี am (I'm) หรือ feel"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: th และเสียงท้าย",
+      "text": "ออกเสียงท้ายคำให้ชัด และขึ้นเสียงสูงท้ายคำถาม Yes/No",
+      "items": [
+        {
+          "en": "mouth",
+          "note": "ท้ายเป็นเสียง th แตะปลายลิ้นที่ฟัน: เมาธ์"
+        },
+        {
+          "en": "tooth",
+          "note": "ท้ายเป็นเสียง th: ทูธ"
+        },
+        {
+          "en": "head",
+          "note": "เสียง d ท้ายเบา ๆ: เฮด"
+        },
+        {
+          "en": "hurts",
+          "note": "ท้ายเป็นเสียง ts: เฮิร์ทส์"
+        },
+        {
+          "en": "scared",
+          "note": "sc ควบกล้ำ ไม่มีสระคั่น: สแกร์ด"
+        },
+        {
+          "en": "Are you OK?",
+          "note": "คำถาม Yes/No ขึ้นเสียงสูงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ไม่สบายที่โรงเรียน",
+      "lines": [
+        {
+          "who": "Ms Dao",
+          "en": "Are you OK, Ton?",
+          "th": "โต้งเป็นอะไรหรือเปล่า"
+        },
+        {
+          "who": "Ton",
+          "en": "No, I'm not.",
+          "th": "ไม่ค่อยดีครับ"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "What's wrong?",
+          "th": "เป็นอะไรไป"
+        },
+        {
+          "who": "Ton",
+          "en": "My head hurts.",
+          "th": "ผมปวดหัวครับ"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "Oh no. Do you feel hot?",
+          "th": "แย่จัง รู้สึกตัวร้อนไหม"
+        },
+        {
+          "who": "Ton",
+          "en": "No, but I feel tired and sleepy.",
+          "th": "ไม่ครับ แต่รู้สึกเหนื่อยและง่วง"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "Come with me. You can sit here and rest.",
+          "th": "มากับครูนะ นั่งพักตรงนี้ได้"
+        },
+        {
+          "who": "Ton",
+          "en": "Thank you, Ms Dao.",
+          "th": "ขอบคุณครับครูดาว"
+        }
+      ],
+      "note": {
+        "text": "ภาษาอังกฤษเรียกครูด้วยคำนำหน้าและชื่อ เช่น Ms Dao ไม่นิยมเรียกว่า teacher เฉย ๆ แบบภาษาไทย"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่ส่วนของร่างกายกับความหมาย",
+          "pairs": [
+            [
+              "head",
+              "ศีรษะ"
+            ],
+            [
+              "eye",
+              "ตา"
+            ],
+            [
+              "ear",
+              "หู"
+            ],
+            [
+              "hand",
+              "มือ"
+            ],
+            [
+              "leg",
+              "ขา"
+            ],
+            [
+              "mouth",
+              "ปาก"
+            ]
+          ],
+          "explain": "ชื่อส่วนของร่างกายใช้บอกว่าเจ็บตรงไหน เช่น My ear hurts."
+        },
+        {
+          "type": "choice",
+          "q": "บอกว่าปวดศีรษะ ข้อใดถูก",
+          "options": [
+            {
+              "text": "My head hurts."
+            },
+            {
+              "text": "My head hurt.",
+              "why": "ศีรษะมีหนึ่งเดียว กริยาต้องเติม -s"
+            },
+            {
+              "text": "I head hurts.",
+              "why": "ต้องใช้ My (ของฉัน) หน้าส่วนของร่างกาย"
+            }
+          ],
+          "answer": 0,
+          "explain": "บอกว่าเจ็บตรงไหนใช้ My + ส่วนของร่างกาย + hurts"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันรู้สึกง่วง",
+          "sentence": "I feel ___.",
+          "answers": [
+            "sleepy"
+          ],
+          "explain": "ง่วงคือ sleepy ส่วนเหนื่อยคือ tired"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำ: ฉันรู้สึกมีความสุขมาก",
+          "answer": "I feel very happy",
+          "explain": "I feel + very + ความรู้สึก"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมายที่ถูก",
+          "options": [
+            {
+              "text": "ฉันกลัว"
+            },
+            {
+              "text": "ฉันโกรธ",
+              "why": "โกรธคือ angry แต่ประโยคนี้พูดว่า scared"
+            },
+            {
+              "text": "ฉันเศร้า",
+              "why": "เศร้าคือ sad แต่ประโยคนี้พูดว่า scared"
+            }
+          ],
+          "answer": 0,
+          "explain": "I'm scared. = ฉันกลัว",
+          "say": "I'm scared."
+        },
+        {
+          "type": "choice",
+          "q": "ข้อใดถูก",
+          "options": [
+            {
+              "text": "I feel sad."
+            },
+            {
+              "text": "I'm feel sad.",
+              "why": "ใช้ I'm หรือ I feel อย่างใดอย่างหนึ่ง"
+            },
+            {
+              "text": "I sad.",
+              "why": "ขาด am หรือ feel หน้าความรู้สึก"
+            }
+          ],
+          "answer": 0,
+          "explain": "บอกความรู้สึกใช้ I feel + ความรู้สึก หรือ I'm + ความรู้สึก"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันเจ็บขาทั้งสองข้าง",
+          "sentence": "My legs ___.",
+          "answers": [
+            "hurt"
+          ],
+          "explain": "ขาหลายข้าง (legs) กริยาไม่เติม -s: My legs hurt."
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: บอกความรู้สึกและอาการ",
+      "prompt": "เขียน 4 ประโยค: บอกความรู้สึกวันนี้ ถามเพื่อนว่าโอเคไหม ถามว่าเป็นอะไร และบอกว่าเจ็บตรงไหน (สมมติ)",
+      "model": [
+        "I'm happy today.",
+        "Are you OK?",
+        "What's wrong?",
+        "My tooth hurts."
+      ],
+      "checklist": [
+        "ความรู้สึกใช้ I'm หรือ I feel อย่างใดอย่างหนึ่ง",
+        "เจ็บส่วนเดียวใช้ hurts หลายส่วนใช้ hurt",
+        "ใช้ My หน้าส่วนของร่างกาย",
+        "คำถามจบด้วยเครื่องหมาย ?"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner (CEFR pre-A1). Play a kind colleague who sees that I look unwell. Ask me how I feel and what's wrong, one question at a time. I will answer with short sentences like 'My head hurts.' or 'I feel sleepy.'. Correct my mistakes and explain them in Thai."
+    }
+  ]
+}

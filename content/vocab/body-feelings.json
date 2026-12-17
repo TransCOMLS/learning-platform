@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "body-feelings",
+  "title": "ร่างกายและความรู้สึก",
+  "titleEn": "My body and feelings",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+  },
+  "words": [
+    {
+      "id": "head",
+      "en": "head",
+      "pos": "noun",
+      "th": "ศีรษะ",
+      "ex": "My head hurts.",
+      "exTh": "ฉันปวดศีรษะ"
+    },
+    {
+      "id": "hair",
+      "en": "hair",
+      "pos": "noun",
+      "th": "เส้นผม",
+      "ex": "She has long black hair.",
+      "exTh": "เธอมีผมยาวสีดำ",
+      "tip": "hair เป็นคำนามนับไม่ได้: long hair (ไม่ใช่ long hairs)"
+    },
+    {
+      "id": "face",
+      "en": "face",
+      "pos": "noun",
+      "th": "ใบหน้า",
+      "ex": "Wash your face, please.",
+      "exTh": "ล้างหน้าด้วยนะ"
+    },
+    {
+      "id": "eye",
+      "en": "eye",
+      "pos": "noun",
+      "th": "ตา",
+      "ex": "My eyes are tired.",
+      "exTh": "ตาของฉันล้า"
+    },
+    {
+      "id": "ear",
+      "en": "ear",
+      "pos": "noun",
+      "th": "หู",
+      "ex": "My ear hurts.",
+      "exTh": "ฉันเจ็บหู"
+    },
+    {
+      "id": "nose",
+      "en": "nose",
+      "pos": "noun",
+      "th": "จมูก",
+      "ex": "The baby has a small nose.",
+      "exTh": "ทารกมีจมูกเล็ก"
+    },
+    {
+      "id": "mouth",
+      "en": "mouth",
+      "pos": "noun",
+      "th": "ปาก",
+      "ex": "Open your mouth, please.",
+      "exTh": "อ้าปากหน่อยนะ"
+    },
+    {
+      "id": "tooth",
+      "en": "tooth",
+      "pos": "noun",
+      "th": "ฟัน",
+      "ex": "Brush your teeth before bed.",
+      "exTh": "แปรงฟันก่อนนอนนะ",
+      "blank": "teeth",
+      "tip": "หลายซี่ใช้ teeth"
+    },
+    {
+      "id": "hand",
+      "en": "hand",
+      "pos": "noun",
+      "th": "มือ",
+      "ex": "Wash your hands before you eat.",
+      "exTh": "ล้างมือก่อนกินข้าว"
+    },
+    {
+      "id": "arm",
+      "en": "arm",
+      "pos": "noun",
+      "th": "แขน",
+      "ex": "He hurt his arm.",
+      "exTh": "เขาเจ็บแขน"
+    },
+    {
+      "id": "leg",
+      "en": "leg",
+      "pos": "noun",
+      "th": "ขา",
+      "ex": "My legs are tired after the game.",
+      "exTh": "ขาฉันล้าหลังเล่นเกม"
+    },
+    {
+      "id": "foot",
+      "en": "foot",
+      "pos": "noun",
+      "th": "เท้า",
+      "ex": "My feet are cold.",
+      "exTh": "เท้าของฉันเย็น",
+      "blank": "feet",
+      "tip": "สองข้างใช้ feet"
+    },
+    {
+      "id": "body",
+      "en": "body",
+      "pos": "noun",
+      "th": "ร่างกาย",
+      "ex": "Sleep is good for your body.",
+      "exTh": "การนอนดีต่อร่างกาย"
+    },
+    {
+      "id": "happy",
+      "en": "happy",
+      "pos": "adjective",
+      "th": "มีความสุข",
+      "ex": "I'm happy today.",
+      "exTh": "วันนี้ฉันมีความสุข"
+    },
+    {
+      "id": "sad",
+      "en": "sad",
+      "pos": "adjective",
+      "th": "เศร้า",
+      "ex": "Why are you sad?",
+      "exTh": "ทำไมคุณเศร้า"
+    },
+    {
+      "id": "angry",
+      "en": "angry",
+      "pos": "adjective",
+      "th": "โกรธ",
+      "ex": "Please don't be angry.",
+      "exTh": "อย่าโกรธนะ"
+    },
+    {
+      "id": "scared",
+      "en": "scared",
+      "pos": "adjective",
+      "th": "กลัว",
+      "ex": "I'm scared of dogs.",
+      "exTh": "ฉันกลัวสุนัข",
+      "tip": "กลัวอะไรใช้ scared of"
+    },
+    {
+      "id": "bored",
+      "en": "bored",
+      "pos": "adjective",
+      "th": "เบื่อ",
+      "ex": "I'm bored. Let's play a game.",
+      "exTh": "ฉันเบื่อ มาเล่นเกมกันเถอะ"
+    },
+    {
+      "id": "excited",
+      "en": "excited",
+      "pos": "adjective",
+      "th": "ตื่นเต้น",
+      "ex": "We're excited about the trip.",
+      "exTh": "พวกเราตื่นเต้นเรื่องทริป"
+    },
+    {
+      "id": "fine",
+      "en": "fine",
+      "pos": "adjective",
+      "th": "สบายดี",
+      "ex": "I'm fine, thank you.",
+      "exTh": "ฉันสบายดี ขอบคุณ"
+    },
+    {
+      "id": "sleepy",
+      "en": "sleepy",
+      "pos": "adjective",
+      "th": "ง่วง",
+      "ex": "I feel sleepy after lunch.",
+      "exTh": "ฉันง่วงหลังกินข้าวกลางวัน"
+    },
+    {
+      "id": "feel",
+      "en": "feel",
+      "pos": "verb",
+      "th": "รู้สึก",
+      "ex": "How do you feel today?",
+      "exTh": "วันนี้คุณรู้สึกอย่างไร"
+    },
+    {
+      "id": "smile",
+      "en": "smile",
+      "pos": "verb",
+      "th": "ยิ้ม",
+      "ex": "Smile for the photo!",
+      "exTh": "ยิ้มถ่ายรูปหน่อย!"
+    },
+    {
+      "id": "cry",
+      "en": "cry",
+      "pos": "verb",
+      "th": "ร้องไห้",
+      "ex": "The baby is starting to cry.",
+      "exTh": "ทารกกำลังจะร้องไห้"
+    },
+    {
+      "id": "brush",
+      "en": "brush",
+      "pos": "verb",
+      "th": "แปรง",
+      "ex": "I brush my teeth twice a day.",
+      "exTh": "ฉันแปรงฟันวันละสองครั้ง"
+    }
+  ]
+}

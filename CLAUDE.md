@@ -54,7 +54,8 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   exam.js: keys with an `.en` twin stay Thai (they are the Thai side of a pair); its `#exam-lang` starts at "en" when the site is
   English and follows `langchange` until the examinee picks one.
 - `js/config.js` — `window.APP_CONFIG`: main site / contact URLs, `levels` (S = ปูพื้น, A1–B2), `tracks` (every tag
-  content may use), `trackChoices` (what Settings offers — only tracks with content: aquatics, office, daily), `maxTracks` 2,
+  content may use), `trackChoices` (what Settings offers — only tracks with content: aquatics, office, daily, kids), `workTracks` (tags of work
+  content, for the kids rule), `maxTracks` 2,
   `newPerDay` 10 + `newPerDayChoices`, `quizLength` 10, backup size limit.
 - `js/store.js` — **the only place that touches storage** (`window.Store`; Node: `createStore(backend, now)`).
   Keys saved as `tl.<key>` JSON; `get/set/update/remove/keys/clear/onChange/changedAt`; meta `tl._meta` = per-key change
@@ -126,6 +127,10 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Chosen only in Settings (owner 2026-12-04: the placement test no longer asks first — learners pick it themselves); absent or
   none ticked (`[]`) = all areas; Settings shows the current choice + "เลือกความสนใจใหม่" (`#interest-change` → picker, Save/Cancel). Topic
   words in `.choice-text` are `.nowrap` spans so Thai loanwords never break mid-word.
+  Children (owner 2026-12-17, spec `docs/superpowers/specs/2026-12-09-wider-beginner-plan.md`): interest `kids` — `App.interests.fits(tracks)`
+  (a chosen non-core track matches; with kids chosen, kids content and content without a `workTracks` tag fit; kids-only content fits only
+  when kids is chosen) orders the next lesson and the vocab sets; `App.interests.kids()` hides every lesson's `ai` part. Kids-only
+  lessons carry no `ai` section at all. Test: e2e/lessons "children".
 - `js/placement.js` — `#placement-root`: intro (+ last result) → test (options shuffled, "ไม่รู้" button, **no answers shown
   during the test**) → 6 self-assessment statements (ทำได้ / ได้บ้าง / ยังทำไม่ได้) → result (level, description, where to start,
   gap/beyond notes, strengths, recommended lesson via `Lessons.next()`, then **why every item was right or wrong**, by band).
@@ -445,6 +450,9 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Wider Starter + A1 content (owner 2026-12-09, starts next week; younger relatives will learn too): family, home, food,
       body, feelings, free time, school … — `docs/superpowers/specs/2026-12-09-wider-beginner-plan.md` (owner answered 2026-12-10: primary-school children, some school English,
       usual children's interests, hide the AI part for them → `kids` interest choice first, then the lessons).
+      2026-12-17: batch 0 (`kids` interest, AI part hidden) + batch 1 live as `checked`: lessons s-08 family, s-09 animals (kids),
+      s-10 food and drinks, s-11 body and feelings + vocab family, animals (kids), food-drink, body-feelings (100 words) → 24 lessons,
+      22 sets, 616 words. Batches 2–4 (classroom, toys, home; friends, hobbies, school day; weather/clothes, sports day, a1-05) remain.
 - [x] Speed + button feedback (owner 2026-12-10). Part 1 (2026-12-10): every `.btn` has a press effect and `[aria-busy=true]` shows a
       spinner ring (CSS); server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js.
       Part 2 (2026-12-17, needs the Code.gs redeploy): `sessionOf_(token)` remembers a checked session in CacheService (`sess:<tokenHash>`

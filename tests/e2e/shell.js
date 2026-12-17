@@ -236,7 +236,7 @@ check("settings: shows the chosen interests; 'choose again' edits them (max 2), 
   eq((await page.textContent("#interest-now")).trim(), "ทุกด้าน (ยังไม่ได้เลือก)");
   eq(await page.locator("#interest-card .choice").count(), 0, "no checkboxes until asked");
   await page.click("#interest-change");
-  eq(await page.locator("#interest-card .choice").count(), 3);
+  eq(await page.locator("#interest-card .choice").count(), 4);
   await page.click('#interest-card .choice:has(input[value="aquatics"])');
   await page.click('#interest-card .choice:has(input[value="office"])');
   assert(await page.isDisabled('#interest-card input[value="daily"]'), "third choice disabled");

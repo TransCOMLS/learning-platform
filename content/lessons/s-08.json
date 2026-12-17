@@ -1,0 +1,330 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-08",
+  "title": "ครอบครัวของฉัน",
+  "titleEn": "My family",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "แนะนำคนในครอบครัวด้วย This is my… และบอกอายุได้",
+    "บอกว่ามีพี่น้องกี่คน และถามเพื่อนเรื่องครอบครัวได้",
+    "ใช้ he / she และเติม -s เมื่อมีมากกว่าหนึ่งคนได้ถูกต้อง"
+  ],
+  "vocab": [
+    "family"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้ฝึกแนะนำคนในครอบครัว บอกว่ามีพี่น้องกี่คน และถามเรื่องครอบครัวของเพื่อน ใช้ได้ทั้งเด็กที่คุยกับเพื่อนที่โรงเรียน และผู้ใหญ่ที่คุยกับเพื่อนหรือเพื่อนร่วมงาน"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "This is my mother.",
+          "th": "นี่คือแม่ของฉัน"
+        },
+        {
+          "en": "This is my father.",
+          "th": "นี่คือพ่อของฉัน"
+        },
+        {
+          "en": "I have one brother and two sisters.",
+          "th": "ฉันมีพี่น้องผู้ชายหนึ่งคนและผู้หญิงสองคน"
+        },
+        {
+          "en": "Do you have any brothers or sisters?",
+          "th": "คุณมีพี่น้องไหม",
+          "note": "ภาษาอังกฤษไม่มีคำว่า \"พี่น้อง\" ที่ใช้ง่าย ๆ จึงถามว่า brothers or sisters"
+        },
+        {
+          "en": "I am an only child.",
+          "th": "ฉันเป็นลูกคนเดียว"
+        },
+        {
+          "en": "How old is your sister?",
+          "th": "พี่สาว (หรือน้องสาว) ของคุณอายุเท่าไร"
+        },
+        {
+          "en": "She is eight.",
+          "th": "เธออายุแปดขวบ"
+        },
+        {
+          "en": "My older brother is twelve.",
+          "th": "พี่ชายของฉันอายุสิบสองปี"
+        },
+        {
+          "en": "I live with my parents and my grandmother.",
+          "th": "ฉันอาศัยอยู่กับพ่อแม่และยาย"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "This is my… · he / she · เติม -s",
+      "text": "แนะนำคนใช้ This is my + คน บอกว่ามีใช้ I have ผู้ชายใช้ he (ของเขา = his) ผู้หญิงใช้ she (ของเธอ = her) ภาษาไทยใช้ \"เขา\" ได้ทั้งคู่ แต่ภาษาอังกฤษต้องแยก มีหนึ่งคนใส่ a (a brother) มากกว่าหนึ่งเติม -s (two sisters) บอกอายุใช้ is ไม่ใช้ has",
+      "compare": [
+        {
+          "wrong": "This is my brother. She is nine.",
+          "right": "This is my brother. He is nine.",
+          "why": "พี่ชายหรือน้องชายเป็นผู้ชาย ต้องใช้ he ผู้หญิงจึงใช้ she"
+        },
+        {
+          "wrong": "I have two sister.",
+          "right": "I have two sisters.",
+          "why": "มากกว่าหนึ่งคนต้องเติม -s ที่คำนาม ภาษาไทยไม่เปลี่ยนรูปคำ จึงมักลืม"
+        },
+        {
+          "wrong": "I have brother.",
+          "right": "I have a brother.",
+          "why": "มีหนึ่งคนต้องใส่ a หน้าคำนาม"
+        },
+        {
+          "wrong": "She has eight years.",
+          "right": "She is eight.",
+          "why": "บอกอายุใช้ is (เธออายุแปดขวบ) ไม่ใช้ has แบบภาษาไทยว่า \"มีอายุ\""
+        },
+        {
+          "wrong": "My mother name is Dao.",
+          "right": "My mother's name is Dao.",
+          "why": "บอกว่าเป็นของใครใส่ 's: my mother's name = ชื่อของแม่ฉัน"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: th และ s ท้ายคำ",
+      "text": "th ในคำว่า mother, father, brother ให้แตะปลายลิ้นที่ฟันบนเบา ๆ แล้วออกเสียง และออกเสียง s ท้ายคำเมื่อมีหลายคน",
+      "items": [
+        {
+          "en": "mother",
+          "note": "th แตะปลายลิ้นที่ฟัน: มะเธอะ ไม่ใช่ มาเดอร์"
+        },
+        {
+          "en": "brother",
+          "note": "br ควบกล้ำให้ชัด และ th แตะปลายลิ้นที่ฟัน"
+        },
+        {
+          "en": "sisters",
+          "note": "มีเสียง s ท้าย 2 ที่: ซิสเตอร์ส"
+        },
+        {
+          "en": "parents",
+          "note": "ท้ายคำเป็นเสียง ts: แพเรินทส์"
+        },
+        {
+          "en": "Do you have any brothers or sisters?",
+          "note": "คำถาม Yes/No ขึ้นเสียงสูงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ดูรูปครอบครัว",
+      "lines": [
+        {
+          "who": "Ploy",
+          "en": "Who is this?",
+          "th": "นี่ใครเหรอ"
+        },
+        {
+          "who": "Ton",
+          "en": "This is my sister, Mint.",
+          "th": "นี่น้องสาวเรา ชื่อมิ้นต์"
+        },
+        {
+          "who": "Ploy",
+          "en": "How old is she?",
+          "th": "เธออายุเท่าไร"
+        },
+        {
+          "who": "Ton",
+          "en": "She is six.",
+          "th": "หกขวบ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Do you have any brothers?",
+          "th": "มีพี่ชายหรือน้องชายไหม"
+        },
+        {
+          "who": "Ton",
+          "en": "Yes, I have one older brother. He is fifteen. And you?",
+          "th": "มี เรามีพี่ชายหนึ่งคน อายุสิบห้า แล้วเธอล่ะ"
+        },
+        {
+          "who": "Ploy",
+          "en": "I don't have any brothers or sisters. I am an only child.",
+          "th": "เราไม่มีพี่น้องเลย เราเป็นลูกคนเดียว"
+        },
+        {
+          "who": "Ton",
+          "en": "Who do you live with?",
+          "th": "เธออาศัยอยู่กับใคร"
+        },
+        {
+          "who": "Ploy",
+          "en": "I live with my parents and my grandmother.",
+          "th": "อยู่กับพ่อแม่และยาย"
+        }
+      ],
+      "note": {
+        "text": "สังเกต: พูดถึง Mint (ผู้หญิง) ใช้ she พูดถึงพี่ชายใช้ he และตอบว่าไม่มีพี่น้องใช้ I don't have any…"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่คำกับความหมาย",
+          "pairs": [
+            [
+              "mother",
+              "แม่"
+            ],
+            [
+              "father",
+              "พ่อ"
+            ],
+            [
+              "grandmother",
+              "ย่าหรือยาย"
+            ],
+            [
+              "uncle",
+              "ลุง น้า หรืออา (ผู้ชาย)"
+            ],
+            [
+              "cousin",
+              "ลูกพี่ลูกน้อง"
+            ]
+          ],
+          "explain": "คำเรียกคนในครอบครัวใช้บ่อยมาก ภาษาอังกฤษไม่แยกฝั่งพ่อกับฝั่งแม่ เช่น grandmother = ทั้งย่าและยาย"
+        },
+        {
+          "type": "choice",
+          "q": "แนะนำน้องชายของคุณ ข้อใดถูก",
+          "options": [
+            {
+              "text": "This is my brother. He is five."
+            },
+            {
+              "text": "This is my brother. She is five.",
+              "why": "น้องชายเป็นผู้ชาย ต้องใช้ he ไม่ใช่ she"
+            },
+            {
+              "text": "This my brother. He five.",
+              "why": "ขาด is ทั้งสองที่: This is… และ He is…"
+            }
+          ],
+          "answer": 0,
+          "explain": "This is my + คน แล้วใช้ He is + อายุ เพราะน้องชายเป็นผู้ชาย"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันมีพี่สาวสองคน",
+          "sentence": "I have two older ___.",
+          "answers": [
+            "sisters"
+          ],
+          "explain": "มีสองคนต้องเติม -s: two sisters ส่วนพี่สาวคือ older sister"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำ: คุณมีพี่น้องไหม",
+          "answer": "Do you have any brothers or sisters",
+          "explain": "คำถามขึ้นต้นด้วย Do you have… แล้วตามด้วย any brothers or sisters",
+          "also": [
+            "Do you have any sisters or brothers"
+          ]
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมายที่ถูก",
+          "options": [
+            {
+              "text": "ฉันอาศัยอยู่กับพ่อแม่"
+            },
+            {
+              "text": "ฉันอาศัยอยู่กับปู่ย่าตายาย",
+              "why": "ปู่ย่าตายายคือ grandparents แต่ประโยคนี้พูดว่า parents (พ่อแม่)"
+            },
+            {
+              "text": "ฉันชอบพ่อแม่ของฉัน",
+              "why": "live with แปลว่า อาศัยอยู่กับ ไม่ใช่ ชอบ (like)"
+            }
+          ],
+          "answer": 0,
+          "explain": "I live with my parents. = ฉันอาศัยอยู่กับพ่อแม่ ฟังคำว่า live with และ parents",
+          "say": "I live with my parents."
+        },
+        {
+          "type": "choice",
+          "q": "เพื่อนถามว่า How old is your sister? ตอบอย่างไร",
+          "options": [
+            {
+              "text": "She is nine."
+            },
+            {
+              "text": "She has nine.",
+              "why": "บอกอายุใช้ is ไม่ใช้ has"
+            },
+            {
+              "text": "I am nine.",
+              "why": "เพื่อนถามอายุพี่สาว ไม่ได้ถามอายุของคุณ"
+            }
+          ],
+          "answer": 0,
+          "explain": "ตอบอายุของคนอื่นใช้ She is / He is + ตัวเลข เช่น She is nine."
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ชื่อของแม่ฉันคือดาว",
+          "sentence": "My ___ name is Dao.",
+          "answers": [
+            "mother's",
+            "mum's",
+            "mom's"
+          ],
+          "explain": "บอกว่าเป็นของใครใส่ 's ท้ายคน: mother's name = ชื่อของแม่"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: แนะนำครอบครัวของฉัน",
+      "prompt": "เขียน 4–5 ประโยคแนะนำครอบครัวของคุณ (ใช้ชื่อสมมติได้): มีใครบ้าง อายุเท่าไร และคุณอาศัยอยู่กับใคร",
+      "model": [
+        "I have one sister and one brother.",
+        "My sister is ten. Her name is Fah.",
+        "My brother is fifteen.",
+        "I live with my parents and my grandfather."
+      ],
+      "checklist": [
+        "มีหนึ่งคนใส่ a มากกว่าหนึ่งเติม -s",
+        "ผู้ชายใช้ he / his ผู้หญิงใช้ she / her",
+        "บอกอายุใช้ is ไม่ใช้ has",
+        "ขึ้นต้นประโยคด้วยตัวพิมพ์ใหญ่และจบด้วยจุด"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner (CEFR pre-A1). Ask me simple questions about my family, one at a time (for example: Do you have any brothers or sisters?). I will answer with short sentences. Correct my mistakes, especially he/she and plural -s, and explain them in Thai."
+    }
+  ]
+}

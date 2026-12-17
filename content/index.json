@@ -234,6 +234,54 @@
       "type": "lesson",
       "id": "a2-10",
       "level": "A2"
+    },
+    {
+      "path": "vocab/family.json",
+      "type": "vocab",
+      "id": "family",
+      "level": "S"
+    },
+    {
+      "path": "vocab/animals.json",
+      "type": "vocab",
+      "id": "animals",
+      "level": "S"
+    },
+    {
+      "path": "vocab/food-drink.json",
+      "type": "vocab",
+      "id": "food-drink",
+      "level": "S"
+    },
+    {
+      "path": "vocab/body-feelings.json",
+      "type": "vocab",
+      "id": "body-feelings",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-08.json",
+      "type": "lesson",
+      "id": "s-08",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-09.json",
+      "type": "lesson",
+      "id": "s-09",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-10.json",
+      "type": "lesson",
+      "id": "s-10",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-11.json",
+      "type": "lesson",
+      "id": "s-11",
+      "level": "S"
     }
   ]
 }

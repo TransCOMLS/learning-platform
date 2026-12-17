@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "animals",
+  "title": "สัตว์",
+  "titleEn": "Animals",
+  "level": "S",
+  "tracks": [
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก สำหรับเด็ก (ความสนใจ kids)): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03)"
+  },
+  "words": [
+    {
+      "id": "dog",
+      "en": "dog",
+      "pos": "noun",
+      "th": "สุนัข",
+      "ex": "My dog likes to run.",
+      "exTh": "สุนัขของฉันชอบวิ่ง"
+    },
+    {
+      "id": "cat",
+      "en": "cat",
+      "pos": "noun",
+      "th": "แมว",
+      "ex": "The cat is on the bed.",
+      "exTh": "แมวอยู่บนเตียง"
+    },
+    {
+      "id": "bird",
+      "en": "bird",
+      "pos": "noun",
+      "th": "นก",
+      "ex": "A bird can fly.",
+      "exTh": "นกบินได้"
+    },
+    {
+      "id": "fish",
+      "en": "fish",
+      "pos": "noun",
+      "th": "ปลา",
+      "ex": "A fish can swim.",
+      "exTh": "ปลาว่ายน้ำได้",
+      "tip": "ปลาหลายตัวก็ยังใช้ fish: two fish"
+    },
+    {
+      "id": "chicken",
+      "en": "chicken",
+      "pos": "noun",
+      "th": "ไก่",
+      "ex": "The chicken is in the garden.",
+      "exTh": "ไก่อยู่ในสวน",
+      "tip": "chicken ยังหมายถึงเนื้อไก่ด้วย เช่น chicken rice"
+    },
+    {
+      "id": "duck",
+      "en": "duck",
+      "pos": "noun",
+      "th": "เป็ด",
+      "ex": "The duck is in the water.",
+      "exTh": "เป็ดอยู่ในน้ำ"
+    },
+    {
+      "id": "cow",
+      "en": "cow",
+      "pos": "noun",
+      "th": "วัว",
+      "ex": "The cow gives us milk.",
+      "exTh": "วัวให้นมกับเรา"
+    },
+    {
+      "id": "pig",
+      "en": "pig",
+      "pos": "noun",
+      "th": "หมู",
+      "ex": "The pig is very pink.",
+      "exTh": "หมูตัวนั้นสีชมพูมาก",
+      "tip": "เนื้อหมูเรียกว่า pork"
+    },
+    {
+      "id": "horse",
+      "en": "horse",
+      "pos": "noun",
+      "th": "ม้า",
+      "ex": "Can you ride a horse?",
+      "exTh": "คุณขี่ม้าเป็นไหม"
+    },
+    {
+      "id": "elephant",
+      "en": "elephant",
+      "pos": "noun",
+      "th": "ช้าง",
+      "ex": "An elephant has big ears.",
+      "exTh": "ช้างมีหูใหญ่",
+      "tip": "ขึ้นต้นด้วยเสียงสระ ใช้ an: an elephant"
+    },
+    {
+      "id": "monkey",
+      "en": "monkey",
+      "pos": "noun",
+      "th": "ลิง",
+      "ex": "The monkey is eating a banana.",
+      "exTh": "ลิงกำลังกินกล้วย"
+    },
+    {
+      "id": "tiger",
+      "en": "tiger",
+      "pos": "noun",
+      "th": "เสือ",
+      "ex": "A tiger has orange and black stripes.",
+      "exTh": "เสือมีลายสีส้มและดำ"
+    },
+    {
+      "id": "lion",
+      "en": "lion",
+      "pos": "noun",
+      "th": "สิงโต",
+      "ex": "The lion is sleeping under the tree.",
+      "exTh": "สิงโตกำลังนอนอยู่ใต้ต้นไม้"
+    },
+    {
+      "id": "rabbit",
+      "en": "rabbit",
+      "pos": "noun",
+      "th": "กระต่าย",
+      "ex": "My rabbit eats carrots.",
+      "exTh": "กระต่ายของฉันกินแครอท"
+    },
+    {
+      "id": "snake",
+      "en": "snake",
+      "pos": "noun",
+      "th": "งู",
+      "ex": "I don't like snakes.",
+      "exTh": "ฉันไม่ชอบงู"
+    },
+    {
+      "id": "frog",
+      "en": "frog",
+      "pos": "noun",
+      "th": "กบ",
+      "ex": "The frog can jump very far.",
+      "exTh": "กบกระโดดได้ไกลมาก"
+    },
+    {
+      "id": "turtle",
+      "en": "turtle",
+      "pos": "noun",
+      "th": "เต่า",
+      "ex": "The turtle is very slow.",
+      "exTh": "เต่าช้ามาก",
+      "tip": "เต่าบกบางชนิดเรียกว่า tortoise"
+    },
+    {
+      "id": "mouse",
+      "en": "mouse",
+      "pos": "noun",
+      "th": "หนู",
+      "ex": "A small mouse is under the table.",
+      "exTh": "มีหนูตัวเล็ก ๆ อยู่ใต้โต๊ะ",
+      "tip": "หลายตัวใช้ mice (ไม่ใช่ mouses)"
+    },
+    {
+      "id": "bee",
+      "en": "bee",
+      "pos": "noun",
+      "th": "ผึ้ง",
+      "ex": "A bee is on the flower.",
+      "exTh": "มีผึ้งอยู่บนดอกไม้"
+    },
+    {
+      "id": "pet",
+      "en": "pet",
+      "pos": "noun",
+      "th": "สัตว์เลี้ยง",
+      "ex": "Do you have a pet?",
+      "exTh": "คุณมีสัตว์เลี้ยงไหม"
+    },
+    {
+      "id": "zoo",
+      "en": "zoo",
+      "pos": "noun",
+      "th": "สวนสัตว์",
+      "ex": "We go to the zoo on Saturday.",
+      "exTh": "เราไปสวนสัตว์วันเสาร์"
+    },
+    {
+      "id": "farm",
+      "en": "farm",
+      "pos": "noun",
+      "th": "ฟาร์ม",
+      "ex": "My uncle has a farm with cows.",
+      "exTh": "ลุงของฉันมีฟาร์มวัว"
+    },
+    {
+      "id": "feed",
+      "en": "feed",
+      "pos": "verb",
+      "th": "ให้อาหาร",
+      "ex": "Please feed the cat.",
+      "exTh": "ช่วยให้อาหารแมวหน่อย"
+    },
+    {
+      "id": "tail",
+      "en": "tail",
+      "pos": "noun",
+      "th": "หาง",
+      "ex": "My dog has a short tail.",
+      "exTh": "สุนัขของฉันมีหางสั้น"
+    },
+    {
+      "id": "big",
+      "en": "big",
+      "pos": "adjective",
+      "th": "ใหญ่",
+      "ex": "An elephant is very big.",
+      "exTh": "ช้างตัวใหญ่มาก"
+    },
+    {
+      "id": "cute",
+      "en": "cute",
+      "pos": "adjective",
+      "th": "น่ารัก",
+      "ex": "Your puppy is so cute!",
+      "exTh": "ลูกหมาของคุณน่ารักมาก!"
+    }
+  ]
+}

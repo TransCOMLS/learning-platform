@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "family",
+  "title": "ครอบครัว",
+  "titleEn": "Family",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (วลี ตรวจความหมายจากคำประกอบ): only child"
+  },
+  "words": [
+    {
+      "id": "mother",
+      "en": "mother",
+      "pos": "noun",
+      "th": "แม่",
+      "ex": "My mother is a teacher.",
+      "exTh": "แม่ของฉันเป็นครู",
+      "tip": "เรียกกันเองว่า mum (UK) หรือ mom (US)"
+    },
+    {
+      "id": "father",
+      "en": "father",
+      "pos": "noun",
+      "th": "พ่อ",
+      "ex": "My father works at a bank.",
+      "exTh": "พ่อของฉันทำงานที่ธนาคาร",
+      "tip": "เรียกกันเองว่า dad"
+    },
+    {
+      "id": "parents",
+      "en": "parents",
+      "pos": "noun",
+      "th": "พ่อแม่",
+      "ex": "My parents live in Chiang Mai.",
+      "exTh": "พ่อแม่ของฉันอาศัยอยู่ที่เชียงใหม่"
+    },
+    {
+      "id": "brother",
+      "en": "brother",
+      "pos": "noun",
+      "th": "พี่ชายหรือน้องชาย",
+      "ex": "I have one brother.",
+      "exTh": "ฉันมีพี่ชาย (หรือน้องชาย) หนึ่งคน",
+      "tip": "พี่ชาย = older brother · น้องชาย = younger brother"
+    },
+    {
+      "id": "sister",
+      "en": "sister",
+      "pos": "noun",
+      "th": "พี่สาวหรือน้องสาว",
+      "ex": "My sister is ten years old.",
+      "exTh": "พี่สาว (หรือน้องสาว) ของฉันอายุสิบขวบ",
+      "tip": "พี่สาว = older sister · น้องสาว = younger sister"
+    },
+    {
+      "id": "son",
+      "en": "son",
+      "pos": "noun",
+      "th": "ลูกชาย",
+      "ex": "Their son likes football.",
+      "exTh": "ลูกชายของพวกเขาชอบฟุตบอล"
+    },
+    {
+      "id": "daughter",
+      "en": "daughter",
+      "pos": "noun",
+      "th": "ลูกสาว",
+      "ex": "Her daughter goes to school by bus.",
+      "exTh": "ลูกสาวของเธอไปโรงเรียนด้วยรถเมล์"
+    },
+    {
+      "id": "baby",
+      "en": "baby",
+      "pos": "noun",
+      "th": "ทารก",
+      "ex": "The baby is sleeping.",
+      "exTh": "ทารกกำลังนอนหลับ"
+    },
+    {
+      "id": "grandmother",
+      "en": "grandmother",
+      "pos": "noun",
+      "th": "ย่าหรือยาย",
+      "ex": "My grandmother makes very good soup.",
+      "exTh": "ยายของฉันทำซุปอร่อยมาก",
+      "tip": "เรียกกันเองว่า grandma · ภาษาอังกฤษไม่แยกย่ากับยาย"
+    },
+    {
+      "id": "grandfather",
+      "en": "grandfather",
+      "pos": "noun",
+      "th": "ปู่หรือตา",
+      "ex": "My grandfather has a small garden.",
+      "exTh": "ปู่ของฉันมีสวนเล็ก ๆ",
+      "tip": "เรียกกันเองว่า grandpa"
+    },
+    {
+      "id": "grandparents",
+      "en": "grandparents",
+      "pos": "noun",
+      "th": "ปู่ย่าตายาย",
+      "ex": "I visit my grandparents on Sundays.",
+      "exTh": "ฉันไปเยี่ยมปู่ย่าตายายทุกวันอาทิตย์"
+    },
+    {
+      "id": "aunt",
+      "en": "aunt",
+      "pos": "noun",
+      "th": "ป้า น้า หรืออา (ผู้หญิง)",
+      "ex": "My aunt lives near my house.",
+      "exTh": "ป้าของฉันอาศัยอยู่ใกล้บ้านฉัน"
+    },
+    {
+      "id": "uncle",
+      "en": "uncle",
+      "pos": "noun",
+      "th": "ลุง น้า หรืออา (ผู้ชาย)",
+      "ex": "My uncle drives a taxi.",
+      "exTh": "ลุงของฉันขับแท็กซี่"
+    },
+    {
+      "id": "cousin",
+      "en": "cousin",
+      "pos": "noun",
+      "th": "ลูกพี่ลูกน้อง",
+      "ex": "My cousin and I play together.",
+      "exTh": "ฉันกับลูกพี่ลูกน้องเล่นด้วยกัน"
+    },
+    {
+      "id": "husband",
+      "en": "husband",
+      "pos": "noun",
+      "th": "สามี",
+      "ex": "Her husband is a cook.",
+      "exTh": "สามีของเธอเป็นพ่อครัว"
+    },
+    {
+      "id": "wife",
+      "en": "wife",
+      "pos": "noun",
+      "th": "ภรรยา",
+      "ex": "His wife is a nurse.",
+      "exTh": "ภรรยาของเขาเป็นพยาบาล"
+    },
+    {
+      "id": "twin",
+      "en": "twin",
+      "pos": "noun",
+      "th": "ฝาแฝด",
+      "ex": "Nok and Nam are twins.",
+      "exTh": "นกกับน้ำเป็นฝาแฝดกัน"
+    },
+    {
+      "id": "only-child",
+      "en": "only child",
+      "pos": "phrase",
+      "th": "ลูกคนเดียว",
+      "ex": "I am an only child.",
+      "exTh": "ฉันเป็นลูกคนเดียว"
+    },
+    {
+      "id": "older",
+      "en": "older",
+      "pos": "adjective",
+      "th": "ที่อายุมากกว่า",
+      "ex": "My older sister is at university.",
+      "exTh": "พี่สาวของฉันเรียนอยู่มหาวิทยาลัย"
+    },
+    {
+      "id": "younger",
+      "en": "younger",
+      "pos": "adjective",
+      "th": "ที่อายุน้อยกว่า",
+      "ex": "My younger brother is six.",
+      "exTh": "น้องชายของฉันอายุหกขวบ"
+    },
+    {
+      "id": "relative",
+      "en": "relative",
+      "pos": "noun",
+      "th": "ญาติ",
+      "ex": "Many relatives come to our house at Songkran.",
+      "exTh": "ญาติหลายคนมาที่บ้านเราช่วงสงกรานต์"
+    },
+    {
+      "id": "look-like",
+      "en": "look like",
+      "pos": "phrase",
+      "th": "หน้าตาเหมือน",
+      "ex": "You look like your mother.",
+      "exTh": "คุณหน้าตาเหมือนแม่ของคุณ"
+    },
+    {
+      "id": "live-with",
+      "en": "live with",
+      "pos": "phrase",
+      "th": "อาศัยอยู่กับ",
+      "ex": "I live with my parents.",
+      "exTh": "ฉันอาศัยอยู่กับพ่อแม่"
+    },
+    {
+      "id": "grow-up",
+      "en": "grow up",
+      "pos": "phrase",
+      "th": "เติบโต",
+      "ex": "Children grow up fast.",
+      "exTh": "เด็ก ๆ โตเร็ว"
+    }
+  ]
+}
