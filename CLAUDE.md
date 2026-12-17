@@ -473,6 +473,13 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       `js/qr.js` (main site's encoder, copied unchanged), text drawn on a canvas in Carlito (`css/fonts/carlito-*.woff2`, OFL, lossless) / Sarabun
       and placed as PNG; none of these pre-cached), exam.js dashboard for signed-in examinees (`#exam`, `#exam/exams|results|certs`, ids
       `#xd-*`; code-only entry unchanged), `js/staff-certs.js` (course card `#course-certs`, report card `#cert-announce`; settings `#set-certMode`).
+      Text layout editor (owner 2026-12-17, spec `docs/superpowers/specs/2026-12-17-cert-layout-design.md`, needs the redeploy + `setup()`): Courses
+      `certLayout` JSON {name, exam, foot: {x, y, size, color, align}, qr: {x, y, size, color}} (pt from bottom-left; `cleanCertLayout_` drops a bad
+      item; '' = defaults = the old fixed layout, `Certificate.defaults(W)`); actions `certLayout {courseId, layout|null}` and `certTemplateFile` (both
+      `needManage_`), `certData.layout`. `js/cert-layout.js` (`CertLayout.open(course, onDone)`, loaded by `#cert-layout-btn`, only with a template, not
+      for proctors): full-screen `#cl-dialog`, page 1 drawn by pdf.js (`js/vendor/pdf.min.js` + worker, pdfjs-dist 3.11.174, Apache-2.0, loaded only
+      here, not pre-cached), boxes `#cl-box-<item>` (drag, arrows 1/10 pt, centre snap), panel `#cl-size(-n)`, `#cl-align-*`, `#cl-color-<i>` / `#cl-color`,
+      `#cl-x`/`#cl-y`, `#cl-undo`, `#cl-long`, `#cl-preview` (downloads certificate-preview.pdf), `#cl-save`, `#cl-reset`. Tokens `--paper`, `--cl-box`, `--cl-sel`.
       Purge: accounts with a live cert stay; a course's template is trashed (and its certs' emails cleared) only once the course is past
       `deleteAfter` and no cert is live. Owner guide `apps-script/exam/README.md` 1.12. Tests: unit/exam-certs.js, e2e verify, certificate,
       dashboard, staff-certs.

@@ -376,4 +376,44 @@ check("purge: a certificate with no end date keeps its account and template", ()
   eq(s.g.drive.files.find(f => /template/i.test(f.name)).trashed, false);
 });
 
+/* ---------- layout editor (owner 2026-12-17): positions, sizes and colours per course ---------- */
+const LAYOUT = { name: { x: 400, y: 300, size: 48, color: "#112233", align: "left", junk: 1 },
+  qr: { x: 700, y: 80, size: 70, color: "#000000" }, extra: { x: 1 } };
+
+check("certLayout: a manager saves it; bad values dropped; unknown items dropped; null clears", () => {
+  const s = world();
+  s.call("saveStaff", { email: "m@example.com", role: "manager", courses: [s.courseId] }, s.admin);
+  const r = s.call("certLayout", { courseId: s.courseId, layout: LAYOUT }, s.signIn("m@example.com"));
+  assert(r.ok, JSON.stringify(r));
+  eq(r.data.course.certLayout, { name: { x: 400, y: 300, size: 48, color: "#112233", align: "left" }, qr: { x: 700, y: 80, size: 70, color: "#000000" } });
+  const c = s.call("courses", {}, s.admin).data.find(x => x.id === s.courseId);
+  eq(c.certLayout.name.size, 48, "courses list carries it");
+  const bad = s.call("certLayout", { courseId: s.courseId, layout: { name: { x: -5, y: 3000, size: 500, color: "red", align: "middle" },
+    exam: { x: 10, y: 20, size: 12, color: "#ABCDEF", align: "right" } } }, s.admin).data.course.certLayout;
+  eq(bad, { exam: { x: 10, y: 20, size: 12, color: "#abcdef", align: "right" } }, "a broken item is dropped whole");
+  eq(s.call("certLayout", { courseId: s.courseId, layout: "x" }, s.admin).error, "bad_layout");
+  eq(s.call("certLayout", { courseId: s.courseId, layout: null }, s.admin).data.course.certLayout, null);
+  eq(s.call("certLayout", { courseId: "nope", layout: null }, s.admin).error, "not_found");
+});
+
+check("certLayout + certTemplateFile: a proctor may not; the template file comes back for managers", () => {
+  const s = world();
+  s.call("saveStaff", { email: "p@example.com", role: "proctor", courses: [s.courseId] }, s.admin);
+  const p = s.signIn("p@example.com");
+  eq(s.call("certLayout", { courseId: s.courseId, layout: LAYOUT }, p).error, "forbidden");
+  eq(s.call("certTemplateFile", { courseId: s.courseId }, s.admin).error, "no_template");
+  s.call("certTemplate", { courseId: s.courseId, base64: PDF }, s.admin);
+  eq(s.call("certTemplateFile", { courseId: s.courseId }, p).error, "forbidden");
+  eq(Buffer.from(s.call("certTemplateFile", { courseId: s.courseId }, s.admin).data.base64, "base64").slice(0, 5).toString(), "%PDF-");
+});
+
+check("certData carries the course's layout (null when never saved)", () => {
+  const s = sat("parts", { years: 1 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const mine = certs(s).find(c => c.email === "one@example.com"), me = s.signIn("one@example.com");
+  eq(s.call("certData", { code: mine.code }, me).data.layout, null);
+  s.call("certLayout", { courseId: s.courseId, layout: LAYOUT }, s.admin);
+  eq(s.call("certData", { code: mine.code }, me).data.layout.name.x, 400);
+});
+
 run("exam-certs");

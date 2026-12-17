@@ -2,13 +2,39 @@
    + the holder's name, the exam line, the number / dates footer and a QR to the check page. Nothing leaves the page.
    Text is drawn on a canvas and placed as a picture, so Thai names keep their vowels and tone marks in the right place without
    a font-shaping library: Carlito (OFL, css/fonts/carlito-*.woff2) for Latin, the site's Sarabun Bold for Thai.
-   Layout (template 842.25 × 595.5 pt, owner's file): name 60 pt bold centred, ≤ 700 pt wide, baseline 290; exam line 14.5 pt at
-   235.5; QR 64 pt at x = W − 94, y = 42; footer 8 pt at 28. Colour of the template's text rgb(35, 86, 157).
-   Certificate.pdf(data) → Promise<Uint8Array>; Certificate.download(code) asks certData and saves the file. */
+   Layout: the course's saved one (data.layout, from the layout editor js/cert-layout.js) item by item over the defaults, which are
+   the first fixed layout (template 842.25 × 595.5 pt): name 60 pt bold centred, ≤ 700 pt wide, baseline 290; exam line 14.5 pt at
+   235.5; QR 64 pt centred at (W − 62, 74); footer 8 pt at 28. Points from the bottom-left; text x = anchor by align, y = baseline.
+   Certificate.pdf(data) → Promise<Uint8Array>; Certificate.download(code) asks certData and saves the file;
+   defaults(W) / layout(saved, W) / place(item, width) are shared with the editor. */
 (function () {
   "use strict";
   var App = window.App;
-  var BLUE = [35, 86, 157], MUTE = [90, 120, 165], SCALE = 4; /* canvas pixels per point */
+  var SCALE = 4; /* canvas pixels per point */
+  var MAXW = { name: 700, exam: 700, foot: 560 };
+
+  function defaults(W) {
+    var c = W / 2;
+    return { name: { x: c, y: 290, size: 60, color: "#23569d", align: "center" }, exam: { x: c, y: 235.5, size: 14.5, color: "#23569d", align: "center" },
+      foot: { x: c, y: 28, size: 8, color: "#5a78a5", align: "center" }, qr: { x: W - 62, y: 74, size: 64, color: "#23569d" } };
+  }
+  function okNum(v, lo, hi) { return typeof v === "number" && isFinite(v) && v >= lo && v <= hi; }
+  /* the saved layout item by item over the defaults; an item with any bad value keeps its default (same rule as Code.gs) */
+  function layout(saved, W) {
+    var out = defaults(W);
+    Object.keys(out).forEach(function (k) {
+      var it = saved && saved[k], qr = k === "qr";
+      if (!it || !okNum(it.x, 0, 2000) || !okNum(it.y, 0, 2000) || !okNum(it.size, qr ? 20 : 4, qr ? 200 : 120)) return;
+      if (!/^#[0-9a-fA-F]{6}$/.test(String(it.color))) return;
+      if (!qr && ["left", "center", "right"].indexOf(it.align) < 0) return;
+      out[k] = qr ? { x: it.x, y: it.y, size: it.size, color: it.color.toLowerCase() }
+        : { x: it.x, y: it.y, size: it.size, color: it.color.toLowerCase(), align: it.align };
+    });
+    return out;
+  }
+  /* left edge of a text of width w anchored at item.x */
+  function place(item, w) { return item.align === "left" ? item.x : item.align === "right" ? item.x - w : item.x - w / 2; }
+  function rgbOf(hex) { var n = parseInt(String(hex).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
   var ready = null;
 
   function load() {
@@ -51,6 +77,9 @@
     if (d.parts && d.parts.length) ex += " \u2014 " + d.parts.map(function (p) { return p.en || p.th; }).join(" \u00b7 ");
     return ex;
   }
+  function footLine(d) {
+    return "Certificate No. " + d.code + "   \u00b7   Issued " + longDate(d.issuedAt) + (d.expiresAt ? "   \u00b7   Valid until " + longDate(d.expiresAt) : "");
+  }
   function checkUrl(code) {
     return location.origin + location.pathname + "?verify=" + String(code).replace(/-/g, "") + "#verify";
   }
@@ -62,29 +91,30 @@
 
   function pdf(d) {
     return load().then(function () {
-      var L = window.PDFLib, rgb = L.rgb, col = function (c) { return rgb(c[0] / 255, c[1] / 255, c[2] / 255); };
-      var foot = "Certificate No. " + d.code + "   \u00b7   Issued " + longDate(d.issuedAt) + (d.expiresAt ? "   \u00b7   Valid until " + longDate(d.expiresAt) : "");
+      return window.PDFLib.PDFDocument.load(typeof d.template === "string" ? bytesOf(d.template) : d.template);
+    }).then(function (doc) {
+      var L = window.PDFLib, rgb = L.rgb, page = doc.getPage(0), W = page.getWidth(), lay = layout(d.layout, W);
+      var foot = footLine(d);
       return Promise.all([
-        L.PDFDocument.load(typeof d.template === "string" ? bytesOf(d.template) : d.template),
-        textPng(d.name || "", 60, 700, BLUE, 700),
-        textPng(examLine(d), 14.5, 400, BLUE, 700),
-        textPng(foot, 8, 400, MUTE, 560),
-        textPng("Scan to verify", 7, 400, MUTE, 0)
+        textPng(d.name || "", lay.name.size, 700, rgbOf(lay.name.color), MAXW.name),
+        textPng(examLine(d), lay.exam.size, 400, rgbOf(lay.exam.color), MAXW.exam),
+        textPng(foot, lay.foot.size, 400, rgbOf(lay.foot.color), MAXW.foot),
+        textPng("Scan to verify", Math.max(4, lay.qr.size * 7 / 64), 400, rgbOf(lay.foot.color), 0)
       ]).then(function (r) {
-        var doc = r[0], page = doc.getPage(0), W = page.getWidth();
         function put(t, x, baseline) {
           return doc.embedPng(t.png).then(function (img) { page.drawImage(img, { x: x, y: baseline - t.down, width: t.w, height: t.h }); });
         }
-        var q = 64, x0 = W - 94, y0 = 42, m = window.QR.matrix(checkUrl(d.code)), cell = q / (m.size + 2);
+        var Q = lay.qr, q = Q.size, x0 = Q.x - q / 2, y0 = Q.y - q / 2, m = window.QR.matrix(checkUrl(d.code)), cell = q / (m.size + 2);
+        var qc = rgbOf(Q.color), dark = rgb(qc[0] / 255, qc[1] / 255, qc[2] / 255);
         page.drawRectangle({ x: x0, y: y0, width: q, height: q, color: rgb(1, 1, 1) });
         for (var y = 0; y < m.size; y++) for (var x = 0; x < m.size; x++) {
-          if (m.dark(x, y)) page.drawRectangle({ x: x0 + (x + 1) * cell, y: y0 + q - (y + 2) * cell, width: cell + 0.05, height: cell + 0.05, color: col(BLUE) });
+          if (m.dark(x, y)) page.drawRectangle({ x: x0 + (x + 1) * cell, y: y0 + q - (y + 2) * cell, width: cell + 0.05, height: cell + 0.05, color: dark });
         }
         return Promise.all([
-          put(r[1], (W - r[1].w) / 2, 290),
-          put(r[2], (W - r[2].w) / 2, 235.5),
-          put(r[3], (W - r[3].w) / 2, 28),
-          put(r[4], x0 + (q - r[4].w) / 2, y0 - 9)
+          put(r[0], place(lay.name, r[0].w), lay.name.y),
+          put(r[1], place(lay.exam, r[1].w), lay.exam.y),
+          put(r[2], place(lay.foot, r[2].w), lay.foot.y),
+          put(r[3], Q.x - r[3].w / 2, y0 - 9 * q / 64)
         ]).then(function () {
           doc.setTitle("Certificate of Achievement " + d.code);
           doc.setProducer("TransCOM Learning Platform");
@@ -109,5 +139,6 @@
     });
   }
 
-  window.Certificate = { pdf: pdf, download: download, _checkUrl: checkUrl, _examLine: examLine };
+  window.Certificate = { pdf: pdf, download: download, load: load, defaults: defaults, layout: layout, place: place, rgb: rgbOf, maxW: MAXW, footLine: footLine, examLine: examLine, checkUrl: checkUrl,
+    _checkUrl: checkUrl, _examLine: examLine };
 })();

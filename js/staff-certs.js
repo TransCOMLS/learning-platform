@@ -95,9 +95,21 @@
           });
         });
         row.push(rm);
+        /* layout editor (owner 2026-12-17): js/cert-layout.js + pdf.js, loaded on the first click */
+        var lay = S.btn(t("staff.cert.layout"), { id: "cert-layout-btn" }, "btn-outline");
+        lay.addEventListener("click", function () {
+          S.clear(msg); S.busy(lay, true);
+          App.loadScript("js/cert-layout.js").then(function () {
+            S.busy(lay, false);
+            window.CertLayout.open(c, function () { drawSettings(); });
+          }, function (e) { S.busy(lay, false); fail(S, msg, e); });
+        });
+        row.unshift(lay);
       }
-      settings.appendChild(h("div", { class: "staff-cert-tpl" }, [h("h4", { text: t("staff.cert.tpl") }), status,
-        S.field(t("staff.cert.tplFile"), file, t("staff.cert.tplHint")), h("div", { class: "staff-row" }, row)]));
+      var parts = [h("h4", { text: t("staff.cert.tpl") }), status];
+      if (c.hasTemplate) parts.push(h("p", { id: "cert-layout-status", class: "exam-meta", text: t(c.certLayout ? "staff.cert.layoutOwn" : "staff.cert.layoutDefault") }));
+      settings.appendChild(h("div", { class: "staff-cert-tpl" }, parts.concat([
+        S.field(t("staff.cert.tplFile"), file, t("staff.cert.tplHint")), h("div", { class: "staff-row" }, row)])));
     }
 
     var certs = [], query = "";

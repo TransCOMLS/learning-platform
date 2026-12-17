@@ -13,7 +13,7 @@ var TZ_ = 'Asia/Bangkok';
 /** Sheet layout: one header row each. JSON columns hold JSON text; times are ms numbers. */
 var SHEETS = {
   Courses: ['id', 'nameTh', 'nameEn', 'organiser', 'startDate', 'endDate', 'deleteAfter', 'state', 'createdBy', 'createdAt',
-    'regCode', 'regOn', 'regUntil', 'certYears', 'certTemplate'],
+    'regCode', 'regOn', 'regUntil', 'certYears', 'certTemplate', 'certLayout'],
   Exams: ['id', 'courseId', 'kind', 'titleTh', 'titleEn', 'introTh', 'introEn', 'minutes', 'closeAt', 'passRule', 'showScore', 'showAnswers',
     'shuffleQuestions', 'shuffleOptions', 'state', 'openedAt', 'copiedFrom', 'sharedCode', 'sharedOn', 'updatedAt', 'certMode', 'officialAt'],
   Sections: ['id', 'examId', 'order', 'titleTh', 'titleEn', 'introTh', 'introEn'],
@@ -1039,7 +1039,7 @@ function courseObj_(r) {
   return { id: r.id, nameTh: str_(r.nameTh), nameEn: str_(r.nameEn), organiser: str_(r.organiser), startDate: day_(r.startDate),
     endDate: day_(r.endDate), deleteAfter: day_(r.deleteAfter), state: r.state || 'active', createdBy: r.createdBy, createdAt: num_(r.createdAt),
     reg: { on: bool_(r.regOn), until: num_(r.regUntil), code: str_(r.regCode) ? prettyCode_(str_(r.regCode)) : '' },
-    certYears: num_(r.certYears), hasTemplate: !!str_(r.certTemplate) };
+    certYears: num_(r.certYears), hasTemplate: !!str_(r.certTemplate), certLayout: cleanCertLayout_(json_(r.certLayout, null)) };
 }
 /** yyyy-MM-dd from text or a Date the sheet made. */
 function day_(v) {
@@ -1579,6 +1579,47 @@ ACTIONS.certTemplate = { staff: true, fn: function (p, ctx) {
   return { course: courseObj_(C.get(c.id)) };
 } };
 
+/** A course's certificate text layout (owner 2026-12-17, layout editor): {name, exam, foot: {x, y, size, color, align}, qr: {x, y,
+ *  size, color}} in PDF points from the bottom-left. A broken or unknown item is dropped (the page then uses its default); null = none. */
+var CERT_LAYOUT_TEXT_ = ['name', 'exam', 'foot'];
+function cleanCertLayout_(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  var out = {}, n = 0;
+  function num(v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : null; }
+  function color(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null; }
+  CERT_LAYOUT_TEXT_.concat(['qr']).forEach(function (k) {
+    var it = o[k];
+    if (!it || typeof it !== 'object') return;
+    var qr = k === 'qr', x = num(it.x, 0, 2000), y = num(it.y, 0, 2000), size = qr ? num(it.size, 20, 200) : num(it.size, 4, 120),
+      c = color(it.color), a = qr ? 'center' : String(it.align || '');
+    if (x === null || y === null || size === null || !c || ['left', 'center', 'right'].indexOf(a) < 0) return;
+    out[k] = qr ? { x: x, y: y, size: size, color: c } : { x: x, y: y, size: size, color: c, align: a };
+    n++;
+  });
+  return n ? out : null;
+}
+/** Save ({layout}) or clear ({layout: null}) a course's certificate layout: admins and the course's managers. */
+ACTIONS.certLayout = { staff: true, fn: function (p, ctx) {
+  var C = table_('Courses'), c = C.get(String(p.courseId || ''));
+  if (!c) fail_('not_found');
+  needManage_(ctx, c.id);
+  if (p.layout !== null && (!p.layout || typeof p.layout !== 'object' || Array.isArray(p.layout))) fail_('bad_layout');
+  var l = cleanCertLayout_(p.layout);
+  C.update(c.id, { certLayout: l ? JSON.stringify(l) : '' });
+  log_(ctx.email, 'certLayout', c.id, { cleared: !l });
+  return { course: courseObj_(C.get(c.id)) };
+} };
+/** The course's template PDF (base64) for the layout editor: admins and the course's managers. */
+ACTIONS.certTemplateFile = { staff: true, fn: function (p, ctx) {
+  var c = table_('Courses').get(String(p.courseId || ''));
+  if (!c) fail_('not_found');
+  needManage_(ctx, c.id);
+  var id = str_(c.certTemplate), bytes;
+  if (!id) fail_('no_template');
+  try { bytes = DriveApp.getFileById(id).getBlob().getBytes(); } catch (e) { fail_('no_template'); }
+  return { base64: Utilities.base64Encode(bytes) };
+} };
+
 /* ---------- official results + certificates (owner 2026-12-17, spec §9) ----------
    "Announce official results" (admins + the course's managers) issues one certificate per person + exam to everyone who passed
    (certMode whole) or passed at least one part (parts: the passed parts are listed), mails each examinee a plain-text notice the
@@ -1773,6 +1814,7 @@ ACTIONS.certData = { user: true, fn: function (p, ctx) {
   try { bytes = DriveApp.getFileById(id).getBlob().getBytes(); } catch (e) { fail_('no_template'); }
   o.name = str_(r.name);
   o.template = Utilities.base64Encode(bytes);
+  o.layout = cleanCertLayout_(json_(c.certLayout, null));
   return o;
 } };
 

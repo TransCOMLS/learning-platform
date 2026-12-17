@@ -55,6 +55,38 @@ check("Certificate.pdf: one page, the template kept, name / exam / footer / QR a
   await ctx.close();
 });
 
+check("layout (owner 2026-12-17): defaults = the old fixed layout; a saved layout moves, resizes and recolours; anchors by align", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
+  await ctx.route(/^https?:\/\/(?!localhost:8766)/, r => r.abort());
+  await attach(ctx);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto("http://localhost:8766/#verify");
+  await page.waitForSelector("#verify-code");
+  const r = await page.evaluate(async () => {
+    await window.App.loadScript("js/certificate.js");
+    const C = window.Certificate, W = 842.25;
+    const L = await C.load().then(() => window.PDFLib);
+    const tpl = await L.PDFDocument.create(); tpl.addPage([W, 595.5]);
+    const merged = C.layout({ name: { x: 100, y: 400, size: 30, color: "#112233", align: "left" }, foot: { x: 5 } }, W);
+    const bytes = await C.pdf({ code: "K7F3-QD9M-2XHT", name: "Somchai Example", examEn: "Post-test", issuedAt: Date.UTC(2026, 11, 15),
+      template: await tpl.save(), layout: { qr: { x: 400, y: 300, size: 100, color: "#000000" } } });
+    return { def: C.defaults(W), merged,
+      left: C.place({ x: 100, align: "left" }, 50), mid: C.place({ x: 100, align: "center" }, 50), right: C.place({ x: 100, align: "right" }, 50),
+      pages: (await L.PDFDocument.load(bytes)).getPageCount() };
+  });
+  eq(r.def, { name: { x: 421.125, y: 290, size: 60, color: "#23569d", align: "center" }, exam: { x: 421.125, y: 235.5, size: 14.5, color: "#23569d", align: "center" },
+    foot: { x: 421.125, y: 28, size: 8, color: "#5a78a5", align: "center" }, qr: { x: 780.25, y: 74, size: 64, color: "#23569d" } });
+  eq(r.merged.name, { x: 100, y: 400, size: 30, color: "#112233", align: "left" });
+  eq(r.merged.foot, r.def.foot, "a broken item falls back to its default");
+  eq(r.merged.exam, r.def.exam);
+  eq([r.left, r.mid, r.right], [100, 75, 50]);
+  eq(r.pages, 1);
+  eq(errors, []);
+  await ctx.close();
+});
+
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/certificate").then(f => process.exit(f ? 1 : 0));

@@ -213,6 +213,127 @@ check("phone 390 and 320 dark: course card and report card fit the screen", asyn
   }
 });
 
+/* a real one-page A4-landscape PDF (pdf.js has to draw it) */
+async function realPdf() {
+  const P = require("../../js/vendor/pdf-lib.min.js");
+  const d = await P.PDFDocument.create();
+  const p = d.addPage([842.25, 595.5]);
+  p.drawRectangle({ x: 20, y: 20, width: 802, height: 555, borderColor: P.rgb(0.1, 0.3, 0.6), borderWidth: 4 });
+  return Buffer.from(await d.save()).toString("base64");
+}
+
+check("layout editor (owner 2026-12-17): open, drag, arrow keys, size / colour / align, save, reset → defaults, close asks first", async () => {
+  const t = await newPage();
+  t.s.call("certTemplate", { courseId: t.course.id, base64: await realPdf() }, t.admin);
+  await t.page.goto(srv.url + "#staff/course/" + t.course.id);
+  await t.page.waitForSelector("#cert-layout-btn");
+  assert(/ค่าเริ่มต้น/.test(await t.page.textContent(".staff-cert-tpl")), "default layout status");
+  await t.page.click("#cert-layout-btn");
+  await t.page.waitForSelector("#cl-dialog[open] .cl-tpl");
+  await t.page.waitForSelector("#cl-box-name");
+  eq(await t.page.locator("#cl-box-name, #cl-box-exam, #cl-box-qr, #cl-box-foot").count(), 4);
+  eq(await t.page.getAttribute("#cl-item-name", "aria-pressed"), "true");
+  eq(await t.page.inputValue("#cl-y"), "290");
+  // drag the name 60 px down and 200 px right: centred text snaps only near the middle, so it moves
+  const b = await t.page.locator("#cl-box-name").boundingBox();
+  await t.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await t.page.mouse.down();
+  await t.page.mouse.move(b.x + b.width / 2 + 200, b.y + b.height / 2 + 60, { steps: 5 });
+  await t.page.mouse.up();
+  const y1 = Number(await t.page.inputValue("#cl-y")), x1 = Number(await t.page.inputValue("#cl-x"));
+  assert(y1 < 290, "dragged down: " + y1);
+  assert(x1 > 421.125 + 20, "dragged right: " + x1);
+  // small drag back near the middle snaps to the centre line
+  await t.page.fill("#cl-x", "425"); await t.page.press("#cl-x", "Tab");
+  eq(Number(await t.page.inputValue("#cl-x")), 425);
+  await t.page.focus("#cl-box-name");
+  await t.page.keyboard.press("ArrowUp");
+  await t.page.keyboard.press("Shift+ArrowLeft");
+  eq(Number(await t.page.inputValue("#cl-y")), y1 + 1);
+  eq(Number(await t.page.inputValue("#cl-x")), 415);
+  assert(await t.page.isVisible("#cl-dirty"), "unsaved note");
+  // QR: size + colour
+  await t.page.click("#cl-item-qr");
+  await t.page.fill("#cl-size-n", "80"); await t.page.press("#cl-size-n", "Tab");
+  await t.page.click("#cl-color-1");
+  eq(await t.page.getAttribute("#cl-color-1", "aria-pressed"), "true");
+  eq(await t.page.locator("#cl-align-left").count(), 0, "no align for the QR");
+  // footer: align left
+  await t.page.click("#cl-item-foot");
+  await t.page.click("#cl-align-left");
+  eq(await t.page.getAttribute("#cl-align-left", "aria-pressed"), "true");
+  // undo the align change
+  await t.page.click("#cl-undo");
+  eq(await t.page.getAttribute("#cl-align-center", "aria-pressed"), "true");
+  await t.page.click("#cl-align-left");
+  await t.page.click("#cl-save");
+  await t.page.waitForFunction(() => /บันทึก/.test(document.getElementById("cl-msg").textContent));
+  const saved = t.s.call("courses", {}, t.admin).data.find(c => c.id === t.course.id).certLayout;
+  eq(saved.name.x, 415); eq(saved.name.y, y1 + 1);
+  eq(saved.qr.size, 80); eq(saved.qr.color, "#01417b");
+  eq(saved.foot.align, "left");
+  assert(!(await t.page.isVisible("#cl-dirty")), "saved → no unsaved note");
+  await t.page.screenshot({ path: path.join(SHOTS, "staff-certs-layout-1366.png") });
+  // reset → save sends null
+  await t.page.click("#cl-reset");
+  await t.page.click("#cl-save");
+  await t.page.waitForFunction(() => !document.querySelector("#cl-save[aria-busy]") && document.getElementById("cl-dirty").hidden);
+  await t.page.waitForTimeout(100);
+  eq(t.s.call("courses", {}, t.admin).data.find(c => c.id === t.course.id).certLayout, null);
+  // a change, then close → asks; cancel keeps it open, OK closes
+  await t.page.focus("#cl-box-exam");
+  await t.page.keyboard.press("ArrowDown");
+  await t.page.click("#cl-close");
+  await t.page.waitForSelector("#confirm-dialog[open]");
+  await t.page.click("#confirm-cancel");
+  await t.page.waitForTimeout(300);
+  assert(await t.page.isVisible("#cl-dialog"), "still open");
+  await t.page.click("#cl-close");
+  await confirmOk(t.page);
+  await t.page.waitForSelector("#cl-dialog", { state: "detached" });
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("layout editor: preview downloads a PDF; a proctor sees no button; phone 390 / 320 dark fits", async () => {
+  const t = await newPage();
+  t.s.call("certTemplate", { courseId: t.course.id, base64: await realPdf() }, t.admin);
+  await t.page.goto(srv.url + "#staff/course/" + t.course.id);
+  await t.page.click("#cert-layout-btn");
+  await t.page.waitForSelector("#cl-box-qr");
+  const [dl] = await Promise.all([t.page.waitForEvent("download"), t.page.click("#cl-preview")]);
+  eq(dl.suggestedFilename(), "certificate-preview.pdf");
+  const pdf = fs.readFileSync(await dl.path());
+  eq(pdf.slice(0, 5).toString(), "%PDF-");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+
+  const p = await newPage({ proctor: "proctor@example.com" });
+  p.s.call("certTemplate", { courseId: p.course.id, base64: await realPdf() }, p.admin);
+  p.s.call("announce", { examId: p.post.exam.id, go: true }, p.admin);
+  await p.page.goto(srv.url + "#staff/course/" + p.course.id);
+  await p.page.waitForSelector("#cert-search");
+  eq(await p.page.locator("#cert-layout-btn").count(), 0);
+  eq(p.s.call("certTemplateFile", { courseId: p.course.id }, p.s.signIn("proctor@example.com")).error, "forbidden");
+  await p.ctx.close();
+
+  for (const w of [390, 320]) {
+    const m = await newPage({ width: w, scheme: "dark" });
+    m.s.call("certTemplate", { courseId: m.course.id, base64: await realPdf() }, m.admin);
+    await m.page.goto(srv.url + "#staff/course/" + m.course.id);
+    await m.page.click("#cert-layout-btn");
+    await m.page.waitForSelector("#cl-box-foot");
+    assert(await m.page.evaluate(() => { const d = document.getElementById("cl-dialog"); return d.scrollWidth <= d.clientWidth + 1; }), "dialog fits " + w);
+    assert(await noOverflow(m.page), "page " + w);
+    const small = await m.page.$$eval("#cl-dialog button, #cl-dialog input[type=number]", els => els.filter(e => {
+      const r = e.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map(e => e.id || e.textContent));
+    eq(small, [], "taps ≥ 44 at " + w);
+    await m.page.screenshot({ path: path.join(SHOTS, `staff-certs-layout-${w}-dark.png`), fullPage: true });
+    eq(m.page.errors, []);
+    await m.ctx.close();
+  }
+});
+
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/staff-certs").then(f => process.exit(f ? 1 : 0));
