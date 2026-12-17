@@ -1721,6 +1721,10 @@ ACTIONS.verifyCert = { fn: function (p) {
   if (miss >= VERIFY_MISSES_) fail_('busy');
   var code = certCodeOf_(p.code), r = code ? table_('Certificates').get(code) : null;
   if (!r) { cache.put(k, String(miss + 1), 3700); fail_('not_found'); }
+  return certPublic_(r);
+} };
+/** What a certificate shows (printed on it, the check page, the holder's list). The state is "expired" past its end date. */
+function certPublic_(r) {
   var exp = num_(r.expiresAt), state = str_(r.state);
   if (state === 'valid' && exp && exp < now_()) state = 'expired';
   var removed = bool_(r.nameRemoved);
@@ -1728,6 +1732,29 @@ ACTIONS.verifyCert = { fn: function (p) {
     courseTh: str_(r.courseTh), courseEn: str_(r.courseEn), organiser: str_(r.organiser), startDate: day_(r.startDate), endDate: day_(r.endDate),
     examTh: str_(r.examTh), examEn: str_(r.examEn), parts: json_(r.parts, null), issuedAt: num_(r.issuedAt), expiresAt: exp,
     revokedAt: state === 'revoked' ? num_(r.revokedAt) : '' };
+}
+/** The signed-in person's certificates (all states); `download` = valid and not past its end date. */
+ACTIONS.myCerts = { user: true, fn: function (p, ctx) {
+  var email = normEmail_(ctx.email);
+  return table_('Certificates').rows().filter(function (r) { return normEmail_(r.email) === email; })
+    .sort(function (a, b) { return Number(b.issuedAt) - Number(a.issuedAt); })
+    .map(function (r) { var o = certPublic_(r); o.download = o.state === 'valid'; return o; });
+} };
+/** One certificate to draw on the page (owner 2026-12-17: download while valid, until it expires): its fields + the course's
+ *  template PDF as base64. Only the holder (session email); someone else's number answers not_found. */
+ACTIONS.certData = { user: true, fn: function (p, ctx) {
+  var code = certCodeOf_(p.code), r = code ? table_('Certificates').get(code) : null;
+  if (!r || normEmail_(r.email) !== normEmail_(ctx.email)) fail_('not_found');
+  var o = certPublic_(r);
+  if (o.state === 'revoked') fail_('revoked');
+  if (o.state === 'expired') fail_('expired');
+  var c = table_('Courses').get(r.courseId), id = c ? str_(c.certTemplate) : '';
+  if (!id) fail_('no_template');
+  var bytes;
+  try { bytes = DriveApp.getFileById(id).getBlob().getBytes(); } catch (e) { fail_('no_template'); }
+  o.name = str_(r.name);
+  o.template = Utilities.base64Encode(bytes);
+  return o;
 } };
 
 var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };

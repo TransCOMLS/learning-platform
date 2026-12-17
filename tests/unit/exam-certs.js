@@ -280,4 +280,41 @@ check("verifyCert: unknown or malformed → not_found; 300 misses in an hour →
   eq(s.call("verifyCert", { code: certs(s)[0].code }).ok, true, "next hour");
 });
 
+/* ---------- task 4: download ---------- */
+check("myCerts: a signed-in person sees only their own certificates, with whether each can be downloaded", () => {
+  const s = sat("parts", { years: 1 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const me = s.signIn("one@example.com");
+  const r = s.call("myCerts", {}, me);
+  assert(r.ok, JSON.stringify(r));
+  eq(r.data.length, 1);
+  const c = r.data[0];
+  eq([c.state, c.download, c.examEn, c.parts.length], ["valid", true, "Post-test", 1]);
+  assert(/^[2-9A-HJKMNP-Z]{4}-/.test(c.code));
+  eq(s.call("myCerts", {}, s.signIn("none@example.com")).data, []);
+  eq(s.call("myCerts", {}).error, "signin");
+});
+
+check("certData: the owner gets the fields + the template; never someone else's, a revoked or an expired one", () => {
+  const s = sat("parts", { years: 1 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const mine = certs(s).find(c => c.email === "one@example.com"), other = certs(s).find(c => c.email === "all@example.com");
+  const me = s.signIn("one@example.com");
+  const r = s.call("certData", { code: mine.code }, me);
+  assert(r.ok, JSON.stringify(r));
+  eq(Buffer.from(r.data.template, "base64").slice(0, 5).toString(), "%PDF-");
+  eq([r.data.name, r.data.examEn, r.data.courseEn], ["นางสาว สมมุติ ผ่านส่วนแรก", "Post-test", "Artistic Swimming Judges"]);
+  eq(r.data.parts.length, 1);
+  eq(s.call("certData", { code: other.code }, me).error, "not_found", "someone else's");
+  eq(s.call("certData", { code: mine.code }).error, "signin");
+  s.call("revokeCert", { code: mine.code, reason: "ทดสอบ" }, s.admin);
+  eq(s.call("certData", { code: mine.code }, me).error, "revoked");
+  const all = s.signIn("all@example.com");
+  s.g.tick(400 * 86400000);
+  const again = s.signIn("all@example.com");
+  eq(s.call("certData", { code: other.code }, again).error, "expired");
+  eq(s.call("myCerts", {}, again).data[0].download, false);
+  void all;
+});
+
 run("exam-certs");
