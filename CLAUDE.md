@@ -266,6 +266,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   aria-current on the question being edited, a click scrolls to its card) · `.ed-main` (the cards, all stacked as before; `.staff-q.is-cur`) ·
   `aside#ed-live` (≥1440px only: that one question through `Exam.renderPaper({start, sections})`, redrawn 300 ms after typing)]. `renderPaper`
   numbers from `paper.start`. Below 1280px the editor is unchanged; `#ed-preview` still opens the whole paper.
+  Live view (roadmap item 10, client only): staff-results.js `liveTab` = `.live-upd` (dot, `#live-when`, `#live-refresh`) + tiles
+  `.live-stats` (`#live-n-watch/doing/done/none`; watch = in progress with ≥ 2 leaves, `WATCH_LEAVES`) + the `#live-counts` line + `#live-search`
+  (name / organisation) + `#live-filter` chips (all / watch / doing / none / done; kept across the 15 s refresh) + `#live-nomatch`; cards
+  `li.live-row.is-<kind>[data-cand]` sorted watch → doing → not started → submitted, each with a 48 px ring `.live-ring` (`--p` = answered %),
+  name / organisation / "answered n/m · x min left" on one line each (ellipsis), chips for leaves and time almost up (`LOW_MS` 5 min).
+  Last-answer time and "disconnected" (10ก/10ข) need server changes — not done.
 - Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
   with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. English edition (owner 2026-12-09): `docs/manual/exam-manual-en.html` (Sarabun, smaller size) → `exam-manual-en.pdf`, pictures `docs/manual/img-en/` from `node tools/manual-shots.js --en` (English UI, English made-up names), PDF `node tools/make-manual.js --en`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab; `data-t-href="nav.manualHref"` (app.js `applyStrings`) points the link at the edition of the page language).

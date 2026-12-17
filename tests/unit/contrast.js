@@ -30,7 +30,7 @@ const PAIRS = [
   ["accent", "surface"], ["accent", "bg"], ["accent", "accent-soft"], ["accent", "bg-soft"], ["on-accent", "accent"],
   ["gold-text", "surface"], ["gold-text", "gold-soft"], ["text", "gold-soft"], ["text-soft", "gold-soft"],
   ["error", "surface"], ["error", "error-soft"], ["success", "surface"], ["success", "bg"], ["success", "success-soft"],
-  ["warn-text", "warn-bg"], ["on-danger", "error"],
+  ["warn-text", "warn-bg"], ["on-danger", "error"], ["text", "error-soft"],
   /* certificate check banners (#verify) */
   ["muted", "success-soft"], ["muted", "warn-bg"], ["muted", "error-soft"], ["muted", "bg-soft"], ["text", "bg-soft"],
   ["on-accent", "success"], ["on-accent", "warn-text"], ["on-accent", "error"], ["on-accent", "muted"],

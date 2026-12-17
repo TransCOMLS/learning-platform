@@ -86,6 +86,7 @@ check("owner signs in on #login with the mailed code, sets a password there, ret
   assert(typeof tok === "string" && tok.length > 20, "token kept");
   await t.page.goto(srv.url + "#staff");
   await viewIs(t.page, "courses");
+  await t.page.locator("#staff-new-course").waitFor();
   assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
   eq(await t.page.textContent("#page-staff > h1"), "แดชบอร์ดผู้ดูแลระบบ", "page title names the role");
   assert(/แดชบอร์ดผู้ดูแลระบบ/.test(await t.page.title()), "tab title too");
@@ -869,6 +870,56 @@ check("live shows in-progress with answered count", async () => {
   eq(await t.page.evaluate(() => window.StaffResults._liveCalls), before, "no refresh while the tab is hidden");
   await t.page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); });
   await t.page.waitForFunction(b => window.StaffResults._liveCalls > b, before);
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
+check("live view: tiles, people to watch first, rings, search and filter chips; fits phone and 24-inch screens", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    submitted(t, c, e, "สมหญิง ส่งแล้ว", "b@example.com");
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ออกบ่อย", email: "w@example.com", org: "หน่วย ก" },
+      { name: "สมใจ ตั้งใจสอบ", email: "d@example.com", org: "หน่วย ข" }, { name: "สมศรี ยังไม่มา", email: "n@example.com", org: "หน่วย ค" }] }, t.admin);
+    const list = t.s.call("candidates", { courseId: c.id }, t.admin).data;
+    const ids = ["w@example.com", "d@example.com"].map(m => list.find(x => x.email === m).id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+    [["w@example.com", 3], ["d@example.com", 0]].forEach(([m, leaves]) => {
+      const code = codeFor(t, m);
+      const att = t.s.call("start", { code, examId: e.exam.id }).data.attempt;
+      t.s.call("save", { code, attemptId: att.id, answers: { [e.questions[0].id]: "a", [e.questions[1].id]: "t", [e.questions[2].id]: "a" }, leaves });
+    });
+  } });
+  await t.page.setViewportSize({ width: 1920, height: 1000 });
+  await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/live");
+  await t.page.waitForSelector(".live-row");
+  const n = id => t.page.textContent("#live-n-" + id).then(s => s.trim());
+  eq([await n("watch"), await n("doing"), await n("done"), await n("none")], ["1", "2", "1", "1"], "tiles: watch, doing, done, not started");
+  const names = await t.page.locator(".live-row .live-name").allTextContents();
+  eq(names[0], "สมชาย ออกบ่อย", "the person to watch comes first: " + names.join(", "));
+  eq(names[names.length - 1], "สมหญิง ส่งแล้ว", "submitted last");
+  const w = t.page.locator(".live-row", { hasText: "สมชาย ออกบ่อย" });
+  assert(await w.evaluate(el => el.classList.contains("is-watch")), "marked to watch");
+  assert(/ออกจากหน้าสอบ 3 ครั้ง/.test(await w.textContent()), "leaves chip");
+  eq(await w.locator(".live-ring").getAttribute("style"), "--p:50", "ring at 3 of 6 answered");
+  eq(await w.locator(".live-ring").evaluate(el => Math.round(el.getBoundingClientRect().width)), 48, "48 px ring");
+  await t.page.click('#live-filter [data-filter="none"]');
+  eq(await t.page.locator(".live-row:visible").count(), 1, "filter: not started only");
+  await t.page.click('#live-filter [data-filter="all"]');
+  await t.page.fill("#live-search", "หน่วย ข");
+  eq(await t.page.locator(".live-row:visible").count(), 1, "search by organisation");
+  await t.page.fill("#live-search", "ไม่มีใครชื่อนี้");
+  assert(await t.page.isVisible("#live-nomatch"), "no-match note");
+  await t.page.fill("#live-search", "");
+  eq(await t.page.locator(".live-row:visible").count(), 4);
+  const cols = await t.page.evaluate(() => getComputedStyle(document.querySelector(".live-list")).gridTemplateColumns.split(" ").length);
+  assert(cols >= 3, "several cards a row at 1920: " + cols);
+  const wraps = await t.page.evaluate(() => [...document.querySelectorAll(".live-name, .live-meta")].filter(el => el.scrollHeight > el.clientHeight + 2 || getComputedStyle(el).whiteSpace !== "nowrap").length);
+  eq(wraps, 0, "names and meta lines stay on one line");
+  await t.page.screenshot({ path: path.join(SHOTS, "staff-live-1920.png") });
+  await t.page.setViewportSize({ width: 320, height: 800 });
+  eq(await t.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll at 320");
+  await t.page.screenshot({ path: path.join(SHOTS, "staff-live-320.png"), fullPage: true });
   eq(t.page.errors, []);
   await t.ctx.close();
 });
