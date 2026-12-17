@@ -13,9 +13,9 @@ var TZ_ = 'Asia/Bangkok';
 /** Sheet layout: one header row each. JSON columns hold JSON text; times are ms numbers. */
 var SHEETS = {
   Courses: ['id', 'nameTh', 'nameEn', 'organiser', 'startDate', 'endDate', 'deleteAfter', 'state', 'createdBy', 'createdAt',
-    'regCode', 'regOn', 'regUntil'],
+    'regCode', 'regOn', 'regUntil', 'certYears', 'certTemplate'],
   Exams: ['id', 'courseId', 'kind', 'titleTh', 'titleEn', 'introTh', 'introEn', 'minutes', 'closeAt', 'passRule', 'showScore', 'showAnswers',
-    'shuffleQuestions', 'shuffleOptions', 'state', 'openedAt', 'copiedFrom', 'sharedCode', 'sharedOn', 'updatedAt'],
+    'shuffleQuestions', 'shuffleOptions', 'state', 'openedAt', 'copiedFrom', 'sharedCode', 'sharedOn', 'updatedAt', 'certMode', 'officialAt'],
   Sections: ['id', 'examId', 'order', 'titleTh', 'titleEn', 'introTh', 'introEn'],
   Questions: ['id', 'examId', 'sectionId', 'order', 'type', 'textTh', 'textEn', 'media', 'options', 'key', 'points', 'guide', 'explainTh', 'explainEn'],
   Candidates: ['id', 'courseId', 'name', 'email', 'org', 'codeHash', 'codeLast4', 'sentAt', 'source', 'confirmed', 'createdAt'],
@@ -27,10 +27,13 @@ var SHEETS = {
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
   _sessions: ['tokenHash', 'email', 'expiresAt'],
   _passwords: ['email', 'hash', 'setAt'],
-  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt']
+  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt'],
+  // Certificates of Achievement (owner 2026-12-17): a copy of what the certificate shows, never cleared by the course purge
+  Certificates: ['code', 'courseId', 'examId', 'candidateId', 'email', 'name', 'courseTh', 'courseEn', 'organiser', 'startDate', 'endDate',
+    'examTh', 'examEn', 'parts', 'issuedAt', 'expiresAt', 'state', 'revokedAt', 'reason', 'nameRemoved']
 };
 /** The column that identifies a row (for update/remove). */
-var KEYS_ = { Staff: 'email', _sessions: 'tokenHash', _passwords: 'email', Accounts: 'email' };
+var KEYS_ = { Staff: 'email', _sessions: 'tokenHash', _passwords: 'email', Accounts: 'email', Certificates: 'code' };
 
 /**
  * Every action: name → {staff: bool, user?: bool, roles?: [...], fn(payload, ctx, req)}.
@@ -1016,7 +1019,8 @@ function okId_(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test
 function courseObj_(r) {
   return { id: r.id, nameTh: str_(r.nameTh), nameEn: str_(r.nameEn), organiser: str_(r.organiser), startDate: day_(r.startDate),
     endDate: day_(r.endDate), deleteAfter: day_(r.deleteAfter), state: r.state || 'active', createdBy: r.createdBy, createdAt: num_(r.createdAt),
-    reg: { on: bool_(r.regOn), until: num_(r.regUntil), code: str_(r.regCode) ? prettyCode_(str_(r.regCode)) : '' } };
+    reg: { on: bool_(r.regOn), until: num_(r.regUntil), code: str_(r.regCode) ? prettyCode_(str_(r.regCode)) : '' },
+    certYears: num_(r.certYears), hasTemplate: !!str_(r.certTemplate) };
 }
 /** yyyy-MM-dd from text or a Date the sheet made. */
 function day_(v) {
@@ -1028,7 +1032,8 @@ function examObj_(r) {
     introEn: str_(r.introEn), minutes: Number(r.minutes) || 0, closeAt: num_(r.closeAt), passRule: json_(r.passRule, { type: 'none' }),
     showScore: bool_(r.showScore), showAnswers: bool_(r.showAnswers), shuffleQuestions: bool_(r.shuffleQuestions),
     shuffleOptions: bool_(r.shuffleOptions), state: r.state || 'draft', openedAt: num_(r.openedAt), copiedFrom: str_(r.copiedFrom),
-    sharedOn: bool_(r.sharedOn), hasShared: !!r.sharedCode, updatedAt: num_(r.updatedAt) };
+    sharedOn: bool_(r.sharedOn), hasShared: !!r.sharedCode, updatedAt: num_(r.updatedAt),
+    certMode: CERT_MODES_.indexOf(str_(r.certMode)) > -1 ? str_(r.certMode) : 'none', officialAt: num_(r.officialAt) };
 }
 function sectionObj_(r) {
   return { id: r.id, examId: r.examId, order: Number(r.order) || 0, titleTh: str_(r.titleTh), titleEn: str_(r.titleEn), introTh: str_(r.introTh), introEn: str_(r.introEn) };
@@ -1177,6 +1182,10 @@ function cleanSettings_(p, e) {
     }
   }
   ['showScore', 'showAnswers', 'shuffleQuestions', 'shuffleOptions'].forEach(function (k) { if (p[k] !== undefined) out[k] = !!p[k]; });
+  if (p.certMode !== undefined) {
+    if (CERT_MODES_.indexOf(String(p.certMode)) < 0) fail_('bad_cert_mode');
+    out.certMode = String(p.certMode);
+  }
   return out;
 }
 
@@ -1231,6 +1240,12 @@ ACTIONS.saveCourse = { staff: true, fn: function (p, ctx) {
     row.deleteAfter = c.deleteAfter;
   }
   else row.deleteAfter = (Number(row.endDate.slice(0, 4)) + 1) + row.endDate.slice(4);
+  if (c.certYears !== undefined) { // how long a certificate stays valid: 0 = no end date; set by the course's managers
+    var y = c.certYears === '' ? '' : Number(c.certYears);
+    if (y !== '' && (!isFinite(y) || y < 0 || y > 10 || Math.round(y) !== y || typeof c.certYears === 'boolean')) fail_('bad_cert_years');
+    if (before && String(y) !== String(num_(before.certYears))) needManage_(ctx, c.id);
+    row.certYears = y;
+  }
   if (c.state !== undefined && !(before && c.state === (before.state || 'active'))) {
     if (['active', 'archived'].indexOf(c.state) < 0) fail_('bad_state');
     if (!isNew) needManage_(ctx, c.id); // cancelling / reopening: managers and admins
@@ -1478,6 +1493,8 @@ ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
     if (Object.keys(patch.passRule.sections).some(function (k) { return have.indexOf(k) < 0; })) fail_('bad_rule');
   }
   if (patch.showAnswers && r.kind === 'pre' && postOpen_(r.courseId)) fail_('answers_locked');
+  var mode = patch.certMode !== undefined ? patch.certMode : examObj_(r).certMode;
+  if (mode === 'parts' && !partsReady_(r.id, patch.passRule || json_(r.passRule, { type: 'none' }))) fail_('bad_cert_mode');
   var sharedCode;
   if (p.sharedOn !== undefined) {
     patch.sharedOn = !!p.sharedOn;
@@ -1499,6 +1516,49 @@ ACTIONS.examSettings = { staff: true, fn: function (p, ctx) {
   if (sharedCode) out.sharedCode = sharedCode;
   return out;
 } };
+
+/* ---------- certificate settings (owner 2026-12-17) ---------- */
+var CERT_MODES_ = ['none', 'whole', 'parts'];
+var CERT_TEMPLATE_MAX_ = 10 * 1024 * 1024;
+/** "Pass by part" needs an exam of 2+ parts, each with its own pass mark. */
+function partsReady_(examId, rule) {
+  var secs = secRules_(rule) || {};
+  var ids = table_('Sections').rows().filter(function (x) { return x.examId === examId; }).map(function (x) { return x.id; });
+  return ids.length >= 2 && ids.every(function (id) { return !!secs[id]; });
+}
+/** Private Drive folder for the courses' certificate templates (they carry real signatures: never shared). */
+function certFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('CERT_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* made again below */ } }
+  var f = DriveApp.createFolder('TransCOM – ระบบสอบ (แม่แบบใบประกาศ)');
+  p.setProperty('CERT_FOLDER_ID', f.getId());
+  return f;
+}
+function trashFile_(id) { if (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* already gone */ } } }
+
+/** Upload (base64 PDF) or {remove:true} a course's certificate template: admins and the course's managers. */
+ACTIONS.certTemplate = { staff: true, fn: function (p, ctx) {
+  var C = table_('Courses'), c = C.get(String(p.courseId || ''));
+  if (!c) fail_('not_found');
+  needManage_(ctx, c.id);
+  var old = str_(c.certTemplate), id = '';
+  if (!p.remove) {
+    var b64 = String(p.base64 || '');
+    if (b64.length > Math.ceil(CERT_TEMPLATE_MAX_ / 3) * 4 + 8) fail_('too_big');
+    var bytes;
+    try { bytes = Utilities.base64Decode(b64); } catch (e) { fail_('bad_type'); }
+    if (bytes.length > CERT_TEMPLATE_MAX_) fail_('too_big');
+    var head = String.fromCharCode.apply(null, bytes.slice(0, 5).map(function (b) { return b & 255; }));
+    if (head !== '%PDF-') fail_('bad_type');
+    id = certFolder_().createFile(Utilities.newBlob(bytes, 'application/pdf', 'template-' + c.id + '.pdf')).getId();
+  }
+  C.update(c.id, { certTemplate: id });
+  if (old && old !== id && !certsNeed_(old)) trashFile_(old);
+  log_(ctx.email, 'certTemplate', c.id, { removed: !!p.remove });
+  return { course: courseObj_(C.get(c.id)) };
+} };
+/** A template stays while a certificate made from it can still be downloaded (filled in with the issuing task). */
+function certsNeed_(fileId) { return false; }
 
 var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 var IMAGE_MAX_ = 5 * 1024 * 1024;
