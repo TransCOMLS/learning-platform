@@ -429,7 +429,20 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       the merge button for shared rows (someone who used another email than their invite). An email already in the course still gets
       `{exists:true}`. `confirmCandidate` stays for old unconfirmed rows and for registration ahead (`source:"reg"`, unchanged).
 - Update roadmap (owner 2026-12-17): `docs/superpowers/plans/2026-12-17-update-roadmap.md` — every open item with difficulty, time, deploy need, order.
-- [ ] Examinee dashboard (owner 2026-12-17, mockup approved; plan only): overview, my exams, results (preliminary / official, per part), my certificates — Railway plan doc §9ก, roadmap item 5ก; built with the certificates.
+- [x] Certificates of Achievement + examinee dashboard (owner 2026-12-17, plan `docs/superpowers/plans/2026-12-17-certificates.md`,
+      needs the Code.gs redeploy + `setup()`): Courses `certYears` (0/'' = no end) + `certTemplate` (Drive id, private folder
+      `CERT_FOLDER_ID`; the template PDF has real signatures — never in the repo), Exams `certMode` none|whole|parts + `officialAt`, sheet
+      `Certificates` (never purged; code 12 chars `XXXX-XXXX-XXXX`). Actions `certTemplate`, `announce {examId, go?}` (summary, then issue /
+      revoke / replace so the sheet matches the results; `not_graded`, `no_template`; plain-text mail to everyone the first time, later only new
+      certs), `certList`, `revokeCert`, `removeCertName` (admin), public `verifyCert` (300 misses/h → `busy`; never email, org or score),
+      `myCerts`, `certData` (owner only, valid, not expired; + template base64), `myDash`. `report` gives `certSync`. Pages: `js/verify.js`
+      (`#verify`, `?verify=CODE` from the QR), `js/certificate.js` (PDF in the browser: `js/vendor/pdf-lib.min.js` (MIT, from the main site),
+      `js/qr.js` (main site's encoder, copied unchanged), text drawn on a canvas in Carlito (`css/fonts/carlito-*.woff2`, OFL, lossless) / Sarabun
+      and placed as PNG; none of these pre-cached), exam.js dashboard for signed-in examinees (`#exam`, `#exam/exams|results|certs`, ids
+      `#xd-*`; code-only entry unchanged), `js/staff-certs.js` (course card `#course-certs`, report card `#cert-announce`; settings `#set-certMode`).
+      Purge: accounts with a live cert stay; a course's template is trashed (and its certs' emails cleared) only once the course is past
+      `deleteAfter` and no cert is live. Owner guide `apps-script/exam/README.md` 1.12. Tests: unit/exam-certs.js, e2e verify, certificate,
+      dashboard, staff-certs.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
