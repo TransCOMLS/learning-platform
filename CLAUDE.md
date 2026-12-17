@@ -180,6 +180,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   waits `SUBMIT_WAIT` 120 s for the last save and the submit, and on `slow` / `server` / a save still under way (`unsaved`) tries again by
   itself after `RETRY`, up to `SUBMIT_TRIES` 3 (a sent paper answers `done` = sent); ✗ only when offline or every try failed. Client only.
   `ExamApi.call` rejects with the timeout before aborting (an aborted fetch's error used to win → `offline`). `Exam._tune` = shorter waits for tests.
+  Code box (owner 2026-12-17): `Check.code(raw, len, caret)` (pure, js/check.js) upper-cases, adds a dash every 4, keeps O I L 0 1 visible and
+  reports them (`bad`; `#exam-code-warn`, not sent), drops Thai letters and asks to switch the keyboard (`thai`; no Thai→Latin mapping, owner's
+  choice), leaves a pasted link alone. Use it for the future certificate-number box too (len 12).
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's
@@ -420,6 +423,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       An email already in the course still gets `{exists:true}` (no second row, no take-over of someone's attempt). Keep
       `confirmCandidate` for old unconfirmed rows; registration ahead (`source:"reg"`) unchanged unless the owner asks. Update the
       settings card text ("They show as To confirm…"), manuals (TH + EN, shots), README, tests unit/exam-*.js + e2e staff/exam.
+- Update roadmap (owner 2026-12-17): `docs/superpowers/plans/2026-12-17-update-roadmap.md` — every open item with difficulty, time, deploy need, order.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

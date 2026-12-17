@@ -95,12 +95,14 @@
   function codeView(exists) {
     S.view = exists ? "exists" : "code"; stopTimer();
     var input = h("input", { id: "exam-code", class: "exam-input exam-code-input", type: "text", autocomplete: "off", autocapitalize: "characters",
-      spellcheck: "false", maxlength: "200", "aria-describedby": "exam-code-hint", value: S.code || null });
+      spellcheck: "false", maxlength: "200", "aria-describedby": "exam-code-warn exam-code-hint", value: S.code || null });
     var exists = S.view === "exists";
+    var warn = h("p", { id: "exam-code-warn", class: "exam-code-warn", role: "status" });
     var form = h("form", { class: "card exam-code-form", novalidate: true }, [
       exists ? h("div", { class: "notice notice-warn exam-exists", role: "status" }, [bi("exam.reg.exists", null, "p", "bi-block")]) : null,
       h("label", { for: "exam-code", class: "field-label" }, [bi("exam.codeLabel")]),
       input,
+      warn,
       h("p", { id: "exam-code-hint", class: "hint" }, [bi("exam.codeHint")]),
       S.error ? errorBox(S.error) : null,
       h("button", { type: "submit", id: "exam-enter", class: "btn btn-primary" }, [bi("exam.enter")])
@@ -108,9 +110,19 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var v = input.value.trim();
-      if (!v) { input.focus(); return; }
+      if (!v || codeCheck().bad.length) { input.focus(); return; }
       enter(v);
     });
+    /* the box adds the dashes and upper case; O I L 0 1 and a Thai keyboard are told at once (owner 2026-12-17) */
+    function codeCheck() {
+      var r = Check.code(input.value, 8, input.selectionStart);
+      if (!r.link && input.value !== r.value) { input.value = r.value; try { input.setSelectionRange(r.caret, r.caret); } catch (e) { /* ignore */ } }
+      warn.textContent = "";
+      if (r.bad.length) warn.appendChild(bi("exam.code.bad", { chars: r.bad.join(" ") }));
+      else if (r.thai) warn.appendChild(bi("exam.code.thai"));
+      return r;
+    }
+    input.addEventListener("input", codeCheck);
     var toLogin = Api.staffToken() ? null : h("p", { class: "exam-to-login" }, [bi("exam.toLoginText", null, "span", "hint"), " ",
       h("a", { id: "exam-to-login", href: "#login", class: "btn btn-link" }, [bi("exam.toLogin")])]);
     paint([bi("exam.codeTitle", null, "h2", "bi-block"), form, S.link ? forgotBox(exists) : null, toLogin]);

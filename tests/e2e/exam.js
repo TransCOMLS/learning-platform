@@ -93,6 +93,29 @@ check("code link prefills and enters", async () => {
   await t.ctx.close();
 });
 
+check("code box adds the dashes, flags O I L 0 1 and a Thai keyboard, and enters with a code typed without dashes", async () => {
+  const t = await newPage();
+  await t.page.goto(srv.url + "#exam");
+  await t.page.waitForSelector("#exam-code");
+  await t.page.type("#exam-code", "ab2o");
+  eq(await t.page.inputValue("#exam-code"), "AB2O");
+  assert(/O/.test(await t.page.textContent("#exam-code-warn")), "names the letter no code uses");
+  await t.page.click("#exam-enter");
+  eq((await state(t.page)).view, "code", "not sent while the code has a letter no code uses");
+  await t.page.fill("#exam-code", "");
+  await t.page.type("#exam-code", "ฟิ");
+  assert(/ภาษาอังกฤษ/.test(await t.page.textContent("#exam-code-warn")), "asks to switch the keyboard");
+  eq(await t.page.inputValue("#exam-code"), "");
+  await t.page.fill("#exam-code", "");
+  await t.page.type("#exam-code", t.code.replace("-", "").toLowerCase());
+  eq(await t.page.inputValue("#exam-code"), t.code, "dash added, upper case");
+  eq(await t.page.textContent("#exam-code-warn"), "", "no warning for a good code");
+  await t.page.click("#exam-enter");
+  await t.page.waitForSelector(".exam-card");
+  eq(t.page.errors.filter(e => !/status of 200|Failed to load/.test(e)), []);
+  await t.ctx.close();
+});
+
 check("bad code shows message", async () => {
   const t = await newPage();
   await t.page.goto(srv.url + "#exam");

@@ -913,6 +913,8 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
   border: 1px solid var(--border-strong); border-radius: var(--radius); }
 .exam-input:focus { outline: 3px solid var(--accent-ring); outline-offset: 1px; border-color: var(--accent); }
 .exam-code-input { font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; max-width: 320px; }
+.exam-code-warn { color: var(--error); font-weight: 600; margin: 4px 0 0; }
+.exam-code-warn:empty { display: none; }
 .exam-textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
 .exam-code-form .btn { margin-top: 8px; }
 .exam-error { margin: 12px 0; }
