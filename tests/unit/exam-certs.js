@@ -82,4 +82,157 @@ check("template: over 10 MB refused", () => {
   eq(s.call("certTemplate", { courseId: s.courseId, base64: big }, s.admin).error, "too_big");
 });
 
+/* ---------- task 2: announce + issue + re-sync ---------- */
+const codeIn = m => /([2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4})/.exec(m.body)[1];
+const PEOPLE = [["นาย สมมุติ ผ่านหมด", "all@example.com"], ["นางสาว สมมุติ ผ่านส่วนแรก", "one@example.com"], ["นาย สมมุติ ไม่ผ่าน", "none@example.com"]];
+/* twoParts exam, open, the three people invited; each sits it: all = both right, one = part 1 only, none = both wrong. */
+function sat(mode, opts) {
+  const s = world();
+  const two = twoParts(s);
+  s.two = two;
+  const c = s.call("courses", {}, s.admin).data.find(x => x.id === s.courseId);
+  s.call("saveCourse", { course: Object.assign({}, c, { certYears: (opts && opts.years) === undefined ? 2 : opts.years }) }, s.admin);
+  if (!(opts && opts.noTemplate)) s.call("certTemplate", { courseId: s.courseId, base64: PDF }, s.admin);
+  eq(s.call("examSettings", { id: two.exam.id, certMode: mode }, s.admin).ok, true);
+  s.call("addCandidates", { courseId: s.courseId, rows: PEOPLE.map(([name, email]) => ({ name, email })) }, s.admin);
+  s.call("sendCodes", { courseId: s.courseId }, s.admin);
+  s.call("setExamState", { id: two.exam.id, state: "open" }, s.admin);
+  const [q1, q2] = two.questions.map(q => q.id);
+  const plan = { "all@example.com": ["a", "a"], "one@example.com": ["a", "b"], "none@example.com": ["b", "b"] };
+  for (const [email, [x, y]] of Object.entries(plan)) {
+    const code = codeIn(s.g.mails.find(m => m.to === email));
+    const id = s.call("start", { code, examId: two.exam.id }).data.attempt.id;
+    s.call("save", { code, attemptId: id, answers: { [q1]: x, [q2]: y } });
+    eq(s.call("submit", { code, attemptId: id }).ok, true);
+  }
+  s.g.mails.length = 0;
+  return s;
+}
+const certs = s => s.g.ctx.table_("Certificates").rows();
+
+check("announce (whole exam): the summary first, then one certificate for the one who passed, and a plain mail to everyone", () => {
+  const s = sat("whole");
+  const dry = s.call("announce", { examId: s.two.exam.id }, s.admin);
+  assert(dry.ok, JSON.stringify(dry));
+  eq([dry.data.pass, dry.data.fail, dry.data.issue, dry.data.revoke, dry.data.official], [1, 2, 1, 0, false]);
+  eq(certs(s).length, 0, "nothing issued by the summary");
+  eq(s.g.mails.length, 0);
+  const go = s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  eq([go.data.issued, go.data.mailed], [1, 3]);
+  const l = certs(s);
+  eq(l.length, 1);
+  const c = l[0];
+  assert(/^[2-9A-HJKMNP-Z]{12}$/.test(c.code), c.code);
+  eq([c.email, c.name, c.examEn, c.state], ["all@example.com", "นาย สมมุติ ผ่านหมด", "Post-test", "valid"]);
+  eq(c.courseTh, "หลักสูตรผู้ตัดสินว่ายน้ำลีลา");
+  eq(new Date(Number(c.expiresAt)).getUTCFullYear() - new Date(Number(c.issuedAt)).getUTCFullYear(), 2, "valid 2 years");
+  assert(s.call("exam", { id: s.two.exam.id }, s.admin).data.exam.officialAt > 0, "officialAt set");
+  const m = s.g.mails.find(x => x.to === "all@example.com");
+  assert(/ผลสอบอย่างเป็นทางการ/.test(m.subject), m.subject);
+  assert(!/https?:/.test(m.body) && !m.htmlBody && !(m.attachments || []).length, "text only: no link, no attachment");
+  assert(/ผ่าน/.test(m.body) && /ดาวน์โหลดใบประกาศ/.test(m.body));
+  assert(/ไม่ผ่าน/.test(s.g.mails.find(x => x.to === "none@example.com").body));
+});
+
+check("announce (by part): one certificate each, listing only the parts passed (English name, else Thai)", () => {
+  const s = sat("parts");
+  const go = s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  eq(go.data.issued, 2);
+  const by = Object.fromEntries(certs(s).map(c => [c.email, JSON.parse(c.parts)]));
+  eq(by["all@example.com"], [{ th: "ส่วนที่ 1", en: "Rules" }, { th: "ส่วนที่ 2", en: "" }]);
+  eq(by["one@example.com"], [{ th: "ส่วนที่ 1", en: "Rules" }]);
+  eq(by["none@example.com"], undefined);
+});
+
+check("announcing again issues nothing twice and mails no one again", () => {
+  const s = sat("whole");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  s.g.mails.length = 0;
+  const again = s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  eq([again.data.issued, again.data.revoked, again.data.mailed], [0, 0, 0]);
+  eq(certs(s).length, 1);
+});
+
+check("refused while a written answer waits for marking, or without a template; mode none needs no template", () => {
+  const s = world();
+  s.call("addCandidates", { courseId: s.courseId, rows: [{ name: "สมมุติ เขียน", email: "w@example.com" }] }, s.admin);
+  s.call("sendCodes", { courseId: s.courseId }, s.admin);
+  s.call("setExamState", { id: s.exam.exam.id, state: "open" }, s.admin);
+  const code = codeIn(s.g.mails.find(m => m.to === "w@example.com"));
+  const id = s.call("start", { code, examId: s.exam.exam.id }).data.attempt.id;
+  s.call("save", { code, attemptId: id, answers: { [s.exam.questions[2].id]: "คำตอบยาว" } });
+  s.call("submit", { code, attemptId: id });
+  eq(s.call("announce", { examId: s.exam.exam.id, go: true }, s.admin).error, "not_graded");
+  const t = sat("whole", { noTemplate: true });
+  eq(t.call("announce", { examId: t.two.exam.id, go: true }, t.admin).error, "no_template");
+  const n = sat("none", { noTemplate: true });
+  const r = n.call("announce", { examId: n.two.exam.id, go: true }, n.admin);
+  eq([r.ok, r.data.issued, r.data.mailed], [true, 0, 3]);
+});
+
+check("no expiry when the course says 0: expiresAt empty", () => {
+  const s = sat("whole", { years: 0 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  eq(certs(s)[0].expiresAt, "");
+});
+
+check("results change after the announcement: the report counts it, re-announcing issues / revokes", () => {
+  const s = sat("whole");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const [a, b] = s.two.sections.map(x => x.id);
+  eq(s.call("report", { examId: s.two.exam.id }, s.admin).data.certSync, 0);
+  // part 2 no longer needs anything: "one" now passes too
+  s.call("examSettings", { id: s.two.exam.id, passRule: { type: "none", sections: { [a]: { type: "percent", value: 50 }, [b]: { type: "percent", value: 0 } } } }, s.admin);
+  eq(s.call("report", { examId: s.two.exam.id }, s.admin).data.certSync, 1);
+  const dry = s.call("announce", { examId: s.two.exam.id }, s.admin).data;
+  eq([dry.official, dry.issue, dry.revoke], [true, 1, 0]);
+  s.g.mails.length = 0;
+  eq(s.call("announce", { examId: s.two.exam.id, go: true }, s.admin).data.issued, 1);
+  eq(s.g.mails.map(m => m.to), ["one@example.com"], "only the newly certified person is mailed");
+  // part 1 now needs 100 % of nothing passable: raise part 1 above reach for "one" — nobody changes; then drop to none passing
+  s.call("examSettings", { id: s.two.exam.id, passRule: { type: "score", value: 5, sections: { [a]: { type: "percent", value: 50 }, [b]: { type: "percent", value: 0 } } } }, s.admin);
+  const go = s.call("announce", { examId: s.two.exam.id, go: true }, s.admin).data;
+  eq(go.revoked, 2);
+  eq(certs(s).map(c => c.state), ["revoked", "revoked"]);
+  eq(certs(s)[0].reason, "regrade");
+});
+
+check("by part: a changed set of passed parts replaces the certificate with a new number", () => {
+  const s = sat("parts");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const [a, b] = s.two.sections.map(x => x.id);
+  const before = certs(s).find(c => c.email === "one@example.com").code;
+  s.call("examSettings", { id: s.two.exam.id, passRule: { type: "none", sections: { [a]: { type: "percent", value: 50 }, [b]: { type: "percent", value: 0 } } } }, s.admin);
+  eq(s.call("announce", { examId: s.two.exam.id }, s.admin).data.replace, 1);
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  const mine = certs(s).filter(c => c.email === "one@example.com");
+  eq(mine.map(c => c.state).sort(), ["revoked", "valid"]);
+  assert(mine.find(c => c.state === "valid").code !== before, "new number");
+});
+
+check("revoke and remove a name: managers revoke, only admins remove a name; certList for the course", () => {
+  const s = sat("parts");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  s.call("saveStaff", { email: "p@example.com", role: "proctor", courses: [s.courseId] }, s.admin);
+  const p = s.signIn("p@example.com");
+  const list = s.call("certList", { courseId: s.courseId }, p);
+  eq(list.data.length, 2);
+  const code = list.data[0].code;
+  assert(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), code);
+  eq(s.call("revokeCert", { code, reason: "ออกผิดคน" }, p).error, "forbidden");
+  eq(s.call("revokeCert", { code, reason: "ออกผิดคน" }, s.admin).ok, true);
+  eq(s.call("certList", { courseId: s.courseId }, p).data[0].state, "revoked");
+  eq(s.call("removeCertName", { code }, p).error, "forbidden");
+  eq(s.call("removeCertName", { code }, s.admin).ok, true);
+  eq(s.call("certList", { courseId: s.courseId }, s.admin).data[0].nameRemoved, true);
+  eq(s.call("revokeCert", { code: "XXXX-XXXX-XXXX" }, s.admin).error, "not_found");
+});
+
+check("the template cannot be removed while a certificate drawn on it can still be downloaded; replacing it is fine", () => {
+  const s = sat("whole");
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  eq(s.call("certTemplate", { courseId: s.courseId, remove: true }, s.admin).error, "template_in_use");
+  eq(s.call("certTemplate", { courseId: s.courseId, base64: PDF }, s.admin).ok, true);
+});
+
 run("exam-certs");

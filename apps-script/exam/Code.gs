@@ -1552,13 +1552,166 @@ ACTIONS.certTemplate = { staff: true, fn: function (p, ctx) {
     if (head !== '%PDF-') fail_('bad_type');
     id = certFolder_().createFile(Utilities.newBlob(bytes, 'application/pdf', 'template-' + c.id + '.pdf')).getId();
   }
+  // every certificate of the course is drawn on its current template: removing it while one can still be downloaded is refused
+  if (p.remove && liveCerts_(c.id).length) fail_('template_in_use');
   C.update(c.id, { certTemplate: id });
-  if (old && old !== id && !certsNeed_(old)) trashFile_(old);
+  if (old && old !== id) trashFile_(old);
   log_(ctx.email, 'certTemplate', c.id, { removed: !!p.remove });
   return { course: courseObj_(C.get(c.id)) };
 } };
-/** A template stays while a certificate made from it can still be downloaded (filled in with the issuing task). */
-function certsNeed_(fileId) { return false; }
+
+/* ---------- official results + certificates (owner 2026-12-17, spec §9) ----------
+   "Announce official results" (admins + the course's managers) issues one certificate per person + exam to everyone who passed
+   (certMode whole) or passed at least one part (parts: the passed parts are listed), mails each examinee a plain-text notice the
+   first time, and sets Exams.officialAt. Run again after a change, it brings the sheet in step: new passes issued, lost ones
+   revoked (reason "regrade"), a changed set of parts replaced by a new number. Certificates rows are never cleared by the purge. */
+var CERT_CODE_LEN_ = 12;
+function newCertCode_() {
+  var C = table_('Certificates');
+  for (var i = 0; i < 20; i++) { var c = randomCode_(CERT_CODE_LEN_); if (!C.get(c)) return c; }
+  fail_('server_busy');
+}
+function prettyCert_(c) { c = str_(c); return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8); }
+/** A typed or scanned certificate number → its 12 characters, or '' (dashes, spaces and case do not matter). */
+function certCodeOf_(v) {
+  var c = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  return c.length === CERT_CODE_LEN_ && c.split('').every(function (x) { return ALPHABET_.indexOf(x) > -1; }) ? c : '';
+}
+function addYears_(ms, y) { var d = new Date(ms); d.setFullYear(d.getFullYear() + y); return d.getTime(); }
+/** Valid certificates of a course that are not past their end date. */
+function liveCerts_(courseId) {
+  var t = now_();
+  return table_('Certificates').rows().filter(function (r) {
+    return r.courseId === courseId && r.state === 'valid' && !(Number(r.expiresAt) && Number(r.expiresAt) < t);
+  });
+}
+
+/** What the Certificates sheet should hold for an exam, against what it holds. */
+function certPlan_(examId) {
+  var full = examFull_(examId), e = full.exam, qs = full.questions;
+  var out = { exam: e, course: table_('Courses').get(e.courseId), people: [], pass: 0, fail: 0, none: 0, waiting: 0, issue: [], revoke: [], replace: [] };
+  var cands = {}, latest = {}, have = {};
+  table_('Candidates').rows().forEach(function (c) { if (c.courseId === e.courseId) cands[c.id] = c; });
+  table_('Attempts').rows().forEach(function (a) {
+    if (a.examId === e.id && (!latest[a.candidateId] || Number(a.n) > Number(latest[a.candidateId].n))) latest[a.candidateId] = a;
+  });
+  table_('Certificates').rows().forEach(function (r) { if (r.examId === e.id && r.state === 'valid') have[r.candidateId] = r; });
+  Object.keys(latest).forEach(function (cid) {
+    var c = cands[cid];
+    if (!c) return;
+    var a = settle_(latest[cid]);
+    if (a.state !== 'submitted') return;
+    var sc = scoreAttempt_(qs, a);
+    if (sc.pendingCount > 0) { out.waiting++; return; }
+    var result = passOf_(e.passRule, sc, qs), parts = null, want = false;
+    out[result === 'pass' ? 'pass' : result === 'fail' ? 'fail' : 'none']++;
+    if (e.certMode === 'whole') want = result === 'pass';
+    if (e.certMode === 'parts') {
+      var res = sectionResults_(e.passRule, sc, qs) || {};
+      parts = full.sections.filter(function (x) { return res[x.id] && res[x.id].ok; }).map(function (x) { return { th: x.titleTh, en: x.titleEn }; });
+      want = parts.length > 0;
+    }
+    var one = { cand: c, result: result, parts: parts, want: want }, h = have[cid];
+    out.people.push(one);
+    if (want && !h) out.issue.push(one);
+    else if (want && e.certMode === 'parts' && str_(h.parts) !== JSON.stringify(parts)) out.replace.push(Object.assign({ old: h }, one));
+    else if (!want && h) out.revoke.push(Object.assign({ old: h }, one));
+  });
+  return out;
+}
+function certChanges_(plan) { return plan.issue.length + plan.revoke.length + plan.replace.length; }
+function issueCert_(plan, one, t) {
+  var c = plan.course, e = plan.exam, y = Number(c.certYears) || 0;
+  table_('Certificates').insert({ code: newCertCode_(), courseId: c.id, examId: e.id, candidateId: one.cand.id, email: normEmail_(one.cand.email),
+    name: str_(one.cand.name), courseTh: str_(c.nameTh), courseEn: str_(c.nameEn), organiser: str_(c.organiser), startDate: day_(c.startDate),
+    endDate: day_(c.endDate), examTh: e.titleTh, examEn: e.titleEn, parts: one.parts ? JSON.stringify(one.parts) : '', issuedAt: t,
+    expiresAt: y > 0 ? addYears_(t, y) : '', state: 'valid', revokedAt: '', reason: '', nameRemoved: false });
+}
+function revokeRow_(code, t, reason) { table_('Certificates').update(code, { state: 'revoked', revokedAt: t, reason: str_(reason, 200) }); }
+
+/** Plain text only (owner 2026-12-17): no link, no attachment; the examinee signs in as usual to download. */
+function resultMail_(plan, one) {
+  var c = plan.course, e = plan.exam, cert = one.want;
+  var exTh = e.titleTh || e.titleEn, exEn = e.titleEn || e.titleTh, coTh = str_(c.nameTh) || str_(c.nameEn), coEn = str_(c.nameEn) || str_(c.nameTh);
+  var resTh = one.result === 'pass' ? 'ผ่าน' : one.result === 'fail' ? 'ไม่ผ่าน' : '';
+  var resEn = one.result === 'pass' ? 'passed' : one.result === 'fail' ? 'did not pass' : '';
+  if (e.certMode === 'parts' && cert && one.result !== 'pass') { resTh = 'ผ่านบางส่วน'; resEn = 'passed some parts'; }
+  var th = 'เรียน ' + str_(one.cand.name) + '\n\nผลสอบอย่างเป็นทางการของ "' + exTh + '" ในหลักสูตร "' + coTh + '" ออกแล้ว\n' +
+    (resTh ? 'ผลของคุณ: ' + resTh + '\n' : '') +
+    (cert ? '\nคุณได้รับใบประกาศนียบัตร (Certificate of Achievement) เข้าสู่ระบบสอบตามปกติด้วยอีเมลนี้ แล้วกดดาวน์โหลดใบประกาศ\n'
+      : '\nเข้าสู่ระบบสอบตามปกติด้วยอีเมลนี้เพื่อดูผลสอบ\n');
+  var en = 'Dear ' + str_(one.cand.name) + ',\n\nThe official results of "' + exEn + '" in "' + coEn + '" are out.\n' +
+    (resEn ? 'Your result: ' + resEn + '\n' : '') +
+    (cert ? '\nYou have a Certificate of Achievement. Sign in to the exam system as usual with this email and download it.\n'
+      : '\nSign in to the exam system as usual with this email to see your result.\n');
+  return { to: normEmail_(one.cand.email), name: MAIL_NAME_, subject: 'ผลสอบอย่างเป็นทางการ · Official exam result',
+    body: th + '\n' + en + '\nTransCOM Learning Platform' };
+}
+
+ACTIONS.announce = { staff: true, fn: function (p, ctx) {
+  var r = examRow_(String(p.examId || ''));
+  needManage_(ctx, r.courseId);
+  var plan = certPlan_(r.id), e = plan.exam, official = !!e.officialAt;
+  if (!p.go) {
+    return { official: official, officialAt: e.officialAt, certMode: e.certMode, pass: plan.pass, fail: plan.fail, none: plan.none,
+      waiting: plan.waiting, issue: plan.issue.length, revoke: plan.revoke.length, replace: plan.replace.length,
+      hasTemplate: !!str_(plan.course.certTemplate) };
+  }
+  if (plan.waiting) fail_('not_graded');
+  if ((plan.issue.length || plan.replace.length) && !str_(plan.course.certTemplate)) fail_('no_template');
+  var t = now_();
+  locked_(function () {
+    plan.revoke.forEach(function (x) { revokeRow_(x.old.code, t, 'regrade'); });
+    plan.replace.forEach(function (x) { revokeRow_(x.old.code, t, 'regrade'); issueCert_(plan, x, t); });
+    plan.issue.forEach(function (x) { issueCert_(plan, x, t); });
+    if (!official) table_('Exams').update(e.id, { officialAt: t });
+  });
+  // the first time everyone hears the result; later only people with a new certificate
+  var to = official ? plan.issue.concat(plan.replace) : plan.people, mailed = 0, failed = 0;
+  to.forEach(function (one) {
+    if (!isEmail_(normEmail_(one.cand.email))) return;
+    try {
+      if (mailed) Utilities.sleep(MAIL_GAP_MS_);
+      MailApp.sendEmail(resultMail_(plan, one));
+      mailed++;
+    } catch (err) { failed++; }
+  });
+  var out = { issued: plan.issue.length + plan.replace.length, revoked: plan.revoke.length + plan.replace.length, mailed: mailed, mailFailed: failed };
+  log_(ctx.email, official ? 'certSync' : 'announce', e.id, out);
+  return out;
+} };
+
+function certRowOf_(code) {
+  var r = table_('Certificates').get(certCodeOf_(code) || '-');
+  if (!r) fail_('not_found');
+  return r;
+}
+function certStaffObj_(r) {
+  return { code: prettyCert_(r.code), examId: r.examId, candidateId: r.candidateId, name: bool_(r.nameRemoved) ? '' : str_(r.name), email: str_(r.email),
+    examTh: str_(r.examTh), examEn: str_(r.examEn), parts: json_(r.parts, null), issuedAt: num_(r.issuedAt), expiresAt: num_(r.expiresAt),
+    state: str_(r.state), revokedAt: num_(r.revokedAt), reason: str_(r.reason), nameRemoved: bool_(r.nameRemoved) };
+}
+ACTIONS.certList = { staff: true, fn: function (p, ctx) {
+  var id = String(p.courseId || '');
+  if (!table_('Courses').get(id)) fail_('not_found');
+  need_(ctx, id);
+  return table_('Certificates').rows().filter(function (r) { return r.courseId === id; })
+    .sort(function (a, b) { return Number(a.issuedAt) - Number(b.issuedAt); }).map(certStaffObj_);
+} };
+ACTIONS.revokeCert = { staff: true, fn: function (p, ctx) {
+  var r = certRowOf_(p.code);
+  needManage_(ctx, r.courseId);
+  if (r.state !== 'revoked') revokeRow_(r.code, now_(), str_(p.reason, 200).trim() || 'staff');
+  log_(ctx.email, 'revokeCert', r.code, {});
+  return certStaffObj_(table_('Certificates').get(r.code));
+} };
+/** At the holder's request (privacy page): the check page then shows only the state, course and dates. */
+ACTIONS.removeCertName = { staff: true, roles: ['admin'], fn: function (p, ctx) {
+  var r = certRowOf_(p.code);
+  table_('Certificates').update(r.code, { name: '', nameRemoved: true });
+  log_(ctx.email, 'removeCertName', r.code, {});
+  return certStaffObj_(table_('Certificates').get(r.code));
+} };
 
 var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 var IMAGE_MAX_ = 5 * 1024 * 1024;
@@ -2005,7 +2158,9 @@ ACTIONS.report = { staff: true, fn: function (p, ctx) {
     return it;
   });
   return {
-    exam: { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, passRule: e.passRule },
+    exam: { id: e.id, kind: e.kind, titleTh: e.titleTh, titleEn: e.titleEn, passRule: e.passRule, certMode: e.certMode, officialAt: e.officialAt },
+    // after the official announcement: how many certificates the results would now add, revoke or replace (the page offers a re-sync)
+    certSync: e.officialAt ? certChanges_(certPlan_(e.id)) : 0,
     counts: { invited: cands.length, started: started, submitted: submitted, pending: pending },
     stats: stats, sections: sections, items: items, people: people,
     questions: qs.map(function (q, i) {
