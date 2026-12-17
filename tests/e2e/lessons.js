@@ -91,8 +91,9 @@ check("learners see reviewed and checked lessons (not drafts); lessons listed by
   await open(page, "lessons");
   eq(await page.locator(".lesson-card").count(), all.length);
   assert(all.length >= 16, "16 or more lessons");
-  const heads = await page.locator("#lessons-root .section-title").allTextContents();
+  const heads = await page.locator("#lessons-root .section-title").evaluateAll(els => els.map(e => e.firstChild.textContent));
   eq(heads, ["ระดับ ปูพื้น", "ระดับ A1", "ระดับ A2"]);
+  eq(await page.textContent("#lessons-root .level-count"), " · เรียนจบแล้ว 0 จาก 7 บท");
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-01");
   eq(page.errors, []);
   await ctx.close();
@@ -394,6 +395,41 @@ check("backup reminder: after 2 study days without a backup; 'later' waits; savi
   assert(await page.evaluate(() => Store.get("lastBackup") > 0));
   await page.goto(srv.url + "#progress");
   assert((await page.textContent("#backup-last")).startsWith("สำรองล่าสุด:"));
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("wide screens: contents list beside the lesson ticks the parts passed; goals and words move to the right at 1440px", async () => {
+  const { ctx, page } = await newPage({ width: 1366 });
+  await open(page, "lessons");
+  assert(await page.isVisible(".level-count"), "level shows how many are done");
+  const cols = await page.evaluate(() => getComputedStyle(document.querySelector(".lesson-list")).gridTemplateColumns.split(" ").length);
+  eq(cols, 2, "two lesson cards a row at 1366");
+  await open(page, "lessons/a1-04");
+  assert(await page.isVisible("#lesson-toc"), "contents list shown on PC");
+  const n = await page.locator("#lesson-toc .toc-link").count();
+  eq(n, await page.locator(".lesson-part").count(), "one link per lesson part");
+  assert(!(await page.isVisible("#lesson-aside")), "no right column below 1440");
+  await page.locator("#lesson-toc .toc-link").nth(3).click();
+  await page.waitForFunction(() => [...document.querySelectorAll("#lesson-toc .toc-link")].indexOf(document.querySelector("#lesson-toc .toc-link[aria-current=location]")) === 3);
+  assert((await page.evaluate(() => location.hash)) === "#lessons/a1-04", "a contents link does not change the page address");
+  eq(await page.locator("#lesson-toc .toc-link.is-seen").count(), 3, "earlier parts ticked");
+  assert((await page.textContent(".toc-count")).includes("3"), "count follows");
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.waitForFunction(() => document.querySelector("#lesson-aside #lesson-vocab"));
+  assert(await page.isVisible("#lesson-aside .goals"), "goals in the right column");
+  eq(await page.locator("#lesson-vocab").count(), 1, "vocab card moved, not copied");
+  await page.setViewportSize({ width: 1200, height: 860 });
+  await page.waitForFunction(() => !document.querySelector("#lesson-aside #lesson-vocab"));
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("phone: no contents list, lesson reads as before", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await open(page, "lessons/a1-04");
+  assert(!(await page.isVisible("#lesson-toc")), "contents list hidden on phones");
+  assert(await page.isVisible(".lesson-main .goals"), "goals stay in the lesson");
   eq(page.errors, []);
   await ctx.close();
 });

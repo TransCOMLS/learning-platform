@@ -80,7 +80,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Voice: Store `accent` US|UK, prefers `localService`; `rate` normal|slow.
 - `js/content.js` — `window.Content.list(type)` loads files from `content/index.json`; hides sets not `reviewed`
   (vocab and lessons also show when `checked`; the placement test only when `reviewed`) unless the address has `?drafts=1` (owner/reviewers; pages show a banner).
-- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), `#vocab/set/<id>` word list,
+- `js/vocab.js` — vocab page (`#vocab-root`): overview (today card + set cards, folded: `.set-head` button opens one `.set-body` at a time — owner 2026-12-03), on ≥1024px (item 12) `.vocab-top` = today card + `#vocab-stats` (`.vstat.is-known|is-learning|is-new`: remembered / learning / not started over every word), sets 2 a row (3 at 1440), the open set spans the row and lists its words `.set-words` (`.set-word.is-known` ✓), closed sets show `.set-head-bar`; `#vocab/set/<id>` word list,
   `#vocab/review` session = multiple choice (owner 2026-12-07; no self-grading): a new word is shown in full once (`.review-learn`,
   `#review-try`), then asked (first time: meaning; later rotating meaning / word / listen — listen only with voices), 4 options
   (`.option[data-key]`, keys 1–4 on PC, Enter/Space goes on), why right/wrong at once (`#review-feedback`) + example; the SRS grade
@@ -99,6 +99,12 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   listen skipped without voices; every
   answer shows why right + why the chosen option is wrong; summary lists all), task (textarea not saved, model answer in
   `<details>`, self-check list), AI prompt (copy button + privacy warning). `window.Lessons._run()` for tests.
+  Wide screens (owner 2026-12-17, roadmap item 12, mockup `review/mockups/learner-wide.html`; phones/tablets unchanged): list = `.next-card`
+  banner (`.next-info` + `.next-side` button) and level heading count `.level-count` (all widths); ≥1024px lesson cards 2 a row, ≥1440px 3 and
+  the lessons/vocab pages grow to 1440 px. Lesson page = `.lesson-layout` [`nav#lesson-toc` (≥1024px: sticky; `a.toc-link` per `.lesson-part`
+  (ids `lsec-<i>`, practice keeps `#practice`), click scrolls without changing the address, `aria-current="location"` = the part at a third of the
+  screen, parts above the furthest reached get `.is-seen` ✓ (all when the lesson is done; nothing stored), `.toc-bar`, `.toc-count`) · `.lesson-main`
+  · `aside#lesson-aside` (≥1440px: goals + `#lesson-vocab` are moved there, moved back below)].
   Interactive parts (owner 2026-12-07: "more interactive and fun"): phrases "guess first" switch (`.guess-toggle` hides every Thai
   meaning, `.reveal-btn` per phrase); grammar = spot the mistake (right sentence hidden until `.fix-btn`); dialogue = chat bubbles
   (first speaker left, others right, email lines full width), "ฟังทั้งบท" `.play-all` (`.needs-speech`, reads lines in turn via

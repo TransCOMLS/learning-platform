@@ -890,6 +890,78 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .set-lessons-list { margin: 0; padding-left: 1.2em; }
 .sum-vocab { margin: 12px 0; }
 
+/* ---------- learner pages on wide screens (owner 2026-12-17, roadmap item 12; mockup review/mockups/learner-wide.html) ----------
+   Phones and tablets keep the one-column pages; the extra parts below only show from 1024 px. */
+.level-head { flex-wrap: wrap; }
+.level-count { font-size: .9375rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.next-side .btn { margin-top: 4px; }
+.lesson-toc, .vocab-stats, .set-words, .set-head-bar { display: none; }
+.lesson-aside:empty { display: none; }
+.lesson-part, #lesson-vocab { scroll-margin-top: 88px; }
+@media (min-width: 1024px) {
+  .panel[data-route="lessons"], .panel[data-route="vocab"] { max-width: none; }
+  /* lesson list: suggested lesson as a banner, cards in a grid */
+  .next-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: center; }
+  .next-card > p { grid-column: 1 / -1; }
+  .next-side { display: grid; justify-items: end; gap: 8px; text-align: right; }
+  .next-side .btn { margin-top: 0; white-space: nowrap; }
+  .next-side .prep-link { margin: 0; }
+  .lesson-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .lesson-list > li { display: grid; }
+  .lesson-card { align-content: start; min-height: 150px; }
+  /* one lesson: contents on the left, the lesson in the middle */
+  .lesson-layout { display: grid; grid-template-columns: 230px minmax(0, 760px); gap: 24px; justify-content: center; align-items: start; }
+  .lesson-main { min-width: 0; }
+  .lesson-toc { display: block; position: sticky; top: 88px; padding: 14px 10px; margin: 0; max-height: calc(100vh - 104px); overflow-y: auto; }
+  .toc-head { margin: 0 8px 6px; font-weight: 700; }
+  .toc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .toc-link { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 0 8px; border-radius: var(--radius);
+    color: var(--text); text-decoration: none; }
+  .toc-link:hover { background: var(--accent-soft); }
+  .toc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toc-n { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--border);
+    font-size: .8125rem; font-weight: 700; color: var(--muted); }
+  .toc-link.is-seen .toc-n { background: var(--success); border-color: var(--success); color: var(--on-accent); }
+  .toc-link[aria-current="location"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .toc-link[aria-current="location"] .toc-n { border-color: var(--accent); color: var(--accent); }
+  .toc-link[aria-current="location"].is-seen .toc-n { color: var(--on-accent); }
+  .toc-bar { height: 8px; margin: 12px 8px 4px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; }
+  .toc-bar-fill { display: block; height: 100%; width: 0; background: var(--success); border-radius: 999px; transition: width .3s; }
+  .toc-count { margin: 0 8px; color: var(--muted); font-size: .875rem; }
+  /* vocab: today + counts side by side, sets in a grid, the open set across the row */
+  .vocab-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-bottom: 8px; }
+  .vocab-top > .card { margin: 0; }
+  .vocab-top .today-card { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; }
+  .vocab-top .today-card .btn { white-space: nowrap; flex: none; }
+  .vocab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: center; text-align: center; }
+  .vstat { margin: 0; display: grid; gap: 2px; }
+  .vstat b { font-size: 1.75rem; line-height: 1.2; color: var(--accent); }
+  .vstat.is-known b { color: var(--success); }
+  .vstat span { color: var(--muted); font-size: .9375rem; white-space: nowrap; }
+  .set-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 14px; align-items: start; }
+  .set-card.is-open { grid-column: 1 / -1; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); border-left: 5px solid var(--gold); }
+  .set-head { flex-wrap: wrap; row-gap: 8px; }
+  .set-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .set-head-bar { display: block; flex: 0 0 100%; height: 6px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+  .set-head-bar span { display: block; height: 100%; background: var(--success); }
+  .set-card.is-open .set-head-bar { display: none; }
+  .set-words { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 4px 0 0; }
+  .set-word { display: grid; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .set-word-en { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .set-word-th { color: var(--muted); font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .set-word.is-known { border-color: var(--success-line); background: var(--success-soft); }
+  .set-word.is-known .set-word-en { color: var(--success); }
+}
+@media (min-width: 1440px) {
+  main:has(> #page-lessons:not([hidden])), main:has(> #page-vocab:not([hidden])) { max-width: 1440px; }
+  .lesson-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .set-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lesson-layout { grid-template-columns: 250px minmax(0, 760px) 320px; }
+  .lesson-aside { position: sticky; top: 88px; display: grid; gap: 14px; max-height: calc(100vh - 104px); overflow-y: auto; }
+  .lesson-aside > .card { margin: 0; }
+  .lesson-aside .vocab-link .set-actions { margin-left: 0; width: 100%; }
+}
+
 /* ---------- exam page (#exam) ---------- */
 #exam-root { --exam-top: 64px; }
 /* the exam page and the staff preview (.exam-paper, always "both") share the Thai / English layout */

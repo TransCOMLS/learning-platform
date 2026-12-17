@@ -67,19 +67,24 @@
   function list(el) {
     var p = progress();
     var next = nextLesson();
-    el.appendChild(h("div", { class: "card today-card" }, next ? [
-      h("h2", { text: t("lessons.next") }),
-      chips(next),
-      h("p", { class: "today-count", text: next.title }),
-      en(next.titleEn, "set-title-en"),
-      h("a", { class: "btn btn-primary", href: "#lessons/" + next.id, text: t("lessons.start") }),
-      prepLink(next),
-      h("p", { class: "hint", text: t("lessons.nextHint") })
+    /* PC (≥1024): the suggested lesson is a wide banner, its button on the right (.next-info / .next-side stack on phones) */
+    el.appendChild(h("div", { class: "card today-card next-card" }, next ? [
+      h("div", { class: "next-info" }, [
+        h("h2", { text: t("lessons.next") }),
+        chips(next),
+        h("p", { class: "today-count", text: next.title }),
+        en(next.titleEn, "set-title-en"),
+        h("p", { class: "hint", text: t("lessons.nextHint") })]),
+      h("div", { class: "next-side" }, [
+        h("a", { class: "btn btn-primary", href: "#lessons/" + next.id, text: t("lessons.start") }),
+        prepLink(next)])
     ] : [h("p", { text: t("lessons.allDone") })]));
     LEVELS.forEach(function (lv) {
       var group = lessons.filter(function (l) { return l.level === lv; });
       if (!group.length) return;
-      el.appendChild(h("h2", { class: "section-title", text: t("lessons.levelHead", { level: levelName(lv) }) }));
+      var done = group.filter(function (l) { return p[l.id] && p[l.id].done; }).length;
+      el.appendChild(h("h2", { class: "section-title level-head" }, [t("lessons.levelHead", { level: levelName(lv) }),
+        h("small", { class: "level-count", text: " · " + t("lessons.levelDone", { a: done, b: group.length }) })]));
       var ul = h("ul", { class: "lesson-list" });
       group.forEach(function (l) {
         var st = p[l.id];
@@ -290,19 +295,102 @@
   }
   function reduced() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
 
-  function lessonView(el, l) {
-    el.appendChild(backLink());
-    el.appendChild(chips(l));
-    el.appendChild(h("h2", { class: "lesson-h", text: l.title }));
-    el.appendChild(en(l.titleEn, "set-title-en"));
-    el.appendChild(h("p", { class: "lesson-meta", text: t("lessons.minutes", { n: l.minutes || 15 }) }));
-    el.appendChild(h("div", { class: "card goals" }, [h("h3", { text: t("lessons.goals") }),
-      h("ul", {}, l.goals.map(function (g) { return h("li", { text: g }); }))]));
-    if ((l.vocab || []).length) el.appendChild(vocabCard(l));
-    l.sections.forEach(function (s) { if (render[s.kind]) el.appendChild(render[s.kind](s, l)); });
-    var next = nextAfter(l);
-    if (next) el.appendChild(h("a", { class: "btn btn-outline btn-block next-lesson", href: "#lessons/" + next.id, text: t("lessons.toNext") + ": " + next.title }));
+  /* PC layout (owner 2026-12-17, roadmap item 12): ≥1024 a sticky contents list on the left (#lesson-toc: one link per part,
+     the part on screen highlighted, ✓ on parts already passed — every part once the lesson is finished); ≥1440 the goals and
+     the lesson's word sets move to a sticky column on the right (#lesson-aside). Below 1024 nothing changes. */
+  var ASIDE_MQ = "(min-width: 1440px)";
+  var tocWatch = null;
+  function tocLabel(s) {
+    if (s.title) return s.title;
+    return t(s.kind === "intro" ? "lessons.tocIntro" : s.kind === "practice" ? "lessons.practice" : s.kind === "task" ? "lessons.task" : "lessons.tocPart");
   }
+  function lessonView(el, l) {
+    var mainCol = h("div", { class: "lesson-main" });
+    var aside = h("aside", { class: "lesson-aside", id: "lesson-aside", "aria-label": t("lessons.asideLabel") });
+    var tocList = h("ol", { class: "toc-list" });
+    var tocBar = h("span", { class: "toc-bar-fill" });
+    var tocCount = h("p", { class: "toc-count" });
+    var toc = h("nav", { class: "card lesson-toc", id: "lesson-toc", "aria-label": t("lessons.tocLabel") }, [
+      h("p", { class: "toc-head", text: t("lessons.tocHead") }), tocList,
+      h("div", { class: "toc-bar", role: "presentation" }, [tocBar]), tocCount]);
+    mainCol.appendChild(backLink());
+    mainCol.appendChild(chips(l));
+    mainCol.appendChild(h("h2", { class: "lesson-h", text: l.title }));
+    mainCol.appendChild(en(l.titleEn, "set-title-en"));
+    mainCol.appendChild(h("p", { class: "lesson-meta", text: t("lessons.minutes", { n: l.minutes || 15 }) }));
+    var goals = h("div", { class: "card goals" }, [h("h3", { text: t("lessons.goals") }),
+      h("ul", {}, l.goals.map(function (g) { return h("li", { text: g }); }))]);
+    mainCol.appendChild(goals);
+    var vc = (l.vocab || []).length ? vocabCard(l) : null;
+    if (vc) mainCol.appendChild(vc);
+    var parts = [];
+    l.sections.forEach(function (s, i) {
+      if (!render[s.kind]) return;
+      var node = render[s.kind](s, l);
+      if (!node.id) node.id = "lsec-" + i;
+      node.classList.add("lesson-part");
+      mainCol.appendChild(node);
+      parts.push({ node: node, link: h("a", { class: "toc-link", href: "#" + node.id, "data-part": node.id }, [
+        h("span", { class: "toc-n", "aria-hidden": "true", text: String(parts.length + 1) }),
+        h("span", { class: "toc-name", text: tocLabel(s) })]) });
+    });
+    parts.forEach(function (pt) {
+      pt.link.addEventListener("click", function (e) {
+        e.preventDefault();
+        pt.node.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+      });
+      tocList.appendChild(h("li", {}, [pt.link]));
+    });
+    var next = nextAfter(l);
+    if (next) mainCol.appendChild(h("a", { class: "btn btn-outline btn-block next-lesson", href: "#lessons/" + next.id, text: t("lessons.toNext") + ": " + next.title }));
+    el.appendChild(h("div", { class: "lesson-layout" }, [toc, mainCol, aside]));
+
+    /* goals + word sets: in the right column on wide screens, back in the lesson column otherwise (moved, never copied) */
+    function place() {
+      var wide = false; try { wide = matchMedia(ASIDE_MQ).matches; } catch (e) { /* old browser: keep them in the lesson */ }
+      var cur = vc && vc.parentNode ? vc : null;
+      if (wide) { aside.appendChild(goals); if (cur) aside.appendChild(cur); }
+      else { var after = mainCol.querySelector(".lesson-meta"); after.parentNode.insertBefore(goals, after.nextSibling);
+        if (cur) goals.parentNode.insertBefore(cur, goals.nextSibling); }
+      aside.hidden = !aside.firstChild;
+    }
+    place();
+    /* the part on screen: the last part whose top has passed a third of the window */
+    var reached = -1;
+    function mark() {
+      if (!toc.isConnected) return stopToc();
+      var line = window.innerHeight / 3, cur = 0;
+      parts.forEach(function (pt, i) { if (pt.node.getBoundingClientRect().top <= line) cur = i; });
+      if (cur > reached) reached = cur;
+      var st = progress()[l.id];
+      var all = !!(st && st.done);
+      var seen = 0;
+      parts.forEach(function (pt, i) {
+        var ok = all || i < reached;
+        if (ok) seen++;
+        pt.link.classList.toggle("is-seen", ok);
+        pt.link.querySelector(".toc-n").textContent = ok ? "✓" : String(i + 1);
+        if (i === cur) pt.link.setAttribute("aria-current", "location"); else pt.link.removeAttribute("aria-current");
+      });
+      tocBar.style.width = (parts.length ? Math.round(seen / parts.length * 100) : 0) + "%";
+      tocCount.textContent = t(all ? "lessons.tocAll" : "lessons.tocSeen", { a: seen, b: parts.length });
+    }
+    stopToc();
+    var raf = 0;
+    function onScroll() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; mark(); }); }
+    var mq = null; try { mq = matchMedia(ASIDE_MQ); } catch (e) { /* none */ }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    if (mq && mq.addEventListener) mq.addEventListener("change", place);
+    tocWatch = function () {
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
+      if (mq && mq.removeEventListener) mq.removeEventListener("change", place);
+    };
+    mark();
+  }
+  function stopToc() { if (tocWatch) { tocWatch(); tocWatch = null; } }
+  /* called after practice finishes so the contents list ticks every part */
+  function refreshToc() { window.dispatchEvent(new Event("scroll")); }
   /* the lesson's vocabulary sets (lesson field "vocab": [set ids]) — learners can switch between the lesson and its words.
      Filled once Vocab has loaded; sets the learner cannot see (drafts) are left out, an empty card is removed. */
   function linkedSets(l) {
@@ -532,6 +620,7 @@
     }, {});
     Stats.markStudied(Store);
     App.toast(t("lessons.doneToast"));
+    refreshToc();
   }
   function summary(box, s, lesson) {
     var n = run.items.length;
@@ -568,6 +657,7 @@
   function draw() {
     var el = root();
     if (!el) return;
+    stopToc();
     clear(el);
     var dn = draftsNote(); if (dn) el.appendChild(dn);
     if (!lessons.length) { el.appendChild(h("div", { class: "card" }, [h("p", { text: t("lessons.none") })])); return; }
@@ -589,7 +679,7 @@
   }
 
   document.addEventListener("datachange", function () { run = null; });
-  document.addEventListener("routechange", function () { if (App.route && App.route().name !== "lessons") stopPlaying(); });
+  document.addEventListener("routechange", function () { if (App.route && App.route().name !== "lessons") { stopPlaying(); stopToc(); } });
   window.Lessons = { _run: function () { return run; }, reload: function () { lessons = null; },
     /* the recommended next lesson (used by the placement result) */
     next: function () { return load().then(function () { return lessons.length ? nextLesson() : null; }); },
