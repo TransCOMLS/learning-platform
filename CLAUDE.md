@@ -183,6 +183,14 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Code box (owner 2026-12-17): `Check.code(raw, len, caret)` (pure, js/check.js) upper-cases, adds a dash every 4, keeps O I L 0 1 visible and
   reports them (`bad`; `#exam-code-warn`, not sent), drops Thai letters and asks to switch the keyboard (`thai`; no Thai→Latin mapping, owner's
   choice), leaves a pasted link alone. Use it for the future certificate-number box too (len 12).
+  Taking layout (owner 2026-12-17, roadmap item 7, mockup approved): `takeView()` = `.exam-take` (head, `aside#exam-side`, `.exam-main`).
+  PC ≥1024px: sticky side card (timer, `#exam-save`, `#exam-progress` bar "ตอบแล้ว n / m", `#exam-nav` numbers grouped by part
+  `.exam-nav-part`, legend, `#exam-send`); main 860 px. Phone/tablet: sticky `.exam-status` bar (timer, count, `#exam-sheet-btn` "ข้อ n ▾")
+  opens the bottom sheet `#exam-sheet` (numbers + legend + send; Escape / backdrop / a number closes it), part buttons `.exam-steps`
+  fixed at the bottom, bottom tab bar hidden (`body.exam-taking`). Current question `.is-cur` / nav `.is-here` follows focus and scroll
+  (`curLock` 600 ms after a jump). "Mark to come back" `.exam-flag-btn` (aria-pressed) → nav `.is-flag`; saved per attempt in Store
+  `examFlags` {attemptId, ids}, listed in the submit confirm, cleared when finished. Kept ids: `#exam-timer`, `#exam-nav`, `#exam-next`,
+  `#exam-prev`, `#exam-submit`, `qbox-*` (manual-shots).
   Exam submit uses the guarded `App.busy` pop-up ("อย่าปิดหน้าต่างนี้…" → ✓ → result; ✗ keeps the paper).
   Bulk invite (owner 2026-12-08): people tab reads an .xlsx/.csv (`js/xlsx-read.js`, `window.XlsxRead` {rows, csv, tsv, people}: own zip reader +
   `DecompressionStream("deflate-raw")`, columns found by Thai/English headings; a name may be one column or prefix + first + last — owner's

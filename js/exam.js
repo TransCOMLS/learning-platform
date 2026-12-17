@@ -17,7 +17,7 @@
 
   var S = {
     view: "code", code: "", info: null, exam: null, error: null,
-    attempt: null, paper: null, flat: [], answers: {}, pending: {}, leaves: 0, leavesDirty: false,
+    attempt: null, paper: null, flat: [], answers: {}, pending: {}, flags: {}, cur: null, leaves: 0, leavesDirty: false,
     dash: false, tab: "overview", section: 0, offset: 0, saving: "saved", lang: App.lang && App.lang() === "en" ? "en" : "both", langPicked: false, submitting: false, result: null
   };
   var root = null, saveTimer = null, inflight = false, tick = null, videoObs = null, imgDialog = null, waitTimer = null;
@@ -87,7 +87,8 @@
     root.textContent = "";
     root.setAttribute("data-view", S.view);
     var panel = document.getElementById("page-exam");
-    if (panel) panel.classList.toggle("xd-wide", S.view === "dash");
+    if (panel) panel.classList.toggle("xd-wide", S.view === "dash" || S.view === "take");
+    document.body.classList.toggle("exam-taking", S.view === "take");
     root.appendChild(bar || h("div", { class: "exam-bar" }, [langToggle()]));
     kids.forEach(function (k) { if (k) root.appendChild(k); });
     headerTop();
@@ -471,7 +472,8 @@
     load(Api.call("start", Object.assign(auth(e), { examId: e.id }))).then(function (r) {
       S.attempt = r.attempt; S.paper = r.paper; S.offset = r.serverNow - Date.now();
       S.answers = Object.assign({}, r.attempt.answers || {}); S.pending = {}; S.leaves = 0; S.leavesDirty = false;
-      S.section = 0; S.submitting = false; S.saving = "saved";
+      S.section = 0; S.cur = null; S.submitting = false; S.saving = "saved";
+      loadFlags();
       var draft = Store.get("examDraft", null);
       /* the draft holds only answers the server had not got (null = cleared), so anything saved since, from any device, wins */
       if (draft && draft.attemptId === r.attempt.id && draft.pending) {
@@ -586,65 +588,160 @@
   }
   function stopTimer() { clearInterval(tick); tick = null; }
 
+  /* Taking the exam (owner 2026-12-17, approved mockup): PC = the paper + a sticky side panel (time, saved, progress, numbers by
+     part, legend, send); phone = the same panel as a slim top bar whose number button opens it as a bottom sheet, part buttons fixed
+     at the bottom. A question can be marked to come back to (kept on this device only). */
   function takeView() {
     S.view = "take";
     stopTimer();
-    var bar = h("div", { class: "exam-bar is-sticky" }, [
-      h("div", { id: "exam-timer", class: "exam-timer", role: "timer" }, [h("span", { class: "exam-timer-label" }, [bi("exam.timeLeft")]),
-        h("strong", { id: "exam-timer-val", class: "exam-timer-val" })]),
-      h("p", { id: "exam-save", class: "exam-save", "aria-live": "polite", "data-state": S.saving }),
-      langToggle()
-    ]);
     var sec = S.paper.sections[S.section], n0 = 0;
     for (var i = 0; i < S.section; i++) n0 += S.paper.sections[i].questions.length;
     var qs = sec.questions.map(function (q, i) { return question(q, n0 + i + 1); });
+    if (!S.cur || !sec.questions.some(function (q) { return q.id === S.cur; })) S.cur = sec.questions.length ? sec.questions[0].id : null;
     var last = S.section === S.paper.sections.length - 1;
     var steps = h("div", { class: "exam-actions exam-steps" }, [
       S.section > 0 ? btn("exam.prev", { id: "exam-prev", onclick: function () { go(S.section - 1); } }, "btn-outline") : null,
       last ? btn("exam.submit", { id: "exam-submit", onclick: function () { submit(false); } }) : btn("exam.next", { id: "exam-next", onclick: function () { go(S.section + 1); } })
     ]);
-    paint([
-      pair(S.exam.titleTh, S.exam.titleEn, "h2", "bi-block exam-title"),
-      navBox(),
+    var main = h("div", { class: "exam-main" }, [
       h("section", { class: "exam-section", "aria-labelledby": "exam-sec-title" }, [
         h("p", { class: "exam-sec-count" }, [bi("exam.section", { n: S.section + 1, m: S.paper.sections.length })]),
         pair(sec.titleTh, sec.titleEn, "h3", "bi-block", null),
         (sec.introTh || sec.introEn) ? pair(sec.introTh, sec.introEn, "p", "bi-block exam-intro") : null
       ].concat(qs)),
       steps
-    ], bar);
+    ]);
+    main.addEventListener("focusin", function (ev) { var b = ev.target.closest && ev.target.closest(".exam-q"); if (b) setCur(b.id.slice(5)); });
+    document.body.classList.remove("exam-sheet-open");
+    paint([h("div", { class: "exam-take" }, [
+      h("div", { class: "exam-take-head" }, [pair(S.exam.titleTh, S.exam.titleEn, "h2", "bi-block exam-title")]),
+      sidePanel(),
+      main
+    ])]);
     var h3 = root.querySelector(".exam-section h3"); if (h3) h3.id = "exam-sec-title";
     setSaving(S.saving);
-    markNav();
+    setCur(S.cur);
     watchVideos();
     renderTimer();
     tick = setInterval(renderTimer, 1000);
   }
+  function sidePanel() {
+    var sheetBtn = h("button", { type: "button", id: "exam-sheet-btn", class: "exam-sheet-btn", "aria-expanded": "false", "aria-controls": "exam-sheet",
+      onclick: function () { sheet(this.getAttribute("aria-expanded") !== "true"); } });
+    var legend = h("ul", { class: "exam-legend" }, [["is-answered", "exam.legendDone"], ["", "exam.legendTodo"], ["is-here", "exam.legendHere"], ["is-flag", "exam.legendFlag"]]
+      .map(function (x) { return h("li", null, [h("i", { class: "exam-legend-mark " + x[0], "aria-hidden": "true" }), bi(x[1])]); }));
+    return h("aside", { id: "exam-side", class: "exam-side", "aria-label": t("exam.sideLabel") }, [
+      h("div", { class: "exam-status" }, [
+        h("div", { id: "exam-timer", class: "exam-timer", role: "timer" }, [h("span", { class: "exam-timer-label" }, [bi("exam.timeLeft")]),
+          h("strong", { id: "exam-timer-val", class: "exam-timer-val" })]),
+        h("p", { id: "exam-save", class: "exam-save", "aria-live": "polite", "data-state": S.saving }),
+        h("div", { id: "exam-progress", class: "exam-prog" }, [h("p", { id: "exam-prog-text", class: "exam-prog-text" }),
+          h("div", { class: "exam-prog-track", "aria-hidden": "true" }, [h("span", { class: "exam-prog-fill" })])]),
+        sheetBtn
+      ]),
+      h("div", { class: "exam-sheet-bg", "aria-hidden": "true", onclick: function () { sheet(false); } }),
+      h("div", { id: "exam-sheet", class: "exam-sheet" }, [
+        h("div", { class: "exam-sheet-head" }, [bi("exam.sheetTitle", null, "h2"),
+          h("button", { type: "button", id: "exam-sheet-close", class: "exam-sheet-close", "aria-label": t("a11y.close"), text: "×", onclick: function () { sheet(false); } })]),
+        navBox(),
+        legend,
+        btn("exam.submit", { id: "exam-send", onclick: function () { sheet(false); submit(false); } })
+      ])
+    ]);
+  }
+  function sheet(open) {
+    var side = document.getElementById("exam-side"), b = document.getElementById("exam-sheet-btn");
+    if (!side || !b) return;
+    var was = side.classList.contains("is-open");
+    side.classList.toggle("is-open", open);
+    b.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("exam-sheet-open", open);
+    if (open && !was) { var here = document.querySelector("#exam-nav .is-here"); if (here) here.focus(); }
+    if (!open && was && side.contains(document.activeElement)) b.focus();
+  }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && document.body.classList.contains("exam-sheet-open")) sheet(false); });
   function go(i, qid) {
     S.section = i;
+    S.cur = qid || null;
     takeView();
+    curLock = Date.now() + 600;
     var target = qid ? document.getElementById("qbox-" + qid) : root.querySelector(".exam-section");
     if (target) {
       if (target.scrollIntoView) target.scrollIntoView({ block: "start" });
       var f = target.querySelector("input, textarea"); if (f && qid) f.focus({ preventScroll: true });
     }
   }
+  /* the question being worked on: focus inside a card, a number pressed, or the first card under the top of the screen */
+  var curLock = 0, curFrame = 0;
+  function setCur(qid) {
+    if (!qid || !root) return;
+    S.cur = qid;
+    root.querySelectorAll(".exam-q.is-cur").forEach(function (x) { if (x.id !== "qbox-" + qid) x.classList.remove("is-cur"); });
+    var box = document.getElementById("qbox-" + qid); if (box) box.classList.add("is-cur");
+    markNav();
+  }
+  function curFromScroll() {
+    curFrame = 0;
+    if (S.view !== "take" || !root || Date.now() < curLock) return;
+    var bar = root.querySelector(".exam-status"), top = (parseFloat(getComputedStyle(root).getPropertyValue("--exam-top")) || 0) + 60;
+    if (bar && getComputedStyle(document.getElementById("exam-side")).display !== "none") top = Math.max(top, bar.getBoundingClientRect().bottom + 24);
+    var boxes = root.querySelectorAll(".exam-q");
+    for (var i = 0; i < boxes.length; i++) { if (boxes[i].getBoundingClientRect().bottom > top) return setCur(boxes[i].id.slice(5)); }
+  }
+  window.addEventListener("scroll", function () { if (S.view === "take" && !curFrame) curFrame = requestAnimationFrame(curFromScroll); }, { passive: true });
+
+  /* marks to come back to: this device only, per attempt */
+  function loadFlags() {
+    var f = Store.get("examFlags", null);
+    S.flags = {};
+    if (f && S.attempt && f.attemptId === S.attempt.id) (f.ids || []).forEach(function (id) { S.flags[id] = true; });
+  }
+  function toggleFlag(qid) {
+    if (S.flags[qid]) delete S.flags[qid]; else S.flags[qid] = true;
+    var ids = Object.keys(S.flags);
+    if (ids.length) Store.set("examFlags", { attemptId: S.attempt.id, ids: ids }); else Store.remove("examFlags");
+    var box = document.getElementById("qbox-" + qid), b = box && box.querySelector(".exam-flag-btn");
+    if (b) b.setAttribute("aria-pressed", String(!!S.flags[qid]));
+    markNav();
+  }
   function navBox() {
     var nav = h("nav", { id: "exam-nav", class: "exam-nav", "aria-label": t("exam.navLabel") });
-    S.flat.forEach(function (x) {
-      nav.appendChild(h("button", { type: "button", class: "exam-nav-btn" + (x.s === S.section ? " is-here" : ""), "data-q": x.q.id,
-        text: String(x.n), onclick: function () { go(x.s, x.q.id); } }));
+    S.paper.sections.forEach(function (sec, si) {
+      var grid = h("div", { class: "exam-nav-grid" });
+      S.flat.forEach(function (x) {
+        if (x.s !== si) return;
+        grid.appendChild(h("button", { type: "button", class: "exam-nav-btn", "data-q": x.q.id, text: String(x.n),
+          onclick: function () { sheet(false); go(x.s, x.q.id); } }));
+      });
+      nav.appendChild(h("div", { class: "exam-nav-part" }, [pair(sec.titleTh, sec.titleEn, "p", "exam-nav-part-title"), grid]));
     });
     return nav;
   }
   function markNav() {
+    var done = 0, curN = 1;
     S.flat.forEach(function (x) {
+      var ok = isAnswered(S.answers[x.q.id]), flag = !!(S.flags && S.flags[x.q.id]);
+      if (ok) done++;
+      if (x.q.id === S.cur) curN = x.n;
       var b = document.querySelector('#exam-nav [data-q="' + x.q.id + '"]');
       if (!b) return;
-      var done = isAnswered(S.answers[x.q.id]);
-      b.classList.toggle("is-answered", done);
-      b.setAttribute("aria-label", t(done ? "exam.navDone" : "exam.navTodo", { n: x.n }));
+      b.classList.toggle("is-answered", ok);
+      b.classList.toggle("is-flag", flag);
+      b.classList.toggle("is-here", x.q.id === S.cur);
+      if (x.q.id === S.cur) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      b.setAttribute("aria-label", t(ok ? "exam.navDone" : "exam.navTodo", { n: x.n }) + (flag ? ", " + t("exam.navFlagged") : ""));
     });
+    var txt = document.getElementById("exam-prog-text");
+    if (txt) { txt.textContent = ""; txt.appendChild(bi("exam.answered", { n: done, m: S.flat.length })); }
+    var fill = root && root.querySelector(".exam-prog-fill");
+    if (fill) fill.style.width = (S.flat.length ? done / S.flat.length * 100 : 0) + "%";
+    var sb = document.getElementById("exam-sheet-btn");
+    if (sb) {
+      sb.textContent = "";
+      sb.appendChild(bi("exam.q", { n: curN }));
+      sb.appendChild(h("span", { class: "exam-sheet-caret", "aria-hidden": "true", text: "▾" }));
+      sb.setAttribute("aria-label", t("exam.sheetOpen", { n: curN }));
+    }
   }
 
   function media(q, n) {
@@ -724,6 +821,8 @@
       kids.push(inp);
       if (num) kids.push(h("p", { id: id + "-hint", class: "hint" }, [bi("exam.numberHint")]));
     }
+    if (S.view === "take") kids.push(h("button", { type: "button", class: "exam-flag-btn", "aria-pressed": String(!!(S.flags && S.flags[q.id])),
+      onclick: function () { toggleFlag(q.id); } }, [h("span", { class: "exam-flag-ic", "aria-hidden": "true", text: "⚑" }), bi("exam.flag")]));
     return h("fieldset", { class: "card exam-q", id: "qbox-" + q.id }, kids);
   }
 
@@ -732,14 +831,16 @@
     if (S.submitting) return;
     if (auto) return send(true);
     var miss = S.flat.filter(function (x) { return !isAnswered(S.answers[x.q.id]); }).map(function (x) { return x.n; });
-    var text = plain("exam.confirmText") + (miss.length ? "\n" + plain("exam.unanswered", { list: miss.join(", ") }) : "");
+    var marked = S.flat.filter(function (x) { return S.flags && S.flags[x.q.id]; }).map(function (x) { return x.n; });
+    var text = plain("exam.confirmText") + (miss.length ? "\n" + plain("exam.unanswered", { list: miss.join(", ") }) : "") +
+      (marked.length ? "\n" + plain("exam.flaggedList", { list: marked.join(", ") }) : "");
     App.confirm({ title: plain("exam.confirmTitle"), text: text, ok: plain("exam.submit") }).then(function (ok) { if (ok) send(false); });
   }
   function send(auto) {
     S.submitting = true;
     if (auto) App.toast(plain("exam.timeUp"));
     if (!App.busy.isOpen()) App.busy.open({ title: plain("busy.uploading"), text: plain("busy.dontClose"), guard: true, delay: 0 });
-    var sb = document.getElementById("exam-submit"); busy(sb, true);
+    var sb = document.getElementById("exam-submit"), sb2 = document.getElementById("exam-send"); busy(sb, true); busy(sb2, true);
     var id = S.attempt.id, tries = 0;
     var here = function () { return S.view === "take" && S.attempt && S.attempt.id === id; };
     function once() {
@@ -762,7 +863,7 @@
       setSaving("offline");
       if (auto || remaining() <= 0) { setTimeout(function () { S.submitting = false; if (S.view === "take") send(true); }, RETRY); return; }
       S.submitting = false;
-      busy(sb, false);
+      busy(sb, false); busy(sb2, false);
       App.busy.fail({ title: plain("busy.uploadFailed"), text: plain(e && e.code && e.code !== "offline" && e.code !== "unsaved" ? errKey(e) : "busy.uploadFailedText") });
     });
   }
@@ -783,6 +884,8 @@
     clearTimeout(saveTimer); stopTimer();
     var d = Store.get("examDraft", null);
     if (d && S.attempt && d.attemptId === S.attempt.id) Store.remove("examDraft");
+    var fl = Store.get("examFlags", null);
+    if (fl && S.attempt && fl.attemptId === S.attempt.id) Store.remove("examFlags");
     S.pending = {}; S.submitting = false;
     S.view = "uploaded";
     App.busy.done({ title: plain("busy.uploaded") }).then(resultView);
@@ -1103,11 +1206,15 @@
   /* the site language switch moves the exam language too, until the examinee picks one here */
   document.addEventListener("langchange", function (ev) { if (!S.langPicked) setLang(ev.detail.lang === "en" ? "en" : "both"); });
 
+  document.addEventListener("routechange", function (ev) {
+    if (ev.detail && ev.detail.name !== "exam") { document.body.classList.remove("exam-taking", "exam-sheet-open"); }
+  });
   App.onRoute("exam", function (param) {
     root = document.getElementById("exam-root");
     heading();
     root.setAttribute("data-lang", S.lang);
     if (!Api.ready()) { root.textContent = ""; root.appendChild(h("div", { class: "notice" }, [bi("exam.notSetup", null, "p", "bi-block")])); return; }
+    document.body.classList.toggle("exam-taking", S.view === "take");
     if (S.view === "take" || S.view === "result" || S.view === "notice" || S.view === "uploaded" || S.view === "account") return headerTop();
     var c = urlCode(), rg = urlReg();
     if (rg && !c && !(S.view === "list" && S.info)) { if (rg !== S.reg) { S.reg = rg; S.regInfo = null; S.error = null; } return regView(); }
@@ -1138,6 +1245,6 @@
 
   window.Exam = { renderPaper: renderPaper, _tune: function (o) { /* tests only: shorter waits */
     if (o.submitWait) SUBMIT_WAIT = o.submitWait; if (o.retry) RETRY = o.retry; }, _state: function () {
-    return { view: S.view, tab: S.dash ? S.tab : null, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, dueAt: S.attempt ? S.attempt.dueAt : null };
+    return { view: S.view, tab: S.dash ? S.tab : null, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, section: S.section, cur: S.cur, flags: Object.keys(S.flags || {}), dueAt: S.attempt ? S.attempt.dueAt : null };
   } };
 })();

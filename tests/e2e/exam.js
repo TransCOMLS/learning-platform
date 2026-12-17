@@ -719,6 +719,81 @@ check("submit: after three failed tries the cross shows and the paper stays", as
   await t.ctx.close();
 });
 
+/* exam page uses the screen (owner 2026-12-17, approved mockup): PC side panel; phone top bar + number sheet; mark a question */
+check("PC: side panel holds timer, saved state, progress, numbers by part and send; marks survive a reload", async () => {
+  const t = await newPage({ width: 1366, height: 900 });
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  assert(await page.isVisible("#exam-side"), "side panel");
+  eq(await page.evaluate(() => getComputedStyle(document.getElementById("exam-side")).position), "sticky");
+  for (const sel of ["#exam-timer", "#exam-save", "#exam-progress", "#exam-nav", "#exam-send"]) {
+    eq(await page.evaluate(s => !!document.querySelector("#exam-side " + s), sel), true, sel + " inside the side panel");
+  }
+  assert(!(await page.isVisible("#exam-sheet-btn")), "no sheet button on PC");
+  eq(await page.locator("#exam-nav .exam-nav-part").count(), 2, "numbers grouped by part");
+  eq(await page.locator("#exam-nav .exam-nav-part").nth(1).locator(".exam-nav-btn").count(), 3);
+  assert((await page.textContent("#exam-progress")).includes("0 / 6"), "nothing answered");
+  await page.check(`input[name="q-${q.q1}"][value="a"]`);
+  assert((await page.textContent("#exam-progress")).includes("1 / 6"), "one answered");
+  const w = await page.evaluate(() => document.querySelector("#exam-progress .exam-prog-fill").style.width);
+  assert(/^16\.6/.test(w), "bar width " + w);
+  const flag = page.locator(`#qbox-${q.q2} .exam-flag-btn`);
+  eq(await flag.getAttribute("aria-pressed"), "false");
+  await flag.click();
+  eq(await flag.getAttribute("aria-pressed"), "true");
+  assert(await page.locator(`#exam-nav [data-q="${q.q2}"]`).evaluate(b => b.classList.contains("is-flag")), "number marked");
+  assert(/ทำเครื่องหมาย/.test(await page.locator(`#exam-nav [data-q="${q.q2}"]`).getAttribute("aria-label")), "label says marked");
+  await page.locator(`#exam-nav [data-q="${q.q5}"]`).click();
+  eq(await page.evaluate(() => window.Exam._state().section), 1, "number goes to its part");
+  assert(await page.locator(`#exam-nav [data-q="${q.q5}"]`).evaluate(b => b.classList.contains("is-here")), "current number");
+  assert(await page.locator(`#qbox-${q.q5}`).evaluate(b => b.classList.contains("is-cur")), "current card");
+  await waitSaved(page);
+  await page.reload();
+  await view(page, "list");
+  await page.click(".exam-card [data-start]");
+  await view(page, "take");
+  assert(await page.locator(`#exam-nav [data-q="${q.q2}"]`).evaluate(b => b.classList.contains("is-flag")), "mark kept after reload");
+  await page.click("#exam-send");
+  await page.waitForSelector("#confirm-dialog[open]");
+  const text = await page.textContent("#confirm-dialog");
+  assert(/ทำเครื่องหมายไว้.*2/.test(text), "confirm lists the marked question: " + text);
+  await page.click("#confirm-cancel");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("phone: top bar with timer and count, the number sheet, fixed part buttons, no tab bar while taking", async () => {
+  const t = await newPage({ width: 390, height: 800 });
+  const { page, q } = t;
+  await enter(page, t.code);
+  await begin(page);
+  assert(await page.isVisible("#exam-timer"), "timer");
+  assert(await page.isVisible("#exam-sheet-btn"), "number button");
+  assert(!(await page.isVisible("#exam-nav")), "numbers folded away");
+  assert(!(await page.isVisible(".bottom-nav")), "tab bar hidden");
+  eq(await page.evaluate(() => getComputedStyle(document.querySelector(".exam-steps")).position), "fixed");
+  assert(/1\b/.test(await page.textContent("#exam-sheet-btn")), "shows question 1");
+  await page.check(`input[name="q-${q.q1}"][value="a"]`);
+  assert((await page.textContent(".exam-status")).includes("1/6") || (await page.textContent(".exam-status")).includes("1 / 6"), "count");
+  await page.click("#exam-sheet-btn");
+  eq(await page.getAttribute("#exam-sheet-btn", "aria-expanded"), "true");
+  assert(await page.isVisible("#exam-nav"), "sheet open");
+  await page.keyboard.press("Escape");
+  eq(await page.getAttribute("#exam-sheet-btn", "aria-expanded"), "false");
+  assert(!(await page.isVisible("#exam-nav")), "Escape closes");
+  await page.click("#exam-sheet-btn");
+  await page.locator(`#exam-nav [data-q="${q.q5}"]`).click();
+  assert(!(await page.isVisible("#exam-nav")), "choosing closes the sheet");
+  eq(await page.evaluate(() => window.Exam._state().section), 1);
+  assert(/5\b/.test(await page.textContent("#exam-sheet-btn")), "shows question 5");
+  await page.goto(srv.url + "#home");
+  await page.waitForFunction(() => !document.body.classList.contains("exam-taking"));
+  assert(await page.isVisible(".bottom-nav"), "tab bar back on other pages");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 async function layout(page, label) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(over <= 0, `${label}: horizontal overflow ${over}px`);
