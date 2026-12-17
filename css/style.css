@@ -1333,3 +1333,14 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
   .xd-cards { display: none; }
 }
 .xd-cert-body .xd-line-title { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- staff: certificates (owner 2026-12-17) ---------- */
+.staff-cert-settings { display: grid; gap: 12px; }
+.staff-cert-tpl { border-top: 1px solid var(--border); padding-top: 12px; }
+.staff-cert-tpl h4, .staff-cert-list h4 { margin: 0 0 6px; }
+.staff-cert-list { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.staff-cert-code { font-family: ui-monospace, monospace; white-space: nowrap; }
+.staff-cert-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.cert-chip-off { background: transparent; color: var(--muted); border-color: var(--border); }
+.cert-summary .staff-lines { margin: 12px 0 8px; padding-left: 20px; }
+#cert-resync { margin: 8px 0 12px; }

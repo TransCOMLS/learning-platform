@@ -278,7 +278,7 @@
     });
     return loading[src];
   }
-  var LAZY = { verify: ["js/exam-api.js", "js/verify.js"], login: ["js/exam-api.js", "js/login.js"], exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/exam-import.js", "js/xlsx-read.js", "js/staff-results.js", "js/staff.js"] };
+  var LAZY = { verify: ["js/exam-api.js", "js/verify.js"], login: ["js/exam-api.js", "js/login.js"], exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/exam-import.js", "js/xlsx-read.js", "js/staff-results.js", "js/staff-certs.js", "js/staff.js"] };
   function loadPage(name) {
     var list = LAZY[name];
     list.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve())

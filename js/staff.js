@@ -1142,6 +1142,10 @@
         h("p", { class: "staff-sec-name", text: (nm(sec, "title") || t("staff.secN", { n: i + 1 })) + " · " + t("staff.secInfo", { n: sq.length, max: max }) }),
         h("div", { class: "staff-row" }, [field(t("staff.passType"), st), vf])]) };
     }) : [];
+    /* certificate for this exam (owner 2026-12-17): none · whole exam · passed parts (needs 2+ parts, each with a pass mark) */
+    var certMode = h("select", { id: "set-certMode", class: "exam-input" }, ["none", "whole", "parts"].map(function (x) {
+      return h("option", { value: x, text: t("staff.certMode." + x), disabled: x === "parts" && stored.length < 2 ? true : null }); }));
+    certMode.value = e.certMode || "none";
     var save = h("button", { type: "submit", id: "set-save", class: "btn btn-primary", text: t("staff.saveSettings") });
     box.appendChild(h("form", { class: "card staff-form", novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
@@ -1153,11 +1157,12 @@
       if (Object.keys(secs).length) passRule.sections = secs;
       Api.call("examSettings", { id: ed.id, minutes: Number(minutes.value), closeAt: ca, passRule: passRule,
         showScore: box.querySelector("#set-showScore").checked, showAnswers: box.querySelector("#set-showAnswers").checked,
-        shuffleQuestions: box.querySelector("#set-shuffleQuestions").checked, shuffleOptions: box.querySelector("#set-shuffleOptions").checked })
+        shuffleQuestions: box.querySelector("#set-shuffleQuestions").checked, shuffleOptions: box.querySelector("#set-shuffleOptions").checked,
+        certMode: certMode.value })
         .then(function (r) {
           busy(save, false);
           ed.full.exam = r.exam;
-          ["minutes", "closeAt", "passRule", "showScore", "showAnswers", "shuffleQuestions", "shuffleOptions", "updatedAt"].forEach(function (k) { e[k] = r.exam[k]; });
+          ["minutes", "closeAt", "passRule", "showScore", "showAnswers", "shuffleQuestions", "shuffleOptions", "certMode", "updatedAt"].forEach(function (k) { e[k] = r.exam[k]; });
           App.toast(r.rescored ? t("staff.settingsSavedN", { n: r.rescored }) : t("staff.settingsSaved"));
         }, function (err) { busy(save, false); fail(msg, err); });
     } }, [h("h3", { text: t("staff.tab.settings") }),
@@ -1165,6 +1170,7 @@
       h("div", { class: "staff-row" }, [field(t(parts.length ? "staff.passTypeAll" : "staff.passType"), pType), valueField]),
       parts.length ? h("fieldset", { id: "set-sec-rules", class: "staff-sec-rules" }, [h("legend", { text: t("staff.secPass") }),
         h("p", { class: "hint", text: t("staff.secPassHint") })].concat(parts.map(function (x) { return x.el; }))) : null,
+      field(t("staff.certMode"), certMode, t("staff.certModeHint")),
       h("div", { class: "choice-list" }, [check("set-showScore", t("staff.showScore"), e.showScore), check("set-showAnswers", t("staff.showAnswers"), e.showAnswers),
         check("set-shuffleQuestions", t("staff.shuffleQuestions"), e.shuffleQuestions), check("set-shuffleOptions", t("staff.shuffleOptions"), e.shuffleOptions)]),
       e.kind === "pre" ? h("p", { class: "hint", text: t("staff.answersPreHint") }) : null,
@@ -1736,7 +1742,8 @@
   window.Staff = {
     open: function (view, param) { nav(view === "courses" ? "" : view + (param ? "/" + param : "")); },
     addTab: function (id, label, render) { extraTabs.push({ id: id, label: label, render: render }); },
-    h: { table: table, field: field, tabs: tabs, btn: btn, busy: busy, slot: slot, fail: fail, errText: errText, clear: clear },
+    h: { table: table, field: field, tabs: tabs, btn: btn, busy: busy, slot: slot, fail: fail, errText: errText, clear: clear,
+      canManage: function (courseId) { return !!S.me && manages({ id: courseId }); }, isAdmin: function () { return !!S.me && S.me.role === "admin"; } },
     _state: function () { return { view: S.view, param: S.param }; }
   };
 })();

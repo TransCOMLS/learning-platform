@@ -333,6 +333,7 @@
     function draw(r) {
       S.clear(body);
       var c = r.counts, st = r.stats;
+      if (window.StaffCerts) window.StaffCerts.announce(body, r, full.exam.id, full.exam.courseId);
       body.appendChild(h("div", { id: "report-summary", class: "report-stats" }, [
         stat(t("staff.rep.invited"), c.invited), stat(t("staff.rep.started"), c.started), stat(t("staff.rep.submitted"), c.submitted),
         stat(t("staff.rep.pending", { n: c.pending }), c.pending),
