@@ -317,4 +317,63 @@ check("certData: the owner gets the fields + the template; never someone else's,
   void all;
 });
 
+/* ---------- task 5: examinee dashboard ---------- */
+check("myDash: one request with my courses (dates), exams (official or not, results as the lobby shows them) and my certificates", () => {
+  const s = sat("whole");
+  const me = s.signIn("all@example.com");
+  let d = s.call("myDash", {}, me);
+  assert(d.ok, JSON.stringify(d));
+  d = d.data;
+  eq(d.candidate.name, "นาย สมมุติ ผ่านหมด");
+  eq(d.courses.length, 1);
+  eq([d.courses[0].course.startDate, d.courses[0].course.endDate], [s.call("courses", {}, s.admin).data.find(c => c.id === s.courseId).startDate,
+    s.call("courses", {}, s.admin).data.find(c => c.id === s.courseId).endDate]);
+  const ex = d.courses[0].exams.find(e => e.id === s.two.exam.id);
+  eq([ex.official, ex.certMode, ex.attempt.state], [false, "whole", "submitted"]);
+  eq(d.certs, []);
+  eq(d.staff, false);
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  d = s.call("myDash", {}, me).data;
+  eq(d.courses[0].exams.find(e => e.id === s.two.exam.id).official, true);
+  eq(d.certs.length, 1);
+  eq(d.certs[0].download, true);
+  eq(s.call("myDash", {}).error, "signin");
+  eq(s.call("myDash", {}, s.admin).data.staff, true, "staff get a link back to their dashboard");
+});
+
+/* ---------- task 6: retention ---------- */
+check("purge: an account with a certificate that can still be downloaded stays, and so does the template; both go once it expires", () => {
+  const s = sat("whole", { years: 1 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  for (const e of ["all@example.com", "one@example.com"]) eq(s.call("setupAccount", { name: "ชื่อสมมุติ", password: "cert pass 123" }, s.signIn(e)).ok, true);
+  const tpl = s.g.drive.files.find(f => !f.trashed && /template/i.test(f.name));
+  const A = s.g.ctx.table_("Accounts"), C = s.g.ctx.table_("Certificates");
+  s.g.ctx.table_("Courses").update(s.courseId, { deleteAfter: "2000-01-01" });
+  s.g.ctx.purgeDue();
+  assert(A.get("all@example.com"), "certificate holder's account stays");
+  eq(tpl.trashed, false, "template kept while the certificate is valid");
+  eq(C.rows()[0].email, "all@example.com", "the certificate still knows its holder");
+  const me = s.call("login", { email: "all@example.com", password: "cert pass 123" }).data.token;
+  eq(s.call("certData", { code: C.rows()[0].code }, me).ok, true, "still downloadable after the course is purged");
+  s.g.tick(400 * 86400000);
+  s.g.ctx.purgeDue();
+  eq(A.get("all@example.com"), null, "expired: the account goes");
+  eq(A.get("one@example.com"), null, "no certificate: gone too");
+  eq(tpl.trashed, true, "expired: the template goes");
+  eq(s.g.ctx.table_("Courses").get(s.courseId).certTemplate, "");
+  eq([C.rows()[0].email, C.rows()[0].name], ["", "นาย สมมุติ ผ่านหมด"], "the check page keeps the name; the email goes");
+  eq(s.call("verifyCert", { code: C.rows()[0].code }).data.state, "expired");
+});
+
+check("purge: a certificate with no end date keeps its account and template", () => {
+  const s = sat("whole", { years: 0 });
+  s.call("announce", { examId: s.two.exam.id, go: true }, s.admin);
+  s.call("setupAccount", { name: "ชื่อสมมุติ", password: "cert pass 123" }, s.signIn("all@example.com"));
+  s.g.ctx.table_("Courses").update(s.courseId, { deleteAfter: "2000-01-01" });
+  s.g.tick(3000 * 86400000);
+  s.g.ctx.purgeDue();
+  assert(s.g.ctx.table_("Accounts").get("all@example.com"));
+  eq(s.g.drive.files.find(f => /template/i.test(f.name)).trashed, false);
+});
+
 run("exam-certs");

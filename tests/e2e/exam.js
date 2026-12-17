@@ -784,12 +784,14 @@ check("first visit by code: the account step is required, then the list; later t
   await page.waitForFunction(() => window.Exam._state().view === "list");
   assert(await page.evaluate(() => !!localStorage.getItem("tl.staffToken")), "signed in");
   assert(t.s.call("login", { email: "p0@example.com", password: "exam pass 123" }).ok, "password works");
-  // a later visit without the code: the session lobby
+  // a later visit without the code: the examinee dashboard (owner 2026-12-17), the open exam on top
   await page.goto(srv.url + "#exam");
   await page.reload();
-  await view(page, "list");
-  assert((await page.textContent("#exam-root")).includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา"), "course shown");
-  await begin(page);
+  await view(page, "dash");
+  assert((await page.textContent("#xd-now")).includes("หลักสูตรผู้ตัดสินว่ายน้ำลีลา"), "course shown");
+  await page.click("#xd-start");
+  if ((await state(page)).view === "notice") await page.click("#exam-begin");
+  await view(page, "take");
   eq(page.errors, []);
   await t.ctx.close();
 });
@@ -824,8 +826,9 @@ check("session lobby: two courses, each with its exams under its name; starting 
   s.call("addCandidates", { courseId: c2.id, rows: [{ name: "สมชาย ใจดี", email: "p0@example.com" }] }, t.admin);
   const tok = s.call("login", { email: "p0@example.com", password: "account pass 0" }).data.token;
   await page.addInitScript(tok => localStorage.setItem("tl.staffToken", JSON.stringify(tok)), tok);
-  await page.goto(srv.url + "#exam");
-  await view(page, "list");
+  await page.goto(srv.url + "#exam/exams");
+  await view(page, "dash");
+  eq((await state(page)).tab, "exams");
   eq(await page.locator(".exam-group").count(), 2, "two courses");
   eq(await page.locator(".exam-card").count(), 2, "one exam each");
   assert((await page.locator(".exam-group").nth(1).textContent()).includes("หลักสูตรที่สอง"));

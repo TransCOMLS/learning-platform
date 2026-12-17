@@ -18,7 +18,7 @@
   var S = {
     view: "code", code: "", info: null, exam: null, error: null,
     attempt: null, paper: null, flat: [], answers: {}, pending: {}, leaves: 0, leavesDirty: false,
-    section: 0, offset: 0, saving: "saved", lang: App.lang && App.lang() === "en" ? "en" : "both", langPicked: false, submitting: false, result: null
+    dash: false, tab: "overview", section: 0, offset: 0, saving: "saved", lang: App.lang && App.lang() === "en" ? "en" : "both", langPicked: false, submitting: false, result: null
   };
   var root = null, saveTimer = null, inflight = false, tick = null, videoObs = null, imgDialog = null, waitTimer = null;
   var WAIT_CHECK = 60000;
@@ -86,6 +86,8 @@
     clearInterval(waitTimer); waitTimer = null;
     root.textContent = "";
     root.setAttribute("data-view", S.view);
+    var panel = document.getElementById("page-exam");
+    if (panel) panel.classList.toggle("xd-wide", S.view === "dash");
     root.appendChild(bar || h("div", { class: "exam-bar" }, [langToggle()]));
     kids.forEach(function (k) { if (k) root.appendChild(k); });
     headerTop();
@@ -184,11 +186,11 @@
     listView();
   }
   /* signed in, no code: every course of the session's email */
-  function sessionEnter() {
-    S.code = ""; S.error = null;
+  function sessionEnter(tab) {
+    S.code = ""; S.error = null; S.dash = true; S.tab = tab || S.tab || "overview";
     paint([busyNote()]);
-    return load(Api.call("enter", {})).then(function (r) {
-      if (!r.courses || !r.courses.length) { S.info = null; return codeView(); }
+    return load(fetchInfo()).then(function (r) {
+      if ((!r.courses || !r.courses.length) && !(r.certs && r.certs.length)) { S.info = null; S.dash = false; return codeView(); }
       showList(r);
     }, function (e) {
       S.info = null;
@@ -198,7 +200,7 @@
   }
 
   function enter(code) {
-    S.code = code; S.error = null;
+    S.code = code; S.error = null; S.dash = false;
     paint([busyNote()]);
     return load(Api.call("enter", { code: code })).then(function (r) {
       try {
@@ -317,10 +319,15 @@
     return h("p", { class: "exam-card-result" }, kids);
   }
   function listView() {
+    if (S.dash) return dashView(S.tab);
     S.view = "list"; stopTimer();
+    paint(listKids());
+    listTimer();
+  }
+  function listKids() {
     var info = S.info, kids = [];
-    kids.push(h("p", { class: "exam-registered" }, [h("span", { class: "exam-registered-mark", "aria-hidden": "true", text: "✓" }), bi("exam.registered")]));
-    kids.push(bi("exam.hello", { name: info.candidate.name }, "h2", "bi-block"));
+    if (!S.dash) kids.push(h("p", { class: "exam-registered" }, [h("span", { class: "exam-registered-mark", "aria-hidden": "true", text: "✓" }), bi("exam.registered")]));
+    if (!S.dash) kids.push(bi("exam.hello", { name: info.candidate.name }, "h2", "bi-block"));
     if (S.myCode && S.myCode === S.code) kids.push(h("div", { id: "exam-mycode", class: "notice exam-mycode", role: "status" }, [
       bi("exam.shared.keep", null, "p", "bi-block"), h("p", { class: "exam-mycode-code", text: S.myCode }), bi("exam.shared.keepHint", null, "p", "hint bi-block")]));
     if (S.regCode && S.regCode === S.code) {
@@ -332,7 +339,8 @@
     if (S.error) kids.push(errorBox(S.error));
     var gs = groups(info), all = [];
     gs.forEach(function (g) {
-      var box = h("section", { class: "exam-group" }, [pair(g.course.nameTh, g.course.nameEn, "p", "exam-course")]);
+      var box = h("section", { class: "exam-group" }, [pair(g.course.nameTh, g.course.nameEn, "p", "exam-course"),
+        S.dash && (g.course.startDate || g.course.endDate) ? h("p", { class: "hint xd-dates", text: dayRange(g.course.startDate, g.course.endDate) }) : null]);
       kids.push(box);
       if (!g.exams.length) box.appendChild(h("p", { class: "notice" }, [bi("exam.noExams")]));
       g.exams.forEach(function (e) {
@@ -369,19 +377,26 @@
     });
     var waiting = all.some(function (e) { return e.state === "waiting"; });
     if (waiting) kids.push(h("div", { class: "exam-actions" }, [btn("exam.recheck", { id: "exam-recheck", onclick: function () { recheck(true); } }, "btn-outline")]));
-    kids.push(h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.info = null; S.error = null; codeView(); } }, [bi("exam.otherCode")])]));
-    if (Api.staffToken()) kids.push(h("p", {}, [h("a", { id: "exam-profile", class: "btn-link", href: "#login/profile" }, [bi("exam.profile")])]));
-    paint(kids);
-    // an exam not open yet, or a written answer not marked yet: ask again every minute (and when the tab comes back)
-    var marking = all.some(function (e) { return e.result && e.result.pending > 0; });
+    if (!S.dash) {
+      kids.push(h("p", {}, [h("button", { type: "button", class: "btn-link", onclick: function () { S.info = null; S.error = null; codeView(); } }, [bi("exam.otherCode")])]));
+      if (Api.staffToken()) kids.push(h("p", {}, [h("a", { id: "exam-profile", class: "btn-link", href: "#login/profile" }, [bi("exam.profile")])]));
+    }
+    if (!gs.length) kids.push(h("p", { class: "notice", text: App.t("xd.noExams") }));
+    return kids;
+  }
+  /* an exam not open yet, or a written answer not marked yet: ask again every minute (and when the tab comes back) */
+  function listTimer() {
+    var all = [];
+    groups(S.info).forEach(function (g) { all = all.concat(g.exams || []); });
+    var waiting = all.some(function (e) { return e.state === "waiting"; }), marking = all.some(function (e) { return e.result && e.result.pending > 0; });
     if (waiting || marking) waitTimer = setInterval(function () { if (!document.hidden) recheck(false); }, WAIT_CHECK);
   }
   /* the waiting page asks again (every minute, or on "check again"); a quiet failure keeps the page as it is;
      an unchanged answer keeps the page too (no repaint, no jump) */
   function recheck(byHand) {
-    var p = Api.call("enter", enterArgs());
+    var p = fetchInfo();
     return (byHand ? load(p) : p).then(function (r) {
-      if (S.view === "list" && (byHand || JSON.stringify(r) !== JSON.stringify(S.info))) { S.info = r; listView(); }
+      if ((S.view === "list" || S.view === "dash") && (byHand || JSON.stringify(Object.assign({}, r, { serverNow: 0 })) !== JSON.stringify(Object.assign({}, S.info, { serverNow: 0 })))) { S.info = r; listView(); }
     }, function () { /* keep the page */ });
   }
 
@@ -478,7 +493,16 @@
     });
   }
   function refreshList() {
-    return Api.call("enter", enterArgs()).then(showList, function () { listView(); });
+    return fetchInfo().then(showList, function () { listView(); });
+  }
+  /* what the list / dashboard shows: by code the lobby (enter); signed in the dashboard (myDash — enter while the owner's
+     deployment is older than the dashboard) */
+  function fetchInfo() {
+    if (S.code || !S.dash) return Api.call("enter", enterArgs());
+    return Api.call("myDash", {}).catch(function (e) {
+      if (e && e.code === "unknown_action") return Api.call("enter", {});
+      throw e;
+    });
   }
 
   function writeDraft() {
@@ -847,9 +871,221 @@
     if (r.shown && r.pending) waitTimer = setInterval(function () { if (!document.hidden) recheckResult(); }, WAIT_CHECK);
   }
 
+  /* ---------- examinee dashboard (owner 2026-12-17, plan §9ก; signed in, no code) ----------
+     The same frame as the staff dashboard: a sidebar (folds behind "Menu" on phones) and four pages — overview (the exam open now,
+     counts, latest results, certificates), my exams (the lobby above), results (official or preliminary, by part), my certificates
+     (download while valid, copy the check link). Taking an exam, its notice and a result stay full width as before.
+     Chrome follows the site language (xd.* strings); course and exam names follow the exam language toggle (pair). */
+  var TABS = ["overview", "exams", "results", "certs"];
+  function xt(k, v) { return App.t(k, v); }
+  function heading() {
+    var h1 = document.querySelector("#page-exam > h1");
+    if (h1) h1.textContent = App.t(S.dash && S.info ? "xd.title" : "exam.title");
+  }
+  function day(v) {
+    if (!v) return "";
+    var d = typeof v === "number" ? new Date(v) : new Date(String(v) + "T12:00:00");
+    return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString(App.locale(), { day: "numeric", month: "short", year: "numeric" });
+  }
+  function dayRange(a, b) { a = day(a); b = day(b); return a && b && a !== b ? a + " – " + b : a || b; }
+  function allExams() {
+    var out = [];
+    groups(S.info).forEach(function (g) { (g.exams || []).forEach(function (e) { e._cand = g.candidateId; e._course = g.course; out.push(e); }); });
+    return out;
+  }
+  function startOrResume(e) {
+    var a = e.attempt;
+    S.error = null;
+    if (a && a.state === "in_progress") startExam(e); else noticeView(e);
+  }
+  function chip(text, cls) { return h("span", { class: "xd-chip" + (cls ? " " + cls : ""), text: text }); }
+  /* one submitted exam's result, as the results page and the overview show it */
+  function resOf(e) {
+    var r = e.result, a = e.attempt;
+    if (!a || a.state !== "submitted") return null;
+    var o = { exam: e, at: a.submittedAt, official: !!e.official, score: "–", text: xt("xd.res.hidden"), cls: "xd-mute", parts: null };
+    if (r && r.shown) {
+      if (r.max > 0) o.score = Math.round(r.total * 100 / r.max) + "%";
+      if (r.pending > 0) { o.text = xt("xd.res.pending"); o.cls = "xd-warn"; }
+      else if (r.sections && r.sections.length) {
+        var n = r.sections.filter(function (x) { return x.ok; }).length;
+        o.text = r.result === "pass" ? xt("xd.res.pass") : xt("xd.res.parts", { n: n, m: r.sections.length });
+        o.cls = n ? "xd-ok" : "xd-mute";
+        o.parts = r.sections;
+      } else if (r.result === "pass") { o.text = xt("xd.res.pass"); o.cls = "xd-ok"; }
+      else if (r.result === "fail") { o.text = xt("xd.res.fail"); o.cls = "xd-mute"; }
+      else { o.text = xt("xd.res.none"); o.cls = "xd-mute"; }
+    }
+    return o;
+  }
+  function results() {
+    return allExams().map(resOf).filter(Boolean).sort(function (a, b) { return Number(b.at) - Number(a.at); });
+  }
+  function partChips(parts) {
+    return h("span", { class: "xd-parts" }, parts.map(function (x, i) {
+      var name = (S.lang === "th" ? x.titleTh || x.titleEn : x.titleEn || x.titleTh) || t("exam.partN", { n: i + 1 });
+      return chip(name + (x.ok ? " ✓" : x.ok === false ? " ✗" : ""), x.ok ? "xd-ok" : "xd-mute");
+    }));
+  }
+  function seeResult(e) { S.exam = e; resultView(); }
+
+  function dashSide() {
+    var c = S.info.candidate || {}, name = String(c.name || "").trim() || c.email || "";
+    var link = function (href, text, id, icon) {
+      return h("li", null, [h("a", { class: "dash-link", href: href, id: id || null }, [UI.navIcon(icon, "dash-ic"), h("span", { class: "dash-link-text", text: text })])]);
+    };
+    var tabs = h("div", { class: "dash-group dash-group-solo" }, [h("ul", null, [
+      link("#exam", xt("xd.overview"), "xd-overview", "overview"), link("#exam/exams", xt("xd.exams"), "xd-exams", "exam"),
+      link("#exam/results", xt("xd.results"), "xd-results", "progress"), link("#exam/certs", xt("xd.certs"), "xd-certs", "verify")])]);
+    var acct = [link("#login/profile", xt("xd.profile"), "exam-profile", "profile")];
+    if (S.info.staff) acct.push(link("#staff", xt("xd.toStaff"), "xd-to-staff", "staff"));
+    acct.push(h("li", null, [h("button", { type: "button", class: "dash-link dash-logout", id: "xd-logout", onclick: logout },
+      [UI.navIcon("logout", "dash-ic"), h("span", { class: "dash-link-text", text: xt("xd.logout") })])]));
+    var account = h("div", { class: "dash-group", role: "group", "aria-labelledby": "xd-g-account" }, [
+      h("p", { class: "dash-group-title", id: "xd-g-account", text: xt("xd.g.account") }), h("ul", null, acct)]);
+    var btn = h("button", { type: "button", class: "dash-menu-btn", id: "xd-menu-btn", "aria-expanded": "false", "aria-controls": "xd-nav", onclick: function () {
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open)); aside.classList.toggle("is-open", open);
+    } }, [UI.navIcon("menu", "dash-ic"), h("span", { class: "dash-menu-text" }, [h("span", { class: "dash-menu-label", text: App.t("dash.menu") }),
+      h("span", { class: "dash-menu-current", id: "xd-menu-current", text: xt("xd." + S.tab) })]), h("span", { class: "dash-menu-caret", "aria-hidden": "true" })]);
+    var aside = h("aside", { class: "dash-side" }, [
+      h("div", { class: "dash-me" }, [h("span", { class: "dash-avatar", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }),
+        h("div", { class: "dash-me-text" }, [h("p", { class: "dash-name", text: name }),
+          c.email && c.email !== name ? h("p", { class: "dash-email", title: c.email, text: c.email }) : null,
+          h("p", { class: "dash-role", text: xt("xd.role") })])]),
+      btn, h("nav", { class: "dash-nav", id: "xd-nav", "aria-label": xt("xd.label") }, [tabs, account])]);
+    var href = S.tab === "overview" ? "#exam" : "#exam/" + S.tab;
+    Array.prototype.forEach.call(aside.querySelectorAll("a.dash-link"), function (a) { if (a.getAttribute("href") === href) a.setAttribute("aria-current", "page"); });
+    return aside;
+  }
+  document.addEventListener("keydown", function (ev) {
+    var b = document.getElementById("xd-menu-btn");
+    if (ev.key === "Escape" && b && b.getAttribute("aria-expanded") === "true") { b.click(); b.focus(); }
+  });
+  function logout() {
+    Api.call("logout").catch(function () { /* the token is dropped here anyway */ });
+    Api.setStaffToken(null);
+    S.dash = false; S.info = null; S.error = null;
+    heading();
+    codeView();
+  }
+
+  function dashView(tab) {
+    S.dash = true; S.view = "dash"; S.tab = TABS.indexOf(tab) > -1 ? tab : "overview"; stopTimer();
+    heading();
+    var c = S.info.candidate || {};
+    var head = h("div", { class: "xd-head" }, [h("p", { class: "xd-hello", text: xt("xd.hello", { name: c.name || c.email || "" }) + (c.org ? " · " + c.org : "") })]);
+    var body = h("div", { class: "staff-body dash-main xd-main", id: "xd-main" }, [head].concat(
+      S.tab === "exams" ? listKids() : S.tab === "results" ? resultsTab() : S.tab === "certs" ? certsTab() : overviewTab()));
+    paint([h("div", { class: "dash xd" }, [dashSide(), body])]);
+    listTimer();
+  }
+
+  function overviewTab() {
+    var exams = allExams(), kids = [];
+    var open = exams.filter(function (e) { return e.canStart; }).sort(function (a, b) {
+      var ap = a.attempt && a.attempt.state === "in_progress" ? 0 : 1, bp = b.attempt && b.attempt.state === "in_progress" ? 0 : 1;
+      return ap - bp || (Number(a.closeAt) || Infinity) - (Number(b.closeAt) || Infinity);
+    });
+    if (open.length) {
+      var e = open[0], a = e.attempt, meta = [pick(e._course.nameTh, e._course.nameEn), e.minutes ? xt("xd.questionsMin", { n: e.minutes }) : xt("xd.noLimit")];
+      if (e.closeAt) meta.push(xt("xd.closes", { date: fmtDate(e.closeAt)[App.lang() === "en" ? "en" : "th"] }));
+      kids.push(h("section", { class: "xd-now", id: "xd-now" }, [
+        h("div", null, [h("p", { class: "xd-now-label", text: xt("xd.now") }), pair(e.titleTh, e.titleEn, "h2", "xd-now-title"), h("p", { class: "xd-now-meta", text: meta.join(" · ") })]),
+        h("div", { class: "xd-now-act" }, [btn(a && a.state === "in_progress" ? "exam.resume" : a ? "exam.retake" : "exam.start", { id: "xd-start", "data-start": e.id, onclick: function () { startOrResume(e); } })])]));
+    }
+    var res = results(), certs = S.info.certs || [];
+    var sent = res.length, waitingOfficial = res.filter(function (r) { return !r.official; }).length;
+    var stat = function (n, key, id) { return h("div", { class: "dash-stat", id: id }, [h("span", { class: "dash-stat-n", text: String(n) }), h("span", { class: "dash-stat-label", text: xt(key) })]); };
+    kids.push(h("div", { class: "dash-stats xd-stats" }, [stat(groups(S.info).length, "xd.n.courses", "xd-n-courses"), stat(sent, "xd.n.sent", "xd-n-sent"),
+      stat(waitingOfficial, "xd.n.waiting", "xd-n-waiting"), stat(certs.filter(function (x) { return x.state === "valid"; }).length, "xd.n.certs", "xd-n-certs")]));
+    var latest = h("section", { class: "card xd-panel" }, [panelHead("xd.latest", "#exam/results")].concat(res.length ? res.slice(0, 3).map(resLine) : [h("p", { class: "hint", text: xt("xd.noResults") })]));
+    var mine = h("section", { class: "card xd-panel" }, [panelHead("xd.certs", "#exam/certs")].concat(certs.length ? certs.slice(0, 3).map(certLine) : [h("p", { class: "hint", text: xt("xd.noCerts") })]));
+    kids.push(h("div", { class: "xd-two" }, [latest, mine]));
+    return kids;
+  }
+  function pick(th, en) { return S.lang === "th" ? th || en || "" : S.lang === "en" ? en || th || "" : App.lang() === "en" ? en || th || "" : th || en || ""; }
+  function panelHead(key, href) { return h("h2", { class: "xd-panel-head" }, [h("span", { text: xt(key) }), h("a", { href: href, text: xt("xd.all") })]); }
+  function resLine(r) {
+    var e = r.exam;
+    return h("div", { class: "xd-line" }, [
+      h("div", { class: "xd-line-main" }, [pair(e.titleTh, e.titleEn, "b", "xd-line-title"),
+        h("small", { text: [pick(e._course.nameTh, e._course.nameEn), day(r.at), xt(r.official ? "xd.official" : "xd.preliminary")].filter(Boolean).join(" · ") })]),
+      h("span", { class: "xd-line-end" }, [r.score !== "–" ? h("span", { class: "xd-score", text: r.score }) : null, chip(r.text, r.cls)])]);
+  }
+  function certTitle(x) { return [pick(x.courseTh, x.courseEn), pick(x.examTh, x.examEn)].filter(Boolean).join(" — "); }
+  function certDates(x) { return x.expiresAt ? xt("xd.issuedUntil", { issued: day(x.issuedAt), until: day(x.expiresAt) }) : xt("xd.issuedOnly", { issued: day(x.issuedAt) }); }
+  function certLine(x) {
+    return h("div", { class: "xd-line" }, [
+      h("div", { class: "xd-line-main" }, [h("b", { class: "xd-line-title", text: certTitle(x) }), h("small", { text: certDates(x) })]),
+      h("span", { class: "xd-line-end" }, [x.download ? h("button", { type: "button", class: "btn btn-outline btn-sm", "data-download": x.code, text: xt("xd.downloadShort"),
+        onclick: function (ev) { downloadCert(x, ev.currentTarget); } }) : chip(xt("xd.st." + x.state), "xd-mute")])]);
+  }
+
+  function resultsTab() {
+    var res = results();
+    if (!res.length) return [h("section", { class: "card" }, [h("h2", { text: xt("xd.results") }), h("p", { class: "hint", text: xt("xd.noResults") })])];
+    var detail = function (r) {
+      return r.exam.result && r.exam.result.shown ? h("button", { type: "button", class: "btn btn-link", "data-result": r.exam.id, text: xt("xd.details"), onclick: function () { seeResult(r.exam); } }) : null;
+    };
+    var table = h("div", { class: "xd-table-wrap" }, [h("table", { class: "xd-table", id: "xd-results-table" }, [
+      h("thead", null, [h("tr", null, ["xd.c.exam", "xd.c.course", "xd.c.date", "xd.c.score", "xd.c.result", "xd.c.status", ""].map(function (k) { return h("th", { scope: "col", text: k ? xt(k) : "" }); }))]),
+      h("tbody", null, res.map(function (r) {
+        return h("tr", { "data-exam": r.exam.id }, [
+          h("td", null, [pair(r.exam.titleTh, r.exam.titleEn, "b"), r.parts ? partChips(r.parts) : null]),
+          h("td", { class: "xd-cut", text: pick(r.exam._course.nameTh, r.exam._course.nameEn) }),
+          h("td", { class: "xd-nowrap", text: day(r.at) }),
+          h("td", { class: "xd-score", text: r.score }),
+          h("td", null, [chip(r.text, r.cls)]),
+          h("td", { class: "xd-nowrap hint", text: xt(r.official ? "xd.official" : "xd.preliminary") }),
+          h("td", null, [detail(r)])]);
+      }))])]);
+    var cards = h("div", { class: "xd-cards" }, res.map(function (r) {
+      return h("article", { class: "xd-card" }, [
+        h("div", { class: "xd-card-main" }, [pair(r.exam.titleTh, r.exam.titleEn, "b", "xd-line-title"),
+          h("small", { text: pick(r.exam._course.nameTh, r.exam._course.nameEn) }),
+          h("small", { text: day(r.at) + " · " + xt(r.official ? "xd.official" : "xd.preliminary") })]),
+        h("div", { class: "xd-card-end" }, [h("span", { class: "xd-score", text: r.score }), chip(r.text, r.cls)]),
+        r.parts ? partChips(r.parts) : null,
+        detail(r)]);
+    }));
+    return [h("section", { class: "card xd-results" }, [h("h2", { text: xt("xd.results") }), table, cards])];
+  }
+
+  function certsTab() {
+    var certs = S.info.certs || [];
+    if (!certs.length) return [h("section", { class: "card" }, [h("h2", { text: xt("xd.certs") }), h("p", { class: "hint", text: xt("xd.noCerts") })])];
+    return [h("p", { class: "hint xd-certs-note", text: xt("xd.certsNote") }), h("div", { class: "xd-certs" }, certs.map(function (x) {
+      var acts = [];
+      if (x.download) acts.push(h("button", { type: "button", class: "btn btn-primary btn-sm", "data-download": x.code, text: xt("xd.download"), onclick: function (ev) { downloadCert(x, ev.currentTarget); } }));
+      else acts.push(chip(xt("xd.st." + x.state), "xd-mute"));
+      if (x.state !== "revoked") acts.push(h("button", { type: "button", class: "btn btn-outline btn-sm", "data-copy": x.code, text: xt("xd.copyLink"), onclick: function (ev) {
+        UI.copy(checkLink(x.code), ev.currentTarget); App.toast(xt("xd.copied"));
+      } }));
+      return h("article", { class: "card xd-cert" + (x.download ? "" : " is-off"), "data-cert": x.code }, [
+        h("div", { class: "xd-cert-mark", "aria-hidden": "true" }, [UI.icon("verify")]),
+        h("div", { class: "xd-cert-body" }, [h("b", { class: "xd-line-title", text: certTitle(x) }),
+          h("small", { class: "xd-cert-no", text: xt("xd.certNo", { code: x.code }) }), h("small", { text: certDates(x) }),
+          h("div", { class: "xd-cert-acts" }, acts)])]);
+    }))];
+  }
+  function checkLink(code) { return location.origin + location.pathname + "?verify=" + String(code).replace(/-/g, "") + "#verify"; }
+  function downloadCert(x, b) {
+    busy(b, true);
+    App.busy.open({ title: xt("xd.making"), text: xt("xd.makingText"), guard: false, delay: 0 });
+    App.loadScript("js/certificate.js").then(function () { return window.Certificate.download(x.code); }).then(function () {
+      busy(b, false);
+      App.busy.done({ title: xt("xd.made") });
+    }, function (e) {
+      busy(b, false);
+      var k = e && e.code && STR["xd.err." + e.code] ? "xd.err." + e.code : null;
+      App.busy.fail({ title: xt("xd.makeFailed"), text: k ? xt(k) : plain(errKey(e)) });
+    });
+  }
+
   /* ---------- page ---------- */
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible" && waitTimer) { if (S.view === "list") recheck(false); else if (S.view === "result") recheckResult(); }
+    if (document.visibilityState === "visible" && waitTimer) { if (S.view === "list" || S.view === "dash") recheck(false); else if (S.view === "result") recheckResult(); }
     if (S.view !== "take" || S.submitting) return;
     if (document.visibilityState === "hidden") { S.leaves++; S.leavesDirty = true; schedule(SAVE_QUIET); }
     else if (Object.keys(S.pending).length || S.leavesDirty) schedule(0);
@@ -867,16 +1103,19 @@
   /* the site language switch moves the exam language too, until the examinee picks one here */
   document.addEventListener("langchange", function (ev) { if (!S.langPicked) setLang(ev.detail.lang === "en" ? "en" : "both"); });
 
-  App.onRoute("exam", function () {
+  App.onRoute("exam", function (param) {
     root = document.getElementById("exam-root");
+    heading();
     root.setAttribute("data-lang", S.lang);
     if (!Api.ready()) { root.textContent = ""; root.appendChild(h("div", { class: "notice" }, [bi("exam.notSetup", null, "p", "bi-block")])); return; }
     if (S.view === "take" || S.view === "result" || S.view === "notice" || S.view === "uploaded" || S.view === "account") return headerTop();
     var c = urlCode(), rg = urlReg();
     if (rg && !c && !(S.view === "list" && S.info)) { if (rg !== S.reg) { S.reg = rg; S.regInfo = null; S.error = null; } return regView(); }
+    var tab = TABS.indexOf(param) > -1 ? param : "overview";
+    if (S.dash && S.info && !c) return dashView(tab);
     if (S.view === "list" && S.info && (!c || c === S.code)) return listView();
     if (c) { S.code = c; return enter(c); }
-    if (Api.staffToken()) return sessionEnter();
+    if (Api.staffToken()) return sessionEnter(tab);
     codeView();
   });
 
@@ -899,6 +1138,6 @@
 
   window.Exam = { renderPaper: renderPaper, _tune: function (o) { /* tests only: shorter waits */
     if (o.submitWait) SUBMIT_WAIT = o.submitWait; if (o.retry) RETRY = o.retry; }, _state: function () {
-    return { view: S.view, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, dueAt: S.attempt ? S.attempt.dueAt : null };
+    return { view: S.view, tab: S.dash ? S.tab : null, attemptId: S.attempt ? S.attempt.id : null, answers: JSON.parse(JSON.stringify(S.answers)), saving: S.saving, dueAt: S.attempt ? S.attempt.dueAt : null };
   } };
 })();

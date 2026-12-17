@@ -2,13 +2,16 @@
    pdf-lib — the owner's real template has signatures and is never in the repo). Made-up names only. */
 "use strict";
 const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const { chromium } = require("playwright");
 const { check, assert, eq, run } = require("../lib/harness");
 const server = require("../lib/server");
 const { attach } = require("../lib/exam-backend");
 
 let srv, browser;
-const OUT = "tests/screenshots/certificate-sample.pdf";
+/* outside the repo: a content test refuses any PDF inside it (the owner's papers must never be committed) */
+const OUT = path.join(os.tmpdir(), "certificate-sample.pdf");
 
 check("static server + chromium start", async () => {
   srv = await server.start(8766);

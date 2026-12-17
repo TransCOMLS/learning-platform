@@ -313,8 +313,25 @@ function purgeDueLocked_() {
     if (str_(course.regCode) || bool_(course.regOn)) table_('Courses').update(course.id, { regCode: '', regOn: false });
     if (people || answers || reasons || wasActive) log_('system', 'purge', course.id, { people: people, attempts: answers, reasons: reasons });
   });
+  purgeCerts_(today);
   purgeAccounts_();
   purgeSessions_();
+}
+
+/** Certificates of purged courses (past deleteAfter): once none can be downloaded any more (expired or cancelled), the course's
+ *  template goes to the bin and each certificate forgets its holder's email. The name, course and dates stay for the check page
+ *  (owner 2026-12-17: an expired certificate still shows the name). A certificate with no end date keeps both. */
+function purgeCerts_(today) {
+  var Cs = table_('Courses'), C = table_('Certificates'), live = {};
+  liveCerts_().forEach(function (r) { live[r.courseId] = true; });
+  var gone = {};
+  Cs.rows().forEach(function (course) {
+    var until = day_(course.deleteAfter);
+    if (!until || today <= until || live[course.id]) return;
+    gone[course.id] = true;
+    if (str_(course.certTemplate)) { trashFile_(str_(course.certTemplate)); Cs.update(course.id, { certTemplate: '' }); log_('system', 'certTemplateGone', course.id, {}); }
+  });
+  C.rows().forEach(function (r) { if (gone[r.courseId] && str_(r.email)) C.update(r.code, { email: '' }); });
 }
 
 /** Daily: expired sessions go in one write (they used to be cleared on every sign-in, which read and rewrote the sheet). */
@@ -883,10 +900,12 @@ function dropAccount_(email) {
 /** Daily, from purgeDue: accounts of people who are no longer staff and in no live course go, with their password
  *  and sessions — unless the account is a sign-up still waiting for an admin (under 90 days old). */
 function purgeAccounts_() {
-  var limit = now_() - PENDING_DAYS_ * 86400000, n = 0;
+  var limit = now_() - PENDING_DAYS_ * 86400000, n = 0, keep = {};
+  // someone who can still download a certificate keeps their account (owner 2026-12-17: until it expires)
+  liveCerts_().forEach(function (r) { keep[normEmail_(r.email)] = true; });
   table_('Accounts').rows().forEach(function (r) {
     var e = normEmail_(r.email);
-    if (!e || staffOf_(e) || liveCands_(e).length) return;
+    if (!e || staffOf_(e) || liveCands_(e).length || keep[e]) return;
     var waiting = str_(r.source) !== 'code' && !str_(r.approvedAt) && Number(r.createdAt) >= limit;
     if (waiting) return;
     dropAccount_(e);
@@ -1582,7 +1601,7 @@ function addYears_(ms, y) { var d = new Date(ms); d.setFullYear(d.getFullYear() 
 function liveCerts_(courseId) {
   var t = now_();
   return table_('Certificates').rows().filter(function (r) {
-    return r.courseId === courseId && r.state === 'valid' && !(Number(r.expiresAt) && Number(r.expiresAt) < t);
+    return (!courseId || r.courseId === courseId) && r.state === 'valid' && !(Number(r.expiresAt) && Number(r.expiresAt) < t);
   });
 }
 
@@ -2371,6 +2390,22 @@ ACTIONS.enter = { fn: function (p, ctx, req) {
   var cand = byCode_(p.code), one = lobby_(cand), mail = normEmail_(cand.email);
   return { candidate: { name: str_(cand.name), org: str_(cand.org) }, candidateId: cand.id, course: one.course, exams: one.exams, courses: [one],
     needsAccount: isEmail_(mail) && !hasPw_(mail), serverNow: now_() };
+} };
+
+/** The examinee dashboard (owner 2026-12-17, plan §9ก): everything in one request — the lobby of every live course (with the course
+ *  dates and whether each exam's results are official), the person's certificates (any course, even purged ones) and whether they
+ *  are staff too (a link back to the staff dashboard). */
+ACTIONS.myDash = { user: true, fn: function (p, ctx) {
+  var email = normEmail_(ctx.email), me = meOf_(email), exams = {};
+  table_('Exams').rows().forEach(function (e) { exams[e.id] = examObj_(e); });
+  var courses = liveCands_(email).map(function (cand) {
+    var one = lobby_(cand), c = table_('Courses').get(cand.courseId) || {};
+    one.course.startDate = day_(c.startDate); one.course.endDate = day_(c.endDate);
+    one.exams.forEach(function (x) { var e = exams[x.id] || {}; x.official = !!e.officialAt; x.certMode = e.certMode || 'none'; });
+    return one;
+  });
+  return { candidate: { name: me.name, org: me.org, email: email }, courses: courses, certs: ACTIONS.myCerts.fn(p, ctx), staff: !!staffOf_(email),
+    needsAccount: !me.hasPassword, serverNow: now_() };
 } };
 
 /** The candidate for an examinee call: by {code} as always, or by {candidateId} with a session of that candidate's email. */

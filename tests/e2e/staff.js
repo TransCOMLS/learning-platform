@@ -350,7 +350,10 @@ check("a proctor who is also an examinee gets a link to their exams", async () =
   // signed in by an emailed code, no password yet: the exam page asks for one first, then lists the course
   await t.page.waitForFunction(() => window.Exam && window.Exam._state().view === "account");
   await t.page.fill("#acct-pw", "both pass 123"); await t.page.fill("#acct-pw2", "both pass 123"); await t.page.click("#acct-save");
-  await t.page.waitForFunction(() => window.Exam._state().view === "list");
+  await t.page.waitForFunction(() => window.Exam._state().view === "dash");
+  eq(await t.page.getAttribute("#xd-to-staff", "href"), "#staff", "a way back to the staff dashboard");
+  await t.page.click("#xd-exams");
+  await t.page.waitForFunction(() => window.Exam._state().tab === "exams");
   eq(await t.page.locator(".exam-card").count(), 1);
   eq(t.page.errors, []);
   await t.ctx.close();
