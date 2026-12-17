@@ -424,6 +424,7 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       `confirmCandidate` for old unconfirmed rows; registration ahead (`source:"reg"`) unchanged unless the owner asks. Update the
       settings card text ("They show as To confirm…"), manuals (TH + EN, shots), README, tests unit/exam-*.js + e2e staff/exam.
 - Update roadmap (owner 2026-12-17): `docs/superpowers/plans/2026-12-17-update-roadmap.md` — every open item with difficulty, time, deploy need, order.
+- [ ] Examinee dashboard (owner 2026-12-17, mockup approved; plan only): overview, my exams, results (preliminary / official, per part), my certificates — Railway plan doc §9ก, roadmap item 5ก; built with the certificates.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).
