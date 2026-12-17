@@ -254,7 +254,13 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   ≥1024px a sticky 260 px sidebar and the staff panel is full width (no 820 px cap), below that the same grouped list folds behind `#dash-menu-btn` (owner 2026-12-11: the chip row was hard to use on phones; shows "เมนู" + the current page `#dash-menu-current`, `aria-expanded`, `.dash-side.is-open`; Escape or choosing a page folds it).
   Overview link has no group title. Course / exam names follow the page language: staff.js `nm(o, base)` / `nmOther` (the other
   language shown small under it), staff-results.js `loc()`. Person cards list email / role / status on their own lines (`personLines`,
-  `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Code.gs `me.pending`
+  `.staff-person-lines`); course card meta parts are `.nowrap` (English singular keys `staff.examCountOne` / `staff.candCountOne`). Overview `.dash-stats` (`#dash-n-courses/open/examinees`). Wide screens (owner 2026-12-17, roadmap item 8, mockup `review/mockups/dashboard-layout.html`): ≥1024px the staff page grows to 1640 px;
+  `#dash-fold` folds the sidebar to a 72 px icon column (Store `staffMini`, names stay as `title`). Course page = `.course-head` (title, dates,
+  organiser, open-count chip; `#course-edit-btn`, `#course-new-exam-btn`) + `#course-stats` tiles (`#course-n-exams/examinees/submitted/doing`) +
+  `.course-grid` (≥1280px: `.course-main` exams in 2 columns with a submitted bar `.exam-bar` and tab links `.exam-card-go`, new-exam form, parts;
+  `.course-side` 380 px: team, registration, retention, cancel). People tab: `#cand-search`, `#cand-filter` chips (all / nocode / notsent /
+  pending), `#cand-picked`, `#cand-nomatch`, `#cand-add-card` jump link; select all acts on shown rows only; below 768px each row is a card
+  (`td[data-label]`). The PC/phone table rules sit after the base `.staff-cand-list` rules (order matters). Code.gs `me.pending`
   (admins) and `courses[].candidates` are optional — tiles/counts hide until the owner redeploys. Forms and permissions unchanged.
 - Exam manual (owner 2026-12-09, printed booklet): `docs/manual/exam-manual.html` (A4, Thai, TH Sarabun New; roles, sign-in, examinee,
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens

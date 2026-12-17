@@ -1589,6 +1589,92 @@ check("my details: the sidebar link opens the form; saving renames the person in
   await t.ctx.close();
 });
 
+/* ---------- roadmap item 8 (owner 2026-12-17, approved mockup): wide dashboard, folding sidebar, course page in two columns,
+   people tab with search, filters and a selection count ---------- */
+check("wide dashboard: course page has a head with actions, number tiles and two columns on PC; the sidebar folds to icons and stays folded", async () => {
+  let c, e;
+  const t = await newPage({ as: OWNER, width: 1366, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com" }, { name: "สมหญิง รักน้ำ", email: "b@example.com" }] }, t.admin);
+  } });
+  const { page } = t;
+  await page.goto(srv.url + "#staff/course/" + c.id);
+  await viewIs(page, "course");
+  await page.waitForSelector("#course-stats");
+  assert((await page.locator("main").boundingBox()).width > 1250, "the page uses the wide screen");
+  eq(await page.textContent("#course-n-exams .dash-stat-n"), "1");
+  eq(await page.textContent("#course-n-examinees .dash-stat-n"), "2");
+  assert(await page.isVisible(".course-head #course-edit-btn"), "edit button in the head");
+  const main = await page.locator(".course-main").boundingBox(), side = await page.locator(".course-side").boundingBox();
+  assert(side.x > main.x + main.width - 1 && Math.abs(side.y - main.y) < 2, "two columns " + JSON.stringify([main, side]));
+  eq(await page.locator(".course-side #course-team, .course-side #reg-card").count(), 2, "team and registration on the right");
+  assert(await page.isVisible(`.staff-exam-card a[href="#staff/exam/${e.exam.id}/people"]`), "a shortcut to the people tab");
+  await page.click("#course-new-exam-btn");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "exam-new-kind");
+  // fold the sidebar: icons only, names stay for screen readers and as a tooltip; remembered after a reload
+  assert(await page.isVisible("#dash-fold"));
+  eq(await page.getAttribute("#dash-fold", "aria-pressed"), "false");
+  await page.click("#dash-fold");
+  await page.waitForSelector(".dash.is-mini");
+  eq(await page.getAttribute("#dash-fold", "aria-pressed"), "true");
+  assert((await page.locator(".dash-side").boundingBox()).width < 100, "narrow sidebar");
+  eq(await page.getAttribute("#dash-overview", "title"), "ภาพรวม");
+  assert((await page.locator("#dash-overview .dash-link-text").boundingBox()).width <= 1, "names hidden (kept for screen readers)");
+  await page.reload();
+  await viewIs(page, "course");
+  await page.waitForSelector(".dash.is-mini");
+  await page.click("#dash-fold");
+  eq(await page.locator(".dash.is-mini").count(), 0);
+  await page.screenshot({ path: path.join(SHOTS, "staff-course-wide.png") });
+  // phones: one column, no fold button, no sideways scroll
+  await page.setViewportSize({ width: 390, height: 800 });
+  eq(await page.isVisible("#dash-fold"), false);
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll");
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
+check("people tab: search and the filter chips narrow the list; select all ticks only the people shown; the count follows; no sideways table on PC", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, width: 1366, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดี", email: "a@example.com", org: "สโมสรหนึ่ง" },
+      { name: "สมหญิง รักน้ำ", email: "b@example.com" }, { name: "วิไล ว่ายเก่ง", email: "c@example.com" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids: ids.slice(0, 2) }, t.admin);
+  } });
+  const { page } = t;
+  await peopleTab(t, e.exam.id);
+  await page.waitForSelector("tr[data-cand]");
+  const shown = () => page.locator("tr[data-cand]:visible").count();
+  eq(await shown(), 3);
+  await page.fill("#cand-search", "สมหญิง");
+  eq(await shown(), 1, "search by name");
+  await page.fill("#cand-search", "สโมสร");
+  eq(await shown(), 1, "search by organisation");
+  await page.fill("#cand-search", "");
+  eq(await shown(), 3);
+  assert((await page.textContent('#cand-filter [data-filter="nocode"]')).includes("1"), "count on the chip");
+  await page.click('#cand-filter [data-filter="nocode"]');
+  eq(await page.getAttribute('#cand-filter [data-filter="nocode"]', "aria-pressed"), "true");
+  eq(await shown(), 1, "only the person without a code");
+  await page.check("#cand-all");
+  eq((await page.textContent("#cand-picked")).trim(), "เลือก 1 คน");
+  await page.click('#cand-filter [data-filter="all"]');
+  eq(await page.locator("tr[data-cand] input[type=checkbox]:checked").count(), 1, "select all ticked only the person shown");
+  await page.fill("#cand-search", "ไม่มีใครชื่อนี้");
+  assert(await page.isVisible("#cand-nomatch"), "a note when nobody matches");
+  await page.fill("#cand-search", "");
+  await page.screenshot({ path: path.join(SHOTS, "staff-people-wide.png") });
+  eq(await page.$eval("#cand-list .staff-table-wrap", w => [w.scrollWidth, w.clientWidth]).then(([a, b]) => a <= b + 1), true, "table fits on a PC");
+  await page.setViewportSize({ width: 390, height: 800 });
+  eq(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "no sideways scroll on a phone");
+  eq(await page.$eval("#cand-list .staff-table-wrap", w => w.scrollWidth <= w.clientWidth + 1), true, "rows become cards on a phone");
+  await page.screenshot({ path: path.join(SHOTS, "staff-people-390.png"), fullPage: true });
+  eq(page.errors, []);
+  await t.ctx.close();
+});
+
 check("close browser + server", async () => { await browser.close(); await srv.close(); });
 
 run("e2e/staff").then(f => process.exit(f ? 1 : 0));
