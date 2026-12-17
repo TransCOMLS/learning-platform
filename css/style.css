@@ -1385,6 +1385,7 @@ body.exam-taking #exam-root { padding-bottom: calc(72px + env(safe-area-inset-bo
   .staff-cand-list .staff-cand-email { overflow-wrap: anywhere; }
   .staff-cand-list .staff-table td .staff-grants li { min-width: 0; }
   .staff-cand-list .staff-table td .staff-row-end { flex-wrap: wrap; justify-content: flex-start; max-width: 12em; }
+  .staff-cand-list .staff-table td .exam-chip, .staff-cand-list .staff-table td .btn { white-space: nowrap; } /* words never break inside a chip or button */
 }
 
 /* staff: grade tab */

@@ -38,8 +38,8 @@ async function open(o = {}) {
     deviceScaleFactor: 2, colorScheme: "light", locale: EN ? "en-GB" : "th-TH", timezoneId: "Asia/Bangkok", serviceWorkers: "block", reducedMotion: "reduce" });
   await ctx.route(new RegExp("^https?://(?!localhost:" + PORT + ")"), r => r.abort());
   await ctx.route(/^https:\/\/lh3\.googleusercontent\.com\//, r => r.fulfill({ status: 200, contentType: "image/svg+xml", body: POOL_SVG }));
-  await ctx.route(/^https:\/\/www\.youtube-nocookie\.com\//, r => r.fulfill({ status: 200, contentType: "text/html",
-    body: "<!doctype html><title>clip</title><body style='margin:0;background:#111;color:#fff;display:grid;place-items:center;font:20px sans-serif'>" + L.clip + "</body>" }));
+  await ctx.route(/^https:\/\/www\.youtube-nocookie\.com\//, r => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8",
+    body: "<!doctype html><meta charset=utf-8><title>clip</title><body style='margin:0;background:#111;color:#fff;display:grid;place-items:center;font:20px sans-serif'>" + L.clip + "</body>" }));
   const s = await attach(ctx);
   s.g.ctx.setup();
   const admin = s.signIn(OWNER);
@@ -117,8 +117,8 @@ async function mark(page, items) {
       b.className = "man-mark";
       b.textContent = it.n;
       const maxX = (dlg ? d.width : document.documentElement.clientWidth) - 32;
-      const left = Math.min(maxX, Math.max(2, it.side === "right" ? x + r.width + 8 : it.side === "top" ? x + r.width / 2 - 15 : x - 42));
-      Object.assign(b.style, { position: "absolute", left: left + "px", top: (it.side === "top" ? y - 40 : y + Math.min(r.height, 60) / 2 - 15) + "px", width: "30px", height: "30px", borderRadius: "50%",
+      const left = Math.min(maxX, Math.max(2, it.side === "right" ? x + r.width + 8 : (it.side === "top" || it.side === "bottom") ? x + r.width / 2 - 15 : x - 42));
+      Object.assign(b.style, { position: "absolute", left: left + "px", top: (it.side === "top" ? y - 40 : it.side === "bottom" ? y + r.height + 10 : y + Math.min(r.height, 60) / 2 - 15) + "px", width: "30px", height: "30px", borderRadius: "50%",
         background: "#d62828", color: "#fff", font: "700 17px/30px Sarabun, sans-serif", textAlign: "center", zIndex: 99999, boxShadow: "0 0 0 3px #fff" });
       host.appendChild(box); host.appendChild(b);
     });
@@ -198,7 +198,7 @@ const SCENES = {
     await p.check(`input[name="q-${q[0]}"][value="a"]`);
     await p.waitForFunction(() => window.Exam._state().saving === "saved", null, { timeout: 8000 });
     await p.evaluate(() => window.scrollTo(0, 0));
-    await shotView(p, "e-take", [{ sel: "#exam-timer", n: 1 }, { sel: "#exam-nav", n: 2 }, { sel: ".exam-q", n: 3 }]);
+    await shotView(p, "e-take", [{ sel: "#exam-timer", n: 1, side: "right" }, { sel: "#exam-sheet-btn", n: 2 }, { sel: ".exam-q", n: 3 }]);
     await p.check(`input[name="q-${q[1]}"][value="t"]`);
     await p.check(`input[name="q-${q[2]}"][value="a"]`);
     await p.check(`input[name="q-${q[2]}"][value="c"]`);
@@ -240,7 +240,7 @@ const SCENES = {
     const p = t.page;
     await p.goto(srv.url + "#staff");
     await p.waitForSelector("#staff-new-course");
-    await shotEl(p, "s-courses", "#staff-root", { marks: [{ sel: ".staff-who", n: 1 }, { sel: "#staff-new-course", n: 2 }], maxH: 700 });
+    await shotEl(p, "s-courses", "#staff-root", { marks: [{ sel: ".dash-side", n: 1, side: "right" }, { sel: "#staff-new-course", n: 2 }], maxH: 700 });
     await p.click("#staff-new-course");
     await p.fill("#course-nameTh", L.diving);
     await p.fill("#course-nameEn", "Diving Judges");
@@ -312,8 +312,8 @@ const SCENES = {
     await shotEl(p, "s-people-add", "#cand-file", { to: "#cand-check", marks: [{ sel: "#cand-file", n: 1 }, { sel: "#cand-template", n: 2 },
       { sel: "#cand-paste", n: 3 }, { sel: "#cand-check", n: 4 }] });
     await p.addStyleTag({ content: "#cand-summary{margin-bottom:30px}" }); /* room for markers 2–3 above the buttons */
-    await shotEl(p, "s-people-list", "#cand-summary", { to: "#cand-list", maxH: 1200, marks: [{ sel: "#cand-all", n: 1 }, { sel: "#cand-pick-new", n: 2, side: "top" },
-      { sel: "#cand-send", n: 3, side: EN ? "left" : "top" }] }); /* English buttons wrap: send starts the second row */
+    await shotEl(p, "s-people-list", "#cand-summary", { to: "#cand-list", maxH: 1200, marks: [{ sel: "#cand-all", n: 1 }, { sel: "#cand-pick-new", n: 2, side: "bottom" },
+      { sel: "#cand-send", n: 3, side: "top" }] });
     await t.ctx.close();
   },
   async live() {
