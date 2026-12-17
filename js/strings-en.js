@@ -548,6 +548,9 @@ window.STR_EN = {
 
   /* ---------- proctor and admin pages (#staff) ---------- */
   "staff.title": "For proctors",
+  "staff.dash.admin": "Administrator Dashboard",
+  "staff.dash.manager": "Course Manager Dashboard",
+  "staff.dash.proctor": "Proctor Dashboard",
   "staff.signinTitle": "Proctor sign-in",
   "staff.signinHint": "Enter the email an administrator added. A 6-digit code is sent to that email. Once signed in, please set a password for next time.",
   "staff.email": "Email",

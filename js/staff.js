@@ -109,8 +109,14 @@
   function personLines(items) {
     return h("ul", { class: "staff-person-lines" }, items.filter(Boolean).map(function (x) { return h("li", { class: "staff-person-line", text: x }); }));
   }
+  /* the page heading (and tab title) names the signed-in person's role: "<role> Dashboard" (owner 2026-12-13) */
+  function heading() {
+    var h1 = document.querySelector("#page-staff > h1"), key = S.me && STR["staff.dash." + S.me.role] ? "staff.dash." + S.me.role : "staff.title";
+    if (h1) h1.textContent = t(key);
+    if (S.me && App.route && App.route().name === "staff") document.title = t("title.page", { page: t(key) });
+  }
   function frame() {
-    clear(root);
+    clear(root); heading();
     var body = h("div", { class: "staff-body dash-main", id: "dash-main" });
     if (!S.me) { root.appendChild(body); return body; }
     root.appendChild(h("div", { class: "dash" }, [side(), body]));

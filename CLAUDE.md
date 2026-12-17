@@ -415,9 +415,9 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
 - [ ] Speed + button feedback (owner 2026-12-10; part 1 done 2026-12-10: every `.btn` has a press effect and `[aria-busy=true]` shows a
       spinner ring (CSS) — server buttons use `busy(b, on)` (disabled + aria-busy) in staff.js, login.js, exam.js; test e2e/login.js; part 2 next week): busy state on every server button, faster sign-in (session/role
       cache, login returns me) — `docs/superpowers/specs/2026-12-10-speed-and-feedback-plan.md`.
-- [ ] Staff page title by role (owner 2026-12-13, noted for later — not before the 15 Dec post-test): the `#staff` h1 (`staff.title`
-      "สำหรับผู้คุมสอบ" / "For proctors", also `nav.staff`) should name the signed-in person's role as "<role> Dashboard", e.g.
-      admin / course manager (หน่วยงานควบคุมหลักสูตร) / proctor, in Thai and English; set it from `me` in staff.js, keep the strings in both files.
+- [x] Staff page title by role (owner 2026-12-13, done 2026-12-17): staff.js `heading()` (called by `frame()`) sets the `#staff` h1 and the tab
+      title from `me.role` — `staff.dash.admin|manager|proctor` ("แดชบอร์ดผู้ดูแลระบบ" / "Administrator Dashboard" …); `staff.title` while
+      signed out; the menu link `nav.staff` is unchanged. Manual pictures still show the old heading (reshoot with roadmap item 11).
 - [ ] Shared code = examinee at once (owner 2026-12-13, plan only — after the 15 Dec post-test): the shared code is for examinees
       only, so `enterShared` should save the row with `confirmed: true` (no "To confirm" chip, no confirm step on the people tab).
       An email already in the course still gets `{exists:true}` (no second row, no take-over of someone's attempt). Keep

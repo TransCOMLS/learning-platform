@@ -87,6 +87,11 @@ check("owner signs in on #login with the mailed code, sets a password there, ret
   await t.page.goto(srv.url + "#staff");
   await viewIs(t.page, "courses");
   assert(await t.page.isVisible("#staff-new-course"), "admin can add a course");
+  eq(await t.page.textContent("#page-staff > h1"), "แดชบอร์ดผู้ดูแลระบบ", "page title names the role");
+  assert(/แดชบอร์ดผู้ดูแลระบบ/.test(await t.page.title()), "tab title too");
+  await t.page.click("#lang-btn");
+  eq(await t.page.textContent("#page-staff > h1"), "Administrator Dashboard");
+  await t.page.click("#lang-btn");
   await t.page.reload();
   await viewIs(t.page, "courses");
   // change it: the current password is asked
@@ -996,6 +1001,7 @@ check("manager: creates a course with its team in one go; sees only own courses;
   eq(await page.locator(".staff-course").count(), 0, "another organisation's course is not shown");
   eq(await page.locator("#staff-people-link").count(), 0, "the whole staff list stays with admins");
   assert(/หน่วยงานควบคุมหลักสูตร/.test(await page.textContent(".staff-who")), "role shown");
+  eq(await page.textContent("#page-staff > h1"), "แดชบอร์ดหน่วยงานควบคุมหลักสูตร");
   await page.click("#staff-new-course");
   await page.fill("#course-nameTh", "รุ่นที่ 2");
   await page.fill("#course-organiser", "สมาคมสมมุติ");
@@ -1058,6 +1064,7 @@ check("proctor: no team card and no cancel button; admin's staff form offers the
   await t.page.goto(srv.url + "#staff/course/" + c.id);
   await t.page.waitForSelector("#course-keep");
   eq(await t.page.locator("#course-team, #course-cancel").count(), 0);
+  eq(await t.page.textContent("#page-staff > h1"), "แดชบอร์ดผู้คุมสอบ");
   await t.ctx.close();
   const a = await newPage({ as: OWNER, seed: t => { c = course(t); } });
   await a.page.goto(srv.url + "#staff/staff");
