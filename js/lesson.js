@@ -186,7 +186,8 @@
         var boxes = card.querySelectorAll(".checklist input");
         var all = [].every.call(boxes, function (b) { return b.checked; });
         var msg = card.querySelector(".task-done");
-        msg.textContent = all ? "✓ " + t("lessons.taskDone") : "";
+        clear(msg);
+        if (all) { msg.appendChild(UI.markIcon(true)); msg.appendChild(document.createTextNode(t("lessons.taskDone"))); }
         card.classList.toggle("is-complete", all);
       }
     },
@@ -492,8 +493,8 @@
   }
   function feedback(it, a, id) {
     return h("div", { class: "feedback " + (a.ok ? "is-right" : "is-wrong") + (a.fresh ? " is-fresh" : ""), role: "status", tabindex: "-1", id: id }, [
-      h("p", { class: "feedback-title" }, [(a.ok ? "✓ " : "✗ ") + t(a.ok ? "quiz.right" : "quiz.wrong"),
-        a.ok && a.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: a.streak }) }) : null]),
+      h("p", { class: "feedback-title" }, [UI.markIcon(a.ok), t(a.ok ? "quiz.right" : "quiz.wrong"),
+        a.ok && a.streak >= 2 ? UI.streak(t("lessons.streak", { n: a.streak })) : null]),
       a.ok ? null : h("p", { class: "feedback-answer" }, [t("quiz.answerWas", { answer: "" }), en(correctText(it))]),
       h("ul", { class: "why" }, why(it, a).map(function (line) { return h("li", { text: line }); }))
     ]);

@@ -201,7 +201,7 @@
     el.appendChild(backLink());
     el.appendChild(h("div", { class: "session-top" }, [
       h("span", { text: t("review.count", { i: session.i + 1, n: session.queue.length }) }),
-      session.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: session.streak }) }) : null,
+      session.streak >= 2 ? UI.streak(t("lessons.streak", { n: session.streak })) : null,
       isNew ? h("span", { class: "chip chip-new", text: t("review.new") }) : null
     ]));
     el.appendChild(h("div", { class: "bar", role: "presentation" }, [h("span", { style: "width:" + Math.round(session.i / session.queue.length * 100) + "%" })]));
@@ -233,8 +233,8 @@
       var ok = q.chosen === q.w;
       var when = q.next.minutes ? t("review.min", { n: q.next.minutes }) : t("review.day", { n: q.next.days });
       card.appendChild(h("div", { class: "feedback " + (ok ? "is-right" : "is-wrong") + (q.fresh ? " is-fresh" : ""), role: "status", tabindex: "-1", id: "review-feedback" }, [
-        h("p", { class: "feedback-title" }, [(ok ? "✓ " : "✗ ") + t(ok ? "quiz.right" : "quiz.wrong"),
-          ok && session.streak >= 2 ? h("span", { class: "streak", text: t("lessons.streak", { n: session.streak }) }) : null]),
+        h("p", { class: "feedback-title" }, [UI.markIcon(ok), t(ok ? "quiz.right" : "quiz.wrong"),
+          ok && session.streak >= 2 ? UI.streak(t("lessons.streak", { n: session.streak })) : null]),
         ok ? null : h("p", { class: "feedback-answer", text: t("quiz.answerWas", { answer: optionText(reviewOpt(q), q.w) }) }),
         h("ul", { class: "why" }, explain(reviewOpt(q), q.chosen).map(function (line) { return h("li", { text: line }); })),
         h("div", { class: "review-word" }, [h("p", {}, [en(w.ex), " ", speakBtn(w.ex)]), h("p", { class: "muted", text: w.exTh })]),
@@ -367,7 +367,7 @@
     if (quiz.answered) {
       var ok = q.chosen === q.w;
       card.appendChild(h("div", { class: "feedback " + (ok ? "is-right" : "is-wrong"), role: "status", tabindex: "-1", id: "quiz-feedback" }, [
-        h("p", { class: "feedback-title", text: (ok ? "✓ " : "✗ ") + t(ok ? "quiz.right" : "quiz.wrong") }),
+        h("p", { class: "feedback-title" }, [UI.markIcon(ok), t(ok ? "quiz.right" : "quiz.wrong")]),
         ok ? null : h("p", { class: "feedback-answer", text: t("quiz.answerWas", { answer: optionText(q, q.w) }) }),
         h("ul", { class: "why" }, explain(q, q.chosen).map(function (line) { return h("li", { text: line }); }))
       ]));

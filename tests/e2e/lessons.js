@@ -399,6 +399,26 @@ check("backup reminder: after 2 study days without a backup; 'later' waits; savi
   await ctx.close();
 });
 
+check("animated icons: a right answer's ✓ draws itself, a wrong one gets ✗; no motion under reduced motion", async () => {
+  for (const reduced of [false, true]) {
+    const { ctx, page } = await newPage({ width: 390, reduced: reduced ? undefined : false });
+    await open(page, "lessons/a1-04");
+    await page.click("#practice-start");
+    await answer(page, true);
+    const ok = await page.evaluate(() => { const p = document.querySelector("#ex-feedback .mark-ic.is-ok path");
+      return p && { len: p.getAttribute("pathLength"), anim: getComputedStyle(p).animationName }; });
+    assert(ok, "✓ icon in the feedback");
+    eq(ok.len, "1");
+    eq(ok.anim, reduced ? "none" : "ic-draw", reduced ? "still under reduced motion" : "draws itself");
+    await page.click("#ex-next");
+    await answer(page, false);
+    assert(await page.locator("#ex-feedback .mark-ic.is-no").count(), "✗ icon after a wrong answer");
+    assert(!(await page.textContent("#ex-feedback .feedback-title")).includes("✗"), "the icon replaces the ✗ character");
+    eq(page.errors, []);
+    await ctx.close();
+  }
+});
+
 check("wide screens: contents list beside the lesson ticks the parts passed; goals and words move to the right at 1440px", async () => {
   const { ctx, page } = await newPage({ width: 1366 });
   await open(page, "lessons");

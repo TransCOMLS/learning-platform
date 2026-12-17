@@ -91,6 +91,9 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   (owner 2026-12-01: every test explains its answers — design doc §5.3.1), wrong words → review. Home `#home-today` card.
   `window.Vocab._quiz()/_session()` for tests.
 - `js/ui.js` — `window.UI` {h (element builder, text only), speakBtn, icon, en, shuffle, clear, copy} shared by vocab/lesson.
+  Animated icons (owner 2026-12-17, idea from a Lucide "icons in motion" page; our own paths, nothing copied): `UI.markIcon(ok)` = `.mark-ic.is-ok|is-no`
+  (✓ / ✗ path with `pathLength=1`, CSS `ic-draw` draws it) in every feedback title and on "task done"; `UI.streak(text)` = `.streak` badge with a
+  `.streak-ic` flame (`ic-flicker` once). Both still under reduced motion. Test: e2e/lessons "animated icons".
 - `js/check.js` — answer checking, pure (`window.Check`, Node): `fill` (case/space/quote/final-punctuation tolerant),
   `order`, `match`, `scramble` (never the answer order).
 - `js/lesson.js` — lessons page (`#lessons-root`): list by level + "next lesson" card (lowest level first, then the learner's
