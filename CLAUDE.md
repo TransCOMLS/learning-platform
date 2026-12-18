@@ -6,7 +6,7 @@ English at work and in daily life — CEFR **A1–B1**, not exam prep. Self-stud
 spaced repetition, situation lessons with instantly checked exercises, progress page. No login, no backend, no
 personal data: progress lives in the learner's browser, with backup/restore to a file.
 Owner: TransCOM (document translation shop; main site https://www.prathaitranslation.com, repo TransCOMLS/TransCOM-Landing-page —
-read-only reference for look and fonts, never edit it).
+reference for look and fonts; owner 2026-12-18: may be edited only for the site-merge work — shared accounts (token contract), shared look/menu, data-migration and Railway prep).
 Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabus: `docs/syllabus.md`.
 
 ## Tech stack (strict)
