@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "food-drink",
+  "title": "อาหารและเครื่องดื่ม",
+  "titleEn": "Food and drinks",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำใหม่ที่ไม่มีใน WordNet 3.0 (วลี ตรวจความหมายจากคำประกอบ): can I have"
+  },
+  "words": [
+    {
+      "id": "rice",
+      "en": "rice",
+      "pos": "noun",
+      "th": "ข้าว",
+      "ex": "We eat rice every day.",
+      "exTh": "เรากินข้าวทุกวัน"
+    },
+    {
+      "id": "noodles",
+      "en": "noodles",
+      "pos": "noun",
+      "th": "ก๋วยเตี๋ยว",
+      "ex": "I'd like noodles with chicken.",
+      "exTh": "ฉันอยากกินก๋วยเตี๋ยวไก่"
+    },
+    {
+      "id": "bread",
+      "en": "bread",
+      "pos": "noun",
+      "th": "ขนมปัง",
+      "ex": "I have bread and eggs for breakfast.",
+      "exTh": "ฉันกินขนมปังกับไข่เป็นอาหารเช้า"
+    },
+    {
+      "id": "egg",
+      "en": "egg",
+      "pos": "noun",
+      "th": "ไข่",
+      "ex": "Can I have a fried egg, please?",
+      "exTh": "ขอไข่ดาวหนึ่งฟองได้ไหม"
+    },
+    {
+      "id": "fruit",
+      "en": "fruit",
+      "pos": "noun",
+      "th": "ผลไม้",
+      "ex": "Fruit is good for you.",
+      "exTh": "ผลไม้มีประโยชน์ต่อร่างกาย"
+    },
+    {
+      "id": "banana",
+      "en": "banana",
+      "pos": "noun",
+      "th": "กล้วย",
+      "ex": "The monkey likes bananas.",
+      "exTh": "ลิงชอบกล้วย"
+    },
+    {
+      "id": "apple",
+      "en": "apple",
+      "pos": "noun",
+      "th": "แอปเปิล",
+      "ex": "I eat an apple every day.",
+      "exTh": "ฉันกินแอปเปิลทุกวัน",
+      "tip": "ขึ้นต้นด้วยเสียงสระ ใช้ an: an apple"
+    },
+    {
+      "id": "mango",
+      "en": "mango",
+      "pos": "noun",
+      "th": "มะม่วง",
+      "ex": "Mango with sticky rice is my favourite.",
+      "exTh": "ข้าวเหนียวมะม่วงเป็นของโปรดของฉัน"
+    },
+    {
+      "id": "vegetables",
+      "en": "vegetables",
+      "pos": "noun",
+      "th": "ผัก",
+      "ex": "Please eat your vegetables.",
+      "exTh": "กินผักด้วยนะ"
+    },
+    {
+      "id": "meat",
+      "en": "meat",
+      "pos": "noun",
+      "th": "เนื้อสัตว์",
+      "ex": "She doesn't eat meat.",
+      "exTh": "เธอไม่กินเนื้อสัตว์"
+    },
+    {
+      "id": "soup",
+      "en": "soup",
+      "pos": "noun",
+      "th": "ซุป",
+      "ex": "The soup is very hot.",
+      "exTh": "ซุปร้อนมาก"
+    },
+    {
+      "id": "ice-cream",
+      "en": "ice cream",
+      "pos": "noun",
+      "th": "ไอศกรีม",
+      "ex": "Can I have some ice cream?",
+      "exTh": "ขอไอศกรีมหน่อยได้ไหม"
+    },
+    {
+      "id": "cake",
+      "en": "cake",
+      "pos": "noun",
+      "th": "เค้ก",
+      "ex": "We have a birthday cake for Mum.",
+      "exTh": "เรามีเค้กวันเกิดให้แม่"
+    },
+    {
+      "id": "milk",
+      "en": "milk",
+      "pos": "noun",
+      "th": "นม",
+      "ex": "I drink milk in the morning.",
+      "exTh": "ฉันดื่มนมตอนเช้า"
+    },
+    {
+      "id": "juice",
+      "en": "juice",
+      "pos": "noun",
+      "th": "น้ำผลไม้",
+      "ex": "I'd like orange juice, please.",
+      "exTh": "ขอน้ำส้มค่ะ / ครับ"
+    },
+    {
+      "id": "water",
+      "en": "water",
+      "pos": "noun",
+      "th": "น้ำเปล่า",
+      "ex": "Can I have some water, please?",
+      "exTh": "ขอน้ำเปล่าหน่อยได้ไหม"
+    },
+    {
+      "id": "coffee",
+      "en": "coffee",
+      "pos": "noun",
+      "th": "กาแฟ",
+      "ex": "My father drinks coffee every morning.",
+      "exTh": "พ่อของฉันดื่มกาแฟทุกเช้า"
+    },
+    {
+      "id": "tea",
+      "en": "tea",
+      "pos": "noun",
+      "th": "ชา",
+      "ex": "Would you like some tea?",
+      "exTh": "คุณรับชาไหม"
+    },
+    {
+      "id": "snack",
+      "en": "snack",
+      "pos": "noun",
+      "th": "ของว่าง",
+      "ex": "We have a snack after school.",
+      "exTh": "เรากินของว่างหลังเลิกเรียน"
+    },
+    {
+      "id": "hungry",
+      "en": "hungry",
+      "pos": "adjective",
+      "th": "หิว",
+      "ex": "I'm hungry. Let's eat.",
+      "exTh": "ฉันหิวแล้ว ไปกินข้าวกันเถอะ"
+    },
+    {
+      "id": "thirsty",
+      "en": "thirsty",
+      "pos": "adjective",
+      "th": "กระหายน้ำ",
+      "ex": "I'm thirsty. Can I have some water?",
+      "exTh": "ฉันกระหายน้ำ ขอน้ำหน่อยได้ไหม"
+    },
+    {
+      "id": "favourite",
+      "en": "favourite",
+      "pos": "adjective",
+      "th": "ที่ชอบที่สุด",
+      "ex": "What's your favourite food?",
+      "exTh": "อาหารที่คุณชอบที่สุดคืออะไร",
+      "usuk": "UK: favourite · US: favorite"
+    },
+    {
+      "id": "sour",
+      "en": "sour",
+      "pos": "adjective",
+      "th": "เปรี้ยว",
+      "ex": "This green mango is very sour.",
+      "exTh": "มะม่วงดิบลูกนี้เปรี้ยวมาก"
+    },
+    {
+      "id": "cook",
+      "en": "cook",
+      "pos": "verb",
+      "th": "ทำอาหาร",
+      "ex": "My mother cooks dinner every day.",
+      "exTh": "แม่ของฉันทำอาหารเย็นทุกวัน"
+    },
+    {
+      "id": "can-i-have",
+      "en": "can I have",
+      "pos": "phrase",
+      "th": "ขอ…ได้ไหม",
+      "ex": "Can I have a banana, please?",
+      "exTh": "ขอกล้วยหนึ่งลูกได้ไหม"
+    }
+  ]
+}

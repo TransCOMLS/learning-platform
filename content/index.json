@@ -234,6 +234,150 @@
       "type": "lesson",
       "id": "a2-10",
       "level": "A2"
+    },
+    {
+      "path": "vocab/family.json",
+      "type": "vocab",
+      "id": "family",
+      "level": "S"
+    },
+    {
+      "path": "vocab/animals.json",
+      "type": "vocab",
+      "id": "animals",
+      "level": "S"
+    },
+    {
+      "path": "vocab/food-drink.json",
+      "type": "vocab",
+      "id": "food-drink",
+      "level": "S"
+    },
+    {
+      "path": "vocab/body-feelings.json",
+      "type": "vocab",
+      "id": "body-feelings",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-08.json",
+      "type": "lesson",
+      "id": "s-08",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-09.json",
+      "type": "lesson",
+      "id": "s-09",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-10.json",
+      "type": "lesson",
+      "id": "s-10",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-11.json",
+      "type": "lesson",
+      "id": "s-11",
+      "level": "S"
+    },
+    {
+      "path": "vocab/classroom.json",
+      "type": "vocab",
+      "id": "classroom",
+      "level": "S"
+    },
+    {
+      "path": "vocab/toys-games.json",
+      "type": "vocab",
+      "id": "toys-games",
+      "level": "S"
+    },
+    {
+      "path": "vocab/home-rooms.json",
+      "type": "vocab",
+      "id": "home-rooms",
+      "level": "S"
+    },
+    {
+      "path": "vocab/hobbies.json",
+      "type": "vocab",
+      "id": "hobbies",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/school-subjects.json",
+      "type": "vocab",
+      "id": "school-subjects",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/clothes-weather.json",
+      "type": "vocab",
+      "id": "clothes-weather",
+      "level": "A1"
+    },
+    {
+      "path": "vocab/sports-play.json",
+      "type": "vocab",
+      "id": "sports-play",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/s-12.json",
+      "type": "lesson",
+      "id": "s-12",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-13.json",
+      "type": "lesson",
+      "id": "s-13",
+      "level": "S"
+    },
+    {
+      "path": "lessons/s-14.json",
+      "type": "lesson",
+      "id": "s-14",
+      "level": "S"
+    },
+    {
+      "path": "lessons/a1-11.json",
+      "type": "lesson",
+      "id": "a1-11",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-12.json",
+      "type": "lesson",
+      "id": "a1-12",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-13.json",
+      "type": "lesson",
+      "id": "a1-13",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-14.json",
+      "type": "lesson",
+      "id": "a1-14",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-15.json",
+      "type": "lesson",
+      "id": "a1-15",
+      "level": "A1"
+    },
+    {
+      "path": "lessons/a1-05.json",
+      "type": "lesson",
+      "id": "a1-05",
+      "level": "A1"
     }
   ]
 }

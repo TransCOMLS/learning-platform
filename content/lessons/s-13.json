@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-13",
+  "title": "ของเล่นและการเล่น",
+  "titleEn": "Toys, games and playing",
+  "level": "S",
+  "tracks": [
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 2 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เรียกชื่อของเล่นและเกมที่เล่นบ่อยได้",
+    "ชวนเพื่อนเล่น และพูดเรื่องผลัดกันเล่นได้ เช่น It's my turn."
+  ],
+  "vocab": [
+    "toys-games"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนชื่อของเล่น ชวนเพื่อนเล่นด้วยกัน ผลัดกันเล่น และแบ่งของเล่นให้เพื่อน"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Let's play!",
+          "th": "มาเล่นกันเถอะ"
+        },
+        {
+          "en": "Do you want to play football?",
+          "th": "อยากเล่นฟุตบอลไหม"
+        },
+        {
+          "en": "Can I play too?",
+          "th": "ขอเล่นด้วยได้ไหม"
+        },
+        {
+          "en": "It's my turn.",
+          "th": "ตาฉันแล้ว"
+        },
+        {
+          "en": "It's your turn.",
+          "th": "ตาเธอแล้ว"
+        },
+        {
+          "en": "I have a new kite.",
+          "th": "ฉันมีว่าวใหม่"
+        },
+        {
+          "en": "Let's share.",
+          "th": "มาแบ่งกันนะ"
+        },
+        {
+          "en": "I win!",
+          "th": "ฉันชนะ!"
+        },
+        {
+          "en": "Throw the ball to me!",
+          "th": "โยนลูกบอลมาให้ฉันหน่อย"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "Let's + กริยา · my / your",
+      "text": "ชวนเพื่อนทำอะไรด้วยกันใช้ Let's + กริยารูปเดิม เช่น Let's play. บอกว่าเป็นของใครใช้ my (ของฉัน) your (ของเธอ) วางหน้าคำนาม",
+      "compare": [
+        {
+          "wrong": "Let's playing.",
+          "right": "Let's play.",
+          "why": "หลัง Let's ใช้กริยารูปเดิม ไม่เติม -ing"
+        },
+        {
+          "wrong": "It's me turn.",
+          "right": "It's my turn.",
+          "why": "ของฉันใช้ my ไม่ใช่ me"
+        },
+        {
+          "wrong": "Can I play also?",
+          "right": "Can I play too?",
+          "why": "ท้ายประโยคใช้ too (ด้วย) จะเป็นธรรมชาติกว่า"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง",
+      "text": "ออกเสียงท้ายคำให้ชัด",
+      "items": [
+        {
+          "en": "kite",
+          "note": "เสียง t ท้ายสั้น ๆ: ไคท์"
+        },
+        {
+          "en": "ball",
+          "note": "ท้ายเป็นเสียง l: บอล"
+        },
+        {
+          "en": "puzzle",
+          "note": "เน้นพยางค์แรก: พั๊ซ-เซิ่ล"
+        },
+        {
+          "en": "balloon",
+          "note": "เน้นพยางค์หลัง: เบอะ-ลูน"
+        },
+        {
+          "en": "It's my turn.",
+          "note": "เน้นคำว่า my"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ที่สนามเด็กเล่น",
+      "lines": [
+        {
+          "who": "Mint",
+          "en": "Hi, Ben! Let's play.",
+          "th": "หวัดดีเบน มาเล่นกันเถอะ"
+        },
+        {
+          "who": "Ben",
+          "en": "OK. Do you want to play tag?",
+          "th": "ได้ อยากเล่นวิ่งไล่จับไหม"
+        },
+        {
+          "who": "Mint",
+          "en": "No, let's play with my new ball.",
+          "th": "ไม่ดีกว่า มาเล่นลูกบอลใหม่ของเรากัน"
+        },
+        {
+          "who": "Ben",
+          "en": "Great! Throw the ball to me!",
+          "th": "เยี่ยม โยนลูกบอลมาให้เราสิ"
+        },
+        {
+          "who": "Mint",
+          "en": "Catch!",
+          "th": "รับนะ!"
+        },
+        {
+          "who": "Ton",
+          "en": "Can I play too?",
+          "th": "ขอเล่นด้วยได้ไหม"
+        },
+        {
+          "who": "Mint",
+          "en": "Yes, of course. It's your turn, Ton.",
+          "th": "ได้สิ ตาต้นแล้วนะ"
+        }
+      ],
+      "note": {
+        "text": "Catch! ใช้ตะโกนบอกให้เพื่อนรับของที่โยนไป Of course แปลว่าได้สิ แน่นอน"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่ของเล่นกับความหมาย",
+          "pairs": [
+            [
+              "ball",
+              "ลูกบอล"
+            ],
+            [
+              "doll",
+              "ตุ๊กตา"
+            ],
+            [
+              "kite",
+              "ว่าว"
+            ],
+            [
+              "robot",
+              "หุ่นยนต์"
+            ],
+            [
+              "balloon",
+              "ลูกโป่ง"
+            ]
+          ],
+          "explain": "ของเล่นพื้นฐาน: ball ลูกบอล, doll ตุ๊กตา, kite ว่าว, robot หุ่นยนต์, balloon ลูกโป่ง"
+        },
+        {
+          "type": "choice",
+          "q": "อยากเล่นกับเพื่อน ๆ ที่กำลังเล่นอยู่ พูดว่าอะไร",
+          "options": [
+            {
+              "text": "Can I play too?"
+            },
+            {
+              "text": "You play me.",
+              "why": "ประโยคไม่ถูกไวยากรณ์และไม่ได้ขอเล่นด้วย"
+            },
+            {
+              "text": "I win!",
+              "why": "แปลว่าฉันชนะ ใช้ตอนจบเกม"
+            }
+          ],
+          "answer": 0,
+          "explain": "ขอเล่นด้วยใช้ Can I play too? too = ด้วย"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: ตาฉันแล้ว",
+          "sentence": "It's ___ turn.",
+          "answers": [
+            "my"
+          ],
+          "explain": "ของฉันใช้ my วางหน้าคำนาม: my turn"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: มาเล่นว่าวกันเถอะ",
+          "answer": "Let's play with the kite",
+          "explain": "ชวนทำด้วยกันใช้ Let's + กริยารูปเดิม: Let's play …"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "ตาเธอแล้ว"
+            },
+            {
+              "text": "ตาฉันแล้ว",
+              "why": "ตาฉันคือ It's my turn."
+            },
+            {
+              "text": "เธอชนะ",
+              "why": "เธอชนะคือ You win."
+            }
+          ],
+          "answer": 0,
+          "explain": "It's your turn. = ตาเธอแล้ว your = ของเธอ",
+          "say": "It's your turn."
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนถูก",
+          "options": [
+            {
+              "text": "Let's play football."
+            },
+            {
+              "text": "Let's playing football.",
+              "why": "หลัง Let's ใช้กริยารูปเดิม ไม่เติม -ing"
+            },
+            {
+              "text": "Let's to play football.",
+              "why": "ไม่ต้องมี to หลัง Let's"
+            }
+          ],
+          "answer": 0,
+          "explain": "Let's + กริยารูปเดิม: Let's play football."
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: มาแบ่งกันนะ",
+          "sentence": "Let's ___.",
+          "answers": [
+            "share"
+          ],
+          "explain": "share = แบ่งกัน ใช้ตอนชวนเพื่อนแบ่งของเล่น"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ชวนเพื่อนเล่น",
+      "prompt": "บอกชื่อของเล่นที่เธอชอบ 1 อย่าง แล้วเขียนหรือพูด 3 ประโยค: บอกว่ามีของเล่นอะไร ชวนเพื่อนเล่น และบอกว่าตาใคร",
+      "model": [
+        "I have a red kite.",
+        "Let's play with my kite!",
+        "It's your turn."
+      ],
+      "checklist": [
+        "ใช้ Let's + กริยาตอนชวนเพื่อน",
+        "ใช้ my หรือ your ให้ถูก",
+        "ออกเสียงท้ายคำให้ชัด"
+      ]
+    }
+  ]
+}

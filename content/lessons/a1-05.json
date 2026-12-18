@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-05",
+  "title": "รายการแข่งและเวลา",
+  "titleEn": "Events and times",
+  "level": "A1",
+  "tracks": [
+    "aquatics"
+  ],
+  "sports": [
+    "swimming"
+  ],
+  "minutes": 20,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 4 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "อ่านชื่อรายการแข่งว่ายน้ำ เช่น 50m freestyle, 4x100m relay, heats, final",
+    "อ่านและบอกเวลาในตารางการแข่งด้วย at / on / in"
+  ],
+  "vocab": [
+    "aquatic-sports",
+    "time-dates",
+    "pool-venue"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนการอ่านชื่อรายการแข่งว่ายน้ำและตารางเวลา ซึ่งเจ้าหน้าที่ต้องอ่านออกเสียงและตอบคำถามนักกีฬาหรือโค้ชบ่อย ๆ เช่น The heats start at 9 a.m. on Saturday."
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Women's 50m freestyle, heats.",
+          "th": "ฟรีสไตล์ 50 เมตรหญิง รอบคัดเลือก",
+          "note": "อ่านว่า women's fifty metres freestyle"
+        },
+        {
+          "en": "Men's 4x100m medley relay, final.",
+          "th": "ผลัดผสม 4x100 เมตรชาย รอบชิงชนะเลิศ",
+          "note": "อ่าน 4x100m ว่า four by one hundred metres"
+        },
+        {
+          "en": "The heats start at 9 a.m.",
+          "th": "รอบคัดเลือกเริ่มเก้าโมงเช้า"
+        },
+        {
+          "en": "The final is at 6 p.m.",
+          "th": "รอบชิงชนะเลิศเวลาหกโมงเย็น"
+        },
+        {
+          "en": "The competition is on Saturday and Sunday.",
+          "th": "การแข่งขันมีวันเสาร์และวันอาทิตย์"
+        },
+        {
+          "en": "Please go to the call room.",
+          "th": "กรุณาไปที่ห้องรวมตัวนักกีฬา (คอลรูม)"
+        },
+        {
+          "en": "Warm-up starts in 30 minutes.",
+          "th": "การวอร์มอัปเริ่มในอีก 30 นาที"
+        },
+        {
+          "en": "The start list is on the noticeboard.",
+          "th": "ใบรายชื่อปล่อยตัวติดอยู่ที่บอร์ดประกาศ"
+        },
+        {
+          "en": "Which lane are you in?",
+          "th": "คุณอยู่ลู่ไหน"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "at / on / in กับเวลา · ตัวเลข + หน่วย",
+      "text": "at + เวลา (at 9 a.m.) on + วันหรือวันที่ (on Saturday, on 15 March) in + เดือนหรือช่วงเวลา (in March, in the morning) และ in + ระยะเวลาข้างหน้า (in 30 minutes = อีก 30 นาที) ตัวเลขกับหน่วยเขียนติดกันได้ 50m แต่อ่านว่า fifty metres (มีหลายเมตร เติม -s) และ 4x100m อ่านว่า four by one hundred metres",
+      "compare": [
+        {
+          "wrong": "The heats start on 9 a.m.",
+          "right": "The heats start at 9 a.m.",
+          "why": "หน้าเวลาใช้ at"
+        },
+        {
+          "wrong": "The final is in Sunday.",
+          "right": "The final is on Sunday.",
+          "why": "หน้าวันใช้ on"
+        },
+        {
+          "wrong": "Warm-up starts after 30 minutes.",
+          "right": "Warm-up starts in 30 minutes.",
+          "why": "อีก 30 นาทีนับจากตอนนี้ใช้ in 30 minutes"
+        },
+        {
+          "wrong": "fifty metre freestyle (อ่าน 50m)",
+          "right": "fifty metres freestyle",
+          "why": "อ่าน 50m ว่า fifty metres มี -s เพราะหลายเมตร"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: ตัวเลขและรายการแข่ง",
+      "text": "อ่านตัวเลขให้ชัด และระวัง fifteen กับ fifty ซึ่งเน้นต่างกัน",
+      "items": [
+        {
+          "en": "fifteen",
+          "note": "เน้นพยางค์หลัง: ฟิฟ-ทีน"
+        },
+        {
+          "en": "fifty",
+          "note": "เน้นพยางค์แรก: ฟิ๊ฟ-ตี้"
+        },
+        {
+          "en": "four by one hundred metres",
+          "note": "อ่าน 4x100m แบบนี้ x อ่านว่า by"
+        },
+        {
+          "en": "freestyle",
+          "note": "เน้นพยางค์แรก: ฟรี-สไตล์"
+        },
+        {
+          "en": "heats",
+          "note": "เสียง ts ท้าย: ฮีทส์"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: ที่โต๊ะประชาสัมพันธ์",
+      "lines": [
+        {
+          "who": "Coach Mark",
+          "en": "Excuse me. When are the heats of the women's 50m freestyle?",
+          "th": "ขอโทษครับ รอบคัดเลือกฟรีสไตล์ 50 เมตรหญิงแข่งเมื่อไรครับ"
+        },
+        {
+          "who": "Nok",
+          "en": "They're on Saturday at 9:30 a.m.",
+          "th": "วันเสาร์ เก้าโมงครึ่งค่ะ"
+        },
+        {
+          "who": "Coach Mark",
+          "en": "And the final?",
+          "th": "แล้วรอบชิงล่ะครับ"
+        },
+        {
+          "who": "Nok",
+          "en": "The final is on Saturday evening, at 6 p.m.",
+          "th": "รอบชิงเย็นวันเสาร์ หกโมงเย็นค่ะ"
+        },
+        {
+          "who": "Coach Mark",
+          "en": "Thank you. Where is the start list?",
+          "th": "ขอบคุณครับ ใบรายชื่อปล่อยตัวอยู่ที่ไหนครับ"
+        },
+        {
+          "who": "Nok",
+          "en": "It's on the noticeboard, next to the call room.",
+          "th": "อยู่ที่บอร์ดประกาศข้างคอลรูมค่ะ"
+        },
+        {
+          "who": "Coach Mark",
+          "en": "Great. When does warm-up start?",
+          "th": "ดีครับ วอร์มอัปเริ่มกี่โมงครับ"
+        },
+        {
+          "who": "Nok",
+          "en": "At 7:30 a.m., in the warm-up pool.",
+          "th": "เจ็ดโมงครึ่ง ที่สระวอร์มอัปค่ะ"
+        }
+      ],
+      "note": {
+        "text": "9:30 a.m. อ่านว่า nine thirty a.m. (a.m. = ก่อนเที่ยง p.m. = หลังเที่ยง) เวลาบอกรายการแข่งอ่านเพศก่อน แล้วระยะทาง แล้วท่า: women's fifty metres freestyle"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่คำกับความหมาย",
+          "pairs": [
+            [
+              "heats",
+              "รอบคัดเลือก"
+            ],
+            [
+              "final",
+              "รอบชิงชนะเลิศ"
+            ],
+            [
+              "relay",
+              "ว่ายผลัด"
+            ],
+            [
+              "call room",
+              "ห้องรวมตัวนักกีฬาก่อนลงแข่ง"
+            ],
+            [
+              "start list",
+              "ใบรายชื่อปล่อยตัว"
+            ]
+          ],
+          "explain": "คำในตารางการแข่งว่ายน้ำ: heats รอบคัดเลือก, final รอบชิง, relay ผลัด, call room ห้องรวมตัว, start list ใบรายชื่อปล่อยตัว"
+        },
+        {
+          "type": "choice",
+          "q": "อ่าน 4x100m อย่างไร",
+          "options": [
+            {
+              "text": "four by one hundred metres"
+            },
+            {
+              "text": "four times one hundred metre",
+              "why": "ในชื่อรายการอ่าน x ว่า by และ metres มี -s"
+            },
+            {
+              "text": "four hundred metres",
+              "why": "4x100m คือผลัด 4 คน คนละ 100 เมตร ไม่ใช่ 400 เมตรคนเดียว"
+            }
+          ],
+          "answer": 0,
+          "explain": "4x100m อ่านว่า four by one hundred metres หมายถึงผลัด 4 คน คนละ 100 เมตร"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: รอบชิงชนะเลิศวันอาทิตย์",
+          "sentence": "The final is ___ Sunday.",
+          "answers": [
+            "on"
+          ],
+          "explain": "หน้าวันใช้ on: on Sunday"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: รอบคัดเลือกเริ่มตอนเช้าวันเสาร์",
+          "answer": "The heats start on Saturday morning",
+          "explain": "หน้าวันที่มีช่วงเวลาต่อท้ายใช้ on: on Saturday morning และ heats เป็นพหูพจน์ กริยาจึงเป็น start ไม่เติม -s"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "วอร์มอัปเริ่มในอีก 15 นาที"
+            },
+            {
+              "text": "วอร์มอัปเริ่มในอีก 50 นาที",
+              "why": "fifteen (15) เน้นพยางค์หลัง fifty (50) เน้นพยางค์แรก"
+            },
+            {
+              "text": "วอร์มอัปจบในอีก 15 นาที",
+              "why": "starts แปลว่าเริ่ม ไม่ใช่จบ"
+            }
+          ],
+          "answer": 0,
+          "explain": "Warm-up starts in fifteen minutes. in + ระยะเวลา = อีก … นาทีนับจากตอนนี้",
+          "say": "Warm-up starts in fifteen minutes."
+        },
+        {
+          "type": "choice",
+          "q": "นักกีฬาถามว่า Where is the start list? ตอบว่าอะไร",
+          "options": [
+            {
+              "text": "It's on the noticeboard."
+            },
+            {
+              "text": "It's at 9 a.m.",
+              "why": "ตอบเวลา แต่คำถามถามสถานที่ (Where)"
+            },
+            {
+              "text": "It's on Saturday.",
+              "why": "ตอบวัน แต่คำถามถามสถานที่"
+            }
+          ],
+          "answer": 0,
+          "explain": "Where ถามสถานที่ ตอบด้วยที่อยู่ของสิ่งนั้น เช่น on the noticeboard (ที่บอร์ดประกาศ)"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: กรุณาไปที่ห้องรวมตัวนักกีฬา",
+          "sentence": "Please go to the call ___.",
+          "answers": [
+            "room"
+          ],
+          "explain": "call room = ห้องรวมตัวนักกีฬาก่อนลงแข่ง (บางงานเรียก marshalling area)"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: ตอบคำถามตารางการแข่ง",
+      "prompt": "สมมติว่ามีตาราง: Women's 100m backstroke — heats Saturday 10:00, final Saturday 18:30, warm-up 08:00 (warm-up pool) จงเขียนคำตอบ 3 ประโยคให้โค้ชที่ถามว่า heats กับ final แข่งเมื่อไร และวอร์มอัปที่ไหน กี่โมง",
+      "model": [
+        "The heats are on Saturday at 10 a.m.",
+        "The final is on Saturday at 6:30 p.m.",
+        "Warm-up starts at 8 a.m. in the warm-up pool."
+      ],
+      "checklist": [
+        "ใช้ at หน้าเวลา และ on หน้าวัน",
+        "แปลงเวลา 18:30 เป็น 6:30 p.m. ให้ถูก",
+        "บอกสถานที่ด้วย in the … pool"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกกับ AI",
+      "prompt": "You are a swimming coach at a competition, and I work at the information desk. Ask me simple questions about the competition schedule: when the heats and finals of different events are, where the call room is, and when warm-up starts. Make up a short schedule first and show it to me. Use A1-level English and correct how I say times, distances like '50m' and '4x100m', and at/on/in."
+    }
+  ]
+}

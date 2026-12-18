@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "home-rooms",
+  "title": "บ้านและห้องต่าง ๆ",
+  "titleEn": "My home",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 2 ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำที่ไม่มีใน WordNet 3.0 (วลีหรือคำย่อ ตรวจความหมายจากคำประกอบ): next to"
+  },
+  "words": [
+    {
+      "id": "house",
+      "en": "house",
+      "pos": "noun",
+      "th": "บ้าน",
+      "ex": "My house is near the school.",
+      "exTh": "บ้านของฉันอยู่ใกล้โรงเรียน"
+    },
+    {
+      "id": "flat",
+      "en": "flat",
+      "pos": "noun",
+      "th": "ห้องชุด",
+      "ex": "We live in a flat on the fifth floor.",
+      "exTh": "เราอาศัยอยู่ห้องชุดชั้นห้า",
+      "usuk": "UK flat · US apartment"
+    },
+    {
+      "id": "room",
+      "en": "room",
+      "pos": "noun",
+      "th": "ห้อง",
+      "ex": "My room is small.",
+      "exTh": "ห้องของฉันเล็ก"
+    },
+    {
+      "id": "bedroom",
+      "en": "bedroom",
+      "pos": "noun",
+      "th": "ห้องนอน",
+      "ex": "There are two bedrooms in our house.",
+      "exTh": "บ้านเรามีห้องนอนสองห้อง"
+    },
+    {
+      "id": "bathroom",
+      "en": "bathroom",
+      "pos": "noun",
+      "th": "ห้องน้ำ",
+      "ex": "The bathroom is next to my bedroom.",
+      "exTh": "ห้องน้ำอยู่ข้างห้องนอนของฉัน",
+      "tip": "ห้องน้ำในที่สาธารณะเรียกว่า toilet (UK) หรือ restroom (US)"
+    },
+    {
+      "id": "kitchen",
+      "en": "kitchen",
+      "pos": "noun",
+      "th": "ห้องครัว",
+      "ex": "My mother is cooking in the kitchen.",
+      "exTh": "แม่กำลังทำอาหารอยู่ในครัว"
+    },
+    {
+      "id": "living-room",
+      "en": "living room",
+      "pos": "noun",
+      "th": "ห้องนั่งเล่น",
+      "ex": "We watch TV in the living room.",
+      "exTh": "เราดูโทรทัศน์ในห้องนั่งเล่น"
+    },
+    {
+      "id": "garden",
+      "en": "garden",
+      "pos": "noun",
+      "th": "สวน (ของบ้าน)",
+      "ex": "We have a small garden.",
+      "exTh": "เรามีสวนเล็ก ๆ",
+      "usuk": "UK garden · US yard"
+    },
+    {
+      "id": "bed",
+      "en": "bed",
+      "pos": "noun",
+      "th": "เตียง",
+      "ex": "My bed is next to the window.",
+      "exTh": "เตียงของฉันอยู่ข้างหน้าต่าง"
+    },
+    {
+      "id": "table",
+      "en": "table",
+      "pos": "noun",
+      "th": "โต๊ะ",
+      "ex": "The keys are on the table.",
+      "exTh": "กุญแจอยู่บนโต๊ะ"
+    },
+    {
+      "id": "sofa",
+      "en": "sofa",
+      "pos": "noun",
+      "th": "โซฟา",
+      "ex": "The cat is sleeping on the sofa.",
+      "exTh": "แมวกำลังนอนอยู่บนโซฟา"
+    },
+    {
+      "id": "tv",
+      "en": "TV",
+      "pos": "noun",
+      "th": "โทรทัศน์",
+      "ex": "I don't watch TV in the morning.",
+      "exTh": "ฉันไม่ดูโทรทัศน์ตอนเช้า"
+    },
+    {
+      "id": "fridge",
+      "en": "fridge",
+      "pos": "noun",
+      "th": "ตู้เย็น",
+      "ex": "The milk is in the fridge.",
+      "exTh": "นมอยู่ในตู้เย็น"
+    },
+    {
+      "id": "lamp",
+      "en": "lamp",
+      "pos": "noun",
+      "th": "โคมไฟ",
+      "ex": "Can you turn on the lamp?",
+      "exTh": "ช่วยเปิดโคมไฟหน่อยได้ไหม"
+    },
+    {
+      "id": "stairs",
+      "en": "stairs",
+      "pos": "noun",
+      "th": "บันได",
+      "ex": "The stairs are next to the door.",
+      "exTh": "บันไดอยู่ข้างประตู"
+    },
+    {
+      "id": "upstairs",
+      "en": "upstairs",
+      "pos": "adverb",
+      "th": "ชั้นบน",
+      "ex": "My room is upstairs.",
+      "exTh": "ห้องของฉันอยู่ชั้นบน"
+    },
+    {
+      "id": "downstairs",
+      "en": "downstairs",
+      "pos": "adverb",
+      "th": "ชั้นล่าง",
+      "ex": "The kitchen is downstairs.",
+      "exTh": "ห้องครัวอยู่ชั้นล่าง"
+    },
+    {
+      "id": "wardrobe",
+      "en": "wardrobe",
+      "pos": "noun",
+      "th": "ตู้เสื้อผ้า",
+      "ex": "My clothes are in the wardrobe.",
+      "exTh": "เสื้อผ้าของฉันอยู่ในตู้เสื้อผ้า",
+      "usuk": "UK wardrobe · US closet"
+    },
+    {
+      "id": "mirror",
+      "en": "mirror",
+      "pos": "noun",
+      "th": "กระจกเงา",
+      "ex": "There is a mirror in the bathroom.",
+      "exTh": "ในห้องน้ำมีกระจกเงา"
+    },
+    {
+      "id": "key",
+      "en": "key",
+      "pos": "noun",
+      "th": "กุญแจ",
+      "ex": "Where is my key?",
+      "exTh": "กุญแจของฉันอยู่ไหน"
+    },
+    {
+      "id": "clean",
+      "en": "clean",
+      "pos": "verb",
+      "th": "ทำความสะอาด",
+      "ex": "I clean my room on Saturday.",
+      "exTh": "ฉันทำความสะอาดห้องวันเสาร์"
+    },
+    {
+      "id": "tidy",
+      "en": "tidy",
+      "pos": "adjective",
+      "th": "เรียบร้อย",
+      "ex": "My room is tidy.",
+      "exTh": "ห้องของฉันเรียบร้อย"
+    },
+    {
+      "id": "messy",
+      "en": "messy",
+      "pos": "adjective",
+      "th": "รก",
+      "ex": "My brother's room is messy.",
+      "exTh": "ห้องของพี่ชายฉันรก"
+    },
+    {
+      "id": "next-to",
+      "en": "next to",
+      "pos": "phrase",
+      "th": "ข้าง ๆ",
+      "ex": "The lamp is next to the bed.",
+      "exTh": "โคมไฟอยู่ข้างเตียง"
+    },
+    {
+      "id": "under",
+      "en": "under",
+      "pos": "phrase",
+      "th": "ใต้",
+      "ex": "The cat is under the bed.",
+      "exTh": "แมวอยู่ใต้เตียง"
+    },
+    {
+      "id": "behind",
+      "en": "behind",
+      "pos": "phrase",
+      "th": "ข้างหลัง",
+      "ex": "The garden is behind the house.",
+      "exTh": "สวนอยู่หลังบ้าน"
+    }
+  ]
+}

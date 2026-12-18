@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "school-subjects",
+  "title": "วิชาเรียนและวันที่โรงเรียน",
+  "titleEn": "School subjects and my day",
+  "level": "A1",
+  "tracks": [
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 3 สำหรับเด็กประถม): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำที่ไม่มีใน WordNet 3.0 (วลีหรือคำย่อ ตรวจความหมายจากคำประกอบ): have breakfast, go to school, get home"
+  },
+  "words": [
+    {
+      "id": "subject",
+      "en": "subject",
+      "pos": "noun",
+      "th": "วิชา",
+      "ex": "What's your favourite subject?",
+      "exTh": "วิชาที่คุณชอบที่สุดคืออะไร"
+    },
+    {
+      "id": "maths",
+      "en": "maths",
+      "pos": "noun",
+      "th": "คณิตศาสตร์",
+      "ex": "We have maths every day.",
+      "exTh": "เรามีคาบคณิตศาสตร์ทุกวัน",
+      "usuk": "UK maths · US math"
+    },
+    {
+      "id": "science",
+      "en": "science",
+      "pos": "noun",
+      "th": "วิทยาศาสตร์",
+      "ex": "I like science because we do experiments.",
+      "exTh": "ฉันชอบวิทยาศาสตร์เพราะได้ทำการทดลอง"
+    },
+    {
+      "id": "english",
+      "en": "English",
+      "pos": "noun",
+      "th": "ภาษาอังกฤษ",
+      "ex": "We have English on Monday.",
+      "exTh": "เรามีคาบภาษาอังกฤษวันจันทร์",
+      "tip": "ชื่อภาษาขึ้นต้นด้วยตัวพิมพ์ใหญ่เสมอ"
+    },
+    {
+      "id": "thai",
+      "en": "Thai",
+      "pos": "noun",
+      "th": "ภาษาไทย",
+      "ex": "Our Thai teacher reads us stories.",
+      "exTh": "ครูภาษาไทยอ่านนิทานให้เราฟัง"
+    },
+    {
+      "id": "history",
+      "en": "history",
+      "pos": "noun",
+      "th": "ประวัติศาสตร์",
+      "ex": "History is interesting.",
+      "exTh": "ประวัติศาสตร์น่าสนใจ"
+    },
+    {
+      "id": "art",
+      "en": "art",
+      "pos": "noun",
+      "th": "ศิลปะ",
+      "ex": "We draw and paint in art.",
+      "exTh": "เราวาดรูปและระบายสีในคาบศิลปะ"
+    },
+    {
+      "id": "music",
+      "en": "music",
+      "pos": "noun",
+      "th": "ดนตรี",
+      "ex": "We sing songs in music.",
+      "exTh": "เราร้องเพลงในคาบดนตรี"
+    },
+    {
+      "id": "pe",
+      "en": "PE",
+      "pos": "noun",
+      "th": "พลศึกษา",
+      "ex": "We have PE on Friday.",
+      "exTh": "เรามีคาบพลศึกษาวันศุกร์",
+      "tip": "ย่อจาก physical education"
+    },
+    {
+      "id": "timetable",
+      "en": "timetable",
+      "pos": "noun",
+      "th": "ตารางเรียน",
+      "ex": "Look at the timetable for Tuesday.",
+      "exTh": "ดูตารางเรียนวันอังคารสิ"
+    },
+    {
+      "id": "lesson",
+      "en": "lesson",
+      "pos": "noun",
+      "th": "คาบเรียน",
+      "ex": "Our first lesson is at eight thirty.",
+      "exTh": "คาบแรกของเราเริ่มแปดโมงครึ่ง"
+    },
+    {
+      "id": "lunch",
+      "en": "lunch",
+      "pos": "noun",
+      "th": "อาหารกลางวัน",
+      "ex": "We have lunch at twelve.",
+      "exTh": "เรากินอาหารกลางวันตอนเที่ยง"
+    },
+    {
+      "id": "school-bus",
+      "en": "school bus",
+      "pos": "noun",
+      "th": "รถโรงเรียน",
+      "ex": "I go home on the school bus.",
+      "exTh": "ฉันกลับบ้านด้วยรถโรงเรียน"
+    },
+    {
+      "id": "uniform",
+      "en": "uniform",
+      "pos": "noun",
+      "th": "ชุดนักเรียน",
+      "ex": "I wear a uniform to school.",
+      "exTh": "ฉันใส่ชุดนักเรียนไปโรงเรียน"
+    },
+    {
+      "id": "get-up",
+      "en": "get up",
+      "pos": "phrase",
+      "th": "ตื่นนอน (ลุกจากเตียง)",
+      "ex": "I get up at six o'clock.",
+      "exTh": "ฉันตื่นนอนตอนหกโมง"
+    },
+    {
+      "id": "have-breakfast",
+      "en": "have breakfast",
+      "pos": "phrase",
+      "th": "กินอาหารเช้า",
+      "ex": "I have breakfast with my family.",
+      "exTh": "ฉันกินอาหารเช้ากับครอบครัว",
+      "tip": "กินอาหารแต่ละมื้อมักใช้ have"
+    },
+    {
+      "id": "go-to-school",
+      "en": "go to school",
+      "pos": "phrase",
+      "th": "ไปโรงเรียน",
+      "ex": "I go to school by bus.",
+      "exTh": "ฉันไปโรงเรียนด้วยรถเมล์",
+      "tip": "ไม่ใส่ the: go to school"
+    },
+    {
+      "id": "start",
+      "en": "start",
+      "pos": "verb",
+      "th": "เริ่ม",
+      "ex": "School starts at eight.",
+      "exTh": "โรงเรียนเริ่มแปดโมง"
+    },
+    {
+      "id": "finish",
+      "en": "finish",
+      "pos": "verb",
+      "th": "เลิก (จบ)",
+      "ex": "School finishes at three thirty.",
+      "exTh": "โรงเรียนเลิกบ่ายสามโมงครึ่ง"
+    },
+    {
+      "id": "get-home",
+      "en": "get home",
+      "pos": "phrase",
+      "th": "ถึงบ้าน",
+      "ex": "I get home at four.",
+      "exTh": "ฉันถึงบ้านตอนสี่โมง",
+      "tip": "ไม่ใส่ to: get home"
+    },
+    {
+      "id": "go-to-bed",
+      "en": "go to bed",
+      "pos": "phrase",
+      "th": "เข้านอน",
+      "ex": "I go to bed at nine.",
+      "exTh": "ฉันเข้านอนตอนสามทุ่ม"
+    },
+    {
+      "id": "always",
+      "en": "always",
+      "pos": "adverb",
+      "th": "เสมอ",
+      "ex": "I always brush my teeth before bed.",
+      "exTh": "ฉันแปรงฟันก่อนนอนเสมอ"
+    },
+    {
+      "id": "usually",
+      "en": "usually",
+      "pos": "adverb",
+      "th": "มักจะ",
+      "ex": "I usually walk to school.",
+      "exTh": "ฉันมักจะเดินไปโรงเรียน"
+    },
+    {
+      "id": "sometimes",
+      "en": "sometimes",
+      "pos": "adverb",
+      "th": "บางครั้ง",
+      "ex": "Sometimes my dad takes me to school.",
+      "exTh": "บางครั้งพ่อก็ไปส่งฉันที่โรงเรียน"
+    },
+    {
+      "id": "never",
+      "en": "never",
+      "pos": "adverb",
+      "th": "ไม่เคย",
+      "ex": "I'm never late for school.",
+      "exTh": "ฉันไม่เคยไปโรงเรียนสาย"
+    },
+    {
+      "id": "test",
+      "en": "test",
+      "pos": "noun",
+      "th": "การสอบย่อย",
+      "ex": "We have a maths test tomorrow.",
+      "exTh": "พรุ่งนี้เรามีสอบคณิตศาสตร์"
+    },
+    {
+      "id": "easy",
+      "en": "easy",
+      "pos": "adjective",
+      "th": "ง่าย",
+      "ex": "The test was easy.",
+      "exTh": "ข้อสอบง่าย"
+    },
+    {
+      "id": "difficult",
+      "en": "difficult",
+      "pos": "adjective",
+      "th": "ยาก",
+      "ex": "Science is difficult for me.",
+      "exTh": "วิทยาศาสตร์ยากสำหรับฉัน"
+    }
+  ]
+}

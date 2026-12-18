@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-14",
+  "title": "บ้านและห้องของฉัน",
+  "titleEn": "My home and my room",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 2 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เรียกชื่อห้องและเครื่องใช้ในบ้านได้",
+    "บอกว่าของอยู่ที่ไหนด้วย in, on, under, next to"
+  ],
+  "vocab": [
+    "home-rooms"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนชื่อห้องและของใช้ในบ้าน บอกว่าบ้านมีห้องอะไรบ้างด้วย There is / There are และบอกว่าของวางอยู่ตรงไหน เช่น The key is on the table."
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I live in a house.",
+          "th": "ฉันอยู่บ้าน (บ้านเดี่ยว)"
+        },
+        {
+          "en": "I live in a flat.",
+          "th": "ฉันอยู่แฟลต/คอนโด"
+        },
+        {
+          "en": "There are three bedrooms.",
+          "th": "มีห้องนอนสามห้อง"
+        },
+        {
+          "en": "There is a big kitchen.",
+          "th": "มีห้องครัวใหญ่"
+        },
+        {
+          "en": "This is my room.",
+          "th": "นี่คือห้องของฉัน"
+        },
+        {
+          "en": "Where is the key?",
+          "th": "กุญแจอยู่ที่ไหน"
+        },
+        {
+          "en": "It's on the table.",
+          "th": "อยู่บนโต๊ะ"
+        },
+        {
+          "en": "My bag is under the bed.",
+          "th": "กระเป๋าของฉันอยู่ใต้เตียง"
+        },
+        {
+          "en": "The lamp is next to the bed.",
+          "th": "โคมไฟอยู่ข้างเตียง"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "There is / There are · in, on, under, next to",
+      "text": "บอกว่ามีอะไรในบ้าน ของหนึ่งชิ้นใช้ There is (There's) หลายชิ้นใช้ There are บอกตำแหน่ง: in = ใน, on = บน, under = ใต้, next to = ข้าง ๆ และมักใส่ the หน้าของที่พูดถึง",
+      "compare": [
+        {
+          "wrong": "It have two bedrooms.",
+          "right": "There are two bedrooms.",
+          "why": "บอกว่ามีอะไรอยู่ใช้ There is / There are ไม่ใช่ It have"
+        },
+        {
+          "wrong": "There is three rooms.",
+          "right": "There are three rooms.",
+          "why": "หลายห้องใช้ There are"
+        },
+        {
+          "wrong": "The key is on table.",
+          "right": "The key is on the table.",
+          "why": "หน้าโต๊ะที่รู้ว่าตัวไหนต้องมี the"
+        },
+        {
+          "wrong": "The cat is under of the bed.",
+          "right": "The cat is under the bed.",
+          "why": "under ไม่ต้องมี of"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง",
+      "text": "ฝึกเสียง th และเสียงท้ายคำ",
+      "items": [
+        {
+          "en": "bathroom",
+          "note": "th ในคำนี้วางลิ้นระหว่างฟันแล้วเป่าลม: บาธ-รูม"
+        },
+        {
+          "en": "kitchen",
+          "note": "เน้นพยางค์แรก: คิ๊ท-เชิ่น"
+        },
+        {
+          "en": "there",
+          "note": "เสียง th แบบสั่นที่ลิ้น: แดร์"
+        },
+        {
+          "en": "bed",
+          "note": "เสียง d ท้ายเบา ๆ: เบ็ด"
+        },
+        {
+          "en": "Where is the key?",
+          "note": "คำถาม Wh- ลงเสียงท้ายประโยค ↘"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: หากุญแจ",
+      "lines": [
+        {
+          "who": "Mum",
+          "en": "Ploy, where is the key?",
+          "th": "พลอย กุญแจอยู่ไหนลูก"
+        },
+        {
+          "who": "Ploy",
+          "en": "Is it on the table?",
+          "th": "อยู่บนโต๊ะหรือเปล่าคะ"
+        },
+        {
+          "who": "Mum",
+          "en": "No, it isn't.",
+          "th": "ไม่อยู่จ้ะ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Is it in your bag?",
+          "th": "อยู่ในกระเป๋าแม่หรือเปล่า"
+        },
+        {
+          "who": "Mum",
+          "en": "No. Hmm, my bag is under the sofa!",
+          "th": "ไม่มี อ้าว กระเป๋าแม่อยู่ใต้โซฟา!"
+        },
+        {
+          "who": "Ploy",
+          "en": "Look! The key is next to the TV.",
+          "th": "ดูสิ กุญแจอยู่ข้างทีวี"
+        },
+        {
+          "who": "Mum",
+          "en": "Thank you, Ploy!",
+          "th": "ขอบใจจ้ะพลอย"
+        }
+      ],
+      "note": {
+        "text": "ถามว่าอยู่ตรงนั้นใช่ไหมใช้ Is it + ตำแหน่ง? ตอบ No, it isn't. หรือ Yes, it is."
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่ห้องกับความหมาย",
+          "pairs": [
+            [
+              "bedroom",
+              "ห้องนอน"
+            ],
+            [
+              "bathroom",
+              "ห้องน้ำ"
+            ],
+            [
+              "kitchen",
+              "ห้องครัว"
+            ],
+            [
+              "living room",
+              "ห้องนั่งเล่น"
+            ],
+            [
+              "garden",
+              "สวน"
+            ]
+          ],
+          "explain": "ห้องในบ้าน: bedroom ห้องนอน, bathroom ห้องน้ำ, kitchen ห้องครัว, living room ห้องนั่งเล่น, garden สวน"
+        },
+        {
+          "type": "choice",
+          "q": "บ้านมีห้องนอนสองห้อง พูดว่าอะไร",
+          "options": [
+            {
+              "text": "There are two bedrooms."
+            },
+            {
+              "text": "There is two bedrooms.",
+              "why": "หลายห้องต้องใช้ There are"
+            },
+            {
+              "text": "It have two bedrooms.",
+              "why": "ใช้ There are บอกว่ามีอะไรอยู่"
+            }
+          ],
+          "answer": 0,
+          "explain": "ของหลายชิ้นใช้ There are + จำนวน + คำนามรูปพหูพจน์"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: แมวอยู่ใต้เตียง",
+          "sentence": "The cat is ___ the bed.",
+          "answers": [
+            "under"
+          ],
+          "explain": "under = ใต้ เช่น under the bed (ใต้เตียง)"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: โคมไฟอยู่ข้างเตียง",
+          "answer": "The lamp is next to the bed",
+          "explain": "บอกตำแหน่ง: ของ + is + next to + the + ของอีกชิ้น"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "กุญแจอยู่บนโต๊ะ"
+            },
+            {
+              "text": "กุญแจอยู่ใต้โต๊ะ",
+              "why": "ใต้คือ under ไม่ใช่ on"
+            },
+            {
+              "text": "กุญแจอยู่ในกระเป๋า",
+              "why": "ในกระเป๋าคือ in the bag"
+            }
+          ],
+          "answer": 0,
+          "explain": "on the table = บนโต๊ะ",
+          "say": "The key is on the table."
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนถูก",
+          "options": [
+            {
+              "text": "My phone is in my bag."
+            },
+            {
+              "text": "My phone is in bag.",
+              "why": "หน้ากระเป๋าต้องมี my หรือ the"
+            },
+            {
+              "text": "My phone in my bag.",
+              "why": "ขาด is"
+            }
+          ],
+          "answer": 0,
+          "explain": "ประโยคบอกตำแหน่งต้องมี is และมี my/the หน้าคำนาม"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: มีห้องครัวใหญ่ (หนึ่งห้อง)",
+          "sentence": "There ___ a big kitchen.",
+          "answers": [
+            "is"
+          ],
+          "explain": "ของหนึ่งชิ้นใช้ There is (หรือย่อ There's)"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เล่าเรื่องบ้านของฉัน",
+      "prompt": "เขียน 4 ประโยคเกี่ยวกับบ้านหรือห้องของคุณ: อยู่บ้านแบบไหน มีห้องอะไรบ้าง และของ 2 ชิ้นวางอยู่ตรงไหน",
+      "model": [
+        "I live in a flat.",
+        "There are two bedrooms and a small kitchen.",
+        "My bed is next to the window.",
+        "My books are on the table."
+      ],
+      "checklist": [
+        "ใช้ There is / There are ถูกตามจำนวน",
+        "ใช้ in, on, under, next to บอกตำแหน่ง",
+        "ใส่ the หรือ my หน้าคำนาม"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกกับ AI",
+      "prompt": "I am a beginner learning English. Ask me simple questions about my home, one at a time: what kind of home I live in, how many rooms there are, and where things are in my room. Use very short, easy sentences. After each answer, correct my mistakes and show me one better sentence."
+    }
+  ]
+}

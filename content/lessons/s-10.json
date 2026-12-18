@@ -1,0 +1,321 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "s-10",
+  "title": "อาหารและเครื่องดื่มที่ฉันชอบ",
+  "titleEn": "Food and drinks I like",
+  "level": "S",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดแรก (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "บอกว่าชอบหรือไม่ชอบอาหารอะไร และถามเพื่อนได้",
+    "ขออาหารหรือเครื่องดื่มอย่างสุภาพด้วย Can I have…, please?",
+    "บอกว่าหิวหรือกระหายน้ำได้"
+  ],
+  "vocab": [
+    "food-drink"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้ฝึกพูดว่าชอบหรือไม่ชอบกินอะไร ขออาหารหรือเครื่องดื่มอย่างสุภาพ และบอกว่าหิวหรือกระหายน้ำ ใช้ได้ทั้งที่บ้าน ที่โรงเรียน และที่ทำงาน"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "I'm hungry.",
+          "th": "ฉันหิว"
+        },
+        {
+          "en": "I'm thirsty.",
+          "th": "ฉันกระหายน้ำ"
+        },
+        {
+          "en": "I like mango.",
+          "th": "ฉันชอบมะม่วง"
+        },
+        {
+          "en": "I don't like milk.",
+          "th": "ฉันไม่ชอบนม"
+        },
+        {
+          "en": "Do you like noodles?",
+          "th": "คุณชอบก๋วยเตี๋ยวไหม"
+        },
+        {
+          "en": "Yes, I do. / No, I don't.",
+          "th": "ชอบ / ไม่ชอบ",
+          "note": "ตอบคำถาม Do you…? สั้น ๆ ด้วย do / don't"
+        },
+        {
+          "en": "Can I have some water, please?",
+          "th": "ขอน้ำหน่อยได้ไหม"
+        },
+        {
+          "en": "What's your favourite food?",
+          "th": "อาหารที่คุณชอบที่สุดคืออะไร"
+        },
+        {
+          "en": "My favourite food is fried rice.",
+          "th": "อาหารที่ฉันชอบที่สุดคือข้าวผัด"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "like / don't like · Do you like…? · I'm hungry",
+      "text": "บอกว่าชอบใช้ I like + อาหาร ไม่ชอบใช้ I don't like ถามใช้ Do you like…? ตอบสั้น ๆ Yes, I do. / No, I don't. หิวและกระหายน้ำเป็นคำคุณศัพท์ ต้องมี am: I'm hungry. ขอของอย่างสุภาพใช้ Can I have some…, please?",
+      "compare": [
+        {
+          "wrong": "I no like milk.",
+          "right": "I don't like milk.",
+          "why": "ปฏิเสธใช้ don't หน้ากริยา ไม่ใช้ no"
+        },
+        {
+          "wrong": "You like noodles?",
+          "right": "Do you like noodles?",
+          "why": "คำถามต้องขึ้นต้นด้วย Do ไม่ใช่แค่ขึ้นเสียงท้ายแบบภาษาไทย"
+        },
+        {
+          "wrong": "I hungry.",
+          "right": "I'm hungry.",
+          "why": "hungry เป็นคำคุณศัพท์ ต้องมี am (I'm) ภาษาไทยไม่มีคำนี้จึงมักลืม"
+        },
+        {
+          "wrong": "Give me water.",
+          "right": "Can I have some water, please?",
+          "why": "Give me… ฟังเหมือนสั่ง ขอของใช้ Can I have…, please? สุภาพกว่า"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง: th, s และเสียงท้าย",
+      "text": "ออกเสียงท้ายคำให้ชัด และขึ้นเสียงสูงท้ายคำถาม Yes/No",
+      "items": [
+        {
+          "en": "thirsty",
+          "note": "th แตะปลายลิ้นที่ฟันบน: เธิร์สตี้"
+        },
+        {
+          "en": "hungry",
+          "note": "ng ตามด้วย g เบา ๆ: ฮังกรี้"
+        },
+        {
+          "en": "juice",
+          "note": "ท้ายเป็นเสียง s: จูซ ไม่ใช่ จู๊ด"
+        },
+        {
+          "en": "milk",
+          "note": "เสียง l และ k ท้าย: มิลค์"
+        },
+        {
+          "en": "vegetables",
+          "note": "ปกติออกเสียง 3 พยางค์ เน้นพยางค์แรก: เว๊จ-ทะ-เบิ้ลส์"
+        },
+        {
+          "en": "Do you like noodles?",
+          "note": "คำถาม Yes/No ขึ้นเสียงสูงท้ายประโยค ↗"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: มื้อกลางวันที่บ้าน",
+      "lines": [
+        {
+          "who": "Dad",
+          "en": "Are you hungry, Ploy?",
+          "th": "หิวไหมลูก"
+        },
+        {
+          "who": "Ploy",
+          "en": "Yes, I'm very hungry!",
+          "th": "หิวมากเลยค่ะ!"
+        },
+        {
+          "who": "Dad",
+          "en": "Do you like noodle soup?",
+          "th": "ชอบก๋วยเตี๋ยวน้ำไหม"
+        },
+        {
+          "who": "Ploy",
+          "en": "Yes, I do. Can I have some, please?",
+          "th": "ชอบค่ะ ขอหน่อยได้ไหมคะ"
+        },
+        {
+          "who": "Dad",
+          "en": "Sure. And some vegetables too.",
+          "th": "ได้สิ แล้วกินผักด้วยนะ"
+        },
+        {
+          "who": "Ploy",
+          "en": "Hmm, I don't like vegetables.",
+          "th": "อืม หนูไม่ชอบผัก"
+        },
+        {
+          "who": "Dad",
+          "en": "They're good for you. Just a little.",
+          "th": "ผักมีประโยชน์นะ กินนิดเดียวก็ได้"
+        },
+        {
+          "who": "Ploy",
+          "en": "OK. Can I have some water, please? I'm thirsty.",
+          "th": "ก็ได้ค่ะ ขอน้ำหน่อยได้ไหมคะ หนูกระหายน้ำ"
+        },
+        {
+          "who": "Dad",
+          "en": "Here you are.",
+          "th": "นี่จ้ะ"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่อาหารกับความหมาย",
+          "pairs": [
+            [
+              "rice",
+              "ข้าว"
+            ],
+            [
+              "egg",
+              "ไข่"
+            ],
+            [
+              "mango",
+              "มะม่วง"
+            ],
+            [
+              "milk",
+              "นม"
+            ],
+            [
+              "bread",
+              "ขนมปัง"
+            ]
+          ],
+          "explain": "อาหารเหล่านี้กินกันทุกวัน ใช้บ่อยทั้งที่บ้าน โรงเรียน และร้านอาหาร"
+        },
+        {
+          "type": "choice",
+          "q": "บอกว่าไม่ชอบนม ข้อใดถูก",
+          "options": [
+            {
+              "text": "I don't like milk."
+            },
+            {
+              "text": "I no like milk.",
+              "why": "ปฏิเสธใช้ don't หน้ากริยา ไม่ใช้ no"
+            },
+            {
+              "text": "I not like milk.",
+              "why": "ต้องมี do: don't (do not) like"
+            }
+          ],
+          "answer": 0,
+          "explain": "ไม่ชอบใช้ I don't like + อาหาร"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ขอน้ำเปล่าหน่อยได้ไหม",
+          "sentence": "Can I have some ___, please?",
+          "answers": [
+            "water"
+          ],
+          "explain": "น้ำเปล่าคือ water ขอของสุภาพ ๆ ใช้ Can I have some…, please?"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำ: คุณชอบไอศกรีมไหม",
+          "answer": "Do you like ice cream",
+          "explain": "คำถามขึ้นต้นด้วย Do you like… แล้วตามด้วยอาหาร"
+        },
+        {
+          "type": "choice",
+          "q": "เพื่อนถามว่า Do you like mango? ถ้าชอบ ตอบสั้น ๆ อย่างไร",
+          "options": [
+            {
+              "text": "Yes, I do."
+            },
+            {
+              "text": "Yes, I like.",
+              "why": "like ต้องมีสิ่งที่ชอบตามหลัง ตอบสั้น ๆ ใช้ Yes, I do."
+            },
+            {
+              "text": "Yes, I am.",
+              "why": "คำถามขึ้นต้นด้วย Do จึงตอบด้วย do ไม่ใช่ am"
+            }
+          ],
+          "answer": 0,
+          "explain": "คำถาม Do you…? ตอบสั้น ๆ ว่า Yes, I do. หรือ No, I don't."
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมายที่ถูก",
+          "options": [
+            {
+              "text": "ฉันกระหายน้ำ"
+            },
+            {
+              "text": "ฉันหิว",
+              "why": "หิวคือ hungry แต่ประโยคนี้พูดว่า thirsty"
+            },
+            {
+              "text": "ฉันเหนื่อย",
+              "why": "เหนื่อยคือ tired แต่ประโยคนี้พูดว่า thirsty"
+            }
+          ],
+          "answer": 0,
+          "explain": "I'm thirsty. = ฉันกระหายน้ำ ฟังเสียง th ตอนต้นคำ",
+          "say": "I'm thirsty."
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำ: ฉันหิวมาก",
+          "sentence": "I'm very ___.",
+          "answers": [
+            "hungry"
+          ],
+          "explain": "หิวคือ hungry ใช้หลัง I'm (I am)"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: อาหารที่ฉันชอบ",
+      "prompt": "เขียน 4 ประโยค: อาหารที่ชอบที่สุด อาหารที่ไม่ชอบ เครื่องดื่มที่ชอบ และขอของหนึ่งอย่างอย่างสุภาพ",
+      "model": [
+        "My favourite food is chicken rice.",
+        "I don't like spicy food.",
+        "I like orange juice.",
+        "Can I have some water, please?"
+      ],
+      "checklist": [
+        "ไม่ชอบใช้ don't like",
+        "ขอของใช้ Can I have…, please?",
+        "หิว / กระหายน้ำใช้ I'm hungry / I'm thirsty",
+        "ขึ้นต้นประโยคด้วยตัวพิมพ์ใหญ่และจบด้วยจุดหรือเครื่องหมายคำถาม"
+      ]
+    },
+    {
+      "kind": "ai",
+      "title": "ฝึกต่อกับ AI (ไม่บังคับ)",
+      "prompt": "I am a Thai beginner (CEFR pre-A1). Ask me simple questions about food and drinks I like, one at a time (for example: Do you like noodles?). I will answer with short sentences like 'Yes, I do.' or 'I don't like milk.'. Correct my mistakes and explain them in Thai."
+    }
+  ]
+}

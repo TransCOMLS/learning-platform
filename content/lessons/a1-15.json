@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "type": "lesson",
+  "id": "a1-15",
+  "title": "วันกีฬาและเรียนว่ายน้ำ",
+  "titleEn": "Sports day and swimming lessons",
+  "level": "A1",
+  "tracks": [
+    "kids"
+  ],
+  "minutes": 15,
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจโดยระบบ 2026-12-17] เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 4 (แผน docs/superpowers/specs/2026-12-09-wider-beginner-plan.md): ผ่านชุดทดสอบอัตโนมัติ และ AI ตรวจความถูกต้อง ความเป็นธรรมชาติ และคำอธิบายทุกข้อแล้ว แก้ทุกจุด · ชื่อคนเป็นชื่อสมมติ · ยังไม่ได้ตรวจโดยคน — เมื่อคนตรวจแล้วเปลี่ยนเป็น reviewed"
+  },
+  "goals": [
+    "เข้าใจคำสั่งง่าย ๆ ของโค้ชว่ายน้ำและกรรมการวันกีฬา",
+    "เชียร์เพื่อน และบอกผลการแข่งด้วย first, second, third"
+  ],
+  "vocab": [
+    "sports-play"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "text": "บทนี้เรียนประโยคที่ใช้ในวันกีฬาสีและตอนเรียนว่ายน้ำ ทั้งคำสั่งของครูหรือโค้ช คำเชียร์ และการบอกว่าใครได้ที่เท่าไร"
+    },
+    {
+      "kind": "phrases",
+      "title": "ประโยคสำเร็จรูป",
+      "items": [
+        {
+          "en": "Ready, steady, go!",
+          "th": "เตรียม พร้อม ไป!"
+        },
+        {
+          "en": "Come on, Ton! You can do it!",
+          "th": "สู้ ๆ ต้น! เธอทำได้!"
+        },
+        {
+          "en": "Well done!",
+          "th": "เก่งมาก!"
+        },
+        {
+          "en": "Our team is first!",
+          "th": "ทีมเราได้ที่หนึ่ง!"
+        },
+        {
+          "en": "I came second.",
+          "th": "ฉันได้ที่สอง"
+        },
+        {
+          "en": "Put on your goggles.",
+          "th": "ใส่แว่นตาว่ายน้ำ"
+        },
+        {
+          "en": "Kick your legs.",
+          "th": "เตะขา"
+        },
+        {
+          "en": "Breathe out in the water.",
+          "th": "หายใจออกในน้ำ"
+        },
+        {
+          "en": "Stay in the shallow end.",
+          "th": "อยู่ฝั่งน้ำตื้นนะ"
+        }
+      ]
+    },
+    {
+      "kind": "grammar",
+      "title": "คำสั่งของโค้ช · first / second / third",
+      "text": "โค้ชมักพูดเป็นคำสั่งสั้น ๆ ขึ้นต้นด้วยกริยา: Kick your legs. ห้ามทำใช้ Don't + กริยา: Don't run. ลำดับที่ใช้ first (ที่ 1) second (ที่ 2) third (ที่ 3) ส่วนเล่าว่าได้ที่เท่าไรในการแข่งที่จบแล้วใช้ came: I came first.",
+      "compare": [
+        {
+          "wrong": "No run!",
+          "right": "Don't run!",
+          "why": "ห้ามทำอะไรใช้ Don't + กริยา"
+        },
+        {
+          "wrong": "I am one!",
+          "right": "I came first!",
+          "why": "ลำดับที่ใช้ first ไม่ใช่ one"
+        },
+        {
+          "wrong": "You kick legs.",
+          "right": "Kick your legs.",
+          "why": "คำสั่งขึ้นต้นด้วยกริยา และใส่ your หน้าขา"
+        }
+      ]
+    },
+    {
+      "kind": "pron",
+      "title": "ฝึกออกเสียง",
+      "text": "ฝึกเสียง th และเสียงท้ายคำ",
+      "items": [
+        {
+          "en": "third",
+          "note": "th วางลิ้นระหว่างฟันแล้วเป่าลม: เธิร์ด"
+        },
+        {
+          "en": "first",
+          "note": "เสียง st ท้าย: เฟิร์สท์"
+        },
+        {
+          "en": "breathe",
+          "note": "th แบบสั่นที่ลิ้น: บรีธ"
+        },
+        {
+          "en": "goggles",
+          "note": "เน้นพยางค์แรก: ก๊อก-เกิ้ลซ์"
+        },
+        {
+          "en": "Well done!",
+          "note": "เน้นทั้งสองคำ พูดด้วยน้ำเสียงดีใจ"
+        }
+      ]
+    },
+    {
+      "kind": "dialogue",
+      "title": "บทสนทนา: วันกีฬาสี",
+      "lines": [
+        {
+          "who": "Ms Dao",
+          "en": "The relay race starts now. Ready, steady, go!",
+          "th": "การแข่งวิ่งผลัดเริ่มแล้ว เตรียม พร้อม ไป!"
+        },
+        {
+          "who": "Ploy",
+          "en": "Come on, Ben! Run! Run!",
+          "th": "สู้ ๆ เบน! วิ่ง! วิ่ง!"
+        },
+        {
+          "who": "Mint",
+          "en": "Ben is fast! He's first!",
+          "th": "เบนวิ่งเร็ว! เขานำเป็นที่หนึ่ง!"
+        },
+        {
+          "who": "Ploy",
+          "en": "Yes! Our team is the winner!",
+          "th": "เย่! ทีมเราชนะ!"
+        },
+        {
+          "who": "Ms Dao",
+          "en": "Well done, Blue Team! Here are your medals.",
+          "th": "เก่งมากทีมสีฟ้า! นี่เหรียญของพวกเธอ"
+        },
+        {
+          "who": "Ben",
+          "en": "Thank you! Mint, your team came second. Well done!",
+          "th": "ขอบคุณครับ มิ้นท์ ทีมเธอได้ที่สองนะ เก่งมาก!"
+        }
+      ],
+      "note": {
+        "text": "He's first! ใช้ตอนแข่งยังไม่จบ (ตอนนี้นำอยู่) ส่วน came second ใช้เล่าผลหลังแข่งจบแล้ว"
+      }
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "type": "match",
+          "q": "จับคู่คำกับความหมาย",
+          "pairs": [
+            [
+              "race",
+              "การแข่งขัน (วิ่ง ว่าย)"
+            ],
+            [
+              "team",
+              "ทีม"
+            ],
+            [
+              "medal",
+              "เหรียญรางวัล"
+            ],
+            [
+              "goggles",
+              "แว่นตาว่ายน้ำ"
+            ],
+            [
+              "whistle",
+              "นกหวีด"
+            ]
+          ],
+          "explain": "คำในวันกีฬา: race การแข่ง, team ทีม, medal เหรียญ, goggles แว่นตาว่ายน้ำ, whistle นกหวีด"
+        },
+        {
+          "type": "choice",
+          "q": "เพื่อนวิ่งเข้าเส้นชัยแล้ว อยากชม พูดว่าอะไร",
+          "options": [
+            {
+              "text": "Well done!"
+            },
+            {
+              "text": "Ready, steady, go!",
+              "why": "ใช้ตอนปล่อยตัวเริ่มแข่ง"
+            },
+            {
+              "text": "Don't run!",
+              "why": "แปลว่าห้ามวิ่ง"
+            }
+          ],
+          "answer": 0,
+          "explain": "Well done! = เก่งมาก ใช้ชมเมื่อทำสำเร็จ"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: ห้ามวิ่งข้างสระ",
+          "sentence": "___ run near the pool.",
+          "answers": [
+            "Don't",
+            "Do not",
+            "don't"
+          ],
+          "explain": "ห้ามทำอะไรใช้ Don't + กริยา"
+        },
+        {
+          "type": "order",
+          "q": "เรียงคำเป็นประโยค: ทีมของฉันได้ที่สอง",
+          "answer": "My team came second",
+          "explain": "เล่าผลการแข่งที่จบแล้วใช้ came + ลำดับที่"
+        },
+        {
+          "type": "listen",
+          "q": "ฟังแล้วเลือกความหมาย",
+          "options": [
+            {
+              "text": "ใส่แว่นตาว่ายน้ำและหมวกว่ายน้ำ"
+            },
+            {
+              "text": "ถอดแว่นตาว่ายน้ำและหมวกว่ายน้ำ",
+              "why": "put on แปลว่าใส่ ไม่ใช่ถอด"
+            },
+            {
+              "text": "ใส่เสื้อกันฝนและหมวก",
+              "why": "goggles คือแว่นตาว่ายน้ำ"
+            }
+          ],
+          "answer": 0,
+          "explain": "Put on your goggles and swimming cap. = ใส่แว่นตาว่ายน้ำและหมวกว่ายน้ำ",
+          "say": "Put on your goggles and swimming cap."
+        },
+        {
+          "type": "choice",
+          "q": "ข้อไหนบอกว่าได้ที่สาม",
+          "options": [
+            {
+              "text": "I came third."
+            },
+            {
+              "text": "I came three.",
+              "why": "ลำดับที่ใช้ third ไม่ใช่ three"
+            },
+            {
+              "text": "I came the third.",
+              "why": "หลัง came บอกลำดับไม่ต้องใส่ the: came third"
+            }
+          ],
+          "answer": 0,
+          "explain": "ลำดับที่: first ที่ 1, second ที่ 2, third ที่ 3"
+        },
+        {
+          "type": "fill",
+          "q": "เติมคำให้ถูก: อยู่ฝั่งน้ำตื้นนะ",
+          "sentence": "Stay in the ___ end.",
+          "answers": [
+            "shallow"
+          ],
+          "explain": "shallow = ตื้น ตรงข้ามกับ deep = ลึก เด็กที่เพิ่งหัดว่ายควรอยู่ฝั่งน้ำตื้น"
+        }
+      ]
+    },
+    {
+      "kind": "task",
+      "title": "ภารกิจ: เล่าวันกีฬาสี",
+      "prompt": "เขียน 4 ประโยคเล่าวันกีฬาสีหรือการเรียนว่ายน้ำ (เรื่องจริงหรือแต่งก็ได้): แข่งอะไร เชียร์อย่างไร ทีมได้ที่เท่าไร และได้รางวัลอะไร",
+      "model": [
+        "I ran in the relay race.",
+        "My friends shouted, \"Come on! You can do it!\"",
+        "Our team came second.",
+        "We got medals."
+      ],
+      "checklist": [
+        "ใช้ first / second / third บอกลำดับ",
+        "ใช้ came บอกผลที่จบแล้ว",
+        "มีคำเชียร์อย่างน้อย 1 ประโยค"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "toys-games",
+  "title": "ของเล่นและการเล่น",
+  "titleEn": "Toys and games",
+  "level": "S",
+  "tracks": [
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 2 สำหรับเด็กประถม): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · fun เป็นคำคุณศัพท์ตามพจนานุกรม Cambridge (A1) แม้ WordNet 3.0 จะมีแต่คำนาม"
+  },
+  "words": [
+    {
+      "id": "toy",
+      "en": "toy",
+      "pos": "noun",
+      "th": "ของเล่น",
+      "ex": "Put your toys in the box.",
+      "exTh": "เก็บของเล่นใส่กล่องนะ"
+    },
+    {
+      "id": "play",
+      "en": "play",
+      "pos": "verb",
+      "th": "เล่น",
+      "ex": "Do you want to play?",
+      "exTh": "อยากเล่นไหม"
+    },
+    {
+      "id": "ball",
+      "en": "ball",
+      "pos": "noun",
+      "th": "ลูกบอล",
+      "ex": "Throw the ball to me!",
+      "exTh": "โยนลูกบอลมาให้ฉัน!"
+    },
+    {
+      "id": "doll",
+      "en": "doll",
+      "pos": "noun",
+      "th": "ตุ๊กตา",
+      "ex": "My sister has a pretty doll.",
+      "exTh": "น้องสาวฉันมีตุ๊กตาน่ารัก"
+    },
+    {
+      "id": "teddy-bear",
+      "en": "teddy bear",
+      "pos": "noun",
+      "th": "ตุ๊กตาหมี",
+      "ex": "I sleep with my teddy bear.",
+      "exTh": "ฉันนอนกอดตุ๊กตาหมี"
+    },
+    {
+      "id": "kite",
+      "en": "kite",
+      "pos": "noun",
+      "th": "ว่าว",
+      "ex": "Let's fly a kite.",
+      "exTh": "ไปเล่นว่าวกันเถอะ",
+      "tip": "เล่นว่าวใช้ fly a kite"
+    },
+    {
+      "id": "robot",
+      "en": "robot",
+      "pos": "noun",
+      "th": "หุ่นยนต์",
+      "ex": "My robot can walk.",
+      "exTh": "หุ่นยนต์ของฉันเดินได้"
+    },
+    {
+      "id": "puzzle",
+      "en": "puzzle",
+      "pos": "noun",
+      "th": "จิ๊กซอว์ (ภาพต่อ)",
+      "ex": "This puzzle is hard.",
+      "exTh": "จิ๊กซอว์นี้ยาก",
+      "tip": "ภาพต่อเรียกเต็ม ๆ ว่า jigsaw puzzle"
+    },
+    {
+      "id": "blocks",
+      "en": "blocks",
+      "pos": "noun",
+      "th": "ตัวต่อ",
+      "ex": "We build a tower with blocks.",
+      "exTh": "เราสร้างหอคอยด้วยตัวต่อ"
+    },
+    {
+      "id": "balloon",
+      "en": "balloon",
+      "pos": "noun",
+      "th": "ลูกโป่ง",
+      "ex": "The red balloon is flying away.",
+      "exTh": "ลูกโป่งสีแดงกำลังลอยไป"
+    },
+    {
+      "id": "bike",
+      "en": "bike",
+      "pos": "noun",
+      "th": "จักรยาน",
+      "ex": "I ride my bike in the park.",
+      "exTh": "ฉันขี่จักรยานในสวนสาธารณะ",
+      "tip": "คำเต็มคือ bicycle"
+    },
+    {
+      "id": "game",
+      "en": "game",
+      "pos": "noun",
+      "th": "เกม",
+      "ex": "Let's play a game!",
+      "exTh": "มาเล่นเกมกันเถอะ!"
+    },
+    {
+      "id": "cards",
+      "en": "cards",
+      "pos": "noun",
+      "th": "ไพ่",
+      "ex": "Do you want to play cards?",
+      "exTh": "อยากเล่นไพ่ไหม"
+    },
+    {
+      "id": "hide-and-seek",
+      "en": "hide-and-seek",
+      "pos": "noun",
+      "th": "ซ่อนหา",
+      "ex": "Let's play hide-and-seek.",
+      "exTh": "มาเล่นซ่อนหากันเถอะ"
+    },
+    {
+      "id": "tag",
+      "en": "tag",
+      "pos": "noun",
+      "th": "วิ่งไล่จับ",
+      "ex": "We play tag at break.",
+      "exTh": "เราเล่นวิ่งไล่จับตอนพัก"
+    },
+    {
+      "id": "swing",
+      "en": "swing",
+      "pos": "noun",
+      "th": "ชิงช้า",
+      "ex": "I like the swing in the park.",
+      "exTh": "ฉันชอบชิงช้าในสวนสาธารณะ"
+    },
+    {
+      "id": "slide",
+      "en": "slide",
+      "pos": "noun",
+      "th": "กระดานลื่น",
+      "ex": "The slide is very high.",
+      "exTh": "กระดานลื่นสูงมาก"
+    },
+    {
+      "id": "playground",
+      "en": "playground",
+      "pos": "noun",
+      "th": "สนามเด็กเล่น",
+      "ex": "We play in the playground after school.",
+      "exTh": "เราเล่นที่สนามเด็กเล่นหลังเลิกเรียน"
+    },
+    {
+      "id": "turn",
+      "en": "turn",
+      "pos": "noun",
+      "th": "ตา (ลำดับการเล่น)",
+      "ex": "It's my turn!",
+      "exTh": "ถึงตาฉันแล้ว!"
+    },
+    {
+      "id": "win",
+      "en": "win",
+      "pos": "verb",
+      "th": "ชนะ",
+      "ex": "Who wins the game?",
+      "exTh": "ใครชนะเกมนี้"
+    },
+    {
+      "id": "lose",
+      "en": "lose",
+      "pos": "verb",
+      "th": "แพ้",
+      "ex": "It's OK to lose.",
+      "exTh": "แพ้ก็ไม่เป็นไร"
+    },
+    {
+      "id": "throw",
+      "en": "throw",
+      "pos": "verb",
+      "th": "โยน",
+      "ex": "Throw the ball to Ben.",
+      "exTh": "โยนลูกบอลให้เบน"
+    },
+    {
+      "id": "catch",
+      "en": "catch",
+      "pos": "verb",
+      "th": "รับ (ของที่โยนมา)",
+      "ex": "Catch the ball!",
+      "exTh": "รับลูกบอลนะ!"
+    },
+    {
+      "id": "share",
+      "en": "share",
+      "pos": "verb",
+      "th": "แบ่งกัน",
+      "ex": "Let's share the toys.",
+      "exTh": "มาแบ่งของเล่นกันนะ"
+    },
+    {
+      "id": "jump",
+      "en": "jump",
+      "pos": "verb",
+      "th": "กระโดด",
+      "ex": "Can you jump high?",
+      "exTh": "คุณกระโดดได้สูงไหม"
+    },
+    {
+      "id": "run",
+      "en": "run",
+      "pos": "verb",
+      "th": "วิ่ง",
+      "ex": "Run to the tree!",
+      "exTh": "วิ่งไปที่ต้นไม้!"
+    },
+    {
+      "id": "fun",
+      "en": "fun",
+      "pos": "adjective",
+      "th": "สนุก",
+      "ex": "This game is fun!",
+      "exTh": "เกมนี้สนุก!"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "sports-play",
+  "title": "วันกีฬาและเรียนว่ายน้ำ",
+  "titleEn": "Sports day and swimming lessons",
+  "level": "A1",
+  "tracks": [
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 4 สำหรับเด็กประถม): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำที่ไม่มีใน WordNet 3.0 (วลีหรือคำย่อ ตรวจความหมายจากคำประกอบ): sports day, swimming lesson, tug of war, ready, steady, go, well done"
+  },
+  "words": [
+    {
+      "id": "sports-day",
+      "en": "sports day",
+      "pos": "noun",
+      "th": "วันกีฬาสี",
+      "ex": "Sports day is on Friday.",
+      "exTh": "วันกีฬาสีคือวันศุกร์"
+    },
+    {
+      "id": "race",
+      "en": "race",
+      "pos": "noun",
+      "th": "การแข่ง (ว่าใครถึงก่อน)",
+      "ex": "Who won the race?",
+      "exTh": "ใครชนะการแข่งนั้น"
+    },
+    {
+      "id": "relay-race",
+      "en": "relay race",
+      "pos": "noun",
+      "th": "การวิ่งผลัด",
+      "ex": "Our team won the relay race.",
+      "exTh": "ทีมเราชนะการวิ่งผลัด"
+    },
+    {
+      "id": "team",
+      "en": "team",
+      "pos": "noun",
+      "th": "ทีม",
+      "ex": "I'm in the blue team.",
+      "exTh": "ฉันอยู่ทีมสีฟ้า"
+    },
+    {
+      "id": "cheer",
+      "en": "cheer",
+      "pos": "verb",
+      "th": "เชียร์",
+      "ex": "We cheer for our team.",
+      "exTh": "เราเชียร์ทีมของเรา"
+    },
+    {
+      "id": "winner",
+      "en": "winner",
+      "pos": "noun",
+      "th": "ผู้ชนะ",
+      "ex": "The winner gets a medal.",
+      "exTh": "ผู้ชนะได้เหรียญรางวัล"
+    },
+    {
+      "id": "first",
+      "en": "first",
+      "pos": "adjective",
+      "th": "ที่หนึ่ง",
+      "ex": "Mint came first in the race.",
+      "exTh": "มิ้นต์ได้ที่หนึ่งในการแข่ง"
+    },
+    {
+      "id": "second",
+      "en": "second",
+      "pos": "adjective",
+      "th": "ที่สอง",
+      "ex": "Ben came second.",
+      "exTh": "เบนได้ที่สอง"
+    },
+    {
+      "id": "prize",
+      "en": "prize",
+      "pos": "noun",
+      "th": "รางวัล",
+      "ex": "The prize is a big book.",
+      "exTh": "รางวัลคือหนังสือเล่มใหญ่"
+    },
+    {
+      "id": "medal",
+      "en": "medal",
+      "pos": "noun",
+      "th": "เหรียญรางวัล",
+      "ex": "She has a gold medal.",
+      "exTh": "เธอได้เหรียญทอง"
+    },
+    {
+      "id": "whistle",
+      "en": "whistle",
+      "pos": "noun",
+      "th": "นกหวีด",
+      "ex": "Start when you hear the whistle.",
+      "exTh": "ออกตัวเมื่อได้ยินเสียงนกหวีด"
+    },
+    {
+      "id": "coach",
+      "en": "coach",
+      "pos": "noun",
+      "th": "ผู้ฝึกสอน (โค้ช)",
+      "ex": "Our swimming coach is very kind.",
+      "exTh": "โค้ชว่ายน้ำของเราใจดีมาก"
+    },
+    {
+      "id": "swimming-lesson",
+      "en": "swimming lesson",
+      "pos": "noun",
+      "th": "คาบเรียนว่ายน้ำ",
+      "ex": "I have a swimming lesson on Saturday.",
+      "exTh": "ฉันมีเรียนว่ายน้ำวันเสาร์"
+    },
+    {
+      "id": "swimming-pool",
+      "en": "swimming pool",
+      "pos": "noun",
+      "th": "สระว่ายน้ำ",
+      "ex": "The swimming pool is near my school.",
+      "exTh": "สระว่ายน้ำอยู่ใกล้โรงเรียนของฉัน"
+    },
+    {
+      "id": "goggles",
+      "en": "goggles",
+      "pos": "noun",
+      "th": "แว่นตาว่ายน้ำ",
+      "ex": "Put on your goggles.",
+      "exTh": "ใส่แว่นตาว่ายน้ำด้วย"
+    },
+    {
+      "id": "swimming-cap",
+      "en": "swimming cap",
+      "pos": "noun",
+      "th": "หมวกว่ายน้ำ",
+      "ex": "My swimming cap is too small.",
+      "exTh": "หมวกว่ายน้ำของฉันเล็กเกินไป"
+    },
+    {
+      "id": "float",
+      "en": "float",
+      "pos": "verb",
+      "th": "ลอยตัว",
+      "ex": "Can you float on your back?",
+      "exTh": "คุณนอนหงายลอยตัวได้ไหม"
+    },
+    {
+      "id": "kick",
+      "en": "kick",
+      "pos": "verb",
+      "th": "เตะ (ขา)",
+      "ex": "Kick your legs!",
+      "exTh": "เตะขา!"
+    },
+    {
+      "id": "breathe",
+      "en": "breathe",
+      "pos": "verb",
+      "th": "หายใจ",
+      "ex": "Breathe out in the water.",
+      "exTh": "หายใจออกในน้ำ"
+    },
+    {
+      "id": "dive",
+      "en": "dive",
+      "pos": "verb",
+      "th": "กระโดดพุ่งลงน้ำ",
+      "ex": "Don't dive in the shallow end.",
+      "exTh": "อย่ากระโดดพุ่งลงน้ำตรงฝั่งน้ำตื้น"
+    },
+    {
+      "id": "shallow",
+      "en": "shallow",
+      "pos": "adjective",
+      "th": "ตื้น",
+      "ex": "This end of the pool is shallow.",
+      "exTh": "ฝั่งนี้ของสระน้ำตื้น"
+    },
+    {
+      "id": "deep",
+      "en": "deep",
+      "pos": "adjective",
+      "th": "ลึก",
+      "ex": "The water is deep here.",
+      "exTh": "ตรงนี้น้ำลึก"
+    },
+    {
+      "id": "safe",
+      "en": "safe",
+      "pos": "adjective",
+      "th": "ปลอดภัย",
+      "ex": "Stay safe near the water.",
+      "exTh": "อยู่ใกล้น้ำต้องระวังให้ปลอดภัย"
+    },
+    {
+      "id": "tug-of-war",
+      "en": "tug of war",
+      "pos": "noun",
+      "th": "ชักเย่อ",
+      "ex": "We play tug of war on sports day.",
+      "exTh": "เราเล่นชักเย่อในวันกีฬาสี"
+    },
+    {
+      "id": "ready-steady-go",
+      "en": "ready, steady, go",
+      "pos": "phrase",
+      "th": "เข้าที่ ระวัง ไป",
+      "ex": "Ready, steady, go!",
+      "exTh": "เข้าที่ ระวัง ไป!",
+      "usuk": "UK ready, steady, go · US ready, set, go"
+    },
+    {
+      "id": "well-done",
+      "en": "well done",
+      "pos": "phrase",
+      "th": "เก่งมาก",
+      "ex": "Well done, everyone!",
+      "exTh": "เก่งมากทุกคน!"
+    },
+    {
+      "id": "try",
+      "en": "try",
+      "pos": "verb",
+      "th": "พยายาม (ลองทำ)",
+      "ex": "Try again!",
+      "exTh": "ลองอีกครั้ง!"
+    },
+    {
+      "id": "fast",
+      "en": "fast",
+      "pos": "adjective",
+      "th": "เร็ว",
+      "ex": "Ben is a fast runner.",
+      "exTh": "เบนวิ่งเร็ว"
+    }
+  ]
+}

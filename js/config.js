@@ -15,9 +15,12 @@ window.APP_CONFIG = {
   },
   /* tracks the learner can pick (max 2; none = all). core = basics, tagged on content but not offered.
      Add a track to trackChoices once it has content (docs/syllabus.md lists the later ones). */
-  trackChoices: ["aquatics", "office", "daily"],
+  trackChoices: ["aquatics", "office", "daily", "kids"],
   maxTracks: 2,
-  tracks: ["core", "aquatics", "office", "daily", "shop", "food", "hotel", "sales", "online", "factory", "health"],
+  tracks: ["core", "aquatics", "office", "daily", "shop", "food", "hotel", "sales", "online", "factory", "health", "kids"],
+  /* owner 2026-12-17: children (primary school) pick "kids" — lessons then hide the AI part, and lessons tagged only with these
+     work tracks are not suggested first; content tagged only "kids" is not suggested first to anyone else */
+  workTracks: ["office", "aquatics", "shop", "sales", "online", "factory", "hotel", "food", "health"],
   /* aquatics content (owner 2026-12-08): sport-specific sets/lessons carry `sports` (ids below), words in a shared set may
      carry `sport`; no tag = for every aquatic sport. Order = World Aquatics glossary parts. */
   sports: ["swimming", "openwater", "diving", "highdiving", "waterpolo", "artistic", "masters"],

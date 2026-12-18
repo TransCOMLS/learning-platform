@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "type": "vocab",
+  "id": "hobbies",
+  "title": "งานอดิเรกและเวลาว่าง",
+  "titleEn": "Hobbies and free time",
+  "level": "A1",
+  "tracks": [
+    "core",
+    "kids"
+  ],
+  "review": {
+    "status": "checked",
+    "reviewer": "TransCOM (ระบบ)",
+    "date": "2026-12-17",
+    "notes": "[ตรวจด้วยระบบ 2026-12-17] ชุดใหม่ (เนื้อหาเริ่มต้นที่กว้างขึ้น ชุดที่ 3 ใช้ได้ทั้งเด็กประถมและผู้ใหญ่): ชนิดคำและความหมายภาษาอังกฤษเทียบกับพจนานุกรม WordNet 3.0 (Princeton) · ผ่านชุดทดสอบของระบบ · ตรวจด้วย AI ตามหลักใน docs/review-prompt.md แล้วแก้ทุกจุด — ยังไม่ได้ให้คนตรวจ (เปิดใช้ได้ตามที่เจ้าของตัดสินใจ 2026-12-03) · คำที่ไม่มีใน WordNet 3.0 (วลีหรือคำย่อ ตรวจความหมายจากคำประกอบ): in my free time, play the guitar, play the piano, play football, ride a bike, take photos, watch films, listen to music, play video games, go fishing, go camping, good at, can't"
+  },
+  "words": [
+    {
+      "id": "hobby",
+      "en": "hobby",
+      "pos": "noun",
+      "th": "งานอดิเรก",
+      "ex": "My hobby is painting.",
+      "exTh": "งานอดิเรกของฉันคือการระบายสี"
+    },
+    {
+      "id": "free-time",
+      "en": "in my free time",
+      "pos": "phrase",
+      "th": "ในเวลาว่าง",
+      "ex": "In my free time, I play games.",
+      "exTh": "เวลาว่างฉันเล่นเกม"
+    },
+    {
+      "id": "draw",
+      "en": "draw",
+      "pos": "verb",
+      "th": "วาดรูป",
+      "ex": "I like to draw animals.",
+      "exTh": "ฉันชอบวาดรูปสัตว์"
+    },
+    {
+      "id": "paint",
+      "en": "paint",
+      "pos": "verb",
+      "th": "ระบายสี",
+      "ex": "We paint pictures in art class.",
+      "exTh": "เราระบายสีภาพในคาบศิลปะ"
+    },
+    {
+      "id": "sing",
+      "en": "sing",
+      "pos": "verb",
+      "th": "ร้องเพลง",
+      "ex": "She sings in the school choir.",
+      "exTh": "เธอร้องเพลงในวงขับร้องของโรงเรียน",
+      "blank": "sings"
+    },
+    {
+      "id": "dance",
+      "en": "dance",
+      "pos": "verb",
+      "th": "เต้น",
+      "ex": "Can you dance?",
+      "exTh": "คุณเต้นเป็นไหม"
+    },
+    {
+      "id": "cook",
+      "en": "cook",
+      "pos": "verb",
+      "th": "ทำอาหาร",
+      "ex": "My father likes to cook on Sundays.",
+      "exTh": "พ่อของฉันชอบทำอาหารวันอาทิตย์"
+    },
+    {
+      "id": "play-guitar",
+      "en": "play the guitar",
+      "pos": "phrase",
+      "th": "เล่นกีตาร์",
+      "ex": "I can play the guitar.",
+      "exTh": "ฉันเล่นกีตาร์เป็น",
+      "tip": "เล่นดนตรีใส่ the หน้าเครื่องดนตรี"
+    },
+    {
+      "id": "play-piano",
+      "en": "play the piano",
+      "pos": "phrase",
+      "th": "เล่นเปียโน",
+      "ex": "My sister can play the piano.",
+      "exTh": "น้องสาวของฉันเล่นเปียโนเป็น"
+    },
+    {
+      "id": "play-football",
+      "en": "play football",
+      "pos": "phrase",
+      "th": "เล่นฟุตบอล",
+      "ex": "We play football after school.",
+      "exTh": "เราเล่นฟุตบอลหลังเลิกเรียน",
+      "tip": "เล่นกีฬาไม่ใส่ the · US เรียก soccer"
+    },
+    {
+      "id": "ride-bike",
+      "en": "ride a bike",
+      "pos": "phrase",
+      "th": "ขี่จักรยาน",
+      "ex": "Can you ride a bike?",
+      "exTh": "คุณขี่จักรยานเป็นไหม"
+    },
+    {
+      "id": "take-photos",
+      "en": "take photos",
+      "pos": "phrase",
+      "th": "ถ่ายรูป",
+      "ex": "I take photos of birds.",
+      "exTh": "ฉันถ่ายรูปนก",
+      "tip": "ใช้ take ไม่ใช้ shoot"
+    },
+    {
+      "id": "watch-films",
+      "en": "watch films",
+      "pos": "phrase",
+      "th": "ดูภาพยนตร์",
+      "ex": "We watch films on Friday night.",
+      "exTh": "เราดูภาพยนตร์คืนวันศุกร์",
+      "usuk": "UK films · US movies"
+    },
+    {
+      "id": "listen-music",
+      "en": "listen to music",
+      "pos": "phrase",
+      "th": "ฟังเพลง",
+      "ex": "I listen to music on the bus.",
+      "exTh": "ฉันฟังเพลงบนรถเมล์",
+      "tip": "ต้องมี to: listen to"
+    },
+    {
+      "id": "video-games",
+      "en": "play video games",
+      "pos": "phrase",
+      "th": "เล่นวิดีโอเกม",
+      "ex": "My cousin likes to play video games.",
+      "exTh": "ลูกพี่ลูกน้องของฉันชอบเล่นวิดีโอเกม"
+    },
+    {
+      "id": "gardening",
+      "en": "gardening",
+      "pos": "noun",
+      "th": "การทำสวน",
+      "ex": "My grandmother loves gardening.",
+      "exTh": "ยายของฉันชอบทำสวนมาก"
+    },
+    {
+      "id": "collect",
+      "en": "collect",
+      "pos": "verb",
+      "th": "สะสม",
+      "ex": "I collect stickers.",
+      "exTh": "ฉันสะสมสติกเกอร์"
+    },
+    {
+      "id": "go-fishing",
+      "en": "go fishing",
+      "pos": "phrase",
+      "th": "ไปตกปลา",
+      "ex": "We go fishing with our uncle.",
+      "exTh": "เราไปตกปลากับลุง"
+    },
+    {
+      "id": "go-camping",
+      "en": "go camping",
+      "pos": "phrase",
+      "th": "ไปตั้งแคมป์",
+      "ex": "Let's go camping this weekend.",
+      "exTh": "สุดสัปดาห์นี้ไปตั้งแคมป์กันเถอะ"
+    },
+    {
+      "id": "good-at",
+      "en": "good at",
+      "pos": "phrase",
+      "th": "เก่ง (ในเรื่อง)",
+      "ex": "She is good at drawing.",
+      "exTh": "เธอวาดรูปเก่ง",
+      "tip": "หลัง at ใช้คำนามหรือกริยาเติม -ing"
+    },
+    {
+      "id": "can",
+      "en": "can",
+      "pos": "verb",
+      "th": "ทำได้ / ทำเป็น",
+      "ex": "I can swim.",
+      "exTh": "ฉันว่ายน้ำเป็น",
+      "tip": "หลัง can ใช้กริยารูปปกติ: can swim (ไม่ใช่ can swims)"
+    },
+    {
+      "id": "cant",
+      "en": "can't",
+      "pos": "verb",
+      "th": "ทำไม่ได้ / ทำไม่เป็น",
+      "ex": "I can't sing very well.",
+      "exTh": "ฉันร้องเพลงไม่ค่อยเก่ง",
+      "tip": "ย่อมาจาก cannot"
+    },
+    {
+      "id": "well",
+      "en": "well",
+      "pos": "adverb",
+      "th": "ได้ดี",
+      "ex": "He plays the piano well.",
+      "exTh": "เขาเล่นเปียโนได้ดี"
+    },
+    {
+      "id": "love",
+      "en": "love",
+      "pos": "verb",
+      "th": "ชอบมาก",
+      "ex": "I love dancing.",
+      "exTh": "ฉันชอบเต้นมาก"
+    },
+    {
+      "id": "favourite",
+      "en": "favourite",
+      "pos": "adjective",
+      "th": "ที่ชอบที่สุด",
+      "ex": "My favourite hobby is reading.",
+      "exTh": "งานอดิเรกที่ฉันชอบที่สุดคือการอ่านหนังสือ",
+      "usuk": "UK favourite · US favorite"
+    },
+    {
+      "id": "club",
+      "en": "club",
+      "pos": "noun",
+      "th": "ชมรม",
+      "ex": "I'm in the art club.",
+      "exTh": "ฉันอยู่ชมรมศิลปะ"
+    },
+    {
+      "id": "practise",
+      "en": "practise",
+      "pos": "verb",
+      "th": "ฝึกซ้อม",
+      "ex": "I practise the piano every day.",
+      "exTh": "ฉันซ้อมเปียโนทุกวัน",
+      "usuk": "UK practise (กริยา) · US practice"
+    }
+  ]
+}
