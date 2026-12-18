@@ -27,7 +27,7 @@ var SHEETS = {
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
   _sessions: ['tokenHash', 'email', 'expiresAt'],
   _passwords: ['email', 'hash', 'setAt'],
-  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt'],
+  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt', 'mainSub'],
   // Certificates of Achievement (owner 2026-12-17): a copy of what the certificate shows, never cleared by the course purge
   Certificates: ['code', 'courseId', 'examId', 'candidateId', 'email', 'name', 'courseTh', 'courseEn', 'organiser', 'startDate', 'endDate',
     'examTh', 'examEn', 'parts', 'issuedAt', 'expiresAt', 'state', 'revokedAt', 'reason', 'nameRemoved']
@@ -856,6 +856,54 @@ ACTIONS.setupAccount = { fn: function (p, ctx, req) {
 
 /** "My details": anyone signed in changes their own name and organisation (Accounts; the Staff label too, so the team
  *  lists show the same name). Password and email are not changed here. */
+/* ---------- sign in with the TransCOM account (shared accounts, owner 2026-12-18; contract docs/contracts/account-v1) ----------
+   The main site gives the browser a one-time code (?code=&state=); this server redeems it server-to-server with the secret
+   (Script Property SSO_SECRET_LEARN) at MAIN_API_URL and gets {sub, email, name}. The person is matched by Accounts.mainSub
+   first, then by email. Roles never come from the main site. Off until both properties are set (sso_off). */
+var SSO_CLIENT_ = 'learn';
+var SSO_MAX_HOUR_ = 300;
+ACTIONS.ssoLogin = { staff: false, fn: function (p) {
+  var props = PropertiesService.getScriptProperties();
+  var url = String(props.getProperty('MAIN_API_URL') || ''), secret = String(props.getProperty('SSO_SECRET_LEARN') || '');
+  if (!/^https:\/\//.test(url) || secret.length < 32) fail_('sso_off');
+  var code = String(p.code || '');
+  if (!/^[0-9a-f]{32}$/.test(code)) fail_('sso_code_invalid');
+  var hk = 'ssoN:' + Math.floor(now_() / 3600000), n = Number(CacheService.getScriptCache().get(hk) || 0);
+  if (n >= SSO_MAX_HOUR_) fail_('busy');
+  CacheService.getScriptCache().put(hk, String(n + 1), 3600);
+  var res;
+  try {
+    var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ action: 'ssoRedeem', v: 1, client: SSO_CLIENT_, secret: secret, code: code }) });
+    res = json_(r.getContentText(), null);
+  } catch (e) { fail_('sso_unreachable'); }
+  if (!res || !res.ok) fail_(res && res.error === 'busy' ? 'busy' : res && res.error === 'sso_bad_client' ? 'sso_off' : 'sso_code_invalid');
+  var u = res.v === 1 && res.user;
+  var sub = String(u && u.sub || ''), email = normEmail_(u && u.email), name = str_(u && u.name).slice(0, 120);
+  if (!/^[1-9][0-9]{6}$/.test(sub) || !isEmail_(email) || !(u.emailVerified === true)) fail_('sso_code_invalid');
+  var moved = locked_(function () {
+    var A = table_('Accounts'), bySub = null, from = '';
+    A.rows().forEach(function (r) { if (String(r.mainSub || '') === sub) bySub = r; });
+    if (bySub && normEmail_(bySub.email) !== email) {
+      from = normEmail_(bySub.email);
+      if (A.get(email) || staffOf_(email) || table_('_passwords').get(email)) fail_('sso_email_taken');
+      A.update(bySub, { email: email });
+      var P = table_('_passwords'), pr = P.get(from);
+      if (pr) P.update(pr, { email: email });
+      var St = table_('Staff'), sr = St.get(from);
+      if (sr) { St.update(sr, { email: email }); forgetRole_(from); forgetRole_(email); }
+      var S = table_('_sessions');
+      S.rows().forEach(function (r) { if (normEmail_(r.email) === from) endSession_(S, r.tokenHash); });
+    }
+    var row = A.get(email);
+    if (!row) A.insert({ email: email, name: name, org: '', createdAt: now_(), source: 'main', approvedAt: '', mainSub: sub });
+    else if (String(row.mainSub || '') !== sub) A.update(row, { mainSub: sub });
+    return from;
+  });
+  log_(email, 'ssoLogin', sub, moved ? 'email ' + moved + ' → ' + email : '');
+  return { token: newSession_(email), me: meOf_(email) };
+} };
+
 ACTIONS.updateProfile = { user: true, fn: function (p, ctx) {
   var email = normEmail_(ctx.email);
   var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), org = str_(p.org, 150).trim().replace(/\s+/g, ' ');

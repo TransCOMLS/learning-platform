@@ -66,8 +66,38 @@
       h("div", { class: "exam-actions" }, [go]),
       h("p", { class: "staff-alt" }, [h("span", { class: "hint", text: t("login.newText") + " " }),
         linkBtn(t("login.new"), { id: "login-new", onclick: function () { S.email = email.value.trim(); emailView(); } })])]),
+      mainBox(),
       h("p", { class: "staff-alt login-invite" }, [h("span", { class: "hint", text: t("login.inviteText") + " " }),
         h("a", { class: "btn btn-link", href: "#exam", text: t("login.toExam") })])]));
+  }
+
+  /* ---------- TransCOM account (shared accounts, owner 2026-12-18; hidden while APP_CONFIG.mainLogin is false) ---------- */
+  function mainBox() {
+    var c = App.config || window.APP_CONFIG || {};
+    if (!c.mainLogin) return null;
+    return h("div", { class: "card staff-signin login-main" }, [h("p", { class: "hint", text: t("login.orText") }),
+      h("button", { type: "button", id: "login-main", class: "btn btn-outline", text: t("login.main"), onclick: mainGo }),
+      h("p", { class: "hint", text: t("login.mainHint") })]);
+  }
+  function mainGo() {
+    var c = App.config || window.APP_CONFIG, b = new Uint8Array(24), state = "";
+    crypto.getRandomValues(b);
+    for (var i = 0; i < b.length; i++) state += ("0" + b[i].toString(16)).slice(-2);
+    Store.set("ssoState", { state: state, at: Date.now() });
+    location.assign(c.mainSiteUrl.replace(/\/?$/, "/") + "?sso=learn&state=" + state + "&return=" + encodeURIComponent(c.mainLoginReturn));
+  }
+  /* back from the main site: ?code=&state=#login/sso — the query is removed at once so the code never stays in history */
+  function ssoBack() {
+    var q = new URLSearchParams(location.search), code = q.get("code") || "", state = q.get("state") || "";
+    history.replaceState(null, "", location.pathname + "#login");
+    var saved = Store.get("ssoState");
+    Store.remove("ssoState");
+    passwordView();
+    var msg = root.querySelector(".login-msg");
+    if (!saved || saved.state !== state || Date.now() - saved.at > 10 * 60000) return showError(msg, { code: "sso_state" });
+    clear(msg).appendChild(h("p", { class: "hint", text: t("login.ssoWorking") }));
+    Api.call("ssoLogin", { code: code }).then(function (r) { Api.setStaffToken(r.token); landed(r.me); },
+      function (e) { showError(msg, e); });
   }
 
   /* ---------- email → code ---------- */
@@ -186,6 +216,7 @@
   }
 
   function start(param) {
+    if (param === "sso" && /[?&]code=/.test(location.search)) return ssoBack();
     if (!Api.staffToken()) return passwordView();
     clear(root).appendChild(h("p", { class: "hint", text: t("exam.loading") }));
     Api.call("whoami").then(function (me) { if (param === "profile") profileView(me); else whoView(me); }, function (e) {

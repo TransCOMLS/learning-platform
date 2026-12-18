@@ -500,6 +500,14 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       Purge: accounts with a live cert stay; a course's template is trashed (and its certs' emails cleared) only once the course is past
       `deleteAfter` and no cert is live. Owner guide `apps-script/exam/README.md` 1.12. Tests: unit/exam-certs.js, e2e verify, certificate,
       dashboard, staff-certs.
+- [x] Shared accounts, LP side (owner 2026-12-18; spec in the main site `docs/superpowers/specs/2026-12-18-shared-accounts-design.md`, vectors
+      `docs/contracts/account-v1.vectors.json` copied unchanged). **Off by default** (owner: must not touch current users during the certificate round):
+      `js/config.js` `mainLogin: false` hides `#login-main`; server action `ssoLogin {code}` answers `sso_off` until Script Properties `MAIN_API_URL`
+      + `SSO_SECRET_LEARN` (≥ 32) are set. Flow: `#login-main` → main site `?sso=learn&state=<48 hex, Store ssoState, 10 min>&return=<mainLoginReturn>` →
+      back at `?code=&state=#login/sso` (app.js keeps `?code=` on that route only) → login.js `ssoBack` (state check, query removed) → `ssoLogin`
+      POSTs `{action:'ssoRedeem', v:1, client:'learn', secret, code}` with UrlFetchApp → match Accounts `mainSub` first, then email; new row source
+      `main`; email changed on the main site → Accounts / _passwords / Staff move, old sessions end (`sso_email_taken` if the new email is in use
+      here). Roles never cross. 300 calls/h → `busy`. Mock `tests/lib/gas.js` `UrlFetchApp` → `g.fetch`. Tests: unit/exam-sso.js, e2e/sso-login.js.
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

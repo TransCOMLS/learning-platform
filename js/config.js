@@ -1,6 +1,10 @@
 /* Settings that are not on-screen text. Text goes in js/strings.js. */
 window.APP_CONFIG = {
   mainSiteUrl: "https://www.prathaitranslation.com/",
+  /* Sign in with the TransCOM account of the main site (shared accounts, owner 2026-12-18). false = button hidden;
+     turn on only after the exam Code.gs has MAIN_API_URL + SSO_SECRET_LEARN and the main site lists this return URL. */
+  mainLogin: false,
+  mainLoginReturn: "https://learn.prathaitranslation.com/#login/sso",
   contactUrl: "https://www.prathaitranslation.com/#contact",
   /* TransCOM's public business contacts (same as the main site's js/config.js); showLine false hides LINE */
   contact: {
