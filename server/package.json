@@ -1,0 +1,9 @@
+{
+  "name": "transcom-exam-server",
+  "private": true,
+  "description": "TransCOM exam API on Railway: runs apps-script/exam/Code.gs over PostgreSQL",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "pg": "^8" }
+}
