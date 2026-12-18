@@ -31,7 +31,7 @@ function createQueue() {
   };
 }
 
-/* o: {pool, env, mail?(m), quota?(), fetchSync?, log?, clock?, onBroken?()} */
+/* o: {pool, env, mail?(m), quota?(), fetchSync?, log?, clock?, onBroken?(), onSaved?()} */
 async function createApp(o) {
   const env = o.env || {};
   const log = o.log || console;
@@ -84,6 +84,7 @@ async function createApp(o) {
         if (body === null) return sendJson(res, JSON.stringify({ ok: false, error: "too_big" }));
         const out = await queue.run(() => handle(runtime, o.pool, body, log));
         if (runtime.broken && o.onBroken) o.onBroken();
+        if (o.onSaved) o.onSaved(); // e.g. wake the mailer: a code mail should leave at once
         return sendJson(res, out);
       }
       if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/exec")) {
