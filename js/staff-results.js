@@ -245,8 +245,7 @@
   function printPerson(r, p) {
     var h = UI.h;
     var sheet = h("div", { id: "print-sheet", class: "print-sheet" }, [
-      h("h1", { text: loc(r.exam, "title") }),
-      h("p", { class: "print-who", text: p.name + (p.org ? " · " + p.org : "") }),
+      window.Charts.sheetHead({ title: loc(r.exam, "title"), who: p.name + (p.org ? " · " + p.org : "") }),
       window.Charts.person(personData(r, p))
     ]);
     printSheet(sheet);

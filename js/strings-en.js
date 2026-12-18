@@ -1069,6 +1069,8 @@ window.STR_EN = {
   "staff.rep.printTotal": "Total {total}/{max} ({percent} percent) · {result}",
   "staff.rep.printWhen": "Submitted at {when}",
   "stats.score": "Score",
+  "stats.sheetKind": "Individual exam result",
+  "stats.printed": "Printed {when}",
   "stats.percent": "Percent",
   "stats.result": "Result",
   "stats.percentile": "Place in group",

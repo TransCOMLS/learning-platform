@@ -917,7 +917,7 @@
       pair(r.textTh, r.textEn, "p", "bi-block exam-q-text"),
       h("p", { class: "exam-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.yourAnswer")]), mine || bi("exam.noAnswer")]),
       key ? h("p", { class: "exam-line" }, [h("span", { class: "exam-line-label" }, [bi("exam.correctAnswer")]), key]) :
-        h("p", { class: "exam-line" }, [bi("exam.waitMark")]),
+        r.correct === null || r.correct === undefined ? h("p", { class: "exam-line" }, [bi("exam.waitMark")]) : null,
       (r.explainTh || r.explainEn) ? pair(r.explainTh, r.explainEn, "p", "bi-block exam-explain") : null
     ]);
   }
@@ -953,11 +953,13 @@
   /* printed result (owner 2026-12-18): my statistics, then only the questions I got wrong (with the key only when the exam shows answers) */
   function printResult(e, r) {
     var st = r.stats, wrong = (r.review || []).filter(function (x) { return x.correct === false; });
-    var sheet = h("div", { id: "print-sheet", class: "print-sheet" }, [
-      pair(e.titleTh, e.titleEn, "h1"),
+    var root = document.getElementById("exam-root");
+    var sheet = h("div", { id: "print-sheet", class: "print-sheet", "data-lang": root && root.getAttribute("data-lang") || "th" }, [
+      window.Charts.sheetHead({ title: pair(e.titleTh, e.titleEn, "h1") }),
       window.Charts.person({ total: r.total, max: r.max, percent: st.percent, result: r.result ? t("exam.res." + r.result) : "", resultKind: r.result,
         cohort: st.cohort, cohortNote: st.cohort ? "" : t("stats.noCohort"),
         parts: (st.sections || []).map(function (x, i) { return { name: x.titleTh || x.titleEn || t("exam.partN", { n: i + 1 }), pct: x.pct, meanPct: x.meanPct }; }),
+        passPct: e.passRule && e.passRule.type === "percent" ? Number(e.passRule.value) : undefined,
         types: st.types || [] })
     ]);
     if (r.review) {

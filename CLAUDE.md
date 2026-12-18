@@ -520,7 +520,10 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       `#report-donut`, `#report-parts-chart`, `#report-strip`; items and people folded in `#report-items-fold` / `#report-people-fold` (`#report-items-hard`,
       `#report-people-search`). Staff print = statistics only (`StaffResults.personData`, group from the report, needs 2+). Code.gs `personStats_` →
       `result.stats` {percent, cohort (≥ `COHORT_MIN_` 5 fully marked papers, else null), types, sections}; exam.js `#exam-print` = stats + wrong answers only.
-      Strings `stats.*`. Tests: unit/exam-person-stats.js, e2e staff "print view", exam "submit through the page".
+      Look (owner 2026-12-18, "more graphic"): bars and the gauge use a navy→blue gradient (`grad()`, stops `.chart-g1/.chart-g2`), round
+      bar ends; `Charts.gauge` (score ring + pass tick) beside the tiles (`.pstats-hero`); printed sheets open with `Charts.sheetHead` (navy band,
+      gold line, `stats.sheetKind` + print date); report tiles and chart cards carry a gold top line. Print sheets follow the exam page language
+      (`.print-sheet[data-lang]`). Strings `stats.*`. Tests: unit/exam-person-stats.js, e2e staff "print view", exam "submit through the page".
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

@@ -1006,6 +1006,8 @@ check("print view hides the app chrome and shows one person's statistics, not th
   assert(/สมหญิง ตั้งใจ/.test(sheet) && /คะแนนรวม/.test(sheet) && /ร้อยละตามส่วน/.test(sheet) && /ตอบถูกตามประเภทข้อ/.test(sheet), "sheet stats");
   assert(!/สระมาตรฐานลึกเท่าไร/.test(sheet), "no question list");
   assert(await t.page.locator("#print-sheet svg.chart-compare").count() >= 1, "compare chart in the sheet");
+  assert(await t.page.locator("#print-sheet .print-head svg, #print-sheet svg.chart-gauge").count() >= 1, "score gauge in the sheet");
+  assert(/ผลการสอบรายบุคคล/.test(await t.page.textContent("#print-sheet .print-head")), "sheet header band");
   assert(!(await t.page.isVisible("#print-sheet")), "sheet hidden on screen");
   await t.page.emulateMedia({ media: "print" });
   assert(await t.page.isVisible("#print-sheet"), "sheet shown in print");

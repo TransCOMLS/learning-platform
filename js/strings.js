@@ -893,6 +893,8 @@ window.STR = {
   "staff.rep.printTotal": "คะแนนรวม {total}/{max} (ร้อยละ {percent}) · {result}",
   "staff.rep.printWhen": "ส่งคำตอบเมื่อ {when}",
   "stats.score": "คะแนน",
+  "stats.sheetKind": "ผลการสอบรายบุคคล",
+  "stats.printed": "พิมพ์เมื่อ {when}",
   "stats.percent": "ร้อยละ",
   "stats.result": "ผล",
   "stats.percentile": "ตำแหน่งในกลุ่ม",
