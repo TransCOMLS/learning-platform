@@ -185,7 +185,9 @@ check("result: hidden / score / answers; pending while written ungraded", () => 
   s.call("submit", { code: c, attemptId: id });
   eq(s.call("result", { code: c, examId: s.examId }).data, { shown: false });
   s.call("examSettings", { id: s.examId, showScore: true }, s.admin);
-  eq(s.call("result", { code: c, examId: s.examId }).data, { shown: true, total: 1, max: 8, result: "pending", pending: 1 });
+  const { stats, ...shown } = s.call("result", { code: c, examId: s.examId }).data;
+  eq(shown, { shown: true, total: 1, max: 8, result: "pending", pending: 1 });
+  eq(stats.percent, 12.5); eq(stats.cohort, null, "own paper still waits: no group");
   s.call("examSettings", { id: s.examId, showAnswers: true }, s.admin);
   const r = s.call("result", { code: c, examId: s.examId }).data;
   eq(r.review.length, 3);

@@ -514,6 +514,13 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       Refused `email_in_course`, `email_taken` (account / password / staff), `in_exam` (email only). `certName` renames live certificates
       (same code). staff.js people tab `[data-act=edit]` → `#edit-form` (`#edit-name/-email/-org/-cert/-save`), strings `staff.edit.*`.
       Tests: unit/exam-candidate-edit.js, e2e/staff "edit an examinee".
+- [x] Charts + personal statistics (owner 2026-12-18, "ECharts as the base, but our own"; needs the Code.gs redeploy, no `setup()`): `js/charts.js`
+      (`window.Charts` {histogram, donut, compare, strip, person, median, percentile}; own SVG, ECharts-like look, token colours, fixed colours in print;
+      loaded with exam/staff routes). Report tab: `#report-hist` chart (mean / median / pass marks) + numbers in `details.chart-data` (`.hist-row`),
+      `#report-donut`, `#report-parts-chart`, `#report-strip`; items and people folded in `#report-items-fold` / `#report-people-fold` (`#report-items-hard`,
+      `#report-people-search`). Staff print = statistics only (`StaffResults.personData`, group from the report, needs 2+). Code.gs `personStats_` →
+      `result.stats` {percent, cohort (≥ `COHORT_MIN_` 5 fully marked papers, else null), types, sections}; exam.js `#exam-print` = stats + wrong answers only.
+      Strings `stats.*`. Tests: unit/exam-person-stats.js, e2e staff "print view", exam "submit through the page".
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

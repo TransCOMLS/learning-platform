@@ -201,32 +201,59 @@
     return csv(rows);
   }
 
-  function printPerson(r, p) {
-    var h = UI.h, t = App.t;
-    var old = document.getElementById("print-sheet");
-    if (old) old.remove();
-    var secTitle = {};
-    r.sections.forEach(function (s) { secTitle[s.id] = loc(s, "title"); });
-    var last = null, kids = [];
+  /* one person's numbers, from the report: % of each part, the group's mean of the same, pass lines, right share by type */
+  function scoredPeople(r) { return r.people.filter(function (p) { return p.state === "submitted" && p.result !== "pending" && p.percent !== ""; }); }
+  function partPct(r, p, secId) {
+    var got = 0, max = 0;
+    r.questions.forEach(function (q) { if (q.sectionId === secId) { max += Number(q.points) || 0; got += Number(p.per[q.id]) || 0; } });
+    return max > 0 ? Math.round(got * 1000 / max) / 10 : null;
+  }
+  function passPct(rule, max, n) {
+    if (!rule || !rule.type || rule.type === "none") return null;
+    var v = Number(rule.value) || 0;
+    var x = rule.type === "percent" ? v : rule.type === "score" ? (max > 0 ? v * 100 / max : null) : (n > 0 ? v * 100 / n : null);
+    return x === null ? null : Math.min(100, Math.round(x * 10) / 10);
+  }
+  function personData(r, p) {
+    var t = App.t, group = scoredPeople(r), mine = p.percent === "" ? null : Number(p.percent), C = window.Charts;
+    var pcts = group.map(function (x) { return Number(x.percent); }), cohort = null;
+    if (group.length >= 2 && mine !== null && p.result !== "pending")
+      cohort = { n: group.length, meanPct: Math.round(pcts.reduce(function (a, b) { return a + b; }, 0) * 10 / pcts.length) / 10,
+        medianPct: Math.round(C.median(pcts) * 10) / 10, percentile: C.percentile(pcts, mine) };
+    var secRules = (r.exam.passRule && r.exam.passRule.sections) || {};
+    var parts = r.sections.map(function (s, i) {
+      var qs = r.questions.filter(function (q) { return q.sectionId === s.id; });
+      var max = qs.reduce(function (a, q) { return a + (Number(q.points) || 0); }, 0);
+      var gm = group.map(function (x) { return partPct(r, x, s.id); }).filter(function (v) { return v !== null; });
+      return { name: loc(s, "title") || t("staff.secN", { n: i + 1 }), pct: partPct(r, p, s.id), max: max,
+        meanPct: cohort && gm.length ? Math.round(gm.reduce(function (a, b) { return a + b; }, 0) * 10 / gm.length) / 10 : undefined,
+        pass: passPct(secRules[s.id], max, qs.length) };
+    }).filter(function (x) { return x.max > 0; });
+    var types = {};
     r.questions.forEach(function (q) {
-      if (q.sectionId !== last) { last = q.sectionId; kids.push(h("h3", { text: secTitle[q.sectionId] || "" })); }
       var got = p.per[q.id];
-      var ans = answerOf(q, p.answers[q.id]);
-      kids.push(h("div", { class: "print-q" }, [
-        h("p", { class: "print-qtext", text: t("staff.rep.printQ", { n: q.n, text: q.textTh || q.textEn, got: got === undefined ? t("staff.rep.waiting") : got, points: q.points }) }),
-        h("p", { class: "print-ans", text: ans || t("staff.grade.noAnswer") })
-      ]));
+      if (got === undefined || !(Number(q.points) > 0)) return;
+      var x = types[q.type] || (types[q.type] = { type: q.type, right: 0, n: 0 });
+      x.n++; if (Number(got) >= Number(q.points) - 1e-9) x.right++;
     });
+    var mins = p.startedAt && p.submittedAt ? Math.max(0, Math.round((Number(p.submittedAt) - Number(p.startedAt)) / 60000)) : null;
+    return { total: p.total, max: p.max, percent: mine, result: resultOf(p), resultKind: p.result, cohort: cohort,
+      cohortNote: cohort ? "" : t("stats.noCohort"), parts: parts, passPct: passPct(r.exam.passRule, p.max, r.questions.length),
+      types: Object.keys(types).map(function (k) { return types[k]; }), when: stamp(p.submittedAt), minutes: mins, leaves: p.leaves };
+  }
+  /* staff print (owner 2026-12-18): statistics for one person, no question list */
+  function printPerson(r, p) {
+    var h = UI.h;
     var sheet = h("div", { id: "print-sheet", class: "print-sheet" }, [
       h("h1", { text: loc(r.exam, "title") }),
       h("p", { class: "print-who", text: p.name + (p.org ? " · " + p.org : "") }),
-      h("p", { text: t("staff.rep.printTotal", { total: p.total, max: p.max, percent: p.percent, result: resultOf(p) }) })
-    ].concat(ruledParts(r).filter(function (x) { return p.sections && p.sections[x.id]; }).map(function (x) {
-      var o = p.sections[x.id];
-      return h("p", { class: "print-part", text: t("staff.rep.printPart", { part: x.name, total: o.total, max: o.max, full: o.full, n: o.n, result: partRes(o) }) });
-    })).concat([
-      h("p", { text: t("staff.rep.printWhen", { when: stamp(p.submittedAt) }) })
-    ]).concat(kids));
+      window.Charts.person(personData(r, p))
+    ]);
+    printSheet(sheet);
+  }
+  function printSheet(sheet) {
+    var old = document.getElementById("print-sheet");
+    if (old) old.remove();
     document.body.appendChild(sheet);
     document.body.classList.add("has-print-sheet");
     window.addEventListener("afterprint", function done() {
@@ -235,7 +262,6 @@
     });
     window.print();
   }
-
 
   /* Histogram of percents in 10 % bins: 0–9, 10–19 … 80–89, 90–100 (100 goes in the last). Blank values are left out. */
   function bins(list) {
@@ -249,7 +275,7 @@
 
   /* Live tab (#staff/exam/<id>/live): who is taking the exam now, answered count, time left, leaves.
      Refreshes every 15 s while the page is visible; stops while hidden or once the tab is left. */
-  var R = window.StaffResults = Object.assign({ liveMs: 15000 }, window.StaffResults || {}, { bins: bins, _liveCalls: 0 });
+  var R = window.StaffResults = Object.assign({ liveMs: 15000 }, window.StaffResults || {}, { bins: bins, printSheet: printSheet, personData: personData, _liveCalls: 0 });
 
   /* roadmap item 10: tiles (to watch / taking / submitted / not started), search + filter chips, one card per person with a
      48 px ring of answered questions. "To watch" = taking the exam and left the exam page WATCH_LEAVES times or more.
@@ -372,19 +398,34 @@
       function (e) { body.removeAttribute("aria-busy"); S.clear(body); S.fail(msg, e); });
 
     function histogram(r) {
-      var scored = r.people.filter(function (p) { return p.state === "submitted" && p.result !== "pending" && p.percent !== ""; });
-      var b = bins(scored.map(function (p) { return p.percent; })), top = Math.max.apply(null, b) || 1;
+      var scored = scoredPeople(r), st = r.stats;
+      var b = bins(scored.map(function (p) { return p.percent; }));
+      var marks = [];
+      var pcts = scored.map(function (p) { return Number(p.percent); });
+      if (pcts.length) {
+        marks.push({ at: pcts.reduce(function (a, x) { return a + x; }, 0) / pcts.length, label: t("staff.rep.markMean", { n: Math.round(pcts.reduce(function (a, x) { return a + x; }, 0) * 10 / pcts.length) / 10 }), kind: "mean" });
+        var md = window.Charts.median(pcts);
+        marks.push({ at: md, label: t("staff.rep.markMedian", { n: Math.round(md * 10) / 10 }), kind: "median" });
+      }
+      var pp = passPct(r.exam.passRule, scored.length ? Number(scored[0].max) : 0, r.questions.length);
+      if (pp !== null) marks.push({ at: pp, label: t("staff.rep.markPass", { n: pp }), kind: "pass" });
+      var labels = b.map(function (n, i) { return i * 10 + "–" + (i === 9 ? 100 : i * 10 + 9); });
       return h("div", { id: "report-hist", class: "report-hist" }, [
         h("h3", { text: t("staff.rep.hist") }),
-        h("ul", { class: "hist-list" }, b.map(function (n, i) {
-          return h("li", { class: "hist-row" }, [
-            h("span", { class: "hist-label", text: i * 10 + "–" + (i === 9 ? 100 : i * 10 + 9) }),
-            h("span", { class: "report-bar hist-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + Math.round(n * 100 / top) + "%" })]),
-            h("span", { class: "hist-count", text: t("staff.rep.people_n", { n: n }) })
-          ]);
-        })),
+        window.Charts.histogram({ counts: b, labels: labels, marks: marks, label: t("staff.rep.hist"), unit: function (n) { return t("staff.rep.people_n", { n: n }); } }),
+        h("details", { class: "chart-data" }, [h("summary", { text: t("staff.rep.showNumbers") }),
+          h("ul", { class: "hist-list" }, b.map(function (n, i) {
+            return h("li", { class: "hist-row" }, [
+              h("span", { class: "hist-label", text: labels[i] }),
+              h("span", { class: "hist-count", text: t("staff.rep.people_n", { n: n }) })
+            ]);
+          }))]),
         h("p", { class: "hint", text: t("staff.rep.histHint") + (r.counts.pending ? " " + t("staff.rep.histPending", { n: r.counts.pending }) : "") })
       ]);
+    }
+    function fold(id, title, n, kids) {
+      return h("details", { id: id + "-fold", class: "report-fold" }, [h("summary", {}, [h("span", { class: "report-fold-title", text: title }),
+        h("span", { class: "chip", text: String(n) })])].concat(kids));
     }
     function stat(label, value) { return h("div", { class: "report-stat" }, [h("span", { class: "report-num", text: dash(value) }), h("span", { class: "staff-sub", text: label })]); }
     function draw(r) {
@@ -398,7 +439,13 @@
         stat(t("staff.rep.passRate"), st.passRate === null ? null : st.passRate + "%")
       ]));
       if (c.pending) body.appendChild(h("p", { class: "hint", text: t("staff.rep.pendingNote") }));
-      body.appendChild(histogram(r));
+      var scored = scoredPeople(r), np = scored.filter(function (p) { return p.result === "pass"; }).length, nf = scored.filter(function (p) { return p.result === "fail"; }).length;
+      var charts = [histogram(r)];
+      if (np + nf) charts.push(h("div", { id: "report-donut", class: "report-donut" }, [h("h3", { text: t("staff.rep.passRate") }),
+        window.Charts.donut({ parts: [{ label: t("exam.res.pass"), value: np, kind: "pass" }, { label: t("exam.res.fail"), value: nf, kind: "fail" }]
+          .concat(c.pending ? [{ label: t("staff.rep.waiting"), value: c.pending, kind: "wait" }] : []),
+          center: st.passRate === null ? "—" : st.passRate + "%", sub: t("staff.rep.passRate"), label: t("staff.rep.passRate") })]));
+      body.appendChild(h("div", { class: "report-charts" }, charts));
       var dlP = S.btn(t("staff.rep.csvPeople"), { id: "report-csv-people" }, "btn-outline");
       var dlI = S.btn(t("staff.rep.csvItems"), { id: "report-csv-items" }, "btn-outline");
       dlP.addEventListener("click", function () { download(fileName(r), peopleCsv(r)); });
@@ -427,9 +474,21 @@
         var x = a.correctRate === null ? 1e9 : a.correctRate, y = b.correctRate === null ? 1e9 : b.correctRate;
         return x - y || a.order - b.order;
       });
-      body.appendChild(h("h3", { text: t("staff.rep.items") }));
-      body.appendChild(h("p", { class: "hint", text: t("staff.rep.itemsHint") }));
-      body.appendChild(h("div", { id: "report-items", class: "report-items" }, [S.table(
+      if (r.sections.length > 1 && scored.length) body.appendChild(h("div", { id: "report-parts-chart" }, [window.Charts.compare({
+        rows: r.sections.map(function (s, i) {
+          var pts = scored.map(function (p) { return partPct(r, p, s.id); }).filter(function (v) { return v !== null; });
+          var qs = r.questions.filter(function (q) { return q.sectionId === s.id; });
+          var max = qs.reduce(function (a, q) { return a + (Number(q.points) || 0); }, 0);
+          return { label: loc(s, "title") || t("staff.secN", { n: i + 1 }), value: pts.length ? Math.round(pts.reduce(function (a, b) { return a + b; }, 0) * 10 / pts.length) / 10 : 0,
+            ref: null, pass: passPct(ruleOf[s.id], max, qs.length) };
+        }), valueLabel: t("staff.rep.meanPct"), passLabel: t("stats.passLine"), label: t("staff.rep.sections") })]));
+      var stripItems = r.items.filter(function (it) { return it.correctRate !== null; }).map(function (it) {
+        return { n: it.order, rate: it.correctRate, text: t("staff.rep.q") + " " + it.order + ": " + it.correctRate + "% · " + (it.textTh || it.textEn || "") };
+      });
+      if (stripItems.length) body.appendChild(h("div", { id: "report-strip" }, [h("h3", { text: t("staff.rep.difficulty") }),
+        window.Charts.strip({ items: stripItems, label: t("staff.rep.difficulty"), bands: [{ to: 50, label: t("staff.rep.hard"), kind: "hard" },
+          { to: 80, label: t("staff.rep.medium"), kind: "medium" }, { to: 100, label: t("staff.rep.easy"), kind: "easy" }] })]));
+      var itemTable = h("div", { id: "report-items", class: "report-items" }, [S.table(
         [t("staff.rep.q"), t("staff.rep.type"), t("staff.rep.text"), t("staff.rep.right"), t("staff.rep.topWrong")],
         items.map(function (it) {
           var w = it.topWrong;
@@ -437,10 +496,17 @@
             h("span", { class: "report-rate-cell" }, [h("span", { class: "report-rate", text: it.correctRate === null ? "—" : it.correctRate + "%" }),
               h("span", { class: "report-bar", "aria-hidden": "true" }, [h("span", { style: "width:" + (it.correctRate || 0) + "%" })])]),
             w ? t("staff.rep.wrongPick", { text: optText(qOf[it.qid], w.optId), n: w.count }) : (it.meanAnswer !== undefined ? t("staff.rep.meanAnswer", { n: it.meanAnswer }) : "—")];
-        }))]));
+        }))]);
+      var hardOnly = h("input", { type: "checkbox", id: "report-items-hard" });
+      hardOnly.addEventListener("change", function () {
+        Array.prototype.forEach.call(itemTable.querySelectorAll("tbody tr"), function (tr, i) {
+          var v = items[i].correctRate; tr.hidden = hardOnly.checked && !(v !== null && v < 50);
+        });
+      });
+      body.appendChild(fold("report-items", t("staff.rep.items"), items.length, [h("p", { class: "hint", text: t("staff.rep.itemsHint") }),
+        h("label", { class: "check-line" }, [hardOnly, h("span", { text: t("staff.rep.hardOnly") })]), itemTable]));
 
-      body.appendChild(h("h3", { text: t("staff.rep.people") }));
-      body.appendChild(h("div", { id: "report-people", class: "report-people" }, [S.table(
+      var peopleTable = h("div", { id: "report-people", class: "report-people" }, [S.table(
         [t("staff.rep.no"), t("staff.rep.name"), t("staff.rep.org"), t("staff.rep.score"), t("staff.rep.result"), t("staff.rep.sent"), t("staff.rep.leaves"), ""],
         r.people.map(function (p, i) {
           var pr = null;
@@ -451,7 +517,15 @@
           return [i + 1, p.name, p.org, p.total === "" ? "—" : p.total + "/" + p.max + (p.percent === "" ? "" : " (" + p.percent + "%)"),
             parts.length && p.sections ? h("span", { class: "report-result" }, [h("span", { text: resultOf(p) }), h("span", { class: "hint report-parts", text: partsLine(r, p) })]) : resultOf(p),
             stamp(p.submittedAt) || "—", p.attempts ? p.leaves : "—", pr || ""];
-        }))]));
+        }))]);
+      var find = h("input", { type: "search", id: "report-people-search", "aria-label": t("staff.rep.searchPeople"), placeholder: t("staff.rep.searchPeople") });
+      find.addEventListener("input", function () {
+        var q = find.value.trim().toLowerCase();
+        Array.prototype.forEach.call(peopleTable.querySelectorAll("tbody tr"), function (tr, i) {
+          var p = r.people[i]; tr.hidden = !!q && (String(p.name) + " " + String(p.org || "")).toLowerCase().indexOf(q) < 0;
+        });
+      });
+      body.appendChild(fold("report-people", t("staff.rep.people"), r.people.length, [find, peopleTable]));
     }
   }
 

@@ -2797,6 +2797,54 @@ ACTIONS.submit = { fn: function (p, ctx, req) {
   } finally { lock.releaseLock(); }
 } };
 
+/** A person's own statistics for the printable result (owner 2026-12-18): percent per part, right answers per question type, and
+ *  where they stand in the group (mean, median, percentile over everyone's latest fully marked paper). The group numbers are left
+ *  out below COHORT_MIN_ people, so a small group never gives away someone else's score. */
+var COHORT_MIN_ = 5;
+function personStats_(e, qs, a) {
+  var sc = scoreAttempt_(qs, a), pct = function (x, m) { return m > 0 ? round1_(x * 100 / m) : null; };
+  var types = {};
+  qs.forEach(function (q) {
+    var got = sc.per[q.id];
+    if (got === undefined || !(Number(q.points) > 0)) return;
+    var t = types[q.type] || (types[q.type] = { type: q.type, right: 0, n: 0 });
+    t.n++; if (got >= Number(q.points) - 1e-9) t.right++;
+  });
+  var secs = table_('Sections').rows().filter(function (s) { return s.examId === e.id; }).map(sectionObj_).sort(byOrder_);
+  var secOf = function (score, s) {
+    var sq = qs.filter(function (q) { return q.sectionId === s.id; });
+    var max = sq.reduce(function (x, q) { return x + (Number(q.points) || 0); }, 0);
+    return { total: sq.reduce(function (x, q) { return x + (score.per[q.id] || 0); }, 0), max: max };
+  };
+  // everyone's latest submitted paper with nothing waiting to be marked
+  var latest = {};
+  table_('Attempts').rows().forEach(function (x) {
+    if (x.examId === e.id && (!latest[x.candidateId] || Number(x.n) > Number(latest[x.candidateId].n))) latest[x.candidateId] = x;
+  });
+  var group = [];
+  Object.keys(latest).forEach(function (cid) {
+    var x = settle_(latest[cid]);
+    if (x.state !== 'submitted') return;
+    var s2 = x.id === a.id ? sc : scoreAttempt_(qs, x);
+    if (s2.pendingCount > 0 || !(s2.max > 0)) return;
+    group.push(s2);
+  });
+  var cohort = null, mine = pct(sc.total, sc.max);
+  if (group.length >= COHORT_MIN_ && sc.pendingCount === 0) {
+    var ps = group.map(function (g) { return g.total * 100 / g.max; });
+    var below = ps.filter(function (v) { return v < mine - 1e-9; }).length, same = ps.filter(function (v) { return Math.abs(v - mine) <= 1e-9; }).length;
+    cohort = { n: group.length, meanPct: round1_(ps.reduce(function (x, y) { return x + y; }, 0) / ps.length), medianPct: round1_(median_(ps)),
+      percentile: Math.round((below + (same - 1) / 2) * 100 / Math.max(1, group.length - 1)) };
+  }
+  return { percent: mine, cohort: cohort,
+    types: Object.keys(types).map(function (k) { return types[k]; }),
+    sections: secs.map(function (s) {
+      var m = secOf(sc, s), o = { id: s.id, titleTh: s.titleTh, titleEn: s.titleEn, total: m.total, max: m.max, pct: pct(m.total, m.max) };
+      if (cohort) o.meanPct = round1_(group.reduce(function (x, g) { var t = secOf(g, s); return x + (t.max > 0 ? t.total * 100 / t.max : 0); }, 0) / group.length);
+      return o;
+    }).filter(function (s) { return s.max > 0; }) };
+}
+
 ACTIONS.result = { fn: function (p, ctx, req) {
   var cand = candOf_(p, req), row = table_('Exams').get(String(p.examId || ''));
   if (!row || row.courseId !== cand.courseId) fail_('not_found');
@@ -2808,6 +2856,7 @@ ACTIONS.result = { fn: function (p, ctx, req) {
   if (!a || !(e.showScore || answers)) return { shown: false };
   var out = scoreView_(e, a);
   if (!e.showScore) out = { shown: true }; // answers only: the score stays hidden
+  else out.stats = personStats_(e, examQuestions_(e.id), a);
   if (answers) {
     var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
     out.review = qs.map(function (q, i) {

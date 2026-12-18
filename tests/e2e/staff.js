@@ -870,7 +870,7 @@ check("pass mark per part: set on the settings tab, shown on the report and in t
   eq(Object.values(stored.sections), [{ type: "count", value: 3 }, { type: "score", value: 2 }]);
   t.s.call("grade", { attemptId: att, qid: e.questions[5].id, points: 4 }, t.admin);
   await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
-  await t.page.waitForSelector("#report-people");
+  await t.page.waitForSelector("#report-people-fold");
   const sec = await t.page.textContent("#report-sections");
   assert(/ถูกอย่างน้อย 3 ข้อ/.test(sec) && /อย่างน้อย 2 คะแนน/.test(sec), "rules in the part table: " + sec);
   const res = await t.page.textContent("#report-people .report-result");
@@ -991,16 +991,21 @@ check("histogram bins exact", async () => {
   await t.ctx.close();
 });
 
-check("print view hides the app chrome and shows one person's answers", async () => {
+check("print view hides the app chrome and shows one person's statistics, not the questions", async () => {
   let c, e;
   const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com"); } });
   await t.page.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
   await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
-  await t.page.waitForSelector(".report-print");
+  await t.page.waitForSelector("#report-people-fold");
+  assert(!(await t.page.isVisible(".report-print")), "people list folded at first");
+  assert(await t.page.isVisible("#report-hist svg.chart-hist"), "histogram chart drawn");
+  await t.page.click("#report-people-fold > summary");
   await t.page.click(".report-print");
   await t.page.waitForFunction(() => window.__printed === 1);
   const sheet = await t.page.textContent("#print-sheet");
-  assert(/สมหญิง ตั้งใจ/.test(sheet) && /ให้คะแนนตามความยากและการแสดง/.test(sheet) && /สระมาตรฐานลึกเท่าไร/.test(sheet), "sheet content");
+  assert(/สมหญิง ตั้งใจ/.test(sheet) && /คะแนนรวม/.test(sheet) && /ร้อยละตามส่วน/.test(sheet) && /ตอบถูกตามประเภทข้อ/.test(sheet), "sheet stats");
+  assert(!/สระมาตรฐานลึกเท่าไร/.test(sheet), "no question list");
+  assert(await t.page.locator("#print-sheet svg.chart-compare").count() >= 1, "compare chart in the sheet");
   assert(!(await t.page.isVisible("#print-sheet")), "sheet hidden on screen");
   await t.page.emulateMedia({ media: "print" });
   assert(await t.page.isVisible("#print-sheet"), "sheet shown in print");
@@ -1423,6 +1428,8 @@ for (const width of [1366, 390, 320]) {
       await page.waitForSelector(".grade-item");
       await layout(page, "grade"); await shot("grade");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/report");
+      await page.waitForSelector("#report-people-fold");
+      await page.click("#report-items-fold > summary"); await page.click("#report-people-fold > summary");
       await page.waitForSelector("#report-people");
       await layout(page, "report"); await shot("report");
       await page.goto(srv.url + "#staff/staff");

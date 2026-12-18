@@ -353,6 +353,7 @@ const SCENES = {
     await p.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
     await p.waitForSelector("#report-summary");
     await shotEl(p, "s-report", ".staff-tab-body", { to: "#report-csv-people", maxH: 1500, marks: [{ sel: "#report-summary", n: 1 }, { sel: "#report-hist", n: 2 }, { sel: "#report-csv-people", n: 3 }] });
+    await p.click("#report-people-fold > summary");
     await shotEl(p, "s-report-people", "#report-people", { maxH: 900 });
     await t.ctx.close();
   },

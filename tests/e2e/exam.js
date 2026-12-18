@@ -448,6 +448,16 @@ check("submit through the page: confirm lists unanswered, then answers are shown
   assert((await items.nth(1).getAttribute("class")).includes("is-wrong"));
   assert((await items.nth(0).textContent()).includes("ตามกติกาข้อสมมุติ"), "explanation");
   assert((await items.nth(1).textContent()).includes("ถูก"), "correct answer shown");
+  // printed result: my statistics, then only the wrong answers
+  await page.evaluate(() => { window.print = () => { window.__printed = 1; }; });
+  await page.click("#exam-print");
+  await page.waitForFunction(() => window.__printed === 1);
+  const wrongOnPage = await page.locator("#page-exam .exam-review li.is-wrong").count();
+  eq(await page.locator("#print-sheet .exam-review li").count(), wrongOnPage, "only wrong answers printed");
+  eq(await page.locator("#print-sheet .exam-review li.is-right").count(), 0);
+  const sheet = await page.textContent("#print-sheet");
+  assert(/คะแนนรวม/.test(sheet) && /ตอบถูกตามประเภทข้อ/.test(sheet), "stats in the sheet");
+  assert(/ยังน้อยเกินไป/.test(sheet), "no group comparison with one paper");
   eq(await page.evaluate(() => localStorage.getItem("tl.examDraft")), null, "draft removed");
   eq(page.errors, []);
   await t.ctx.close();
