@@ -71,6 +71,13 @@ check("requests run one at a time: two parallel saves both land and are in Postg
   eq(rows, 2);
 });
 
+check("a timed job (purgeDue) runs through the queue and its changes are saved", async () => {
+  await app.job(rt => { rt.ctx.purgeDue(); rt.ctx.PropertiesService.getScriptProperties().setProperty("JOB_MARK", "1"); });
+  const r = (await db.pool.query(`select v from exam._props where k = 'JOB_MARK'`)).rows[0];
+  eq(r && r.v, "1");
+  eq(app.runtime.journal.ops.length, 0);
+});
+
 check("GET /files/<id>: a shared question picture is served with a day's cache; a private file is 404", async () => {
   const rt = app.runtime;
   const folder = rt.ctx.DriveApp.createFolder("t");

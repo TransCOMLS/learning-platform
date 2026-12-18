@@ -7,6 +7,7 @@ const { Pool } = require("pg");
 const { createApp } = require("./app");
 const { startMailer } = require("./mail");
 const { fetchSync } = require("./gas/fetch-sync");
+const { startSchedule } = require("./schedule");
 
 async function main() {
   const env = process.env;
@@ -18,8 +19,13 @@ async function main() {
   if (!mailer.status().configured) console.error("mail: GOOGLE_* / GMAIL_FROM not set — mail stays in exam.outbox");
   const app = await createApp({ pool, env, fetchSync, quota: () => mailer.quota(), onSaved: () => mailer.kick(),
     onBroken: () => { console.error("memory and database out of step: restarting"); process.exit(1); } });
+  const jobs = {
+    purgeDue: () => app.job(rt => rt.ctx.purgeDue()),
+    export: async () => {} // filled in by the nightly Sheet export (server/export-sheet.js)
+  };
+  const schedule = startSchedule({ pool, run: name => jobs[name]() });
   app.server.listen(Number(env.PORT) || 8080, () => console.log("exam API listening on", app.server.address().port));
-  const stop = async () => { mailer.stop(); await app.stop(); await pool.end(); process.exit(0); };
+  const stop = async () => { schedule.stop(); mailer.stop(); await app.stop(); await pool.end(); process.exit(0); };
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
   return { app, mailer };

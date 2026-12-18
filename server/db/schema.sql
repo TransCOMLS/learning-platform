@@ -38,3 +38,13 @@ create table if not exists exam.outbox (
   error      text
 );
 create index if not exists outbox_due on exam.outbox (next_at) where state = 'new';
+
+-- Timed jobs (server/schedule.js): one row per job per Bangkok day, so a restart never runs a job twice
+create table if not exists exam.job_runs (
+  job         text not null,
+  day         text not null,
+  started_at  timestamptz not null default now(),
+  finished_at timestamptz,
+  error       text,
+  primary key (job, day)
+);
