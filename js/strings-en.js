@@ -914,6 +914,7 @@ window.STR_EN = {
   "staff.personSavedInvited": "User saved and invite emailed",
   "staff.inviteFailed": "Saved, but the invite could not be emailed. Try “Email invite” in the list again.",
   "staff.err.server": "Something went wrong. Please try again.",
+  "staff.err.maintenance": "The system is moving to a new server. Please try again in a few minutes.",
   "staff.err.offline": "Can't reach the exam system. Please check your internet and try again.",
   "staff.err.slow": "The system has not finished yet (it is taking longer than usual). Do not press again; wait 1–2 minutes, then reopen this page to check that everything was saved.",
   "staff.savingMany": "{n} questions may take a moment. Please keep this page open.",
