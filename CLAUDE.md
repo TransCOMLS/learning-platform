@@ -508,6 +508,12 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       POSTs `{action:'ssoRedeem', v:1, client:'learn', secret, code}` with UrlFetchApp → match Accounts `mainSub` first, then email; new row source
       `main`; email changed on the main site → Accounts / _passwords / Staff move, old sessions end (`sso_email_taken` if the new email is in use
       here). Roles never cross. 300 calls/h → `busy`. Mock `tests/lib/gas.js` `UrlFetchApp` → `g.fetch`. Tests: unit/exam-sso.js, e2e/sso-login.js.
+- [x] Edit an examinee (owner 2026-12-18, needs the Code.gs redeploy, no `setup()`): action `editCandidate {id, name, email, org, certName?}`
+      (`need_` like showCode; Log `editCandidate`). New email, no password: codeHash/codeLast4/sentAt cleared (old code stops; page offers
+      `sendCodes`); with a password: Accounts, _passwords, Staff, the person's other Candidates rows and Certificates move, old sessions end.
+      Refused `email_in_course`, `email_taken` (account / password / staff), `in_exam` (email only). `certName` renames live certificates
+      (same code). staff.js people tab `[data-act=edit]` → `#edit-form` (`#edit-name/-email/-org/-cert/-save`), strings `staff.edit.*`.
+      Tests: unit/exam-candidate-edit.js, e2e/staff "edit an examinee".
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

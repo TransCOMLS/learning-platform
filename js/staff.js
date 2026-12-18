@@ -1561,6 +1561,7 @@
         var gs = (p.grants || []).filter(function (g) { return g.examId === ex.id; });
         cells.push(gs.length ? h("ul", { class: "staff-grants" }, gs.map(function (g) { return h("li", { text: grantText(g) }); })) : "—");
         var acts = h("div", { class: "staff-row-end" }, [
+          btn(t("staff.edit.btn"), { "data-act": "edit", "aria-label": t("staff.edit.one", { name: p.name }) }, "btn-outline btn-sm"),
           btn(t("staff.grant.btn"), { "data-act": "grant", "aria-label": t("staff.grant.for", { name: p.name }) }, "btn-outline btn-sm"),
           btn(t("staff.cand.show"), { "data-act": "show", "aria-label": t("staff.cand.showOne", { name: p.name }) }, "btn-outline btn-sm")
         ]);
@@ -1574,6 +1575,7 @@
         acts.addEventListener("click", function (ev) {
           var b = ev.target.closest("button");
           if (!b) return;
+          if (b.getAttribute("data-act") === "edit") return openEdit(p);
           if (b.getAttribute("data-act") === "grant") return openGrant(p);
           if (b.getAttribute("data-act") === "merge") return openMerge(p);
           if (b.getAttribute("data-act") === "show") return showCode(p, b);
@@ -1696,6 +1698,56 @@
         field(t("staff.cand.mergeInto"), into), mmsg, h("div", { class: "staff-row-end" }, [save, cancel])].forEach(function (x) { mergeBox.appendChild(x); });
       into.focus();
       mergeBox.scrollIntoView({ block: "nearest" });
+    }
+
+
+    /* fix a typo in an examinee's name / email / organisation (owner 2026-12-18). A new email before the person has an
+       account stops the old code (offer to send a new one); with an account the sign-in moves to the new email. */
+    var editBox = h("section", { id: "edit-form", class: "card staff-form", hidden: true, "aria-live": "polite" });
+    function openEdit(p) {
+      clear(editBox);
+      editBox.hidden = false;
+      var nameI = input({ id: "edit-name", value: p.name, autocomplete: "off" });
+      var emailI = input({ id: "edit-email", type: "email", value: p.email, autocomplete: "off", spellcheck: "false" });
+      var orgI = input({ id: "edit-org", value: p.org || "", autocomplete: "off" });
+      var certF = check("edit-cert", t("staff.edit.cert"), false), certI = certF.querySelector("input");
+      var emsg = slot();
+      var save = btn(t("staff.edit.save"), { id: "edit-save" });
+      var cancel = btn(t("staff.cancel"), { id: "edit-cancel" }, "btn-outline");
+      cancel.addEventListener("click", function () { editBox.hidden = true; });
+      save.addEventListener("click", function () {
+        clear(emsg);
+        var email = emailI.value.trim().toLowerCase(), changed = email !== String(p.email).toLowerCase();
+        var go = function () {
+          busy(save, true);
+          Api.call("editCandidate", { id: p.id, name: nameI.value, email: email, org: orgI.value, certName: certI.checked }).then(fresh(function (r) {
+            busy(save, false);
+            editBox.hidden = true;
+            App.toast(r.certs ? t("staff.edit.savedCerts", { n: r.certs }) : t("staff.edit.saved"));
+            load();
+            if (!r.newCode) return;
+            App.confirm({ title: t("staff.edit.sendTitle"), text: t("staff.edit.sendText", { email: email }), ok: t("staff.edit.sendOk") }).then(function (ok) {
+              if (!ok) return;
+              Api.call("sendCodes", { courseId: courseId, ids: [p.id] }).then(fresh(function (x) {
+                App.toast(x.sent ? t("staff.cand.sentN", { n: x.sent }) : t("staff.edit.sendFailed")); load();
+              }), function (e) { fail(msg, e); });
+            });
+          }), function (e) {
+            busy(save, false);
+            var k = e && e.code ? "staff.edit.err." + e.code : "";
+            if (k && has(k)) { clear(emsg); emsg.appendChild(h("div", { class: "staff-error notice notice-warn", role: "alert" }, [h("p", { text: t(k) })])); }
+            else fail(emsg, e);
+          });
+        };
+        if (!changed) return go();
+        App.confirm({ title: t("staff.edit.emailTitle"), text: t(p.account ? "staff.edit.emailMove" : "staff.edit.emailCode", { from: p.email, to: email }), ok: t("staff.edit.save") })
+          .then(function (ok) { if (ok) go(); });
+      });
+      [h("h3", { text: t("staff.edit.one", { name: p.name }) }), h("p", { class: "hint", text: t("staff.edit.hint") }),
+        field(t("staff.cand.name"), nameI), field(t("staff.email"), emailI, t(p.account ? "staff.edit.emailHintAcct" : "staff.edit.emailHint")),
+        field(t("staff.edit.org"), orgI), certF, emsg, h("div", { class: "staff-row-end" }, [save, cancel])].forEach(function (x) { editBox.appendChild(x); });
+      nameI.focus();
+      editBox.scrollIntoView({ block: "nearest" });
     }
 
     /* grant: retake or extra time for this exam, with a reason */
@@ -1852,6 +1904,7 @@
     ]));
     box.appendChild(grantBox);
     box.appendChild(mergeBox);
+    box.appendChild(editBox);
     box.appendChild(h("section", { class: "card staff-form", id: "cand-add-card" }, [
       h("h3", { text: t("staff.cand.addTitle") }),
       field(t("staff.cand.file"), file, t("staff.cand.fileHint")),

@@ -580,6 +580,50 @@ check("show code on screen: a mail that never arrived → staff read a new code 
   await t.ctx.close();
 });
 
+check("edit an examinee: name fixed, wrong email changed → old code stops, new code sent to the right email", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดีย์", email: "wrong@example.com", org: "ชมรม" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมหญิง", email: "b@example.com" }] }, t.admin);
+  } });
+  const old = codeFor(t, "wrong@example.com");
+  await peopleTab(t, e.exam.id);
+  t.page.removeAllListeners("dialog");
+  await t.page.click(`[data-cand="${ids[0]}"] [data-act=edit]`);
+  await t.page.waitForSelector("#edit-name");
+  eq(await t.page.inputValue("#edit-email"), "wrong@example.com");
+  await t.page.fill("#edit-name", "สมชาย ใจดี");
+  await t.page.fill("#edit-email", "right@example.com");
+  await t.page.fill("#edit-org", "ชมรมว่ายน้ำ");
+  await t.page.click("#edit-save");
+  await t.page.waitForSelector("#confirm-dialog[open]");
+  assert(/โค้ดเดิมจะใช้ไม่ได้/.test(await t.page.textContent("#confirm-text")));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForFunction(() => /ส่งโค้ดเข้าสอบใหม่/.test((document.querySelector("#confirm-dialog[open] #confirm-text") || {}).textContent || ""));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForFunction(() => document.querySelector("#cand-list").textContent.includes("right@example.com"));
+  assert((await t.page.textContent("#cand-list")).includes("สมชาย ใจดี"));
+  const fresh = codeFor(t, "right@example.com");
+  assert(fresh && fresh !== old, "a new code to the right email");
+  // the same email as someone else on the list is refused with a hint to merge
+  await t.page.click(`[data-cand="${ids[0]}"] [data-act=edit]`);
+  await t.page.fill("#edit-email", "b@example.com");
+  await t.page.click("#edit-save");
+  await t.page.waitForFunction(() => /b@example\.com/.test((document.querySelector("#confirm-dialog[open]:not(.is-closing) #confirm-text") || {}).textContent || ""));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForSelector("#edit-form .staff-error");
+  assert(/รวมกับรายชื่อ/.test(await t.page.textContent("#edit-form .staff-error")));
+  const p = await examinee(t, old);
+  await p.waitForSelector(".exam-error:not([hidden])");
+  const p2 = await examinee(t, fresh);
+  await p2.waitForFunction(() => window.Exam._state().view === "list");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("grant extra time shows on the examinee timer after reload", async () => {
   let c, e, ids;
   const t = await newPage({ as: OWNER, seed: t => {

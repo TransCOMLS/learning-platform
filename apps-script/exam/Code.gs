@@ -2090,6 +2090,60 @@ ACTIONS.showCode = { staff: true, fn: function (p, ctx) {
   return { code: prettyCode_(code) };
 } };
 
+/** Staff fix an examinee's typo (owner 2026-12-18): name, email, organisation. Same people as showCode.
+    Email, no password yet: the old code stops at once (hash and sentAt cleared → "no code yet"), `newCode` true.
+    Email with a password: the account moves (Accounts, _passwords, Staff, every course row, certificates) and the old email's sessions end.
+    Refused: the new email already in this course or already has an account (use merge), `in_exam` for an email change mid-exam.
+    certName: also put the new name on this person's live certificates (same code; verify shows the new name). */
+ACTIONS.editCandidate = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  var name = str_(p.name, 120).trim().replace(/\s+/g, ' '), org = str_(p.org, 150).trim().replace(/\s+/g, ' ');
+  var email = normEmail_(p.email), from = normEmail_(r.email);
+  if (!name) fail_('bad_name');
+  if (!isEmail_(email)) fail_('bad_email');
+  var res = locked_(function () {
+    var C = table_('Candidates'), out = { emailChanged: false, moved: false, newCode: false, certs: 0 };
+    if (email !== from) {
+      if (inExam_(r.id)) fail_('in_exam');
+      if (C.find(function (x) { return x.courseId === r.courseId && x.id !== r.id && normEmail_(x.email) === email; })) fail_('email_in_course');
+      if (table_('Accounts').get(email) || table_('_passwords').get(email) || staffOf_(email)) fail_('email_taken');
+      out.emailChanged = true;
+      if (hasPw_(from)) {
+        out.moved = true;
+        var A = table_('Accounts'), ar = A.get(from);
+        if (ar) A.update(ar, { email: email });
+        var P = table_('_passwords'), pr = P.get(from);
+        if (pr) P.update(pr, { email: email });
+        var St = table_('Staff'), sr = St.get(from);
+        if (sr) { St.update(sr, { email: email }); forgetRole_(from); forgetRole_(email); }
+        var S = table_('_sessions');
+        S.rows().forEach(function (x) { if (normEmail_(x.email) === from) endSession_(S, x.tokenHash); });
+        C.rows().forEach(function (x) { if (x.id !== r.id && normEmail_(x.email) === from) C.update(x.id, { email: email }); });
+        var K = table_('Certificates');
+        K.rows().forEach(function (x) { if (normEmail_(x.email) === from) K.update(x, { email: email }); });
+      } else {
+        C.update(r.id, { codeHash: '', codeLast4: '', sentAt: '' }); // the mailed code stops; "no code yet" until staff send or show one
+        out.newCode = true;
+        var K2 = table_('Certificates');
+        K2.rows().forEach(function (x) { if (x.candidateId === r.id) K2.update(x, { email: email }); });
+      }
+    }
+    C.update(r.id, { name: name, email: email, org: org });
+    if (p.certName && name !== str_(r.name)) {
+      var K3 = table_('Certificates');
+      K3.rows().forEach(function (x) { if (x.candidateId === r.id && x.state === 'valid' && !bool_(x.nameRemoved)) { K3.update(x, { name: name }); out.certs++; } });
+    }
+    return out;
+  });
+  log_(ctx.email, 'editCandidate', r.id, { course: r.courseId, name: name !== str_(r.name), org: org !== str_(r.org),
+    email: res.emailChanged ? from + ' → ' + email : '', moved: res.moved, certs: res.certs });
+  var o = candidateObj_(candidateRow_(r.id));
+  o.account = hasPw_(email);
+  res.candidate = o;
+  return res;
+} };
+
 ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
   var r = candidateRow_(p.id);
   need_(ctx, r.courseId);
