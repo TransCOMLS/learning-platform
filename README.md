@@ -94,6 +94,9 @@
 ระบบสอบก่อน–หลังอบรม (ผู้เข้าสอบใช้โค้ดจากอีเมล เจ้าหน้าที่จัดการที่ `/#staff`) ใช้ Google Sheet + Apps Script ของร้าน
 วิธีติดตั้ง และแผ่นสรุปสำหรับวันสอบ อยู่ที่ [`apps-script/exam/README.md`](apps-script/exam/README.md)
 
+กำลังเตรียมย้ายระบบสอบขึ้น Railway (ฐานข้อมูล PostgreSQL ใช้ Code.gs เดิม หน้าเว็บไม่เปลี่ยน) ระหว่างนี้ระบบจริงยังทำงานบน Apps Script
+ขั้นตอนตั้งค่า ย้ายข้อมูล และย้อนกลับ อยู่ที่ [`server/README-RAILWAY-TH.md`](server/README-RAILWAY-TH.md)
+
 ---
 
 ## 3. อัปเดตเว็บ (เมื่อแก้หน้าตาหรือโปรแกรม)

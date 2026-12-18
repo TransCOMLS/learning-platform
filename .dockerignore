@@ -1,0 +1,5 @@
+# Only for the exam API image (server/Dockerfile): send server/ and the exam Code.gs, nothing else of the site.
+*
+!server
+!apps-script/exam/Code.gs
+server/node_modules

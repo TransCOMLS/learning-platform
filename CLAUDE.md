@@ -296,6 +296,23 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   course manager, proctor, admin, FAQ + exam-day sheet) → `docs/manual/exam-manual.pdf`. Pictures `docs/manual/img/*.png` are real screens
   with red numbered markers, made by `node tools/manual-shots.js [scene…]` (mock backend, fictional people); PDF by `node tools/make-manual.js`. English edition (owner 2026-12-09): `docs/manual/exam-manual-en.html` (Sarabun, smaller size) → `exam-manual-en.pdf`, pictures `docs/manual/img-en/` from `node tools/manual-shots.js --en` (English UI, English made-up names), PDF `node tools/make-manual.js --en`. Linked from the การสอบ menu (PC drop-down and ☰ more menu, string `nav.manual`, opens the PDF in a new tab; `data-t-href="nav.manualHref"` (app.js `applyStrings`) points the link at the edition of the page language).
   When the exam screens change, re-run both and keep the step numbers in the HTML in step with the markers.
+- Exam API on Railway (owner 2026-12-18; spec main site `docs/superpowers/specs/2026-12-18-railway-move-design.md` step 1, plan
+  `docs/superpowers/plans/2026-12-18-exam-backend-node.md`; **not live** — `examApi` still points at Apps Script until switch-over day):
+  `server/` runs `apps-script/exam/Code.gs` **unchanged** in a Node `vm` (`server/gas/runtime.js`, stand-ins for SpreadsheetApp, DriveApp,
+  CacheService, PropertiesService, LockService = a FIFO queue, MailApp, UrlFetchApp via `gas/fetch-sync.js`, Utilities, Session). Data =
+  a MemoryStore loaded from PostgreSQL at start (`store-pg.js` `openStore`; schema `exam`); every change goes on a journal and
+  `request.js` saves it in one transaction before answering (save fails → tables read back, `{ok:false,error:'server'}`). Mail →
+  `exam.outbox` → `mail.js` (Gmail API, retries). `schedule.js`: nightly export 02:00, `purgeDue` 03:00 Bangkok. `app.js`: POST `/` `/exec`,
+  GET `/health`, `/files/<id>` (Code.gs `fileUrl_` + `FILE_URL_BASE`), CORS `ALLOWED_ORIGINS`; refuses to start when data exists but
+  `SALT`/`CODE_PEPPER` are missing. Tools: `tools/import-sheet.js` (Sheet + Drive → empty DB; secrets refused), `tools/parity.js` (old vs
+  new answers), `tools/export-sheet.js` (nightly read-only copy without `_sessions`/`_passwords`; `--all` = original layout for rollback).
+  Code.gs Script Property `MAINTENANCE=1` stops changes during the move. Env: `DATABASE_URL`, `PGSSL`, `OWNER_EMAIL`, `ALLOWED_ORIGINS`,
+  `PUBLIC_URL`, `FILE_URL_BASE`, `MAX_BODY`, `EXAM_PROP_<NAME>` (secrets), `GOOGLE_CLIENT_ID/SECRET/REFRESH_TOKEN`, `GMAIL_FROM`,
+  `EXPORT_SHEET_ID`. Deploy: `server/Dockerfile` built from the repo root (`RAILWAY_DOCKERFILE_PATH`; no root directory — Code.gs sits
+  outside `server/`; root `.dockerignore` sends only `server/` + Code.gs; `railway.json` not used, Railway deprecated it). Owner guide
+  `server/README-RAILWAY-TH.md`. Tests: `tests/unit/exam-*` also run under `EXAM_PG=1` (every check round-trips through PostgreSQL,
+  `tests/lib/pg.js`), unit `exam-runtime`, `exam-pg`, `exam-http`, `exam-gmail`, `exam-fetch-sync`, `exam-schedule`, `exam-maintenance`,
+  `exam-import-sheet`, `exam-export-sheet`, `exam-deploy`; e2e `exam-server` (real server + Chromium + restart; `exam-backend.js` `attachServer`).
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be
