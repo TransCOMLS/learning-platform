@@ -293,11 +293,14 @@
   }
   function reduced() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
 
-  /* PC layout (owner 2026-12-17, roadmap item 12): ≥1024 a sticky contents list on the left (#lesson-toc: one link per part,
-     the part on screen highlighted, ✓ on parts already passed — every part once the lesson is finished); ≥1440 the goals and
-     the lesson's word sets move to a sticky column on the right (#lesson-aside). Below 1024 nothing changes. */
+  /* One part at a time (owner 2026-12-17: one long page tires learners): a step header "ส่วนที่ 3 จาก 8 · name" with a bar,
+     the part, then ‹ back / next › (last part: finish + next lesson). Not locked. The part opened last is kept per lesson in
+     Store "lessonPart" {id: {at, max}}; a finished lesson opens at part 1. PC ≥1024 also has the contents list (#lesson-toc,
+     ✓ = parts before the furthest reached, all once done); below 1024 the step header button opens #step-list.
+     ≥1440 the goals and word sets sit in the right column (#lesson-aside); below that they show with part 1 only. */
   var ASIDE_MQ = "(min-width: 1440px)";
   var tocWatch = null;
+  var curView = null;
   function tocLabel(s) {
     if (s.title) return s.title;
     return t(s.kind === "intro" ? "lessons.tocIntro" : s.kind === "practice" ? "lessons.practice" : s.kind === "task" ? "lessons.task" : "lessons.tocPart");
@@ -321,6 +324,23 @@
     mainCol.appendChild(goals);
     var vc = (l.vocab || []).length ? vocabCard(l) : null;
     if (vc) mainCol.appendChild(vc);
+
+    /* step header: where am I + a list of every part (phones/tablets) */
+    var stepOf = h("span", { class: "step-of" });
+    var stepName = h("span", { class: "step-name" });
+    var stepFill = h("span", { class: "step-bar-fill" });
+    var stepList = h("ol", { class: "step-list", id: "step-list", hidden: true });
+    var stepBtn = h("button", { type: "button", class: "chip-btn step-btn", id: "lesson-step-btn", "aria-expanded": "false",
+      "aria-controls": "step-list", text: t("lessons.allParts") + " ▾", onclick: function () { setList(stepList.hidden); } });
+    var stepHead = h("div", { class: "card lesson-step", id: "lesson-step", tabindex: "-1" }, [
+      h("div", { class: "step-row" }, [h("p", { class: "step-text" }, [stepOf, " · ", stepName]), stepBtn]),
+      h("div", { class: "step-bar", role: "presentation" }, [stepFill]), stepList]);
+    mainCol.appendChild(stepHead);
+    function setList(open) {
+      stepList.hidden = !open;
+      stepBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
     var parts = [];
     var kids = App.interests.kids();
     l.sections.forEach(function (s, i) {
@@ -330,67 +350,110 @@
       if (!node.id) node.id = "lsec-" + i;
       node.classList.add("lesson-part");
       mainCol.appendChild(node);
-      parts.push({ node: node, link: h("a", { class: "toc-link", href: "#" + node.id, "data-part": node.id }, [
-        h("span", { class: "toc-n", "aria-hidden": "true", text: String(parts.length + 1) }),
-        h("span", { class: "toc-name", text: tocLabel(s) })]) });
+      var k = parts.length;
+      parts.push({ node: node, name: tocLabel(s),
+        link: h("a", { class: "toc-link", href: "#" + node.id, "data-part": node.id }, [
+          h("span", { class: "toc-n", "aria-hidden": "true", text: String(k + 1) }),
+          h("span", { class: "toc-name", text: tocLabel(s) })]),
+        pick: h("button", { type: "button", class: "step-pick", "data-i": String(k) }, [
+          h("span", { class: "toc-n", "aria-hidden": "true", text: String(k + 1) }),
+          h("span", { class: "toc-name", text: tocLabel(s) })]) });
     });
-    parts.forEach(function (pt) {
-      pt.link.addEventListener("click", function (e) {
-        e.preventDefault();
-        pt.node.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
-      });
+    parts.forEach(function (pt, i) {
+      pt.link.addEventListener("click", function (e) { e.preventDefault(); go(i, true); });
+      pt.pick.addEventListener("click", function () { setList(false); go(i, true); });
       tocList.appendChild(h("li", {}, [pt.link]));
+      stepList.appendChild(h("li", {}, [pt.pick]));
     });
+
+    var prevBtn = h("button", { type: "button", class: "btn btn-outline", id: "part-prev", text: "‹ " + t("lessons.prevPart"),
+      onclick: function () { go(cur - 1, true); } });
+    var nextBtn = h("button", { type: "button", class: "btn btn-primary", id: "part-next", text: t("lessons.nextPart") + " ›",
+      onclick: function () { go(cur + 1, true); } });
+    var finishBtn = h("a", { class: "btn btn-primary", id: "part-finish", href: "#lessons", text: t("lessons.finishLesson") });
+    mainCol.appendChild(h("nav", { class: "lesson-nav", "aria-label": t("lessons.stepNav") }, [prevBtn, nextBtn, finishBtn]));
     var next = nextAfter(l);
-    if (next) mainCol.appendChild(h("a", { class: "btn btn-outline btn-block next-lesson", href: "#lessons/" + next.id, text: t("lessons.toNext") + ": " + next.title }));
+    var nextLink = next ? h("a", { class: "btn btn-outline btn-block next-lesson", href: "#lessons/" + next.id, text: t("lessons.toNext") + ": " + next.title }) : null;
+    if (nextLink) mainCol.appendChild(nextLink);
     el.appendChild(h("div", { class: "lesson-layout" }, [toc, mainCol, aside]));
 
+    function isWide() { try { return matchMedia(ASIDE_MQ).matches; } catch (e) { return false; } }
     /* goals + word sets: in the right column on wide screens, back in the lesson column otherwise (moved, never copied) */
     function place() {
-      var wide = false; try { wide = matchMedia(ASIDE_MQ).matches; } catch (e) { /* old browser: keep them in the lesson */ }
-      var cur = vc && vc.parentNode ? vc : null;
-      if (wide) { aside.appendChild(goals); if (cur) aside.appendChild(cur); }
+      var cardNow = vc && vc.parentNode ? vc : null;
+      if (isWide()) { aside.appendChild(goals); if (cardNow) aside.appendChild(cardNow); }
       else { var after = mainCol.querySelector(".lesson-meta"); after.parentNode.insertBefore(goals, after.nextSibling);
-        if (cur) goals.parentNode.insertBefore(cur, goals.nextSibling); }
+        if (cardNow) goals.parentNode.insertBefore(cardNow, goals.nextSibling); }
       aside.hidden = !aside.firstChild;
+      showIntro();
     }
-    place();
-    /* the part on screen: the last part whose top has passed a third of the window */
-    var reached = -1;
+    function showIntro() {
+      var show = cur === 0 || isWide();
+      goals.hidden = !show;
+      if (vc) vc.hidden = !show;
+    }
+
+    var saved = (Store.get("lessonPart", {}) || {})[l.id] || {};
+    var cur = -1;
+    var reached = Math.max(0, Math.min(parts.length - 1, saved.max || 0));
+    function go(i, moved) {
+      i = Math.max(0, Math.min(parts.length - 1, i));
+      if (i !== cur) stopPlaying();
+      cur = i;
+      if (i > reached) reached = i;
+      parts.forEach(function (pt, k) { pt.node.hidden = k !== i; });
+      var last = i === parts.length - 1;
+      prevBtn.hidden = i === 0;
+      nextBtn.hidden = last;
+      finishBtn.hidden = !last;
+      if (nextLink) nextLink.hidden = !last;
+      stepOf.textContent = t("lessons.stepOf", { a: i + 1, b: parts.length });
+      stepName.textContent = parts[i] ? parts[i].name : "";
+      stepFill.style.width = Math.round((i + 1) / Math.max(1, parts.length) * 100) + "%";
+      showIntro();
+      mark();
+      Store.update("lessonPart", function (m) { m[l.id] = { at: i, max: reached }; return m; }, {});
+      if (moved) {
+        if (i === 0) window.scrollTo(0, 0);
+        else stepHead.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+        try { stepHead.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
+      }
+    }
     function mark() {
-      if (!toc.isConnected) return stopToc();
-      var line = window.innerHeight / 3, cur = 0;
-      parts.forEach(function (pt, i) { if (pt.node.getBoundingClientRect().top <= line) cur = i; });
-      if (cur > reached) reached = cur;
       var st = progress()[l.id];
       var all = !!(st && st.done);
       var seen = 0;
       parts.forEach(function (pt, i) {
         var ok = all || i < reached;
         if (ok) seen++;
-        pt.link.classList.toggle("is-seen", ok);
-        pt.link.querySelector(".toc-n").textContent = ok ? "✓" : String(i + 1);
-        if (i === cur) pt.link.setAttribute("aria-current", "location"); else pt.link.removeAttribute("aria-current");
+        [pt.link, pt.pick].forEach(function (a) {
+          a.classList.toggle("is-seen", ok);
+          a.querySelector(".toc-n").textContent = ok ? "✓" : String(i + 1);
+          if (i === cur) a.setAttribute("aria-current", a === pt.link ? "location" : "step"); else a.removeAttribute("aria-current");
+        });
       });
       tocBar.style.width = (parts.length ? Math.round(seen / parts.length * 100) : 0) + "%";
       tocCount.textContent = t(all ? "lessons.tocAll" : "lessons.tocSeen", { a: seen, b: parts.length });
     }
+
     stopToc();
-    var raf = 0;
-    function onScroll() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; mark(); }); }
     var mq = null; try { mq = matchMedia(ASIDE_MQ); } catch (e) { /* none */ }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     if (mq && mq.addEventListener) mq.addEventListener("change", place);
+    function onKey(e) { if (e.key === "Escape" && !stepList.hidden) { setList(false); stepBtn.focus(); } }
+    document.addEventListener("keydown", onKey);
     tocWatch = function () {
-      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
       if (mq && mq.removeEventListener) mq.removeEventListener("change", place);
+      document.removeEventListener("keydown", onKey);
+      curView = null;
     };
-    mark();
+    curView = { go: go, mark: mark, cur: function () { return cur; } };
+    var st0 = progress()[l.id];
+    go(st0 && st0.done ? 0 : (saved.at || 0), false);
+    place();
   }
   function stopToc() { if (tocWatch) { tocWatch(); tocWatch = null; } }
   /* called after practice finishes so the contents list ticks every part */
-  function refreshToc() { window.dispatchEvent(new Event("scroll")); }
+  function refreshToc() { if (curView) curView.mark(); }
   /* the lesson's vocabulary sets (lesson field "vocab": [set ids]) — learners can switch between the lesson and its words.
      Filled once Vocab has loaded; sets the learner cannot see (drafts) are left out, an empty card is removed. */
   function linkedSets(l) {
@@ -639,7 +702,8 @@
       } })
     ]));
     if ((lesson.vocab || []).length) box.appendChild(h("p", { class: "sum-vocab" }, [h("a", { class: "text-link", href: "#lesson-vocab",
-      onclick: function (e) { e.preventDefault(); var c = document.getElementById("lesson-vocab"); if (c) c.scrollIntoView({ block: "start" }); },
+      onclick: function (e) { e.preventDefault(); var c = document.getElementById("lesson-vocab"); if (!c) return;
+        if (c.hidden && curView) curView.go(0, false); c.scrollIntoView({ block: "start" }); },
       text: t("lessons.vocabAfter") })]));
     box.appendChild(h("p", { class: "sum-h", text: t("quiz.sumHint") }));
     box.appendChild(h("ol", { class: "sum-list" }, run.items.map(function (it, i) {

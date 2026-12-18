@@ -44,6 +44,12 @@ async function layoutOk(page, label) {
     .map(el => el.textContent.trim().slice(0, 24)));
   eq(small, [], label + ": small tap targets");
 }
+/* the lesson shows one part at a time: press "next" until the part is on screen */
+async function toPart(page, sel) {
+  for (let i = 0; i < 14 && !(await page.isVisible(sel)); i++) await page.click("#part-next");
+  assert(await page.isVisible(sel), sel + " reached with next");
+}
+async function startPractice(page) { await toPart(page, "#practice-start"); await startPractice(page); }
 /* answers the current exercise; right = false gives a wrong answer */
 function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 async function answer(page, right, opts = {}) {
@@ -130,7 +136,7 @@ check("children (interest kids): no AI part, work lessons not suggested first; o
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-05");
   assert(await page.isVisible('.lesson-card[href="#lessons/s-04"]'), "work lessons stay in the list");
   await open(page, "lessons/a1-04");
-  await page.waitForSelector(".dialogue");
+  await page.waitForSelector(".dialogue", { state: "attached" });
   eq(await page.locator(".ai-card").count(), 0);
   eq(page.errors, []);
   await ctx.close();
@@ -139,7 +145,7 @@ check("children (interest kids): no AI part, work lessons not suggested first; o
   await open(page, "lessons");
   eq(await page.getAttribute("#lessons-root .today-card a.btn-primary", "href"), "#lessons/s-04");
   await open(page, "lessons/a1-04");
-  await page.waitForSelector(".ai-card");
+  await page.waitForSelector(".ai-card", { state: "attached" });
   await ctx.close();
   /* children's lesson s-09 (kids only): adults go on to s-10, children get s-09 */
   const upTo8 = done(["s-01", "s-02", "s-03", "s-04", "s-05", "s-06", "s-07", "s-08"]);
@@ -161,10 +167,13 @@ check("lesson page shows goals, phrases with voice, Thai-way vs English, pronunc
   eq(await page.locator(".compare").count(), 3);
   assert(await page.locator(".cmp-wrong .cmp-text").first().evaluate(e => getComputedStyle(e).textDecorationLine.includes("line-through")));
   assert(await page.locator(".dialogue .line").count() >= 6);
+  await toPart(page, ".phrase-list");
   await page.locator(".phrase .speak-btn").first().click();
   eq(await page.evaluate(() => window.__spoken[0]), "Welcome to the championships.");
+  await toPart(page, ".model summary");
   await page.click(".model summary");
   assert(await page.isVisible(".model-body"));
+  await toPart(page, ".ai-card");
   await page.click(".ai-card [data-copy]");
   await page.waitForSelector("#toast.show");
   eq(await page.textContent("#toast"), "คัดลอกแล้ว");
@@ -200,6 +209,7 @@ check("interactive parts: guess-the-Thai mode, spot the mistake, chat dialogue w
   await open(page, "lessons/a1-04");
   const L = require("../../content/lessons/a1-04.json");
   /* phrases: guess mode hides every Thai meaning; one button shows one */
+  await toPart(page, ".phrase-list");
   const first = page.locator(".phrase-list .phrase").first();
   assert(await first.locator(".phrase-th").isVisible());
   await page.click(".guess-toggle");
@@ -210,6 +220,7 @@ check("interactive parts: guess-the-Thai mode, spot the mistake, chat dialogue w
   eq(await first.locator(".reveal-btn").getAttribute("aria-expanded"), "true");
   assert(await page.locator(".phrase-list .phrase").nth(1).locator(".phrase-th").isHidden(), "others stay hidden");
   /* grammar: the right sentence waits until the learner taps */
+  await toPart(page, ".compare");
   const cmp = page.locator(".compare").first();
   assert(await cmp.locator(".cmp-answer").isHidden());
   await cmp.locator(".fix-btn").click();
@@ -219,6 +230,7 @@ check("interactive parts: guess-the-Thai mode, spot the mistake, chat dialogue w
   /* dialogue: chat bubbles on two sides */
   const d = L.sections.find(x => x.kind === "dialogue");
   const who = [...new Set(d.lines.map(l => l.who).filter(Boolean))];
+  await toPart(page, ".dialogue");
   eq(await page.locator(".dialogue .line.side-a").count(), d.lines.filter(l => l.who === who[0]).length);
   assert(await page.locator(".dialogue .line.side-b").count() > 0);
   /* play all reads every line in order */
@@ -239,6 +251,7 @@ check("interactive parts: guess-the-Thai mode, spot the mistake, chat dialogue w
   await page.click(`.role-btn[data-role="${who[1]}"]`);
   eq(await page.locator(".dialogue .line.is-mine").count(), 0);
   /* task: ticking every checklist item says the task is done */
+  await toPart(page, ".checklist");
   const boxes = page.locator(".checklist input");
   const nBox = await boxes.count();
   for (let i = 0; i < nBox; i++) await boxes.nth(i).check();
@@ -253,6 +266,7 @@ check("interactive parts: guess-the-Thai mode, spot the mistake, chat dialogue w
 check("no voices: the play-all button is hidden; role-play still works", async () => {
   const { ctx, page } = await newPage({ speech: false });
   await open(page, "lessons/a1-04");
+  await toPart(page, ".dialogue");
   assert(await page.isHidden(".play-all"));
   assert(await page.locator(".role-btn").first().isVisible());
   await ctx.close();
@@ -261,7 +275,7 @@ check("no voices: the play-all button is hidden; role-play still works", async (
 check("match: tap a word then its meaning; numbers show the pairs; tapping a pair takes it apart", async () => {
   const { ctx, page } = await newPage();
   await open(page, "lessons/a1-01");
-  await page.click("#practice-start");
+  await startPractice(page);
   for (;;) {
     const tp = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i].type; });
     if (tp === "match") break;
@@ -287,7 +301,7 @@ check("match: tap a word then its meaning; numbers show the pairs; tapping a pai
 check("streak badge after two right answers in a row; summary shows stars and the best streak", async () => {
   const { ctx, page } = await newPage();
   await open(page, "lessons/a1-01");
-  await page.click("#practice-start");
+  await startPractice(page);
   const n = await page.evaluate(() => Lessons._run().items.length);
   for (let i = 0; i < n; i++) {
     await answer(page, true);
@@ -307,7 +321,7 @@ check("streak badge after two right answers in a row; summary shows stars and th
 check("practice: all five types, explanations after each answer, summary with every explanation, lesson marked done", async () => {
   const { ctx, page } = await newPage();
   await open(page, "lessons/a1-01");
-  await page.click("#practice-start");
+  await startPractice(page);
   const n = await page.evaluate(() => Lessons._run().items.length);
   eq(n, 7);
   const types = await page.evaluate(() => Lessons._run().items.map(i => i.type));
@@ -349,7 +363,7 @@ check("practice: all five types, explanations after each answer, summary with ev
 check("order exercise: tokens move back when tapped again; check waits until all words are used", async () => {
   const { ctx, page } = await newPage();
   await open(page, "lessons/s-03");
-  await page.click("#practice-start");
+  await startPractice(page);
   for (let i = 0; i < 2; i++) { await answer(page, true); await page.click("#ex-next"); }
   const it = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i]; });
   eq(it.type, "order");
@@ -369,8 +383,8 @@ check("choice options are shuffled on screen (the answer is not always first)", 
   for (let k = 0; k < 8; k++) {
     await page.goto(srv.url + "?drafts=1#lessons/a1-04");
     await page.reload();
-    await page.waitForSelector("#practice-start");
-    await page.click("#practice-start");
+    await page.waitForSelector("#lesson-step");
+    await startPractice(page);
     firsts.add(await page.locator("#practice .option").first().textContent());
   }
   assert(firsts.size > 1, "first option changes between runs");
@@ -380,7 +394,7 @@ check("choice options are shuffled on screen (the answer is not always first)", 
 check("order exercise accepts the alternative word order in 'also' (s-03: Could you please speak more slowly?)", async () => {
   const { ctx, page } = await newPage();
   await open(page, "lessons/s-03");
-  await page.click("#practice-start");
+  await startPractice(page);
   for (let i = 0; i < 2; i++) { await answer(page, true); await page.click("#ex-next"); }
   const it = await page.evaluate(() => { const r = Lessons._run(); return r.items[r.i]; });
   eq(it.type, "order");
@@ -406,7 +420,7 @@ check("no voices: listening exercises are skipped and the learner is told", asyn
   const { ctx, page } = await newPage({ speech: false });
   await open(page, "lessons/a2-01");
   assert((await page.textContent("#practice")).includes("ข้ามข้อฟังเสียง 1 ข้อ"));
-  await page.click("#practice-start");
+  await startPractice(page);
   eq(await page.evaluate(() => Lessons._run().items.some(i => i.type === "listen")), false);
   eq(await page.locator(".speak-btn:visible").count(), 0);
   await ctx.close();
@@ -435,7 +449,7 @@ check("animated icons: a right answer's ✓ draws itself, a wrong one gets ✗; 
   for (const reduced of [false, true]) {
     const { ctx, page } = await newPage({ width: 390, reduced: reduced ? undefined : false });
     await open(page, "lessons/a1-04");
-    await page.click("#practice-start");
+    await startPractice(page);
     await answer(page, true);
     const ok = await page.evaluate(() => { const p = document.querySelector("#ex-feedback .mark-ic.is-ok path");
       return p && { len: p.getAttribute("pathLength"), anim: getComputedStyle(p).animationName }; });
@@ -449,6 +463,57 @@ check("animated icons: a right answer's ✓ draws itself, a wrong one gets ✗; 
     eq(page.errors, []);
     await ctx.close();
   }
+});
+
+check("one part at a time: next / back, part count, finish on the last part, resumes where the learner left", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await open(page, "lessons/a1-04");
+  const n = await page.locator(".lesson-part").count();
+  assert(n >= 6, "lesson has its parts");
+  const visible = () => page.evaluate(() => [...document.querySelectorAll(".lesson-part")].filter(p => !p.hidden).length);
+  eq(await visible(), 1, "only one part on screen");
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ 1 จาก " + n), "step header counts the parts");
+  assert(await page.isHidden("#part-prev"), "no back button on the first part");
+  assert(await page.isVisible(".lesson-main .goals"), "goals shown with the first part");
+  await page.click("#part-next");
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ 2 จาก " + n));
+  eq(await visible(), 1);
+  assert(await page.isHidden(".lesson-main .goals"), "goals only with the first part");
+  assert(await page.isVisible("#part-prev"));
+  await page.click("#part-prev");
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ 1 จาก " + n));
+  /* not locked: the learner can jump to the last part without the practice */
+  for (let i = 1; i < n; i++) await page.click("#part-next");
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ " + n + " จาก " + n));
+  assert(await page.isHidden("#part-next"), "no next on the last part");
+  eq((await page.textContent("#part-finish")).trim(), "จบบทเรียน");
+  assert(await page.isVisible(".next-lesson"), "next lesson offered at the end");
+  /* phone: the parts list opens from the step header */
+  await page.click("#lesson-step-btn");
+  eq(await page.getAttribute("#lesson-step-btn", "aria-expanded"), "true");
+  await page.locator("#step-list .step-pick").nth(2).click();
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ 3 จาก " + n));
+  assert(await page.isHidden("#step-list"), "list folds after a pick");
+  /* resumes at the saved part */
+  await open(page, "lessons/a1-04");
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ 3 จาก " + n), "opens where the learner left");
+  await page.click("#part-finish").catch(() => {});
+  await layoutOk(page, "steps");
+  eq(page.errors, []);
+  await ctx.close();
+});
+
+check("finish goes back to the list; a finished lesson opens at part 1", async () => {
+  const { ctx, page } = await newPage({ width: 390 });
+  await open(page, "lessons/s-03");
+  await toPart(page, "#part-finish");
+  await page.click("#part-finish");
+  await page.waitForFunction(() => location.hash === "#lessons");
+  await page.evaluate(() => Store.update("lessons", m => { m["s-03"] = { done: true, score: 5, n: 5, best: 5 }; return m; }, {}));
+  await open(page, "lessons/s-03");
+  assert((await page.textContent("#lesson-step")).includes("ส่วนที่ 1 จาก"), "finished lesson starts again from part 1");
+  eq(page.errors, []);
+  await ctx.close();
 });
 
 check("wide screens: contents list beside the lesson ticks the parts passed; goals and words move to the right at 1440px", async () => {
@@ -477,7 +542,7 @@ check("wide screens: contents list beside the lesson ticks the parts passed; goa
   await ctx.close();
 });
 
-check("phone: no contents list, lesson reads as before", async () => {
+check("phone: no side contents list; the step header lists the parts", async () => {
   const { ctx, page } = await newPage({ width: 390 });
   await open(page, "lessons/a1-04");
   assert(!(await page.isVisible("#lesson-toc")), "contents list hidden on phones");
@@ -496,7 +561,7 @@ for (const width of [390, 320, 768, 1366]) {
       await open(page, "lessons/a2-01");
       await layoutOk(page, `${width} ${scheme} lesson`);
       await page.screenshot({ path: path.join(SHOTS, `lessons-${width}-${scheme}-lesson.png`), fullPage: true });
-      await page.click("#practice-start");
+      await startPractice(page);
       for (let i = 0; i < 5; i++) {
         await answer(page, i % 2 === 0);
         await layoutOk(page, `${width} ${scheme} practice ${i}`);

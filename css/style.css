@@ -912,6 +912,27 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
 .lesson-toc, .vocab-stats, .set-words, .set-head-bar { display: none; }
 .lesson-aside:empty { display: none; }
 .lesson-part, #lesson-vocab { scroll-margin-top: 88px; }
+/* one part at a time (owner 2026-12-17): step header, back / next */
+.lesson-step { padding: 12px 14px; scroll-margin-top: 80px; outline: none; }
+.lesson-step:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.step-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.step-text { margin: 0; min-width: 0; font-weight: 700; color: var(--accent); }
+.step-of { white-space: nowrap; }
+.step-btn { min-height: var(--tap); }
+.step-bar { height: 8px; margin-top: 10px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; }
+.step-bar-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .3s; }
+.step-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
+.step-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); padding: 0 8px; border: 0;
+  border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.step-pick:hover { background: var(--accent-soft); }
+.step-pick .toc-n { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--border); font-size: .875rem; }
+.step-pick.is-seen .toc-n { background: var(--success); border-color: var(--success); color: var(--on-accent); }
+.step-pick[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.step-pick[aria-current] .toc-n { border-color: var(--accent); }
+.lesson-nav { display: flex; gap: 10px; margin: 18px 0 12px; }
+.lesson-nav .btn { flex: 1 1 0; min-width: 0; }
+.lesson-nav #part-prev[hidden] + .btn, .lesson-nav #part-prev[hidden] ~ .btn { flex-basis: 100%; }
+@media (prefers-reduced-motion: reduce) { .step-bar-fill { transition: none; } }
 @media (min-width: 1024px) {
   .panel[data-route="lessons"], .panel[data-route="vocab"] { max-width: none; }
   /* lesson list: suggested lesson as a banner, cards in a grid */
@@ -926,6 +947,9 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
   /* one lesson: contents on the left, the lesson in the middle */
   .lesson-layout { display: grid; grid-template-columns: 230px minmax(0, 760px); gap: 24px; justify-content: center; align-items: start; }
   .lesson-main { min-width: 0; }
+  .step-btn, .step-list { display: none !important; }
+  .lesson-nav .btn { flex: 0 1 220px; }
+  .lesson-nav #part-next, .lesson-nav #part-finish { margin-left: auto; }
   .lesson-toc { display: block; position: sticky; top: 88px; padding: 14px 10px; margin: 0; max-height: calc(100vh - 104px); overflow-y: auto; }
   .toc-head { margin: 0 8px 6px; font-weight: 700; }
   .toc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
