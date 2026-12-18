@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "20261218a"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
+  var VERSION = "20261218e"; /* keep equal to ?v= in index.html and VERSION in sw.js (tools/bump-version.js) */
   var STR = window.STR || {};
   var STR_EN = window.STR_EN || {};
   var CFG = window.APP_CONFIG || {};
@@ -278,7 +278,7 @@
     });
     return loading[src];
   }
-  var LAZY = { verify: ["js/exam-api.js", "js/verify.js"], login: ["js/exam-api.js", "js/login.js"], exam: ["js/exam-api.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/exam-import.js", "js/xlsx-read.js", "js/staff-results.js", "js/staff-certs.js", "js/staff.js"] };
+  var LAZY = { verify: ["js/exam-api.js", "js/verify.js"], login: ["js/exam-api.js", "js/login.js"], exam: ["js/exam-api.js", "js/charts.js", "js/exam.js"], staff: ["js/exam-api.js", "js/exam.js", "js/exam-import.js", "js/xlsx-read.js", "js/charts.js", "js/staff-results.js", "js/staff-certs.js", "js/staff.js"] };
   function loadPage(name) {
     var list = LAZY[name];
     list.reduce(function (p, src) { return p.then(function () { return loadScript(src); }); }, Promise.resolve())
@@ -310,7 +310,7 @@
     doc.title = titleKey ? t("title.page", { page: t(titleKey) }) : t("title.home");
     closeMenu(); closeGroups();
     current = r;
-    if (r.name !== "exam" && /[?&]code=/.test(location.search) && history.replaceState) {
+    if (r.name !== "exam" && !(r.name === "login" && r.param === "sso") && /[?&]code=/.test(location.search) && history.replaceState) {
       history.replaceState(null, "", location.pathname + location.hash); /* the exam code stays only while on #exam */
     }
     if (LAZY[r.name]) loadPage(r.name);

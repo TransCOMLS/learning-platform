@@ -18,7 +18,7 @@ const LAYOUT = {
   ErrorLog: ["at", "ref", "action", "message", "stack"],
   _sessions: ["tokenHash", "email", "expiresAt"],
   _passwords: ["email", "hash", "setAt"],
-  Accounts: ["email", "name", "org", "createdAt", "source", "approvedAt"],
+  Accounts: ["email", "name", "org", "createdAt", "source", "approvedAt", "mainSub"],
   Certificates: ["code", "courseId", "examId", "candidateId", "email", "name", "courseTh", "courseEn", "organiser", "startDate", "endDate",
     "examTh", "examEn", "parts", "issuedAt", "expiresAt", "state", "revokedAt", "reason", "nameRemoved"]
 };

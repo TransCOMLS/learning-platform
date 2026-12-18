@@ -27,7 +27,7 @@ var SHEETS = {
   ErrorLog: ['at', 'ref', 'action', 'message', 'stack'],
   _sessions: ['tokenHash', 'email', 'expiresAt'],
   _passwords: ['email', 'hash', 'setAt'],
-  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt'],
+  Accounts: ['email', 'name', 'org', 'createdAt', 'source', 'approvedAt', 'mainSub'],
   // Certificates of Achievement (owner 2026-12-17): a copy of what the certificate shows, never cleared by the course purge
   Certificates: ['code', 'courseId', 'examId', 'candidateId', 'email', 'name', 'courseTh', 'courseEn', 'organiser', 'startDate', 'endDate',
     'examTh', 'examEn', 'parts', 'issuedAt', 'expiresAt', 'state', 'revokedAt', 'reason', 'nameRemoved']
@@ -856,6 +856,54 @@ ACTIONS.setupAccount = { fn: function (p, ctx, req) {
 
 /** "My details": anyone signed in changes their own name and organisation (Accounts; the Staff label too, so the team
  *  lists show the same name). Password and email are not changed here. */
+/* ---------- sign in with the TransCOM account (shared accounts, owner 2026-12-18; contract docs/contracts/account-v1) ----------
+   The main site gives the browser a one-time code (?code=&state=); this server redeems it server-to-server with the secret
+   (Script Property SSO_SECRET_LEARN) at MAIN_API_URL and gets {sub, email, name}. The person is matched by Accounts.mainSub
+   first, then by email. Roles never come from the main site. Off until both properties are set (sso_off). */
+var SSO_CLIENT_ = 'learn';
+var SSO_MAX_HOUR_ = 300;
+ACTIONS.ssoLogin = { staff: false, fn: function (p) {
+  var props = PropertiesService.getScriptProperties();
+  var url = String(props.getProperty('MAIN_API_URL') || ''), secret = String(props.getProperty('SSO_SECRET_LEARN') || '');
+  if (!/^https:\/\//.test(url) || secret.length < 32) fail_('sso_off');
+  var code = String(p.code || '');
+  if (!/^[0-9a-f]{32}$/.test(code)) fail_('sso_code_invalid');
+  var hk = 'ssoN:' + Math.floor(now_() / 3600000), n = Number(CacheService.getScriptCache().get(hk) || 0);
+  if (n >= SSO_MAX_HOUR_) fail_('busy');
+  CacheService.getScriptCache().put(hk, String(n + 1), 3600);
+  var res;
+  try {
+    var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ action: 'ssoRedeem', v: 1, client: SSO_CLIENT_, secret: secret, code: code }) });
+    res = json_(r.getContentText(), null);
+  } catch (e) { fail_('sso_unreachable'); }
+  if (!res || !res.ok) fail_(res && res.error === 'busy' ? 'busy' : res && res.error === 'sso_bad_client' ? 'sso_off' : 'sso_code_invalid');
+  var u = res.v === 1 && res.user;
+  var sub = String(u && u.sub || ''), email = normEmail_(u && u.email), name = str_(u && u.name).slice(0, 120);
+  if (!/^[1-9][0-9]{6}$/.test(sub) || !isEmail_(email) || !(u.emailVerified === true)) fail_('sso_code_invalid');
+  var moved = locked_(function () {
+    var A = table_('Accounts'), bySub = null, from = '';
+    A.rows().forEach(function (r) { if (String(r.mainSub || '') === sub) bySub = r; });
+    if (bySub && normEmail_(bySub.email) !== email) {
+      from = normEmail_(bySub.email);
+      if (A.get(email) || staffOf_(email) || table_('_passwords').get(email)) fail_('sso_email_taken');
+      A.update(bySub, { email: email });
+      var P = table_('_passwords'), pr = P.get(from);
+      if (pr) P.update(pr, { email: email });
+      var St = table_('Staff'), sr = St.get(from);
+      if (sr) { St.update(sr, { email: email }); forgetRole_(from); forgetRole_(email); }
+      var S = table_('_sessions');
+      S.rows().forEach(function (r) { if (normEmail_(r.email) === from) endSession_(S, r.tokenHash); });
+    }
+    var row = A.get(email);
+    if (!row) A.insert({ email: email, name: name, org: '', createdAt: now_(), source: 'main', approvedAt: '', mainSub: sub });
+    else if (String(row.mainSub || '') !== sub) A.update(row, { mainSub: sub });
+    return from;
+  });
+  log_(email, 'ssoLogin', sub, moved ? 'email ' + moved + ' → ' + email : '');
+  return { token: newSession_(email), me: meOf_(email) };
+} };
+
 ACTIONS.updateProfile = { user: true, fn: function (p, ctx) {
   var email = normEmail_(ctx.email);
   var name = str_(p.name, 100).trim().replace(/\s+/g, ' '), org = str_(p.org, 150).trim().replace(/\s+/g, ' ');
@@ -2042,6 +2090,60 @@ ACTIONS.showCode = { staff: true, fn: function (p, ctx) {
   return { code: prettyCode_(code) };
 } };
 
+/** Staff fix an examinee's typo (owner 2026-12-18): name, email, organisation. Same people as showCode.
+    Email, no password yet: the old code stops at once (hash and sentAt cleared → "no code yet"), `newCode` true.
+    Email with a password: the account moves (Accounts, _passwords, Staff, every course row, certificates) and the old email's sessions end.
+    Refused: the new email already in this course or already has an account (use merge), `in_exam` for an email change mid-exam.
+    certName: also put the new name on this person's live certificates (same code; verify shows the new name). */
+ACTIONS.editCandidate = { staff: true, fn: function (p, ctx) {
+  var r = candidateRow_(p.id);
+  need_(ctx, r.courseId);
+  var name = str_(p.name, 120).trim().replace(/\s+/g, ' '), org = str_(p.org, 150).trim().replace(/\s+/g, ' ');
+  var email = normEmail_(p.email), from = normEmail_(r.email);
+  if (!name) fail_('bad_name');
+  if (!isEmail_(email)) fail_('bad_email');
+  var res = locked_(function () {
+    var C = table_('Candidates'), out = { emailChanged: false, moved: false, newCode: false, certs: 0 };
+    if (email !== from) {
+      if (inExam_(r.id)) fail_('in_exam');
+      if (C.find(function (x) { return x.courseId === r.courseId && x.id !== r.id && normEmail_(x.email) === email; })) fail_('email_in_course');
+      if (table_('Accounts').get(email) || table_('_passwords').get(email) || staffOf_(email)) fail_('email_taken');
+      out.emailChanged = true;
+      if (hasPw_(from)) {
+        out.moved = true;
+        var A = table_('Accounts'), ar = A.get(from);
+        if (ar) A.update(ar, { email: email });
+        var P = table_('_passwords'), pr = P.get(from);
+        if (pr) P.update(pr, { email: email });
+        var St = table_('Staff'), sr = St.get(from);
+        if (sr) { St.update(sr, { email: email }); forgetRole_(from); forgetRole_(email); }
+        var S = table_('_sessions');
+        S.rows().forEach(function (x) { if (normEmail_(x.email) === from) endSession_(S, x.tokenHash); });
+        C.rows().forEach(function (x) { if (x.id !== r.id && normEmail_(x.email) === from) C.update(x.id, { email: email }); });
+        var K = table_('Certificates');
+        K.rows().forEach(function (x) { if (normEmail_(x.email) === from) K.update(x, { email: email }); });
+      } else {
+        C.update(r.id, { codeHash: '', codeLast4: '', sentAt: '' }); // the mailed code stops; "no code yet" until staff send or show one
+        out.newCode = true;
+        var K2 = table_('Certificates');
+        K2.rows().forEach(function (x) { if (x.candidateId === r.id) K2.update(x, { email: email }); });
+      }
+    }
+    C.update(r.id, { name: name, email: email, org: org });
+    if (p.certName && name !== str_(r.name)) {
+      var K3 = table_('Certificates');
+      K3.rows().forEach(function (x) { if (x.candidateId === r.id && x.state === 'valid' && !bool_(x.nameRemoved)) { K3.update(x, { name: name }); out.certs++; } });
+    }
+    return out;
+  });
+  log_(ctx.email, 'editCandidate', r.id, { course: r.courseId, name: name !== str_(r.name), org: org !== str_(r.org),
+    email: res.emailChanged ? from + ' → ' + email : '', moved: res.moved, certs: res.certs });
+  var o = candidateObj_(candidateRow_(r.id));
+  o.account = hasPw_(email);
+  res.candidate = o;
+  return res;
+} };
+
 ACTIONS.removeCandidate = { staff: true, fn: function (p, ctx) {
   var r = candidateRow_(p.id);
   need_(ctx, r.courseId);
@@ -2695,6 +2797,54 @@ ACTIONS.submit = { fn: function (p, ctx, req) {
   } finally { lock.releaseLock(); }
 } };
 
+/** A person's own statistics for the printable result (owner 2026-12-18): percent per part, right answers per question type, and
+ *  where they stand in the group (mean, median, percentile over everyone's latest fully marked paper). The group numbers are left
+ *  out below COHORT_MIN_ people, so a small group never gives away someone else's score. */
+var COHORT_MIN_ = 5;
+function personStats_(e, qs, a) {
+  var sc = scoreAttempt_(qs, a), pct = function (x, m) { return m > 0 ? round1_(x * 100 / m) : null; };
+  var types = {};
+  qs.forEach(function (q) {
+    var got = sc.per[q.id];
+    if (got === undefined || !(Number(q.points) > 0)) return;
+    var t = types[q.type] || (types[q.type] = { type: q.type, right: 0, n: 0 });
+    t.n++; if (got >= Number(q.points) - 1e-9) t.right++;
+  });
+  var secs = table_('Sections').rows().filter(function (s) { return s.examId === e.id; }).map(sectionObj_).sort(byOrder_);
+  var secOf = function (score, s) {
+    var sq = qs.filter(function (q) { return q.sectionId === s.id; });
+    var max = sq.reduce(function (x, q) { return x + (Number(q.points) || 0); }, 0);
+    return { total: sq.reduce(function (x, q) { return x + (score.per[q.id] || 0); }, 0), max: max };
+  };
+  // everyone's latest submitted paper with nothing waiting to be marked
+  var latest = {};
+  table_('Attempts').rows().forEach(function (x) {
+    if (x.examId === e.id && (!latest[x.candidateId] || Number(x.n) > Number(latest[x.candidateId].n))) latest[x.candidateId] = x;
+  });
+  var group = [];
+  Object.keys(latest).forEach(function (cid) {
+    var x = settle_(latest[cid]);
+    if (x.state !== 'submitted') return;
+    var s2 = x.id === a.id ? sc : scoreAttempt_(qs, x);
+    if (s2.pendingCount > 0 || !(s2.max > 0)) return;
+    group.push(s2);
+  });
+  var cohort = null, mine = pct(sc.total, sc.max);
+  if (group.length >= COHORT_MIN_ && sc.pendingCount === 0) {
+    var ps = group.map(function (g) { return g.total * 100 / g.max; });
+    var below = ps.filter(function (v) { return v < mine - 1e-9; }).length, same = ps.filter(function (v) { return Math.abs(v - mine) <= 1e-9; }).length;
+    cohort = { n: group.length, meanPct: round1_(ps.reduce(function (x, y) { return x + y; }, 0) / ps.length), medianPct: round1_(median_(ps)),
+      percentile: Math.round((below + (same - 1) / 2) * 100 / Math.max(1, group.length - 1)) };
+  }
+  return { percent: mine, cohort: cohort,
+    types: Object.keys(types).map(function (k) { return types[k]; }),
+    sections: secs.map(function (s) {
+      var m = secOf(sc, s), o = { id: s.id, titleTh: s.titleTh, titleEn: s.titleEn, total: m.total, max: m.max, pct: pct(m.total, m.max) };
+      if (cohort) o.meanPct = round1_(group.reduce(function (x, g) { var t = secOf(g, s); return x + (t.max > 0 ? t.total * 100 / t.max : 0); }, 0) / group.length);
+      return o;
+    }).filter(function (s) { return s.max > 0; }) };
+}
+
 ACTIONS.result = { fn: function (p, ctx, req) {
   var cand = candOf_(p, req), row = table_('Exams').get(String(p.examId || ''));
   if (!row || row.courseId !== cand.courseId) fail_('not_found');
@@ -2706,6 +2856,7 @@ ACTIONS.result = { fn: function (p, ctx, req) {
   if (!a || !(e.showScore || answers)) return { shown: false };
   var out = scoreView_(e, a);
   if (!e.showScore) out = { shown: true }; // answers only: the score stays hidden
+  else out.stats = personStats_(e, examQuestions_(e.id), a);
   if (answers) {
     var qs = examQuestions_(e.id), answers = json_(a.answers, {}) || {}, sc = scoreAttempt_(qs, a);
     out.review = qs.map(function (q, i) {

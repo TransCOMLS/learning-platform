@@ -140,6 +140,7 @@ function load(opts) {
       formatDate,
       sleep: () => {}
     },
+    UrlFetchApp: { fetch: (url, o) => { if (!g.fetch) throw new Error("no network in tests"); const r = g.fetch(url, o); return { getContentText: () => typeof r === "string" ? r : JSON.stringify(r), getResponseCode: () => 200 }; } },
     MailApp: { sendEmail: m => { mails.push(m); }, getRemainingDailyQuota: () => 1500 - mails.length },
     DriveApp: {
       Access: { ANYONE_WITH_LINK: "anyone" }, Permission: { VIEW: "view" },

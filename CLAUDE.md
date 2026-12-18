@@ -6,7 +6,7 @@ English at work and in daily life — CEFR **A1–B1**, not exam prep. Self-stud
 spaced repetition, situation lessons with instantly checked exercises, progress page. No login, no backend, no
 personal data: progress lives in the learner's browser, with backup/restore to a file.
 Owner: TransCOM (document translation shop; main site https://www.prathaitranslation.com, repo TransCOMLS/TransCOM-Landing-page —
-read-only reference for look and fonts, never edit it).
+reference for look and fonts; owner 2026-12-18: may be edited only for the site-merge work — shared accounts (token contract), shared look/menu, data-migration and Railway prep).
 Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabus: `docs/syllabus.md`.
 
 ## Tech stack (strict)
@@ -500,6 +500,30 @@ progress, backup/restore, blocked storage, offline, SW update. Add tests with ev
       Purge: accounts with a live cert stay; a course's template is trashed (and its certs' emails cleared) only once the course is past
       `deleteAfter` and no cert is live. Owner guide `apps-script/exam/README.md` 1.12. Tests: unit/exam-certs.js, e2e verify, certificate,
       dashboard, staff-certs.
+- [x] Shared accounts, LP side (owner 2026-12-18; spec in the main site `docs/superpowers/specs/2026-12-18-shared-accounts-design.md`, vectors
+      `docs/contracts/account-v1.vectors.json` copied unchanged). **Off by default** (owner: must not touch current users during the certificate round):
+      `js/config.js` `mainLogin: false` hides `#login-main`; server action `ssoLogin {code}` answers `sso_off` until Script Properties `MAIN_API_URL`
+      + `SSO_SECRET_LEARN` (≥ 32) are set. Flow: `#login-main` → main site `?sso=learn&state=<48 hex, Store ssoState, 10 min>&return=<mainLoginReturn>` →
+      back at `?code=&state=#login/sso` (app.js keeps `?code=` on that route only) → login.js `ssoBack` (state check, query removed) → `ssoLogin`
+      POSTs `{action:'ssoRedeem', v:1, client:'learn', secret, code}` with UrlFetchApp → match Accounts `mainSub` first, then email; new row source
+      `main`; email changed on the main site → Accounts / _passwords / Staff move, old sessions end (`sso_email_taken` if the new email is in use
+      here). Roles never cross. 300 calls/h → `busy`. Mock `tests/lib/gas.js` `UrlFetchApp` → `g.fetch`. Tests: unit/exam-sso.js, e2e/sso-login.js.
+- [x] Edit an examinee (owner 2026-12-18, needs the Code.gs redeploy, no `setup()`): action `editCandidate {id, name, email, org, certName?}`
+      (`need_` like showCode; Log `editCandidate`). New email, no password: codeHash/codeLast4/sentAt cleared (old code stops; page offers
+      `sendCodes`); with a password: Accounts, _passwords, Staff, the person's other Candidates rows and Certificates move, old sessions end.
+      Refused `email_in_course`, `email_taken` (account / password / staff), `in_exam` (email only). `certName` renames live certificates
+      (same code). staff.js people tab `[data-act=edit]` → `#edit-form` (`#edit-name/-email/-org/-cert/-save`), strings `staff.edit.*`.
+      Tests: unit/exam-candidate-edit.js, e2e/staff "edit an examinee".
+- [x] Charts + personal statistics (owner 2026-12-18, "ECharts as the base, but our own"; needs the Code.gs redeploy, no `setup()`): `js/charts.js`
+      (`window.Charts` {histogram, donut, compare, strip, person, median, percentile}; own SVG, ECharts-like look, token colours, fixed colours in print;
+      loaded with exam/staff routes). Report tab: `#report-hist` chart (mean / median / pass marks) + numbers in `details.chart-data` (`.hist-row`),
+      `#report-donut`, `#report-parts-chart`, `#report-strip`; items and people folded in `#report-items-fold` / `#report-people-fold` (`#report-items-hard`,
+      `#report-people-search`). Staff print = statistics only (`StaffResults.personData`, group from the report, needs 2+). Code.gs `personStats_` →
+      `result.stats` {percent, cohort (≥ `COHORT_MIN_` 5 fully marked papers, else null), types, sections}; exam.js `#exam-print` = stats + wrong answers only.
+      Look (owner 2026-12-18, "more graphic"): bars and the gauge use a navy→blue gradient (`grad()`, stops `.chart-g1/.chart-g2`), round
+      bar ends; `Charts.gauge` (score ring + pass tick) beside the tiles (`.pstats-hero`); printed sheets open with `Charts.sheetHead` (navy band,
+      gold line, `stats.sheetKind` + print date); report tiles and chart cards carry a gold top line. Print sheets follow the exam page language
+      (`.print-sheet[data-lang]`). Strings `stats.*`. Tests: unit/exam-person-stats.js, e2e staff "print view", exam "submit through the page".
 - [ ] Recorded voice (owner 2026-12-09, plan only): Kokoro (open source) audio files made ahead, device voice as fallback —
       `docs/superpowers/specs/2026-12-09-recorded-voice-plan.md`. Start with the licence check + a 10–20 item trial when the owner says so.
 - [ ] Later, only if many learners: sync code (random code, Apps Script + Sheet, merge by `_meta` times; privacy page update).

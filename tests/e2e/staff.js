@@ -580,6 +580,50 @@ check("show code on screen: a mail that never arrived → staff read a new code 
   await t.ctx.close();
 });
 
+check("edit an examinee: name fixed, wrong email changed → old code stops, new code sent to the right email", async () => {
+  let c, e, ids;
+  const t = await newPage({ as: OWNER, seed: t => {
+    c = course(t); e = exam(t, c.id, { open: true });
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมชาย ใจดีย์", email: "wrong@example.com", org: "ชมรม" }] }, t.admin);
+    ids = t.s.call("candidates", { courseId: c.id }, t.admin).data.map(x => x.id);
+    t.s.call("sendCodes", { courseId: c.id, ids }, t.admin);
+    t.s.call("addCandidates", { courseId: c.id, rows: [{ name: "สมหญิง", email: "b@example.com" }] }, t.admin);
+  } });
+  const old = codeFor(t, "wrong@example.com");
+  await peopleTab(t, e.exam.id);
+  t.page.removeAllListeners("dialog");
+  await t.page.click(`[data-cand="${ids[0]}"] [data-act=edit]`);
+  await t.page.waitForSelector("#edit-name");
+  eq(await t.page.inputValue("#edit-email"), "wrong@example.com");
+  await t.page.fill("#edit-name", "สมชาย ใจดี");
+  await t.page.fill("#edit-email", "right@example.com");
+  await t.page.fill("#edit-org", "ชมรมว่ายน้ำ");
+  await t.page.click("#edit-save");
+  await t.page.waitForSelector("#confirm-dialog[open]");
+  assert(/โค้ดเดิมจะใช้ไม่ได้/.test(await t.page.textContent("#confirm-text")));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForFunction(() => /ส่งโค้ดเข้าสอบใหม่/.test((document.querySelector("#confirm-dialog[open] #confirm-text") || {}).textContent || ""));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForFunction(() => document.querySelector("#cand-list").textContent.includes("right@example.com"));
+  assert((await t.page.textContent("#cand-list")).includes("สมชาย ใจดี"));
+  const fresh = codeFor(t, "right@example.com");
+  assert(fresh && fresh !== old, "a new code to the right email");
+  // the same email as someone else on the list is refused with a hint to merge
+  await t.page.click(`[data-cand="${ids[0]}"] [data-act=edit]`);
+  await t.page.fill("#edit-email", "b@example.com");
+  await t.page.click("#edit-save");
+  await t.page.waitForFunction(() => /b@example\.com/.test((document.querySelector("#confirm-dialog[open]:not(.is-closing) #confirm-text") || {}).textContent || ""));
+  await t.page.click("#confirm-ok");
+  await t.page.waitForSelector("#edit-form .staff-error");
+  assert(/รวมกับรายชื่อ/.test(await t.page.textContent("#edit-form .staff-error")));
+  const p = await examinee(t, old);
+  await p.waitForSelector(".exam-error:not([hidden])");
+  const p2 = await examinee(t, fresh);
+  await p2.waitForFunction(() => window.Exam._state().view === "list");
+  eq(t.page.errors, []);
+  await t.ctx.close();
+});
+
 check("grant extra time shows on the examinee timer after reload", async () => {
   let c, e, ids;
   const t = await newPage({ as: OWNER, seed: t => {
@@ -826,7 +870,7 @@ check("pass mark per part: set on the settings tab, shown on the report and in t
   eq(Object.values(stored.sections), [{ type: "count", value: 3 }, { type: "score", value: 2 }]);
   t.s.call("grade", { attemptId: att, qid: e.questions[5].id, points: 4 }, t.admin);
   await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
-  await t.page.waitForSelector("#report-people");
+  await t.page.waitForSelector("#report-people-fold");
   const sec = await t.page.textContent("#report-sections");
   assert(/ถูกอย่างน้อย 3 ข้อ/.test(sec) && /อย่างน้อย 2 คะแนน/.test(sec), "rules in the part table: " + sec);
   const res = await t.page.textContent("#report-people .report-result");
@@ -947,16 +991,23 @@ check("histogram bins exact", async () => {
   await t.ctx.close();
 });
 
-check("print view hides the app chrome and shows one person's answers", async () => {
+check("print view hides the app chrome and shows one person's statistics, not the questions", async () => {
   let c, e;
   const t = await newPage({ as: OWNER, seed: t => { c = course(t); e = exam(t, c.id, { open: true }); submitted(t, c, e, "สมหญิง ตั้งใจ", "b@example.com"); } });
   await t.page.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
   await t.page.goto(srv.url + "#staff/exam/" + e.exam.id + "/report");
-  await t.page.waitForSelector(".report-print");
+  await t.page.waitForSelector("#report-people-fold");
+  assert(!(await t.page.isVisible(".report-print")), "people list folded at first");
+  assert(await t.page.isVisible("#report-hist svg.chart-hist"), "histogram chart drawn");
+  await t.page.click("#report-people-fold > summary");
   await t.page.click(".report-print");
   await t.page.waitForFunction(() => window.__printed === 1);
   const sheet = await t.page.textContent("#print-sheet");
-  assert(/สมหญิง ตั้งใจ/.test(sheet) && /ให้คะแนนตามความยากและการแสดง/.test(sheet) && /สระมาตรฐานลึกเท่าไร/.test(sheet), "sheet content");
+  assert(/สมหญิง ตั้งใจ/.test(sheet) && /คะแนนรวม/.test(sheet) && /ร้อยละตามส่วน/.test(sheet) && /ตอบถูกตามประเภทข้อ/.test(sheet), "sheet stats");
+  assert(!/สระมาตรฐานลึกเท่าไร/.test(sheet), "no question list");
+  assert(await t.page.locator("#print-sheet svg.chart-compare").count() >= 1, "compare chart in the sheet");
+  assert(await t.page.locator("#print-sheet .print-head svg, #print-sheet svg.chart-gauge").count() >= 1, "score gauge in the sheet");
+  assert(/ผลการสอบรายบุคคล/.test(await t.page.textContent("#print-sheet .print-head")), "sheet header band");
   assert(!(await t.page.isVisible("#print-sheet")), "sheet hidden on screen");
   await t.page.emulateMedia({ media: "print" });
   assert(await t.page.isVisible("#print-sheet"), "sheet shown in print");
@@ -1379,6 +1430,8 @@ for (const width of [1366, 390, 320]) {
       await page.waitForSelector(".grade-item");
       await layout(page, "grade"); await shot("grade");
       await page.goto(srv.url + "#staff/exam/" + open.exam.id + "/report");
+      await page.waitForSelector("#report-people-fold");
+      await page.click("#report-items-fold > summary"); await page.click("#report-people-fold > summary");
       await page.waitForSelector("#report-people");
       await layout(page, "report"); await shot("report");
       await page.goto(srv.url + "#staff/staff");

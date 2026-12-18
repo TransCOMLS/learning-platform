@@ -1,0 +1,38 @@
+{
+  "contract": "transcom-account",
+  "version": 1,
+  "note": "Test vectors shared by every system (main site, Learning Platform, CALMS). Values are made up. Copy this file unchanged; each side's unit test reads it.",
+  "clients": {
+    "learn": { "returnUrls": ["https://learn.prathaitranslation.com/#login/sso"] },
+    "calms": { "returnUrls": ["https://calms.prathaitranslation.com/sso"] }
+  },
+  "start": {
+    "valid": [
+      { "url": "https://www.prathaitranslation.com/?sso=learn&state=Zq3vX9pL2mT8aB4c&return=https%3A%2F%2Flearn.prathaitranslation.com%2F%23login%2Fsso",
+        "client": "learn", "state": "Zq3vX9pL2mT8aB4c", "return": "https://learn.prathaitranslation.com/#login/sso" }
+    ],
+    "invalid": [
+      { "why": "unknown client", "client": "shop", "state": "Zq3vX9pL2mT8aB4c", "return": "https://learn.prathaitranslation.com/#login/sso", "error": "sso_bad_client" },
+      { "why": "return not on the client's list", "client": "learn", "state": "Zq3vX9pL2mT8aB4c", "return": "https://evil.example/#login/sso", "error": "sso_bad_return" },
+      { "why": "state too short", "client": "learn", "state": "abc", "return": "https://learn.prathaitranslation.com/#login/sso", "error": "sso_bad_state" }
+    ]
+  },
+  "redirect": {
+    "example": "https://learn.prathaitranslation.com/?code=3f9a1c0e7b2d4a6f8e0c1b3d5f7a9c2e&state=Zq3vX9pL2mT8aB4c#login/sso",
+    "codePattern": "^[0-9a-f]{32}$",
+    "statePattern": "^[A-Za-z0-9_-]{16,64}$"
+  },
+  "redeem": {
+    "request": { "action": "ssoRedeem", "v": 1, "client": "learn", "secret": "<SSO_SECRET_LEARN>", "code": "3f9a1c0e7b2d4a6f8e0c1b3d5f7a9c2e" },
+    "ok": { "ok": true, "v": 1, "user": { "sub": "4829137", "email": "somchai@example.com", "name": "สมชาย ใจดี", "emailVerified": true }, "issuedAt": "2026-12-18T03:00:00.000Z" },
+    "errors": [
+      { "why": "wrong or missing secret", "response": { "ok": false, "v": 1, "error": "sso_bad_client" } },
+      { "why": "unknown, used, expired or other client's code (one generic answer)", "response": { "ok": false, "v": 1, "error": "sso_code_invalid" } },
+      { "why": "too many tries", "response": { "ok": false, "v": 1, "error": "busy" } },
+      { "why": "contract version not supported", "response": { "ok": false, "v": 1, "error": "sso_bad_version" } }
+    ],
+    "subPattern": "^[1-9][0-9]{6,}$",
+    "userKeys": ["sub", "email", "name", "emailVerified"],
+    "neverInUser": ["role", "phone", "password", "token", "customerType", "jobs", "address", "taxId"]
+  }
+}
