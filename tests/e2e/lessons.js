@@ -49,7 +49,7 @@ async function toPart(page, sel) {
   for (let i = 0; i < 14 && !(await page.isVisible(sel)); i++) await page.click("#part-next");
   assert(await page.isVisible(sel), sel + " reached with next");
 }
-async function startPractice(page) { await toPart(page, "#practice-start"); await startPractice(page); }
+async function startPractice(page) { await toPart(page, "#practice-start"); await page.click("#practice-start"); }
 /* answers the current exercise; right = false gives a wrong answer */
 function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 async function answer(page, right, opts = {}) {

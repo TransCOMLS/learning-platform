@@ -950,6 +950,7 @@ html:not([data-speech="yes"]) .needs-speech { display: none; }
   .step-btn, .step-list { display: none !important; }
   .lesson-nav .btn { flex: 0 1 220px; }
   .lesson-nav #part-next, .lesson-nav #part-finish { margin-left: auto; }
+  .lesson-nav #part-prev[hidden] ~ .btn { flex-basis: 220px; }
   .lesson-toc { display: block; position: sticky; top: 88px; padding: 14px 10px; margin: 0; max-height: calc(100vh - 104px); overflow-y: auto; }
   .toc-head { margin: 0 8px 6px; font-weight: 700; }
   .toc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }

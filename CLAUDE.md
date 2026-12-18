@@ -106,9 +106,15 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Wide screens (owner 2026-12-17, roadmap item 12, mockup `review/mockups/learner-wide.html`; phones/tablets unchanged): list = `.next-card`
   banner (`.next-info` + `.next-side` button) and level heading count `.level-count` (all widths); ≥1024px lesson cards 2 a row, ≥1440px 3 and
   the lessons/vocab pages grow to 1440 px. Lesson page = `.lesson-layout` [`nav#lesson-toc` (≥1024px: sticky; `a.toc-link` per `.lesson-part`
-  (ids `lsec-<i>`, practice keeps `#practice`), click scrolls without changing the address, `aria-current="location"` = the part at a third of the
-  screen, parts above the furthest reached get `.is-seen` ✓ (all when the lesson is done; nothing stored), `.toc-bar`, `.toc-count`) · `.lesson-main`
-  · `aside#lesson-aside` (≥1440px: goals + `#lesson-vocab` are moved there, moved back below)].
+  (ids `lsec-<i>`, practice keeps `#practice`), a click opens that part, `aria-current="location"` = the part on screen, parts before the furthest
+  reached get `.is-seen` ✓ (all when the lesson is done), `.toc-bar`, `.toc-count`) · `.lesson-main` · `aside#lesson-aside` (≥1440px: goals +
+  `#lesson-vocab` are moved there, moved back below)].
+  One part at a time (owner 2026-12-18, spec `docs/superpowers/specs/2026-12-17-lesson-steps-design.md`; not locked — learners may skip ahead):
+  step header `#lesson-step` ("ส่วนที่ a จาก b" + name, `.step-bar`; below 1024px `#lesson-step-btn` "ทุกส่วน ▾" opens `ol#step-list` of
+  `button.step-pick[data-i]`, Escape closes) · only the current `.lesson-part` shown · `nav.lesson-nav` `#part-prev` / `#part-next`, last part
+  `a#part-finish` "จบบทเรียน" (→ `#lessons`). Goals and the word-set card show with part 1 only (always in the ≥1440px aside). Changing part stops
+  playback, scrolls to and focuses the step header. Store `lessonPart` remembers the part per lesson; a done lesson opens at part 1.
+  `curView.go(i)` / `mark()` (the summary's "words" link opens part 1). Tests: e2e/lessons ("one part at a time", "finish goes back").
   Interactive parts (owner 2026-12-07: "more interactive and fun"): phrases "guess first" switch (`.guess-toggle` hides every Thai
   meaning, `.reveal-btn` per phrase); grammar = spot the mistake (right sentence hidden until `.fix-btn`); dialogue = chat bubbles
   (first speaker left, others right, email lines full width), "ฟังทั้งบท" `.play-all` (`.needs-speech`, reads lines in turn via
@@ -333,7 +339,7 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
 `days` ["YYYY-MM-DD"] · `srs` {"<setId>.<wordId>": {reps, interval (days), ease, lapses, due (ms), last}} — "remembered" =
 interval ≥ 21 · `srsNew` {day, count} · `quiz` {setId: {last, best, n, day}} · `lessons` {lessonId: {done, score, …}} ·
 `placement` {level, start, gap, beyond, correct, answered, strong[], weak[], day, at} · `placementLog` [{level, day}] (≤ 10) ·
-`lastBackup` ms · `remindSnooze` (study-day count when "later" was pressed).
+`lessonPart` {lessonId: {at, max}} (part open / furthest reached) · `lastBackup` ms · `remindSnooze` (study-day count when "later" was pressed).
 
 ## Content format
 `content/vocab/<id>.json`: `{schema:1, type:"vocab", id, title (th), titleEn, level, tracks[], review:{status, reviewer,
