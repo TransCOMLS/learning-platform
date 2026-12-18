@@ -17,6 +17,16 @@ function secretPropsOf(env) {
   return out;
 }
 
+/* Code.gs makes a new SALT / CODE_PEPPER when one is missing. On data moved from the Sheet that would silently break every
+   session, invite code and password, so the server will not start until both come from Railway (EXAM_PROP_*) or the database. */
+function refuseWithoutSecrets(store, secret) {
+  const rows = n => (store.sheets[n] ? Math.max(0, store.sheets[n].data.length - 1) : 0);
+  if (!rows("_sessions") && !rows("_passwords") && !rows("Candidates")) return;
+  const missing = ["SALT", "CODE_PEPPER"].filter(k => !secret[k] && !store.props[k]);
+  if (missing.length) throw new Error(missing.join(" and ") + " not set: copy them from the live Script Properties into the Railway variables "
+    + missing.map(k => "EXAM_PROP_" + k).join(", ") + " (new values would break every sign-in, code and password)");
+}
+
 function createQueue() {
   let tail = Promise.resolve(), waiting = 0;
   return {
@@ -38,6 +48,7 @@ async function createApp(o) {
   const maxBody = Number(env.MAX_BODY) || 16 * 1024 * 1024;
   const origins = new Set(String(env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(",").map(s => s.trim()).filter(Boolean));
   const store = await openStore(o.pool);
+  refuseWithoutSecrets(store, secretPropsOf(env));
   const runtime = createRuntime({
     store, owner: env.OWNER_EMAIL || "owner@example.com", parse: false, clock: o.clock,
     mail: o.mail || (() => {}), quota: o.quota || (() => 2000), fetchSync: o.fetchSync,
