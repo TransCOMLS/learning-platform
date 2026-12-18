@@ -53,6 +53,8 @@ function doPost(e) {
   var name = String(req.action || '');
   var a = Object.prototype.hasOwnProperty.call(ACTIONS, name) ? ACTIONS[name] : null;
   if (!a) return out_({ ok: false, error: 'unknown_action' });
+  /* Moving servers: Script Property MAINTENANCE=1 stops every change; the public certificate check keeps working */
+  if (name !== 'verifyCert' && PropertiesService.getScriptProperties().getProperty('MAINTENANCE') === '1') return out_({ ok: false, error: 'maintenance' });
   try {
     var ctx = null;
     if (a.staff) {
@@ -1869,6 +1871,12 @@ ACTIONS.certData = { user: true, fn: function (p, ctx) {
 var IMAGE_TYPES_ = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 var IMAGE_MAX_ = 5 * 1024 * 1024;
 
+/** Public link of an uploaded file: Script Property FILE_URL_BASE + id on the Railway server, Google's image link on Apps Script. */
+function fileUrl_(id) {
+  var base = PropertiesService.getScriptProperties().getProperty('FILE_URL_BASE');
+  return (base || 'https://lh3.googleusercontent.com/d/') + id;
+}
+
 function imagesFolder_() {
   var p = PropertiesService.getScriptProperties(), id = p.getProperty('EXAM_IMAGES_FOLDER_ID');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* made again below */ } }
@@ -1891,7 +1899,7 @@ ACTIONS.uploadImage = { staff: true, fn: function (p, ctx) {
   try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
   catch (e) { file.setTrashed(true); fail_('sharing_blocked'); }
   log_(ctx.email, 'uploadImage', file.getId(), { name: name });
-  return { url: 'https://lh3.googleusercontent.com/d/' + file.getId() };
+  return { url: fileUrl_(file.getId()) };
 } };
 
 /* =================================================================== people */
