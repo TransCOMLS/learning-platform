@@ -26,6 +26,12 @@ create table if not exists exam.files (
   bytes bytea
 );
 
+-- Server generation (store-pg.js takeGeneration): a save from an older server process is refused
+create table if not exists exam._meta (
+  k text primary key,
+  v bigint not null
+);
+
 -- Mail waiting for the Gmail API sender (server/mail.js)
 create table if not exists exam.outbox (
   id         bigserial primary key,

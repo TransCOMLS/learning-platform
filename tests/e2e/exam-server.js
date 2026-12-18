@@ -17,7 +17,8 @@ let srv, browser, pg, db, app, port = 0, api = "", seedData = null, ctx = null, 
 const google = [];
 
 async function startApp() {
-  app = await createApp({ pool: db.pool, env: { OWNER_EMAIL: "owner@example.com", ALLOWED_ORIGINS: ORIGIN }, log: silent });
+  app = await createApp({ pool: db.pool, env: { OWNER_EMAIL: "owner@example.com", ALLOWED_ORIGINS: ORIGIN,
+    EXAM_PROP_SALT: "test-salt-not-real-0123456789abcdef", EXAM_PROP_CODE_PEPPER: "test-pepper-not-real-0123456789abcdef" }, log: silent });
   await new Promise(r => app.server.listen(port, "127.0.0.1", r));
   port = app.server.address().port;
   api = "http://127.0.0.1:" + port + "/";

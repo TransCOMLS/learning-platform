@@ -18,11 +18,11 @@ async function main() {
   await require("./store-pg").ensureSchema(pool);
   const mailer = startMailer({ pool, env });
   if (!mailer.status().configured) console.error("mail: GOOGLE_* / GMAIL_FROM not set — mail stays in exam.outbox");
-  const app = await createApp({ pool, env, fetchSync, quota: () => mailer.quota(), onSaved: () => mailer.kick(),
+  const app = await createApp({ pool, env, fetchSync, quota: () => mailer.quota(), onSaved: () => mailer.kick(), mailStatus: () => mailer.status(),
     onBroken: () => { console.error("memory and database out of step: restarting"); process.exit(1); } });
   const jobs = {
-    purgeDue: () => app.job(rt => rt.ctx.purgeDue()),
-    export: () => nightly({ job: app.job, env }) // 02:00 read-only copy (tools/export-sheet.js)
+    purgeDue: () => app.timed(rt => rt.ctx.purgeDue()),
+    export: () => app.timed(() => "go").then(r => (r === "skipped" ? r : nightly({ job: app.job, env }))) // 02:00 read-only copy (tools/export-sheet.js)
   };
   const schedule = startSchedule({ pool, run: name => jobs[name]() });
   app.server.listen(Number(env.PORT) || 8080, () => console.log("exam API listening on", app.server.address().port));

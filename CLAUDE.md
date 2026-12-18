@@ -309,10 +309,14 @@ Design: `docs/superpowers/specs/2026-12-01-learning-platform-design.md`. Syllabu
   Code.gs Script Property `MAINTENANCE=1` stops changes during the move. Env: `DATABASE_URL`, `PGSSL`, `OWNER_EMAIL`, `ALLOWED_ORIGINS`,
   `PUBLIC_URL`, `FILE_URL_BASE`, `MAX_BODY`, `EXAM_PROP_<NAME>` (secrets), `GOOGLE_CLIENT_ID/SECRET/REFRESH_TOKEN`, `GMAIL_FROM`,
   `EXPORT_SHEET_ID`. Deploy: `server/Dockerfile` built from the repo root (`RAILWAY_DOCKERFILE_PATH`; no root directory — Code.gs sits
-  outside `server/`; root `.dockerignore` sends only `server/` + Code.gs; `railway.json` not used, Railway deprecated it). Owner guide
+  outside `server/`; root `.dockerignore` sends only `server/` + Code.gs; `railway.json` not used, Railway deprecated it). Safety (final review 2026-12-18): each start takes a generation number (`exam._meta` 'gen'); a save from an older process is
+  refused (`rt.broken`, `/health` ok false), so a redeploy never lets two processes write; `app.timed` skips the nightly jobs on an empty
+  DB; SALT / CODE_PEPPER / SSO_SECRET_* only from env, never journaled or read from `_props`; Drive file ids random; text cleaned of
+  NUL / lone surrogates before PostgreSQL; a failed save forgets only `sess:/role:/fresh:` cache keys; outbox keeps no text after sending,
+  rows over 30 days deleted; a refused Google grant → `quota()` 0 and `/health` `mail.grantError`. Owner guide
   `server/README-RAILWAY-TH.md`. Tests: `tests/unit/exam-*` also run under `EXAM_PG=1` (every check round-trips through PostgreSQL,
   `tests/lib/pg.js`), unit `exam-runtime`, `exam-pg`, `exam-http`, `exam-gmail`, `exam-fetch-sync`, `exam-schedule`, `exam-maintenance`,
-  `exam-import-sheet`, `exam-export-sheet`, `exam-deploy`; e2e `exam-server` (real server + Chromium + restart; `exam-backend.js` `attachServer`).
+  `exam-import-sheet`, `exam-export-sheet`, `exam-deploy`, `exam-review-fixes`; e2e `exam-server` (real server + Chromium + restart; `exam-backend.js` `attachServer`).
 - `sw.js` — cache `tl-<VERSION>`; pre-caches `PRECACHE` (static + versioned CSS/JS) and every file in
   `content/index.json`. Pages + `.json`/manifest: network first (4 s), cache fallback (pages → `index.html`);
   everything else cache first. `skipWaiting` + delete old `tl-*` caches + `clients.claim`. **New CSS/JS files must be

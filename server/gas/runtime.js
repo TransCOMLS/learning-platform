@@ -51,7 +51,8 @@ function createRuntime(opts) {
     fetchSync: opts.fetchSync || (() => { throw new Error("no network"); }),
     secretProps: opts.secretProps, triggers: opts.triggers, serviceUrl: opts.serviceUrl
   });
-  const ctx = Object.assign({ console, SpreadsheetApp: { getActiveSpreadsheet: () => ss } }, services);
+  // Date from this realm, so Dates read from PostgreSQL or the Sheet import pass Code.gs's `instanceof Date` checks
+  const ctx = Object.assign({ console, Date, SpreadsheetApp: { getActiveSpreadsheet: () => ss } }, services);
   vm.createContext(ctx);
   vm.runInContext(opts.code || fs.readFileSync(CODE_PATH, "utf8"), ctx, { filename: "Code.gs" });
   ctx.now_ = () => clock();

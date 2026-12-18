@@ -10,13 +10,19 @@ const SCHEMA_SQL = fs.readFileSync(path.join(__dirname, "db/schema.sql"), "utf8"
 const qi = s => '"' + String(s).replace(/"/g, '""') + '"';
 const tbl = name => "exam." + qi(name);
 
+/* PostgreSQL refuses NUL in text and jsonb and lone UTF-16 surrogates in jsonb; one such character typed by a person would
+   make the whole save fail. NUL is dropped, a lone surrogate becomes U+FFFD. */
+const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+const cleanText = s => (typeof s === "string" ? s.replace(/\u0000/g, "").replace(LONE, "\uFFFD") : s);
+const cleanJson = o => JSON.stringify(o, (k, v) => cleanText(v));
+
 /* Cell value ↔ jsonb text. Dates, null and undefined get tags so they come back as they went in. */
 function enc(v) {
   if (v === undefined) return '{"$u":1}';
   if (v === null) return '{"$null":1}';
-  if (v instanceof Date) return JSON.stringify({ $d: v.getTime() });
+  if (Object.prototype.toString.call(v) === "[object Date]") return JSON.stringify({ $d: v.getTime() });
   if (typeof v === "number" && !isFinite(v)) return JSON.stringify(String(v));
-  return JSON.stringify(v);
+  return cleanJson(v);
 }
 function dec(j) {
   if (j && typeof j === "object" && !Array.isArray(j)) {
@@ -91,8 +97,18 @@ async function openStore(pool) {
   } finally { db.release(); }
 }
 
-/* Saves the ops of one request in one transaction. Throws (after ROLLBACK) when anything fails. */
-async function saveJournal(pool, ops) {
+/* Deploy overlap: Railway keeps the old process serving until the new one is healthy, and each holds its own copy in memory.
+   Every server start takes the next generation number before it loads the store; a save that carries an older number is
+   refused (err.fenced), so the old process can never write rows by position over data it has not seen. */
+async function takeGeneration(pool) {
+  await ensureSchema(pool);
+  const r = await pool.query(`insert into exam._meta (k, v) values ('gen', 1) on conflict (k) do update set v = exam._meta.v + 1 returning v`);
+  return Number(r.rows[0].v);
+}
+
+/* Saves the ops of one request in one transaction. Throws (after ROLLBACK) when anything fails. gen (from takeGeneration):
+   refused with err.fenced when a newer server has started since. */
+async function saveJournal(pool, ops, gen) {
   if (ops && !Array.isArray(ops)) ops = ops.ops;
   if (!ops || !ops.length) return;
   const db = await pool.connect();
@@ -116,6 +132,10 @@ async function saveJournal(pool, ops) {
   }
   try {
     await db.query("begin");
+    if (gen != null) {
+      const g = await db.query("select v from exam._meta where k = 'gen' for update");
+      if (!g.rows.length || Number(g.rows[0].v) !== gen) { const e = new Error("a newer server process has started"); e.fenced = true; throw e; }
+    }
     for (const op of ops) {
       switch (op.t) {
         case "sheet":
@@ -147,18 +167,18 @@ async function saveJournal(pool, ops) {
         case "maxcols": await db.query("update exam._sheets set max_cols = $2 where name = $1", [op.sheet, op.n]); break;
         case "prop":
           if (op.v === null) await db.query("delete from exam._props where k = $1", [op.k]);
-          else await db.query("insert into exam._props (k, v) values ($1, $2) on conflict (k) do update set v = excluded.v", [op.k, op.v]);
+          else await db.query("insert into exam._props (k, v) values ($1, $2) on conflict (k) do update set v = excluded.v", [op.k, cleanText(op.v)]);
           break;
         case "folder": {
           const f = op.folder;
           await db.query(`insert into exam.folders (id, name, parent, trashed, sharing) values ($1, $2, $3, $4, $5)
             on conflict (id) do update set name = excluded.name, parent = excluded.parent, trashed = excluded.trashed, sharing = excluded.sharing`,
-          [f.id, f.name, f.parent, !!f.trashed, f.sharing == null ? null : String(f.sharing)]);
+          [f.id, cleanText(f.name), f.parent, !!f.trashed, f.sharing == null ? null : String(f.sharing)]);
           break;
         }
         case "file": {
           const f = op.file;
-          const args = [f.id, f.folder, f.name, f.type, f.size, !!f.trashed, f.sharing == null ? null : String(f.sharing)];
+          const args = [f.id, f.folder, cleanText(f.name), f.type, f.size, !!f.trashed, f.sharing == null ? null : String(f.sharing)];
           if (op.bytes) await db.query(`insert into exam.files (id, folder, name, type, size, trashed, sharing, bytes) values ($1, $2, $3, $4, $5, $6, $7, $8)
             on conflict (id) do update set folder = excluded.folder, name = excluded.name, type = excluded.type, size = excluded.size,
             trashed = excluded.trashed, sharing = excluded.sharing, bytes = excluded.bytes`, [...args, toBuf(f.bytes)]);
@@ -167,7 +187,7 @@ async function saveJournal(pool, ops) {
             trashed = excluded.trashed, sharing = excluded.sharing`, args);
           break;
         }
-        case "mail": await db.query("insert into exam.outbox (msg) values ($1::jsonb)", [JSON.stringify(op.m)]); break;
+        case "mail": await db.query("insert into exam.outbox (msg) values ($1::jsonb)", [cleanJson(op.m)]); break;
         default: throw new Error("unknown journal op " + op.t);
       }
     }
@@ -213,4 +233,4 @@ function snapshot(store) {
   return { sheets, props, folders, files };
 }
 
-module.exports = { openStore, saveJournal, reloadTables, ensureSchema, snapshot, enc, dec };
+module.exports = { openStore, saveJournal, reloadTables, ensureSchema, snapshot, enc, dec, takeGeneration, cleanText };

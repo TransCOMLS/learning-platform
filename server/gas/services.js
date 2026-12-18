@@ -13,6 +13,9 @@ function formatDate(d, tz, f) {
   return f.replace(/yyyy|yy|MM|dd|HH|mm|ss/g, t => ({ yyyy: p.year, yy: p.year.slice(2), MM: p.month, dd: p.day, HH: pad(Number(p.hour)), mm: p.minute, ss: p.second })[t]);
 }
 
+/* Secrets live only in Railway Variables (EXAM_PROP_<NAME>): one Code.gs makes for itself stays in memory, never in the database. */
+const isSecretProp = k => k === "SALT" || k === "CODE_PEPPER" || /^SSO_SECRET_/.test(k);
+
 function iter(l) { let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; }
 
 /* store.drive = {folders: {id: {id, name, parent, trashed}}, files: [{id, folder, name, type, bytes, size, trashed, sharing}], seq, blockSharing} */
@@ -47,7 +50,8 @@ function createDrive(store, journal) {
     return folderApi(f);
   }
   function newFile(blob, folder) {
-    const f = { id: "X" + String(++drive.seq).padStart(14, "0"), folder, name: blob.name, type: blob.type,
+    // random, so a /files/<id> link cannot be found by counting from another one
+    const f = { id: "X" + crypto.randomBytes(16).toString("base64url").slice(0, 22), folder, name: blob.name, type: blob.type,
       bytes: blob.bytes, size: (blob.bytes || []).length, trashed: false };
     drive.files.push(f); noteFile(f, true);
     return fileApi(f);
@@ -75,8 +79,8 @@ function createServices(o) {
     }) },
     PropertiesService: { getScriptProperties: () => ({
       getProperty: k => (k in secret ? secret[k] : k in props ? props[k] : null),
-      setProperty: (k, v) => { props[k] = String(v); journal.push({ t: "prop", k, v: String(v) }); },
-      deleteProperty: k => { delete props[k]; journal.push({ t: "prop", k, v: null }); }
+      setProperty: (k, v) => { props[k] = String(v); if (!isSecretProp(k)) journal.push({ t: "prop", k, v: String(v) }); },
+      deleteProperty: k => { delete props[k]; if (!isSecretProp(k)) journal.push({ t: "prop", k, v: null }); }
     }) },
     LockService: { getScriptLock: () => o.lock },
     Utilities: {
@@ -110,4 +114,4 @@ function createServices(o) {
   };
 }
 
-module.exports = { createServices, formatDate, signed, bytesOf };
+module.exports = { isSecretProp, createServices, formatDate, signed, bytesOf };

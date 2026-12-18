@@ -37,14 +37,33 @@ function checkProps(props) {
   }
 }
 
+const qi = s => '"' + String(s).replace(/"/g, '""') + '"';
+
+/* Tables with only a header row (and the properties and folders Code.gs made with them), e.g. after someone opened the new
+   server before the import: removed in one transaction so the import starts from a clean database. */
+async function clearLeftovers(pool, names, log) {
+  const db = await pool.connect();
+  try {
+    await db.query("begin");
+    for (const t of names) await db.query(`drop table if exists exam.${qi(t)}`);
+    await db.query("delete from exam._sheets");
+    await db.query("delete from exam._props");
+    await db.query("delete from exam.folders");
+    await db.query("commit");
+    log.info("removed " + names.length + " empty tables left from before the import");
+  } catch (e) { try { await db.query("rollback"); } catch (e2) { /* gone */ } throw e; } finally { db.release(); }
+}
+
 async function importSheet({ pool, google, sheetId, props, dry, log }) {
   log = log || console;
   props = props || {};
   checkProps(props);
   await ensureSchema(pool);
-  const used = (await pool.query("select count(*)::int n from exam._sheets")).rows[0].n
-    + (await pool.query("select count(*)::int n from exam.files")).rows[0].n;
+  const left = (await pool.query("select name from exam._sheets")).rows.map(r => r.name);
+  let used = (await pool.query("select count(*)::int n from exam.files")).rows[0].n;
+  for (const t of left) used += (await pool.query(`select count(*)::int n from exam.${qi(t)} where pos > 1`)).rows[0].n;
   if (used) throw new Error("the database is not empty — the import runs once, into a fresh database");
+  if (left.length && !dry) await clearLeftovers(pool, left, log);
 
   const names = Object.keys(createRuntime({}).ctx.SHEETS);
   const meta = (await google.sheetsMeta(sheetId)).filter(m => names.includes(m.title));

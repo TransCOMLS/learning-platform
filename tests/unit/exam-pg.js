@@ -30,7 +30,12 @@ function bigWorld() {
   return s;
 }
 /* A runtime over a store read from PostgreSQL, with the world's clock */
-const reopen = async (s, pool) => createRuntime({ store: await openStore(pool), clock: () => s.g.ctx.now_(), parse: true });
+/* Secrets (SALT, CODE_PEPPER, SSO_SECRET_*) are never stored in PostgreSQL: a real server gets them from env, so a reopened
+   runtime gets the world's own values here, and snapshots compare everything else. */
+const { isSecretProp } = require("../../server/gas/services");
+const secretsOf = s => Object.fromEntries(Object.entries(s.g.rt.store.props).filter(([k]) => isSecretProp(k)));
+const withoutSecrets = store => Object.assign({}, store, { props: Object.fromEntries(Object.entries(store.props).filter(([k]) => !isSecretProp(k))) });
+const reopen = async (s, pool) => createRuntime({ store: await openStore(pool), clock: () => s.g.ctx.now_(), parse: true, secretProps: secretsOf(s) });
 const ask = (rt, action, payload, token) => JSON.parse(rt.doPost(JSON.stringify({ action, payload, token })));
 
 let pg = null;
@@ -66,7 +71,8 @@ check("save the journal, load it back: every sheet, prop and file is the same, a
     await openStore(db.pool); // makes the schema
     await saveJournal(db.pool, s.g.rt.journal.take());
     const back = await openStore(db.pool);
-    eq(snapshot(back), snapshot(s.g.rt.store));
+    eq(snapshot(back), snapshot(withoutSecrets(s.g.rt.store)));
+    assert(!Object.keys(back.props).some(isSecretProp), "no secret in the database");
     assert(Object.keys(back.sheets).length >= 10, "sheets loaded");
     const rt = await reopen(s, db.pool);
     eq(ask(rt, "result", { code: s.codes[0], attemptId: s.attemptId }), s.call("result", { code: s.codes[0], attemptId: s.attemptId }));
