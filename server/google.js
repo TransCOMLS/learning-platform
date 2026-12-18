@@ -58,8 +58,22 @@ function createGoogle({ env, http }) {
       }
       return out;
     },
-    async sheetsAddTab(id, title) {
-      await call(SHEETS + encodeURIComponent(id) + ":batchUpdate", { method: "POST", json: { requests: [{ addSheet: { properties: { title } } }] } });
+    /* → the new tab's sheetId; g = {rows, cols, hidden} */
+    async sheetsAddTab(id, title, g) {
+      g = g || {};
+      const properties = { title, hidden: !!g.hidden, gridProperties: { rowCount: g.rows || 1000, columnCount: g.cols || 26 } };
+      const j = await call(SHEETS + encodeURIComponent(id) + ":batchUpdate", { method: "POST", json: { requests: [{ addSheet: { properties } }] } });
+      return j.replies[0].addSheet.properties.sheetId;
+    },
+    /* grows / hides an existing tab; g = {rows?, cols?, hidden?} */
+    async sheetsSetTab(id, sheetId, g) {
+      const properties = { sheetId }, fields = [];
+      if (g.rows || g.cols) { properties.gridProperties = {}; }
+      if (g.rows) { properties.gridProperties.rowCount = g.rows; fields.push("gridProperties.rowCount"); }
+      if (g.cols) { properties.gridProperties.columnCount = g.cols; fields.push("gridProperties.columnCount"); }
+      if (g.hidden !== undefined) { properties.hidden = !!g.hidden; fields.push("hidden"); }
+      if (!fields.length) return;
+      await call(SHEETS + encodeURIComponent(id) + ":batchUpdate", { method: "POST", json: { requests: [{ updateSheetProperties: { properties, fields: fields.join(",") } }] } });
     },
     async sheetsClear(id, title) {
       await call(SHEETS + encodeURIComponent(id) + "/values/" + encodeURIComponent(q(title)) + ":clear", { method: "POST", json: {} });

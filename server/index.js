@@ -1,13 +1,14 @@
 /* Railway start: node index.js (service root = server/). Reads the environment, opens PostgreSQL, makes the schema, starts the API.
    Variables (Railway → Variables; secrets only there): DATABASE_URL, PORT, OWNER_EMAIL, FILE_URL_BASE, ALLOWED_ORIGINS, PUBLIC_URL,
    EXAM_PROP_CODE_PEPPER / EXAM_PROP_SALT / EXAM_PROP_SSO_SECRET_LEARN …, PGSSL=1 when the database URL needs TLS,
-   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REFRESH_TOKEN / GMAIL_FROM (server/mail.js). */
+   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REFRESH_TOKEN / GMAIL_FROM (server/mail.js), EXPORT_SHEET_ID (nightly copy). */
 "use strict";
 const { Pool } = require("pg");
 const { createApp } = require("./app");
 const { startMailer } = require("./mail");
 const { fetchSync } = require("./gas/fetch-sync");
 const { startSchedule } = require("./schedule");
+const { nightly } = require("./tools/export-sheet");
 
 async function main() {
   const env = process.env;
@@ -21,7 +22,7 @@ async function main() {
     onBroken: () => { console.error("memory and database out of step: restarting"); process.exit(1); } });
   const jobs = {
     purgeDue: () => app.job(rt => rt.ctx.purgeDue()),
-    export: async () => {} // filled in by the nightly Sheet export (server/export-sheet.js)
+    export: () => nightly({ job: app.job, env }) // 02:00 read-only copy (tools/export-sheet.js)
   };
   const schedule = startSchedule({ pool, run: name => jobs[name]() });
   app.server.listen(Number(env.PORT) || 8080, () => console.log("exam API listening on", app.server.address().port));
