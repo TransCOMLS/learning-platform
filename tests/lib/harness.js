@@ -19,6 +19,7 @@ async function run(suite) {
   queue.length = 0;
   const failed = results.filter(r => !r).length;
   console.log(`${suite}: ${results.length - failed}/${results.length} passed`);
+  if (failed) process.exitCode = 1; // suites that do not call process.exit still fail the runner
   return failed;
 }
 module.exports = { check, assert, eq, run };
